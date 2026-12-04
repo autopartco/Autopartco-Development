@@ -304,6 +304,13 @@ function CheckoutView() {
       : !method
         ? 'Los pagos no están disponibles en este momento. Inténtalo de nuevo en unos minutos.'
         : undefined
+  // Una sola opción real (pasarela): no hay nada que elegir, se usa implícitamente. Con SIMULATED se conserva el selector de resultado.
+  const singleMethod = options.status === 'ready' && methods.length === 1 && provider !== 'SIMULATED'
+  const paymentNote = singleMethod
+    ? method === 'WOMPI'
+      ? 'Pagas en Wompi con tarjeta, PSE, Nequi o Bancolombia y vuelves aquí al terminar.'
+      : 'Pagas en una pasarela segura y vuelves a Autopartco al terminar.'
+    : undefined
   const canPay = Boolean(addressId) && Boolean(method) && !busyNow
   const addressState: StepState =
     addressNotice ? 'error' : addresses.status === 'loading' ? 'loading' : addressId ? 'complete' : 'pending'
@@ -357,23 +364,25 @@ function CheckoutView() {
                 onRetry={addresses.reload}
               />
             </Step>
-            <Step number="02" title="Pago" state={paymentState}>
-              <PaymentMethodPicker
-                status={options.status}
-                options={options.data}
-                method={method}
-                outcome={outcome}
-                disabled={busyNow}
-                onMethodChange={setMethod}
-                onOutcomeChange={setOutcome}
-                onRetry={options.reload}
-              />
-            </Step>
+            {singleMethod ? null : (
+              <Step number="02" title="Pago" state={paymentState}>
+                <PaymentMethodPicker
+                  status={options.status}
+                  options={options.data}
+                  method={method}
+                  outcome={outcome}
+                  disabled={busyNow}
+                  onMethodChange={setMethod}
+                  onOutcomeChange={setOutcome}
+                  onRetry={options.reload}
+                />
+              </Step>
+            )}
           </ol>
         </div>
 
         <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
-          <CheckoutSummary lines={lines} issues={issues} total={total} canPay={canPay} busy={busyNow} onPay={pay} blockedReason={blockedReason} />
+          <CheckoutSummary lines={lines} issues={issues} total={total} canPay={canPay} busy={busyNow} onPay={pay} blockedReason={blockedReason} stepLabel={singleMethod ? 'Paso 02 · Confirmar' : 'Paso 03 · Confirmar'} paymentNote={paymentNote} />
         </div>
       </div>
 
@@ -384,9 +393,12 @@ function CheckoutView() {
           {blockedReason ? (
             <p className="text-center text-xs text-ap-muted">{blockedReason}</p>
           ) : (
-            <p className="text-center text-xs text-ap-muted">
-              Total informativo <span className="tabular-nums">{formatCOP(total)}</span> · lo confirma Autopartco al pagar
-            </p>
+            <>
+              {paymentNote ? <p className="text-center text-xs text-ap-muted">{paymentNote}</p> : null}
+              <p className="text-center text-xs text-ap-muted">
+                Total informativo <span className="tabular-nums">{formatCOP(total)}</span> · lo confirma Autopartco al pagar
+              </p>
+            </>
           )}
         </div>
       </div>
