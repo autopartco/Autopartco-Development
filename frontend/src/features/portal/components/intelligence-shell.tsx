@@ -118,9 +118,8 @@ export function IntelligencePage({ title, help, actions, children }: Intelligenc
   return (
     <>
       <title>{`${title} | Inteligencia | Autopartco`}</title>
-      <PageHeader title="Inteligencia" help={help} actions={body === children ? actions : undefined} />
+      <PageHeader title={title} label="Inteligencia" help={help} actions={body === children ? actions : undefined} />
       <IntelligenceTabs />
-      <h2 className="sr-only">{title}</h2>
       {body}
     </>
   )
