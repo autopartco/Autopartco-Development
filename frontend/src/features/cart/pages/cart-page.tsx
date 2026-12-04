@@ -50,7 +50,7 @@ export default function CartPage() {
   return (
     <Container className="py-6 sm:py-8">
       <title>Carrito | Autopartco</title>
-      <PageIntro crumbs={CRUMBS} label={pluralize(units, 'repuesto', 'repuestos')} title="Tu carrito" description="Revisa las cantidades. El precio y las existencias se confirman al pagar." />
+      <PageIntro crumbs={CRUMBS} label={pluralize(units, 'repuesto', 'repuestos')} title="Tu carrito" />
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-8">

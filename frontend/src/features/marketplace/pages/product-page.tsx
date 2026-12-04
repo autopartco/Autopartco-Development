@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { CheckIcon, CopyIcon, InfoIcon } from 'lucide-react'
 import { Breadcrumbs, Container, type Crumb } from '@/components/common/page-header'
+import { SectionHeader } from '@/components/common/section-header'
 import { SmartImage } from '@/components/common/smart-image'
 import { ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
@@ -208,17 +209,12 @@ function PurchasePanel({ product }: { product: Product }) {
 
 function CompatibilityTable({ product }: { product: Product }) {
   return (
-    <section aria-labelledby="compatibilidad" className="flex scroll-mt-24 flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <p className="ap-index">{product.universal ? 'Compatibilidad / Universal' : 'Compatibilidad / Vehículos'}</p>
-        <h2 id="compatibilidad" className="text-block-title text-ap-ink">
-          {product.universal ? 'Compatibilidad' : 'Vehículos compatibles'}
-        </h2>
-      </div>
+    <section className="flex scroll-mt-24 flex-col gap-3">
+      <SectionHeader title={product.universal ? 'Compatibilidad universal' : 'Vehículos compatibles'} className="mb-0 sm:mb-0" />
       {product.universal ? (
         <p className="flex flex-wrap items-center gap-2 border-y border-ap-line py-3 text-sm text-ap-ink">
           <UniversalTag />
-          No depende del vehículo: sirve para cualquier marca y modelo, por eso aparece en todas las búsquedas por vehículo.
+          Sirve para cualquier marca y modelo.
         </p>
       ) : (
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Vehículos para los que aplica ${product.name}`}>
@@ -261,13 +257,8 @@ function CompatibilityTable({ product }: { product: Product }) {
 
 function Specifications({ product }: { product: Product }) {
   return (
-    <section aria-labelledby="especificaciones" className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <p className="ap-index">Ficha técnica / Especificaciones</p>
-        <h2 id="especificaciones" className="text-block-title text-ap-ink">
-          Especificaciones
-        </h2>
-      </div>
+    <section className="flex min-w-0 flex-col gap-3">
+      <SectionHeader title="Especificaciones" className="mb-0 sm:mb-0" />
       <dl className="flex flex-col divide-y divide-ap-line border-y border-ap-line">
         {product.specifications.map((spec) => (
           <div key={spec.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-2.5 text-sm">
@@ -430,13 +421,8 @@ function ProductDetail({ product }: { product: Product }) {
       </div>
 
       {ads.length + (related.data?.length ?? 0) > 0 ? (
-        <section aria-labelledby="relacionados" className="mt-12 sm:mt-16">
-          <div className="mb-6 flex flex-col gap-1">
-            <p className="ap-index">Catálogo / Relacionados</p>
-            <h2 id="relacionados" className="text-section text-ap-ink">
-              También te puede servir
-            </h2>
-          </div>
+        <section className="mt-12 sm:mt-16">
+          <SectionHeader title="También te puede servir" />
           <ProductGrid className="lg:grid-cols-4">
             {ads.map((item, index) => (
               <SponsoredListing key={`ad:${item.listingKey}:${index}`} product={item} variant="card" />

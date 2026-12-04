@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { Breadcrumbs, Container } from '@/components/common/page-header'
+import { SectionHeader } from '@/components/common/section-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -143,24 +144,13 @@ function StoreProducts({ store, branches }: { store: StoreProfile; branches: Sto
   }
 
   return (
-    <section aria-labelledby="repuestos" className="flex scroll-mt-24 flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <p className="ap-index">Tienda / Repuestos</p>
-          <h2 id="repuestos" className="text-section text-ap-ink">
-            Repuestos publicados
-          </h2>
-          {results.data ? (
-            <p className="text-sm text-ap-muted tabular-nums">{pluralize(results.data.total, 'repuesto disponible', 'repuestos disponibles')}</p>
-          ) : null}
-        </div>
-        <Link
-          to={storeProductsPath(store.id)}
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-ap-red underline-offset-4 hover:underline"
-        >
-          Buscar en esta tienda con filtros
-        </Link>
-      </div>
+    <section className="flex scroll-mt-24 flex-col gap-5">
+      <SectionHeader
+        title="Repuestos publicados"
+        index={results.data ? pluralize(results.data.total, 'repuesto disponible', 'repuestos disponibles') : undefined}
+        action={{ label: 'Buscar con filtros', to: storeProductsPath(store.id) }}
+        className="mb-0 sm:mb-0"
+      />
       {branches.length > 1 ? <BranchFilter branches={branches} value={branchId} onChange={selectBranch} /> : null}
       {content}
     </section>
@@ -225,13 +215,8 @@ function StoreReviews({ store }: { store: StoreProfile }) {
 function AboutSection({ store }: { store: StoreProfile }) {
   if (!store.description) return null
   return (
-    <section aria-labelledby="sobre-titulo" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <p className="ap-index">Tienda / Perfil</p>
-        <h2 id="sobre-titulo" className="text-block-title text-ap-ink">
-          Sobre la tienda
-        </h2>
-      </div>
+    <section className="flex flex-col gap-3">
+      <SectionHeader title="Sobre la tienda" className="mb-0 sm:mb-0" />
       <p className="max-w-prose whitespace-pre-line text-ap-ink">{store.description}</p>
     </section>
   )
@@ -240,14 +225,8 @@ function AboutSection({ store }: { store: StoreProfile }) {
 function ServicesSection({ store, branches, wide }: { store: StoreProfile; branches: StoreBranch[]; wide: boolean }) {
   if (store.services.length === 0) return null
   return (
-    <section id="servicios" aria-labelledby="servicios-titulo" className="flex scroll-mt-24 flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <p className="ap-index">Tienda / Servicios</p>
-        <h2 id="servicios-titulo" className="text-block-title text-ap-ink">
-          Servicios que ofrece
-        </h2>
-        <p className="text-sm text-ap-muted">Los precios son de referencia; confirma el valor final con la tienda.</p>
-      </div>
+    <section id="servicios" className="flex scroll-mt-24 flex-col gap-4">
+      <SectionHeader title="Servicios que ofrece" description="Precios de referencia; confirma el valor con la tienda." className="mb-0 sm:mb-0" />
       <ServiceGrid className={wide ? 'lg:grid-cols-3' : undefined}>
         {store.services.map((service) => (
           <li key={service.id}>
