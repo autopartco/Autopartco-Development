@@ -240,7 +240,6 @@ export default function AdminPlansPage() {
   return (
     <AdminPage
       title="Planes"
-      description="Define precio, límites y funciones de cada plan de suscripción para almacenes."
       actions={
         <Button className="h-11 px-4" onClick={() => open()}>
           <PlusIcon aria-hidden />

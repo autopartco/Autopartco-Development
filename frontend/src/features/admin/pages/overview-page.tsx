@@ -256,7 +256,6 @@ export default function AdminOverviewPage() {
   return (
     <AdminPage
       title="Resumen"
-      description="Lo que espera una decisión de administración y la oferta comercial vigente en Autopartco."
       actions={
         pendingApplications.length > 0 ? (
           <Button className="h-11 px-4" nativeButton={false} render={<Link to="/admin/solicitudes" />}>

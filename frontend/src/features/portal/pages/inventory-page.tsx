@@ -360,7 +360,7 @@ export default function PortalInventoryPage() {
       <title>Inventario | Autopartco</title>
       <PageHeader
         title="Inventario"
-        description="Existencias por sucursal. Ajusta con motivo, revisa el stock bajo y mueve o actualiza tu inventario."
+        help="Ajusta con motivo, revisa el stock bajo y mueve o actualiza tu inventario por sucursal."
         actions={
           <>
             <Button variant="outline" className="h-11 px-4" loading={exporter.pending} onClick={() => void exportCsv()}>

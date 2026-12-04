@@ -248,7 +248,6 @@ export default function PortalQuestionsPage() {
       <title>Preguntas | Autopartco</title>
       <PageHeader
         title="Preguntas"
-        description="Lo que los compradores quieren saber antes de comprar. Una respuesta a tiempo cierra ventas."
         meta={pendingCount > 0 ? <StatusBadge tone="warning">{pluralize(pendingCount, 'pregunta sin responder', 'preguntas sin responder')}</StatusBadge> : undefined}
       />
 

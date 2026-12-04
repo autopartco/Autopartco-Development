@@ -183,7 +183,7 @@ export default function StoresPage() {
         crumbs={[{ label: 'Inicio', to: '/' }, { label: 'Tiendas' }]}
         label={data ? `Tiendas / ${pluralize(data.total, 'almacén', 'almacenes')}` : 'Tiendas / Directorio'}
         title="Almacenes y talleres"
-        description={<p>Encuentra almacenes y talleres cerca de ti. Entra a uno para ver sus repuestos, servicios y sedes, escribirle por WhatsApp o ver cómo llegar.</p>}
+        description={<p>Almacenes y talleres cerca de ti, con sus repuestos, servicios y sedes.</p>}
         className="mb-6"
       />
 
@@ -287,9 +287,6 @@ export default function StoresPage() {
           ) : (
             'Buscando tiendas…'
           )}
-        </p>
-        <p className="text-sm text-ap-muted">
-          <span className="font-semibold text-ap-ink">Tienda verificada:</span> Autopartco revisa cada almacén antes de publicarlo.
         </p>
       </div>
 

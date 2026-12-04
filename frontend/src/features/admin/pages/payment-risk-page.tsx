@@ -182,7 +182,7 @@ export default function AdminPaymentRiskPage() {
   ]
 
   return (
-    <AdminPage title="Pagos atípicos" description="Pagos que el modelo de detección de anomalías (Isolation Forest) marcó para revisión, con su resultado.">
+    <AdminPage title="Pagos atípicos" help="El modelo Isolation Forest marca los pagos atípicos para revisión.">
       <div className="flex flex-col gap-8">
         <AdminSection id="riesgo-resumen" title="Últimos 30 días" meta="Evaluaciones de riesgo de pagos">
           <AdminBoundary result={summary} what="el resumen de riesgo" skeleton={<ListSkeleton rows={1} label="Cargando el resumen" />}>

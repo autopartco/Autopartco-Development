@@ -140,7 +140,7 @@ export default function AdminStoresPage() {
   ]
 
   return (
-    <AdminPage title="Almacenes" description="Plan, actividad, sucursales y equipo de cada almacén de la plataforma.">
+    <AdminPage title="Almacenes">
       <form role="search" aria-label="Filtrar almacenes" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <QuerySearch label="Nombre, NIT o correo" placeholder="Autopartes…" value={q} onApply={(value) => update({ q: value })} />
         <SelectField id="almacenes-estado" label="Estado" placeholder="Todos" options={STATE_OPTIONS} value={state} onChange={(event) => update({ estado: event.target.value })} />

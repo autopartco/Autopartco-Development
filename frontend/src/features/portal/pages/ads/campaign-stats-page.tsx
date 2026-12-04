@@ -25,9 +25,9 @@ const money = (value: number) => <span className="ap-price">{formatCOP(value)}</
 const DAILY_COLUMNS: DataColumn<AdStatsDaily>[] = [
   { id: 'day', header: 'Día', rowHeader: true, sortValue: (row) => row.day, cell: (row) => formatDay(row.day) },
   { id: 'impressions', header: 'Impresiones', align: 'end', sortValue: (row) => row.impressions, cell: (row) => num(row.impressions) },
-  { id: 'reach', header: 'Alcance', align: 'end', sortValue: (row) => row.reach, cell: (row) => num(row.reach) },
+  { id: 'reach', defaultHidden: true, header: 'Alcance', align: 'end', sortValue: (row) => row.reach, cell: (row) => num(row.reach) },
   { id: 'clicks', header: 'Clics', align: 'end', sortValue: (row) => row.clicks, cell: (row) => num(row.clicks) },
-  { id: 'whatsapp', header: 'WhatsApp', align: 'end', sortValue: (row) => row.whatsappClicks, cell: (row) => num(row.whatsappClicks) },
+  { id: 'whatsapp', defaultHidden: true, header: 'WhatsApp', align: 'end', sortValue: (row) => row.whatsappClicks, cell: (row) => num(row.whatsappClicks) },
   { id: 'cart', header: 'Al carrito', align: 'end', sortValue: (row) => row.addToCart, cell: (row) => num(row.addToCart) },
   { id: 'orders', header: 'Pedidos', align: 'end', sortValue: (row) => row.orders, cell: (row) => num(row.orders) },
   { id: 'revenue', header: 'Ingresos', align: 'end', sortValue: (row) => row.revenue, cell: (row) => money(row.revenue) },
@@ -48,7 +48,7 @@ const PRODUCT_COLUMNS: DataColumn<AdStatsByProduct>[] = [
   { id: 'impressions', header: 'Impresiones', align: 'end', sortValue: (row) => row.impressions, cell: (row) => num(row.impressions) },
   { id: 'clicks', header: 'Clics', align: 'end', sortValue: (row) => row.clicks, cell: (row) => num(row.clicks) },
   { id: 'ctr', header: 'CTR', align: 'end', sortValue: (row) => row.ctr, cell: (row) => <span className="ap-num">{formatPercent(row.ctr)}</span> },
-  { id: 'whatsapp', header: 'WhatsApp', align: 'end', sortValue: (row) => row.whatsappClicks, cell: (row) => num(row.whatsappClicks) },
+  { id: 'whatsapp', defaultHidden: true, header: 'WhatsApp', align: 'end', sortValue: (row) => row.whatsappClicks, cell: (row) => num(row.whatsappClicks) },
   { id: 'cart', header: 'Al carrito', align: 'end', sortValue: (row) => row.addToCart, cell: (row) => num(row.addToCart) },
   { id: 'orders', header: 'Pedidos', align: 'end', sortValue: (row) => row.orders, cell: (row) => num(row.orders) },
   { id: 'revenue', header: 'Ingresos', align: 'end', sortValue: (row) => row.revenue, cell: (row) => money(row.revenue) },
@@ -71,9 +71,8 @@ export default function PortalAdsCampaignStatsPage() {
     <>
       <title>Estadísticas de publicidad | Autopartco</title>
       <PageHeader
-        label="Publicidad"
         title={campaign.data ? `Estadísticas · ${campaign.data.name}` : 'Estadísticas de la campaña'}
-        description="Cuánto se vio tu anuncio, cuánto se tocó y qué vendió. Los pedidos se atribuyen a anuncios tocados en los 7 días previos a la compra."
+        help="Los pedidos se atribuyen a anuncios tocados en los 7 días previos a la compra."
         crumbs={[
           { label: 'Publicidad', to: `/portal/${encodeURIComponent(storeId)}/publicidad` },
           { label: 'Estadísticas' },
@@ -139,7 +138,7 @@ export default function PortalAdsCampaignStatsPage() {
                   </ChartSection>
                   <section aria-labelledby="stats-daily" className="flex flex-col gap-3">
                     <h2 id="stats-daily" className="text-block-title text-ap-ink">Por día</h2>
-                    <DataTable caption="Resultados por día" columns={DAILY_COLUMNS} rows={data.daily} getRowId={(row) => row.day} defaultSort={{ columnId: 'day', direction: 'desc' }} pageSize={10} />
+                    <DataTable columnsStorageKey="ap:cols:portal-publicidad-dia" caption="Resultados por día" columns={DAILY_COLUMNS} rows={data.daily} getRowId={(row) => row.day} defaultSort={{ columnId: 'day', direction: 'desc' }} pageSize={10} />
                   </section>
                   <section aria-labelledby="stats-placement" className="flex flex-col gap-3">
                     <h2 id="stats-placement" className="text-block-title text-ap-ink">Por ubicación</h2>
@@ -147,7 +146,7 @@ export default function PortalAdsCampaignStatsPage() {
                   </section>
                   <section aria-labelledby="stats-product" className="flex flex-col gap-3">
                     <h2 id="stats-product" className="text-block-title text-ap-ink">Por producto</h2>
-                    <DataTable caption="Resultados por producto" columns={PRODUCT_COLUMNS} rows={data.byProduct} getRowId={(row) => row.productId ?? 'store'} defaultSort={{ columnId: 'impressions', direction: 'desc' }} pageSize={10} />
+                    <DataTable columnsStorageKey="ap:cols:portal-publicidad-producto" caption="Resultados por producto" columns={PRODUCT_COLUMNS} rows={data.byProduct} getRowId={(row) => row.productId ?? 'store'} defaultSort={{ columnId: 'impressions', direction: 'desc' }} pageSize={10} />
                   </section>
                 </>
               )}

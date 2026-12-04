@@ -233,7 +233,7 @@ export default function IntelligenceCustomersPage() {
   }
 
   return (
-    <IntelligencePage title="Clientes" description="Quiénes te compran, con qué frecuencia y a quiénes conviene escribirles ahora.">
+    <IntelligencePage title="Clientes">
       <AnalyticsBoundary result={result} what="los clientes" keepPrevious skeleton={<CustomersSkeleton />}>
         {(report) => <CustomersView report={report} selected={segment} onSelect={select} />}
       </AnalyticsBoundary>

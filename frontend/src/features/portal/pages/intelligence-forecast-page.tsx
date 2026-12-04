@@ -231,7 +231,7 @@ export default function IntelligenceForecastPage() {
   const demand = useStoreQuery(`analytics:demand-forecast:${branchId}`, async (id) => (await getAnalyticsService()).demandForecast(id, branchId || undefined))
   const { branches } = useActiveBranches()
   return (
-    <IntelligencePage title="Proyección" description="Cuánto podrías vender el próximo mes y qué categorías tendrán más demanda.">
+    <IntelligencePage title="Proyección">
       <div className="flex flex-col gap-5">
         <form role="search" aria-label="Filtros de la proyección" className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={(event) => event.preventDefault()}>
           <BranchSelect

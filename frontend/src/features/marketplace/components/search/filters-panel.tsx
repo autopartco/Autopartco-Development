@@ -1,4 +1,5 @@
-import { useId, type FormEvent, type ReactNode } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import { OptionSelect } from '@/components/common/option-select'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -204,6 +205,8 @@ const RATING_OPTIONS = [
 /** Panel de filtros del motor v2: facetas con conteo, cercanía y radio, vehículo, precio y disponibilidad. */
 export function SearchFilters({ state, facets, options, nearMe, onChange, fixedCategory }: SearchFiltersProps) {
   const ratingId = useId()
+  const moreId = useId()
+  const [moreOpen, setMoreOpen] = useState(false)
 
   const categories: FacetItem[] =
     facets?.categories ?? options?.categories.map((category) => ({ id: category.id, name: category.name })) ?? []
@@ -213,21 +216,23 @@ export function SearchFilters({ state, facets, options, nearMe, onChange, fixedC
   // La categoría puede venir como slug (enlaces antiguos): se busca la opción por id o slug.
   const selectedCategory = options?.categories.find((item) => item.id === state.category || item.slug === state.category)?.id ?? state.category
 
+  const hiddenActive =
+    (state.near ? 1 : 0) +
+    state.manufacturers.length +
+    (state.cityCode ? 1 : 0) +
+    (state.universal ? 1 : 0) +
+    (state.minProductRating !== undefined ? 1 : 0) +
+    (state.minRating !== undefined ? 1 : 0)
+  const showCities = cities.length > 0 || Boolean(state.cityCode)
+
   return (
     <div className="flex flex-col">
-      <FilterSection title="Cerca de ti">
-        <NearMeFilter state={state} nearMe={nearMe} onChange={onChange} />
-      </FilterSection>
-
       <FilterSection title="Tu vehículo">
         <VehiclePicker
           value={{ makeId: state.makeId, modelId: state.modelId, versionId: state.versionId }}
           onChange={(vehicle) => onChange(vehicle)}
         />
         <YearFilter year={state.year} onChange={onChange} />
-        <CheckRow checked={state.universal} onCheckedChange={(universal) => onChange({ universal })}>
-          Solo repuestos universales
-        </CheckRow>
       </FilterSection>
 
       {!fixedCategory && categories.length > 0 ? (
@@ -242,34 +247,11 @@ export function SearchFilters({ state, facets, options, nearMe, onChange, fixedC
         </FilterSection>
       ) : null}
 
-      {manufacturers.length > 0 ? (
-        <FilterSection title="Fabricante">
-          <MultiFacetList
-            label="Fabricante"
-            items={manufacturers}
-            selected={state.manufacturers}
-            onChange={(next) => onChange({ manufacturers: next })}
-          />
-        </FilterSection>
-      ) : null}
-
       <FilterSection title="Precio">
         <PriceFilter state={state} range={facets?.price} onChange={onChange} />
       </FilterSection>
 
-      {cities.length > 0 || state.cityCode ? (
-        <FilterSection title="Ciudad">
-          <SingleFacetList
-            label="Ciudad"
-            allLabel="Todas las ciudades"
-            items={cities}
-            selected={state.cityCode}
-            onChange={(cityCode) => onChange({ cityCode })}
-          />
-        </FilterSection>
-      ) : null}
-
-      <FilterSection title="Disponibilidad y tienda">
+      <FilterSection title="Disponibilidad">
         <div className="flex flex-col">
           <CheckRow checked={state.inStock} onCheckedChange={(inStock) => onChange({ inStock })} count={facets?.inStock}>
             Solo con existencias
@@ -278,16 +260,68 @@ export function SearchFilters({ state, facets, options, nearMe, onChange, fixedC
             En oferta
           </CheckRow>
         </div>
-        <ProductRatingFilter value={state.minProductRating} onChange={(minProductRating) => onChange({ minProductRating })} />
-        <OptionSelect
-          id={ratingId}
-          label="Calificación de la tienda"
-          emptyLabel="Cualquiera"
-          value={state.minRating ? String(state.minRating) : ''}
-          options={RATING_OPTIONS}
-          onValueChange={(value) => onChange({ minRating: value ? Number(value) : undefined })}
-        />
       </FilterSection>
+
+      <div className="flex flex-col pt-2">
+        <Button
+          type="button"
+          variant="link"
+          className="h-10 w-fit gap-1.5 px-1 pointer-coarse:h-11"
+          aria-expanded={moreOpen}
+          aria-controls={moreId}
+          onClick={() => setMoreOpen((value) => !value)}
+        >
+          {moreOpen ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
+          <span className="tabular-nums">{hiddenActive > 0 ? `Más filtros (${hiddenActive})` : 'Más filtros'}</span>
+        </Button>
+        <div id={moreId} hidden={!moreOpen} className="flex flex-col">
+          {moreOpen ? (
+            <>
+              <FilterSection title="Cerca de ti">
+                <NearMeFilter state={state} nearMe={nearMe} onChange={onChange} />
+              </FilterSection>
+
+              {manufacturers.length > 0 ? (
+                <FilterSection title="Fabricante">
+                  <MultiFacetList
+                    label="Fabricante"
+                    items={manufacturers}
+                    selected={state.manufacturers}
+                    onChange={(next) => onChange({ manufacturers: next })}
+                  />
+                </FilterSection>
+              ) : null}
+
+              {showCities ? (
+                <FilterSection title="Ciudad">
+                  <SingleFacetList
+                    label="Ciudad"
+                    allLabel="Todas las ciudades"
+                    items={cities}
+                    selected={state.cityCode}
+                    onChange={(cityCode) => onChange({ cityCode })}
+                  />
+                </FilterSection>
+              ) : null}
+
+              <FilterSection title="Más opciones">
+                <CheckRow checked={state.universal} onCheckedChange={(universal) => onChange({ universal })}>
+                  Solo repuestos universales
+                </CheckRow>
+                <ProductRatingFilter value={state.minProductRating} onChange={(minProductRating) => onChange({ minProductRating })} />
+                <OptionSelect
+                  id={ratingId}
+                  label="Calificación de la tienda"
+                  emptyLabel="Cualquiera"
+                  value={state.minRating ? String(state.minRating) : ''}
+                  options={RATING_OPTIONS}
+                  onValueChange={(value) => onChange({ minRating: value ? Number(value) : undefined })}
+                />
+              </FilterSection>
+            </>
+          ) : null}
+        </div>
+      </div>
     </div>
   )
 }

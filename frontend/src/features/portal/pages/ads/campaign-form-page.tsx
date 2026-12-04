@@ -450,9 +450,8 @@ export default function PortalAdsCampaignFormPage() {
     <>
       <title>{`${title} | Autopartco`}</title>
       <PageHeader
-        label="Publicidad"
         title={title}
-        description="Elige qué anunciar, dónde y por cuántos días. Verás el total antes de pagar."
+        help="Verás el total antes de pagar."
         crumbs={[
           { label: 'Publicidad', to: `/portal/${encodeURIComponent(storeId)}/publicidad` },
           { label: title },

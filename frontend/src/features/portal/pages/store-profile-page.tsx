@@ -252,7 +252,6 @@ export default function PortalStorePage() {
       <title>Tienda | Autopartco</title>
       <PageHeader
         title="Tienda"
-        description="Los datos con los que te ven los compradores."
         actions={
           profile.data?.state === 'ACTIVE' ? (
             <Button variant="outline" className="h-11 px-4" nativeButton={false} render={<Link to={`/tiendas/${encodeURIComponent(profile.data.id)}`} target="_blank" rel="noopener" />}>

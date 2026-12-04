@@ -8,7 +8,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { HelpHint } from '@/components/common/help-hint'
 import { cn } from '@/lib/utils'
+import { helpLabel, warnLongDescription } from '@/components/common/page-header-utils'
 
 export interface Crumb {
   label: string
@@ -52,7 +54,10 @@ interface PageIntroProps {
    */
   label?: ReactNode
   title: ReactNode
+  /** ≤ 120 caracteres; la ayuda larga va en `help` (§21 regla 8). */
   description?: ReactNode
+  /** Ayuda larga bajo demanda, en un popover junto al título. */
+  help?: ReactNode
   children?: ReactNode
   className?: string
 }
@@ -61,12 +66,16 @@ interface PageIntroProps {
  * Encabezado de las páginas internas (§5.2): migas, índice opcional, título de 28–32px y
  * entrada breve. Deja espacio a los datos y acciones que siguen.
  */
-export function PageIntro({ crumbs, label, title, description, children, className }: PageIntroProps) {
+export function PageIntro({ crumbs, label, title, description, help, children, className }: PageIntroProps) {
+  warnLongDescription(description, title)
   return (
     <div className={cn('mb-6 flex flex-col gap-2 sm:mb-8', className)}>
       <Breadcrumbs items={crumbs} className="mb-2 sm:mb-3" />
       {label ? <p className="ap-index">{label}</p> : null}
-      <h1 className="max-w-4xl text-page-title text-ap-ink">{title}</h1>
+      <div className="flex max-w-4xl items-center gap-2">
+        <h1 className="text-page-title text-ap-ink">{title}</h1>
+        {help ? <HelpHint label={helpLabel(title)}>{help}</HelpHint> : null}
+      </div>
       {description ? <div className="max-w-2xl text-base text-ap-muted">{description}</div> : null}
       {children}
     </div>

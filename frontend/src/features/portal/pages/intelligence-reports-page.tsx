@@ -365,7 +365,6 @@ export default function IntelligenceReportsPage() {
   return (
     <IntelligencePage
       title="Reportes"
-      description="Cómo van tus ventas frente al periodo anterior: ingresos, pedidos, ticket promedio, sucursales, categorías y productos."
       actions={
         <Button variant="outline" className="h-11 px-4" disabled={!result.data || result.status !== 'success' || Boolean(rangeError)} onClick={exportCsv}>
           <DownloadIcon aria-hidden />

@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
+import { CheckIcon } from "lucide-react"
 import { cn } from "cn"
 
 /** Menú de acciones (Base UI `Menu`): teclado, tipeo rápido y foco gestionados por la primitiva. */
@@ -52,6 +53,28 @@ function DropdownMenuItem({
   )
 }
 
+/** Opción con casilla (`role="menuitemcheckbox"`): se activa con Espacio o Enter y el menú sigue abierto. */
+function DropdownMenuCheckboxItem({ className, children, ...props }: MenuPrimitive.CheckboxItem.Props) {
+  return (
+    <MenuPrimitive.CheckboxItem
+      data-slot="dropdown-menu-checkbox-item"
+      closeOnClick={false}
+      className={cn(
+        "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-3 text-sm font-medium text-ap-ink outline-none select-none pointer-coarse:min-h-11 data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-ap-paper",
+        className
+      )}
+      {...props}
+    >
+      <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-sm border border-input bg-ap-white data-checked:border-ap-ink data-checked:bg-ap-ink">
+        <MenuPrimitive.CheckboxItemIndicator className="flex text-ap-white">
+          <CheckIcon className="size-3" />
+        </MenuPrimitive.CheckboxItemIndicator>
+      </span>
+      {children}
+    </MenuPrimitive.CheckboxItem>
+  )
+}
+
 function DropdownMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props) {
   return (
     <MenuPrimitive.GroupLabel
@@ -81,6 +104,7 @@ export {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuCheckboxItem,
   DropdownMenuLabel,
   DropdownMenuGroup,
   DropdownMenuSeparator,
