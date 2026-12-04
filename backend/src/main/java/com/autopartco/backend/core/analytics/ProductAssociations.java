@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -83,6 +84,7 @@ public class ProductAssociations {
 
     // ---- Tarea nocturna ----------------------------------------------------------------------------------------
 
+    @SchedulerLock(name = "ProductAssociations.recomputeNightly", lockAtMostFor = "PT1H", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 0 4 * * *", zone = "America/Bogota")
     public void recomputeNightly() {
         try {

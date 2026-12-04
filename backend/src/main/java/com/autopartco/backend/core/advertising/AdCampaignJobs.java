@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -46,6 +47,7 @@ public class AdCampaignJobs {
         this.clock = clock;
     }
 
+    @SchedulerLock(name = "AdCampaignJobs.daily", lockAtMostFor = "PT30M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 1 0 * * *", zone = "America/Bogota")
     public void daily() {
         runSafely();

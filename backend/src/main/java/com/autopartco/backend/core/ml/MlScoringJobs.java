@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -67,6 +68,7 @@ public class MlScoringJobs {
         this.clock = clock;
     }
 
+    @SchedulerLock(name = "MlScoringJobs.scoreNightly", lockAtMostFor = "PT2H", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "${ml.scoring.nightly-cron:0 30 2 * * *}", zone = "America/Bogota")
     public void scoreNightly() {
         LocalDate cutoff = LocalDate.now(clock.withZone(ZONE));
@@ -76,6 +78,7 @@ public class MlScoringJobs {
         });
     }
 
+    @SchedulerLock(name = "MlScoringJobs.scorePaymentsRecent", lockAtMostFor = "PT14M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 */15 * * * *", zone = "America/Bogota")
     public void scorePaymentsRecent() {
         exclusively(() -> safely(ModelRegistry.PAYMENT_ANOMALY, this::scorePayments));

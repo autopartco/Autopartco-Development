@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -81,6 +82,7 @@ public class ReviewReminderJob {
     private final SettingsQueries settingsQueries;
     private final AppProperties appProperties;
 
+    @SchedulerLock(name = "ReviewReminderJob.run", lockAtMostFor = "PT1H", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 0 10 * * *", zone = "America/Bogota")
     public void run() {
         int sent = remind(1, FIRST_DAYS, SECOND_DAYS) + remind(2, SECOND_DAYS, GIVE_UP_DAYS);

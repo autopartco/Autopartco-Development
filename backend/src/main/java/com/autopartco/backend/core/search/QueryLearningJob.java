@@ -1,6 +1,7 @@
 package com.autopartco.backend.core.search;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -54,6 +55,7 @@ public class QueryLearningJob {
         this.learning = learning;
     }
 
+    @SchedulerLock(name = "QueryLearningJob.learn", lockAtMostFor = "PT30M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 30 4 * * *", zone = "America/Bogota")
     public void learn() {
         try {
