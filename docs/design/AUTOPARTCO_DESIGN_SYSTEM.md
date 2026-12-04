@@ -872,6 +872,10 @@ Antes de aprobar una pantalla:
 
 - [ ] Se reutilizaron los componentes y tokens existentes.
 
+- [ ] Cumple §21 (economía de contenido).
+
+- [ ] La pantalla se entiende leyendo solo títulos, datos y botones.
+
 Si una pantalla cumple la lista pero sigue pareciendo una plantilla intercambiable, no está terminada: revisar composición, ritmo, tipografía y densidad.
 
 ---
@@ -1814,3 +1818,27 @@ Antes de implementar cualquier panel analítico o visualización:
 
 **Regla final:** Autopartco no utiliza gráficos para parecer una plataforma tecnológica avanzada. Utiliza visualizaciones para convertir información del sector automotriz en conocimiento útil para tiendas, clientes y administradores.
 
+
+---
+
+## 21. Economía de contenido
+
+Concreta §1.3 «Densidad controlada» con límites verificables. Cada pantalla los cumple antes de aprobarse (§17).
+
+1. **Una acción por vista.** Máximo un botón primario visible por viewport; un mismo CTA aparece como mucho 2 veces por página.
+
+2. **Encabezados mínimos.** Título obligatorio; índice (`ap-index`) solo si aporta un dato (conteo, ciudad) y nunca repite el título; subtítulo solo si informa algo no deducible del título, con 90 caracteres como máximo.
+
+3. **Sin instrucciones obvias.** Las ayudas de uso («usa Ctrl + rueda», «te pediremos permiso») se muestran en el momento de la interacción o en una ayuda «?» (`HelpHint`), no en reposo. Los datos esenciales siguen sin ocultarse (§7.2).
+
+4. **Sin repetición.** Ningún bloque repite la propuesta de valor del hero. Un solo buscador visible a la vez.
+
+5. **Filtros progresivos.** Como mucho 4 grupos abiertos por defecto (vehículo, categoría, precio, disponibilidad); el resto bajo «Más filtros». Listas de hasta 5 opciones más «Ver todas». Los filtros aplicados siempre se ven como chips.
+
+6. **Texto en tarjetas.** Como mucho 2 líneas (`line-clamp-2`); el detalle vive en la ficha.
+
+7. **Respiro.** Entre secciones públicas, `py-16` en escritorio y `py-10` en móvil; nunca dos secciones seguidas con el mismo layout.
+
+8. **Portal y administración.** Cabecera = título + acción principal; la descripción, si existe, tiene 120 caracteres como máximo y la ayuda larga va a `HelpHint`. Las tablas muestran como mucho 7 columnas por defecto; el resto, en un selector de columnas.
+
+**Regla final:** si un texto no ayuda a encontrar, decidir o completar la tarea de la pantalla (§1.1), se elimina.
