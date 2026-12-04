@@ -70,7 +70,13 @@ export function DataTable<T>({ caption, columns: allColumns, rows, getRowId, def
     () => allColumns.filter((column) => (column.rowHeader || column.actions || !configurable ? true : !(overrides[column.id] ?? column.defaultHidden ?? false))),
     [allColumns, configurable, overrides],
   )
-  const [sort, setSort] = useState(defaultSort)
+  const shownWith = (column: DataColumn<T>, hidden: Record<string, boolean>) =>
+    column.rowHeader || column.actions || !configurable ? true : !(hidden[column.id] ?? column.defaultHidden ?? false)
+  // El orden inicial no puede apuntar a una columna oculta (por defecto o por lo guardado).
+  const [sort, setSort] = useState(() => {
+    const target = defaultSort && allColumns.find((column) => column.id === defaultSort.columnId)
+    return target && shownWith(target, overrides) ? defaultSort : undefined
+  })
   const [page, setPage] = useState(0)
   const captionId = useId()
 
@@ -103,6 +109,11 @@ export function DataTable<T>({ caption, columns: allColumns, rows, getRowId, def
   function setColumn(column: DataColumn<T>, shown: boolean) {
     const next = { ...overrides, [column.id]: !shown }
     setOverrides(next)
+    if (!shown && sort?.columnId === column.id) {
+      const fallback = defaultSort && defaultSort.columnId !== column.id ? allColumns.find((candidate) => candidate.id === defaultSort.columnId) : undefined
+      setSort(fallback && shownWith(fallback, next) ? defaultSort : undefined)
+      setPage(0)
+    }
     if (columnsStorageKey) {
       try {
         window.localStorage.setItem(columnsStorageKey, JSON.stringify(next))
