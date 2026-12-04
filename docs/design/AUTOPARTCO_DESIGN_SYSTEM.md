@@ -310,6 +310,58 @@ No ocultar datos esenciales dentro de tooltips.
 
 - No convertir cada conjunto de métricas en una tarjeta decorativa.
 
+### 7.5 Portal: navegación, filtros y formularios
+
+Concreta §7.3, §8.2, §8.5 y §21 para el portal (`/portal/:storeId/*`).
+
+**Menú lateral**
+
+- Agrupar por tarea, en este orden: Hoy, Catálogo, Clientes, Crecer, Mi almacén.
+
+- Máximo 5 ítems por grupo. Cada ítem lleva etiqueta de texto; el icono acompaña, no sustituye (§8.6).
+
+- Solo un grupo plegable: Mi almacén (configuración). Los grupos de trabajo diario siempre están abiertos.
+
+- El estado plegado persiste entre recargas; el grupo que contiene la ruta activa se abre solo.
+
+- Contador de pendientes solo en ítems con acción pendiente del usuario (p. ej. Pedidos, Citas). Sin contador en cero ni en secciones informativas.
+
+- Lo que ya vive en la cabecera (alertas, selector de tienda) no se repite en el menú.
+
+**Filtros de listas (`FilterBar`)**
+
+- Visibles como máximo: búsqueda + un grupo de chips (el filtro de estado principal, con conteo si el dato existe en el cliente).
+
+- El resto va en «Más filtros (n)», donde n es el número de filtros activos dentro.
+
+- Filtros activos siempre visibles como chips quitables; «Limpiar filtros» solo cuando hay alguno activo (§21.5).
+
+- El selector de columnas va al final de la `FilterBar`, no suelto encima de la tabla (§21.8).
+
+- No usar rejillas de selects con etiqueta encima de la tabla.
+
+- Toda lista desplegable usa el componente del sistema (`SelectField` / `Select`), nunca `<select>` nativo. Etiqueta persistente, foco visible y teclado se conservan (§8.2).
+
+**Tablas**
+
+- Hover de fila tenue y más suave que la fila seleccionada (§8.5).
+
+- Si la entidad tiene detalle, la fila es un enlace real a él (clic central abre pestaña nueva).
+
+- Acciones por fila en un único menú «⋯» en la última columna, con nombre accesible («Acciones de <registro>»).
+
+- Encabezado fijo dentro del área con desplazamiento; en móvil se mantiene el desplazamiento horizontal controlado (§8.5).
+
+- Fechas de listas en formato corto («4 dic, 15:00»), en la sans con cifras tabulares. La monoespaciada queda para referencias y marcas de tiempo técnicas (auditoría, registros) (§5.1).
+
+**Formularios de ajustes**
+
+- `FormSection` con layout `split` en `lg`: título y descripción de la sección a la izquierda, campos a la derecha. Cada campo mantiene su etiqueta encima (§8.2); en móvil, apilado.
+
+- Ayuda visible de una línea como máximo (≤ 60 caracteres). Si es más larga, va a `HelpHint` (§21.3).
+
+- Una `SaveBar` fija abajo, que aparece solo con cambios sin guardar: «Guardar cambios» (primario), «Descartar» y el error de guardado. No hay botones «Guardar» deshabilitados al final de la página.
+
 ---
 
 ## 8. Componentes y reglas concretas
@@ -873,6 +925,12 @@ Antes de aprobar una pantalla:
 - [ ] Se reutilizaron los componentes y tokens existentes.
 
 - [ ] Cumple §21 (economía de contenido).
+
+- [ ] Portal: el menú cabe sin scroll en 1440×900 con el grupo de configuración plegado (§7.5).
+
+- [ ] Portal: ninguna lista usa rejilla de selects ni `<select>` nativo; los filtros siguen `FilterBar` (§7.5).
+
+- [ ] Portal: los formularios de ajustes usan `SaveBar` y ningún campo muestra más de una línea de ayuda (§7.5).
 
 - [ ] La pantalla se entiende leyendo solo títulos, datos y botones.
 
