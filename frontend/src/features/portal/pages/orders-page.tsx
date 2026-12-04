@@ -65,7 +65,7 @@ function OrdersView({ rows }: { rows: OrderSummary[] }) {
     },
     { id: 'fecha', header: 'Fecha', sortValue: (row) => row.createdAt, cell: (row) => <time dateTime={row.createdAt} className="ap-ref text-ap-muted">{formatDateTime(row.createdAt)}</time> },
     { id: 'cliente', header: 'Cliente', sortValue: (row) => row.customerName ?? '', cell: (row) => row.customerName ?? 'Cliente sin nombre' },
-    { id: 'items', header: 'Unidades', align: 'end', sortValue: (row) => row.itemCount, cell: (row) => <span className="tabular-nums">{row.itemCount}</span> },
+    { id: 'items', defaultHidden: true, header: 'Unidades', align: 'end', sortValue: (row) => row.itemCount, cell: (row) => <span className="tabular-nums">{row.itemCount}</span> },
     { id: 'total', header: 'Total', align: 'end', sortValue: (row) => row.total, cell: (row) => <span className="ap-price">{formatCOP(row.total)}</span> },
     {
       id: 'estado',
@@ -119,6 +119,7 @@ function OrdersView({ rows }: { rows: OrderSummary[] }) {
       ) : (
         <DataTable
           caption="Pedidos recibidos por el almacén"
+          columnsStorageKey="ap:cols:portal-pedidos"
           columns={columns}
           rows={filtered}
           getRowId={(row) => row.saleId}
@@ -139,7 +140,7 @@ export default function PortalOrdersPage() {
       <title>Pedidos | Autopartco</title>
       <PageHeader
         title="Pedidos"
-        description={`Las compras que te hicieron en el marketplace, de la más reciente a la más antigua${branchName ? `, en ${branchName}` : ''}.`}
+        description={branchName ? `Sucursal: ${branchName}.` : undefined}
       />
       {/* Espera a conocer la sucursal activa para no mostrar antes los pedidos de todo el almacén. */}
       {branchReady ? <OrdersQuery /> : <ListSkeleton rows={5} label="Cargando tus pedidos" />}

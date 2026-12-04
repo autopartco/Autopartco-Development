@@ -1,5 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from 'react'
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { ArrowDownIcon, Columns3Icon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
@@ -15,6 +16,8 @@ export interface DataColumn<T> {
   /** Columna de acciones: el encabezado se oculta visualmente pero se lee. */
   actions?: boolean
   className?: string
+  /** Oculta la columna al inicio; con más de 7 columnas el usuario la activa desde «Columnas». */
+  defaultHidden?: boolean
 }
 
 interface DataTableProps<T> {
@@ -33,6 +36,21 @@ interface DataTableProps<T> {
    * campos de la fila no la activan.
    */
   onRowClick?: (row: T) => void
+  /** Clave de `localStorage` donde se recuerdan las columnas elegidas en «Columnas». */
+  columnsStorageKey?: string
+}
+
+/** Con más columnas que esto aparece el selector «Columnas». */
+const MAX_COLUMNS = 7
+
+function readHidden(key: string | undefined): Record<string, boolean> {
+  if (!key) return {}
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? '{}')
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, boolean>) : {}
+  } catch {
+    return {}
+  }
 }
 
 const INTERACTIVE = 'a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[data-row-click-ignore]'
@@ -44,7 +62,14 @@ const collator = new Intl.Collator('es-CO', { numeric: true, sensitivity: 'base'
  * Por debajo de 40rem de ancho (del contenedor, no de la pantalla) cada fila pasa a tarjeta y
  * cada celda muestra su encabezado; el scroll horizontal es alcanzable con teclado.
  */
-export function DataTable<T>({ caption, columns, rows, getRowId, defaultSort, className, pageSize, onRowClick }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns: allColumns, rows, getRowId, defaultSort, className, pageSize, onRowClick, columnsStorageKey }: DataTableProps<T>) {
+  const [overrides, setOverrides] = useState(() => readHidden(columnsStorageKey))
+  const configurable = allColumns.length > MAX_COLUMNS
+  const isVisible = (column: DataColumn<T>) => column.rowHeader || column.actions || !configurable ? true : !(overrides[column.id] ?? column.defaultHidden ?? false)
+  const columns = useMemo(
+    () => allColumns.filter((column) => (column.rowHeader || column.actions || !configurable ? true : !(overrides[column.id] ?? column.defaultHidden ?? false))),
+    [allColumns, configurable, overrides],
+  )
   const [sort, setSort] = useState(defaultSort)
   const [page, setPage] = useState(0)
   const captionId = useId()
@@ -75,10 +100,41 @@ export function DataTable<T>({ caption, columns, rows, getRowId, defaultSort, cl
     )
   }
 
+  function setColumn(column: DataColumn<T>, shown: boolean) {
+    const next = { ...overrides, [column.id]: !shown }
+    setOverrides(next)
+    if (columnsStorageKey) {
+      try {
+        window.localStorage.setItem(columnsStorageKey, JSON.stringify(next))
+      } catch {
+        // Sin almacenamiento disponible: la elección vale solo en esta sesión.
+      }
+    }
+  }
+
   const sortedColumn = columns.find((column) => column.id === sort?.columnId)
 
   return (
     <div className="flex flex-col gap-3">
+    {configurable ? (
+      <div className="flex justify-end">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="inline-flex h-10 items-center gap-2 rounded-md border border-input bg-ap-white px-3 text-sm font-semibold text-ap-graphite transition-colors hover:border-ap-graphite hover:bg-ap-paper pointer-coarse:h-11">
+            <Columns3Icon className="size-4" aria-hidden />
+            Columnas
+          </DropdownMenuTrigger>
+          <DropdownMenuContent aria-label={`Columnas de ${caption}`}>
+            {allColumns
+              .filter((column) => !column.rowHeader && !column.actions)
+              .map((column) => (
+                <DropdownMenuCheckboxItem key={column.id} checked={isVisible(column)} onCheckedChange={(checked) => setColumn(column, checked)}>
+                  {column.header}
+                </DropdownMenuCheckboxItem>
+              ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    ) : null}
     <div
       // Región enfocable para poder desplazar con teclado cuando la tabla no cabe.
       tabIndex={0}

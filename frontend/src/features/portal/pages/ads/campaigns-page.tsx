@@ -181,9 +181,8 @@ export default function PortalAdsCampaignsPage() {
     <>
       <title>Publicidad | Autopartco</title>
       <PageHeader
-        label="Publicidad"
         title="Campañas"
-        description="Muestra tus productos con la etiqueta «Patrocinado» en búsqueda, inicio, categorías y detalle de producto. Pagas por los días que publicas, no por clic."
+        help="Pagas por los días que publicas, no por clic."
         actions={create}
       />
 

@@ -291,7 +291,7 @@ export default function PortalPlanPage() {
   return (
     <>
       <title>Plan y suscripción | Autopartco</title>
-      <PageHeader title="Plan y suscripción" description="Tu plan, lo que ya usas, y cómo mejorarlo o renovarlo." />
+      <PageHeader title="Plan y suscripción" />
       {returnedFromGateway ? (
         <div className="mb-6">
           <WompiReturnNotice onRefresh={invalidateStore} />

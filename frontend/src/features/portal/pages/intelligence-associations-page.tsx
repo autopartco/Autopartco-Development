@@ -110,7 +110,7 @@ function AssociationsView({ report }: { report: AssociationReport }) {
 export default function IntelligenceAssociationsPage() {
   const result = useStoreQuery('analytics:associations', async (id) => (await getAnalyticsService()).associations(id))
   return (
-    <IntelligencePage title="Se compran juntos" description="Qué productos llevan juntos tus clientes, para ofrecerlos en combo y no perder ventas.">
+    <IntelligencePage title="Se compran juntos">
       <AnalyticsBoundary result={result} what="los productos que se compran juntos" skeleton={<AssociationsSkeleton />}>
         {(report) => <AssociationsView report={report} />}
       </AnalyticsBoundary>

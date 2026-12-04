@@ -179,7 +179,7 @@ export default function AdminOrdersPage() {
   ]
 
   return (
-    <AdminPage title="Pedidos" description="Pedidos de todos los almacenes, con sus productos, pagos y cambios de estado.">
+    <AdminPage title="Pedidos">
       <form role="search" aria-label="Filtrar pedidos" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <QuerySearch label="Número, cliente o correo" placeholder="7001234 o correo" value={q} onApply={(value) => update({ q: value })} />
         <SelectField id="pedidos-estado" label="Estado" placeholder="Todos" options={STATUS_OPTIONS} value={status} onChange={(event) => update({ estado: event.target.value })} />

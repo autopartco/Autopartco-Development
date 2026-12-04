@@ -272,7 +272,7 @@ export default function PortalTeamPage() {
       <title>Equipo | Autopartco</title>
       <PageHeader
         title="Equipo"
-        description="Las personas que trabajan contigo en el almacén. Cada una tiene un rol que define qué puede ver y hacer."
+        help="Cada persona tiene un rol que define qué puede ver y hacer."
         actions={
           can('COLLABORATOR_MANAGE') ? (
             <Button className="h-11 px-4" onClick={() => setInviting(true)}>

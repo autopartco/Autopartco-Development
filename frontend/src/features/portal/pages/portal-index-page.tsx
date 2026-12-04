@@ -145,7 +145,7 @@ export default function PortalIndexPage() {
       <PortalHeader innerClassName="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-6" />
       <main id="contenido" className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <title>Mis almacenes | Autopartco</title>
-        <PageHeader label="Portal de almacenes" title="Mis almacenes" description="Elige el almacén que quieres administrar." />
+        <PageHeader title="Mis almacenes" />
         {content}
       </main>
     </div>

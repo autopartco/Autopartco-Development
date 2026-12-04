@@ -56,8 +56,8 @@ const COLUMNS: DataColumn<AdminCustomer>[] = [
       </div>
     ),
   },
-  { id: 'correo', header: 'Correo comercial', sortValue: (row) => Number(row.marketingEmail), cell: (row) => consent(row.marketingEmail) },
-  { id: 'whatsapp', header: 'WhatsApp comercial', sortValue: (row) => Number(row.marketingWhatsapp), cell: (row) => consent(row.marketingWhatsapp) },
+  { id: 'correo', defaultHidden: true, header: 'Correo comercial', sortValue: (row) => Number(row.marketingEmail), cell: (row) => consent(row.marketingEmail) },
+  { id: 'whatsapp', defaultHidden: true, header: 'WhatsApp comercial', sortValue: (row) => Number(row.marketingWhatsapp), cell: (row) => consent(row.marketingWhatsapp) },
 ]
 
 function Skeletons() {
@@ -222,7 +222,7 @@ function CustomersView({
           </EmptyState>
         ) : (
           <>
-            <DataTable caption="Clientes de la plataforma" columns={COLUMNS} rows={report.page.items} getRowId={(row) => row.personId} defaultSort={{ columnId: 'compras', direction: 'desc' }} />
+            <DataTable columnsStorageKey="ap:cols:admin-clientes" caption="Clientes de la plataforma" columns={COLUMNS} rows={report.page.items} getRowId={(row) => row.personId} defaultSort={{ columnId: 'compras', direction: 'desc' }} />
             <ServerPager
               page={report.page.page}
               totalPages={Math.max(1, Math.ceil(report.page.total / report.page.size))}
@@ -264,7 +264,7 @@ export default function AdminCustomersPage() {
   }
 
   return (
-    <AdminPage title="Clientes frecuentes" description="Quién compra en Autopartco y con qué frecuencia, para decidir a quién escribirle y con qué oferta.">
+    <AdminPage title="Clientes frecuentes">
       <AdminBoundary result={result} what="los clientes" keepPrevious skeleton={<Skeletons />}>
         {(report) => (
           <CustomersView

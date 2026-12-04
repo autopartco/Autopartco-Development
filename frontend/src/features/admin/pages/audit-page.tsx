@@ -175,7 +175,7 @@ export default function AdminAuditPage() {
   ]
 
   return (
-    <AdminPage title="Auditoría" description="Quién hizo qué y cuándo: ingresos, cambios de administración y acciones sensibles en Autopartco.">
+    <AdminPage title="Auditoría">
       <form
         role="search"
         aria-label="Filtrar auditoría"

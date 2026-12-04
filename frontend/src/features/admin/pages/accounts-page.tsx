@@ -223,7 +223,7 @@ export default function AdminAccountsPage() {
   ]
 
   return (
-    <AdminPage title="Cuentas" description="Usuarios de la plataforma: actividad, sesiones abiertas e ingresos, con acciones de soporte.">
+    <AdminPage title="Cuentas">
       <form role="search" aria-label="Filtrar cuentas" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <QuerySearch label="Correo, nombre o identificación" placeholder="correo@ejemplo.co" value={q} onApply={(value) => update({ q: value })} />
         <SelectField id="cuentas-tipo" label="Tipo" placeholder="Todos" options={TYPE_OPTIONS} value={type} onChange={(event) => update({ tipo: event.target.value })} />

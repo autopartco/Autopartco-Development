@@ -167,7 +167,7 @@ export default function ApplicationPage() {
           <ArrowLeftIcon className="size-4" aria-hidden />
           Mis almacenes
         </Link>
-        <PageHeader label="Portal de almacenes" title="Mi solicitud de almacén" description="Estado de tu registro y lo que sigue." />
+        <PageHeader title="Mi solicitud de almacén" />
         {content}
       </main>
     </div>

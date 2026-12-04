@@ -226,7 +226,7 @@ export default function AdminAdsPage() {
   ]
 
   return (
-    <AdminPage title="Publicidad" label="Comercial" description="Campañas de anuncios de todos los almacenes y tarifas por ubicación. Pausa o rechaza lo que incumpla las reglas.">
+    <AdminPage title="Publicidad" help="Pausa o rechaza las campañas que incumplan las reglas.">
       <div className="flex flex-col gap-10">
         <AdminSection
           id="ads-campaigns"

@@ -552,7 +552,7 @@ export default function PortalProductsPage() {
       <title>Productos | Autopartco</title>
       <PageHeader
         title="Productos"
-        description="Lo que vendes, por sucursal. Publica un producto para que los compradores lo vean."
+        help="Publica un producto para que los compradores lo vean."
         actions={
           can('PRODUCT_CREATE') ? (
             <Button className="h-11 px-4" nativeButton={false} render={<Link to={`${base}/productos/nuevo`} />}>

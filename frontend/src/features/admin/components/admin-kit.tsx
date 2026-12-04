@@ -14,11 +14,11 @@ import { actionErrorMessage, describeError } from '@/features/portal/lib/errors'
 import { PageHeader } from '@/features/portal/components/page-header'
 
 /** Contenedor de cada pantalla de la consola: mismo ancho, márgenes y encabezado que el portal. */
-export function AdminPage({ title, label, description, actions, meta, children }: { title: string; label?: string; description?: ReactNode; actions?: ReactNode; meta?: ReactNode; children: ReactNode }) {
+export function AdminPage({ title, label, description, help, actions, meta, children }: { title: string; label?: string; description?: ReactNode; help?: ReactNode; actions?: ReactNode; meta?: ReactNode; children: ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <title>{`${title} | Administración Autopartco`}</title>
-      <PageHeader title={title} label={label} description={description} actions={actions} meta={meta} />
+      <PageHeader title={title} label={label} description={description} help={help} actions={actions} meta={meta} />
       {children}
     </div>
   )

@@ -100,7 +100,7 @@ function GateSkeleton() {
 
 interface IntelligencePageProps {
   title: string
-  description: string
+  help?: ReactNode
   actions?: ReactNode
   children: ReactNode
 }
@@ -110,7 +110,7 @@ interface IntelligencePageProps {
  * `ADVANCED_REPORTS` no se monta el contenido (y por tanto no se llama a la API). Es solo presentación: el servidor
  * vuelve a comprobar plan y permiso en cada petición.
  */
-export function IntelligencePage({ title, description, actions, children }: IntelligencePageProps) {
+export function IntelligencePage({ title, help, actions, children }: IntelligencePageProps) {
   const { subscription, subscriptionError } = usePortal()
   let body: ReactNode = children
   if (!subscription && !subscriptionError) body = <GateSkeleton />
@@ -118,7 +118,7 @@ export function IntelligencePage({ title, description, actions, children }: Inte
   return (
     <>
       <title>{`${title} | Inteligencia | Autopartco`}</title>
-      <PageHeader title="Inteligencia" description={description} actions={body === children ? actions : undefined} />
+      <PageHeader title="Inteligencia" help={help} actions={body === children ? actions : undefined} />
       <IntelligenceTabs />
       <h2 className="sr-only">{title}</h2>
       {body}

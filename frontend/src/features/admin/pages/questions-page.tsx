@@ -176,7 +176,7 @@ export default function AdminQuestionsPage() {
   ]
 
   return (
-    <AdminPage title="Preguntas" description="Modera las preguntas de compradores sobre productos. Oculta las que incumplan las reglas; el motivo queda en la auditoría.">
+    <AdminPage title="Preguntas" help="Oculta las que incumplan las reglas; el motivo queda en la auditoría.">
       <form role="search" aria-label="Filtrar preguntas" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField id="preguntas-estado" label="Estado" placeholder="Visibles y ocultas" options={VISIBILITY_OPTIONS} value={visibility} onChange={(event) => update({ estado: event.target.value })} />
       </form>

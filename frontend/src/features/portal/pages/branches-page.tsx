@@ -185,7 +185,7 @@ export default function PortalBranchesPage() {
       <title>Sucursales | Autopartco</title>
       <PageHeader
         title="Sucursales"
-        description="Los puntos desde los que despachas. Cada producto tiene su precio y sus existencias por sucursal."
+        help="Cada producto tiene su precio y sus existencias por sucursal."
         actions={
           can('BRANCH_CREATE') ? (
             <Button className="h-11 px-4" onClick={() => setCreating(true)}>

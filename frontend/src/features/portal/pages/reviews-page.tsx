@@ -290,7 +290,7 @@ export default function PortalReviewsPage() {
       <title>Reseñas | Autopartco</title>
       <PageHeader
         title="Reseñas"
-        description={canReply ? 'Lo que dicen tus compradores. Responder a tiempo construye confianza.' : 'Lo que dicen tus compradores. Tu rol puede verlas, pero no responderlas.'}
+        help={canReply ? undefined : 'Tu rol puede ver las reseñas, pero no responderlas.'}
         meta={
           pendingReplies > 0 ? (
             <StatusBadge tone="warning">
