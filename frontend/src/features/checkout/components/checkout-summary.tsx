@@ -36,6 +36,10 @@ interface CheckoutSummaryProps {
   onPay: () => void
   /** Texto bajo el botón cuando no se puede pagar (qué falta). */
   blockedReason?: string
+  /** Índice del resumen; depende de cuántos pasos hay visibles. */
+  stepLabel?: string
+  /** Una línea junto al botón sobre dónde se paga. */
+  paymentNote?: string
 }
 
 export function PayButton({ total, canPay, busy, onPay, className }: Pick<CheckoutSummaryProps, 'total' | 'canPay' | 'busy' | 'onPay'> & { className?: string }) {
@@ -47,12 +51,12 @@ export function PayButton({ total, canPay, busy, onPay, className }: Pick<Checko
 }
 
 /** Resumen del pedido: filas con divisores por tienda y precios alineados a la derecha. */
-export function CheckoutSummary({ lines, issues, total, canPay, busy, onPay, blockedReason }: CheckoutSummaryProps) {
+export function CheckoutSummary({ lines, issues, total, canPay, busy, onPay, blockedReason, stepLabel = 'Paso 03 · Confirmar', paymentNote }: CheckoutSummaryProps) {
   const units = lines.reduce((sum, line) => sum + line.quantity, 0)
   return (
     <section aria-labelledby="resumen-titulo" className="flex flex-col gap-5 rounded-xl border border-ap-line bg-ap-white p-5">
       <div className="flex flex-col gap-1">
-        <p className="ap-index">Paso 03 · Confirmar</p>
+        <p className="ap-index">{stepLabel}</p>
         <h2 id="resumen-titulo" className="text-block-title text-ap-ink">
           Resumen · {pluralize(units, 'repuesto', 'repuestos')}
         </h2>
@@ -108,7 +112,11 @@ export function CheckoutSummary({ lines, issues, total, canPay, busy, onPay, blo
 
       <div className="hidden flex-col gap-2 lg:flex">
         <PayButton total={total} canPay={canPay} busy={busy} onPay={onPay} />
-        {!canPay && blockedReason ? <p className="text-center text-sm text-ap-muted">{blockedReason}</p> : null}
+        {!canPay && blockedReason ? (
+          <p className="text-center text-sm text-ap-muted">{blockedReason}</p>
+        ) : paymentNote ? (
+          <p className="text-center text-xs text-ap-muted">{paymentNote}</p>
+        ) : null}
       </div>
     </section>
   )
