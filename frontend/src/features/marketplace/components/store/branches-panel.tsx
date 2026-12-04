@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ClockIcon, MapPinIcon, PhoneIcon } from 'lucide-react'
+import { SectionHeader } from '@/components/common/section-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { pluralize } from '@/lib/format'
@@ -133,7 +134,7 @@ interface BranchesPanelProps {
   wide?: boolean
   /** Detalle de un servicio: el panel lista solo las sedes que lo prestan. */
   service?: BranchesService
-  /** Índice de sección sobre el título (por defecto «Tienda / Ubicación»). */
+  /** Índice de sección sobre el título; solo si aporta un dato real. */
   indexLabel?: string
   title?: string
 }
@@ -151,7 +152,7 @@ export function BranchesPanel({
   whatsappEnabled,
   wide,
   service,
-  indexLabel = 'Tienda / Ubicación',
+  indexLabel,
   title,
 }: BranchesPanelProps) {
   const [activeId, setActiveId] = useState<string>()
@@ -172,21 +173,18 @@ export function BranchesPanel({
     document.getElementById('mapa-sedes')?.scrollIntoView({ block: 'nearest', behavior: behavior() })
   }
 
+  const heading = title ?? (branches.length === 1 ? 'Dónde encontrarnos' : `Nuestras ${pluralize(branches.length, 'sede', 'sedes')}`)
+
   return (
     <section
       id="sedes"
-      aria-labelledby="sedes-titulo"
+      aria-label={heading}
       className={cn(
         'flex min-w-0 scroll-mt-24 flex-col gap-4',
         !wide && 'lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start',
       )}
     >
-      <div className="flex flex-col gap-1">
-        <p className="ap-index">{indexLabel}</p>
-        <h2 id="sedes-titulo" className="text-block-title text-ap-ink">
-          {title ?? (branches.length === 1 ? 'Dónde encontrarnos' : `Nuestras ${pluralize(branches.length, 'sede', 'sedes')}`)}
-        </h2>
-      </div>
+      <SectionHeader title={heading} index={indexLabel} className="mb-0 sm:mb-0" />
       <div className={cn('flex min-h-0 flex-1 gap-4', wide ? 'flex-col lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'flex-col')}>
         {hasMap ? (
           <BranchMap

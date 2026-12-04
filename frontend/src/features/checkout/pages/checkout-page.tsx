@@ -319,7 +319,7 @@ function CheckoutView() {
   return (
     <Container className="py-6 pb-32 sm:py-8 lg:pb-12">
       <title>Pagar | Autopartco</title>
-      <PageIntro crumbs={CRUMBS} label="Pagar" title="Confirma tu pedido" description="Elige a dónde llevamos tu pedido y cómo pagas. Revisa el resumen antes de confirmar." />
+      <PageIntro crumbs={CRUMBS} label="Pagar" title="Confirma tu pedido" />
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-8">
