@@ -13,7 +13,7 @@ export interface FacetItem {
 
 const ROW =
   'flex min-h-9 cursor-pointer items-center gap-3 rounded-md px-1 text-sm hover:bg-ap-paper pointer-coarse:min-h-11'
-const COLLAPSED_ITEMS = 6
+const COLLAPSED_ITEMS = 5
 
 function Count({ value }: { value: number | undefined }) {
   if (value === undefined) return null
