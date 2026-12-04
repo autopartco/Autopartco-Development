@@ -61,7 +61,7 @@ export default function PortalAlertsPage() {
   return (
     <>
       <title>Alertas | Autopartco</title>
-      <PageHeader title="Alertas" description="Avisos sobre ventas, existencias y clientes que conviene atender a tiempo." />
+      <PageHeader title="Alertas" />
       {canManage ? (
         <nav aria-label="Secciones de alertas" className="relative mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ap-line">
           <TabIndicator group="portal-alerts" />

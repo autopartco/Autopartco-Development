@@ -434,7 +434,7 @@ export default function PortalInventoryTransfersPage() {
   return (
     <>
       <title>Transferencias de inventario | Autopartco</title>
-      <PageHeader title="Transferencias" description="Mueve existencias de una sucursal a otra. El cambio es inmediato y queda en el historial de movimientos." />
+      <PageHeader title="Transferencias" help="El cambio es inmediato y queda en el historial de movimientos." />
       <InventoryTabs />
       <QueryBoundary result={result} what="tus sucursales">
         {() => (

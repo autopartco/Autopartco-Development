@@ -85,6 +85,7 @@ function MovementsList({ filters, page, onPageChange }: { filters: Filters; page
     },
     {
       id: 'existencias',
+      defaultHidden: true,
       header: 'Existencias',
       align: 'end',
       cell: (row) => (
@@ -117,7 +118,7 @@ function MovementsList({ filters, page, onPageChange }: { filters: Filters; page
           />
         ) : (
           <div className="flex flex-col gap-4">
-            <DataTable caption="Movimientos de inventario, del más reciente al más antiguo" columns={columns} rows={data.items} getRowId={(row) => row.id} />
+            <DataTable columnsStorageKey="ap:cols:portal-movimientos" caption="Movimientos de inventario, del más reciente al más antiguo" columns={columns} rows={data.items} getRowId={(row) => row.id} />
             <ServerPager page={data.page} totalPages={data.totalPages} total={data.total} singular="movimiento" plural="movimientos" onPageChange={onPageChange} busy={result.status === 'loading'} />
           </div>
         )
@@ -176,7 +177,7 @@ export default function PortalInventoryMovementsPage() {
   return (
     <>
       <title>Movimientos de inventario | Autopartco</title>
-      <PageHeader title="Movimientos" description="Quién cambió las existencias, cuándo y por qué. Del más reciente al más antiguo." />
+      <PageHeader title="Movimientos" />
       <InventoryTabs />
       <div className="flex flex-col gap-5">
         <form role="search" aria-label="Filtrar movimientos" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

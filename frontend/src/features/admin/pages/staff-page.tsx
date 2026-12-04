@@ -272,7 +272,7 @@ export default function AdminStaffPage() {
   return (
     <AdminPage
       title="Equipo"
-      description="Cuentas de administración y soporte técnico de la plataforma, con sus roles y permisos. Solo root las gestiona."
+      help="Solo root gestiona estas cuentas."
       actions={
         <Button className="h-11 px-4" onClick={() => setAdding(true)} disabled={roleList.length === 0}>
           <PlusIcon aria-hidden />

@@ -169,7 +169,7 @@ export default function AdminModelsPage() {
   const models = useAsync(KEY, () => getAdminConsoleService().models())
   const { root } = useAdminAccess()
   return (
-    <AdminPage title="Modelos predictivos" description="Qué modelos usa la plataforma, cómo se compararon con su línea base y si se están ejecutando.">
+    <AdminPage title="Modelos predictivos" help="Cada modelo se compara con su línea base.">
       <AdminBoundary result={models} what="los modelos" skeleton={<ListSkeleton rows={6} label="Cargando los modelos" />}>
         {(rows) =>
           rows.length === 0 ? (

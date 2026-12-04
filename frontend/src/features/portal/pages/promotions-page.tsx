@@ -98,7 +98,7 @@ export default function PortalPromotionsPage() {
       <title>Promociones | Autopartco</title>
       <PageHeader
         title="Promociones"
-        description="Descuentos para tus productos y servicios. Elige quién ve el precio, cuándo corre y mide cuánto vendió."
+        help="Elige quién ve el precio, cuándo corre y mide cuánto vendió."
       />
       {body}
     </>

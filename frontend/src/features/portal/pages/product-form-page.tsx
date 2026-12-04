@@ -1069,7 +1069,7 @@ export default function PortalProductFormPage() {
       <PageHeader
         crumbs={crumbs}
         title={mode === 'create' ? 'Nuevo producto' : (product?.name ?? 'Producto')}
-        description={mode === 'create' ? 'Completa los pasos a tu ritmo. No se guarda nada hasta el final: allí eliges entre borrador o publicar.' : 'Edita por secciones y guarda al terminar. Nada cambia hasta que pulses un botón de guardar.'}
+        help={mode === 'create' ? 'No se guarda nada hasta el final: allí eliges entre borrador o publicar.' : 'Nada cambia hasta que pulses un botón de guardar.'}
         meta={product ? (product.state === 'ACTIVE' ? <StatusBadge tone="success">Publicado</StatusBadge> : <StatusBadge>Sin publicar</StatusBadge>) : undefined}
         actions={product ? <EditHeaderActions product={product} rows={rows} /> : undefined}
       />

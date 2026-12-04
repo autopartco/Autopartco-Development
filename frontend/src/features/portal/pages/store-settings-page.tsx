@@ -163,7 +163,7 @@ export default function PortalSettingsPage() {
   return (
     <>
       <title>Configuración | Autopartco</title>
-      <PageHeader title="Configuración" description="Mensajes y avisos de tu almacén." />
+      <PageHeader title="Configuración" />
       <QueryBoundary result={settings} what="la configuración de tu tienda" keepPrevious skeleton={<ListSkeleton rows={3} label="Cargando la configuración" />}>
         {(data) => <SettingsForm settings={data} />}
       </QueryBoundary>

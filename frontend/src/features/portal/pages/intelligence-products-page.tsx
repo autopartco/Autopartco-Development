@@ -268,7 +268,7 @@ export default function IntelligenceProductsPage() {
   const apply: ApplyProps = { branchId, busyId, canUpdate: can('PRODUCT_UPDATE'), onApply: (item) => void applySuggested(item) }
 
   return (
-    <IntelligencePage title="Productos" description="Qué productos sostienen tus ventas, cuánto te duran las existencias y qué hacer con cada uno.">
+    <IntelligencePage title="Productos">
       <div className="flex flex-col gap-5">
         <Guide />
         <form role="search" aria-label="Filtros de productos" className="flex flex-col flex-wrap gap-3 sm:flex-row sm:items-end" onSubmit={(event) => event.preventDefault()}>

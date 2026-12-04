@@ -69,7 +69,7 @@ export default function AdminPaymentsPage() {
   ]
 
   return (
-    <AdminPage title="Pagos" description="Cobros de todos los pedidos: aprobados, rechazados, pendientes y reembolsos, con su evaluación de riesgo.">
+    <AdminPage title="Pagos">
       <form role="search" aria-label="Filtrar pagos" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <QuerySearch label="Pedido o correo" placeholder="7001234 o correo" value={q} onApply={(value) => update({ q: value })} />
         <SelectField id="pagos-estado" label="Estado" placeholder="Todos" options={STATUS_OPTIONS} value={status} onChange={(event) => update({ estado: event.target.value })} />

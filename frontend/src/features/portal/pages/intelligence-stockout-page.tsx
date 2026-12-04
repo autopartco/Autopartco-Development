@@ -134,7 +134,7 @@ function StockoutView({ report }: { report: StockoutRiskReport }) {
 export default function IntelligenceStockoutPage() {
   const result = useStoreQuery('analytics:stockout-risk', async (id) => (await getAnalyticsService()).stockoutRisk(id))
   return (
-    <IntelligencePage title="Riesgo de agotamiento" description="Qué productos podrían quedarse sin stock en las próximas dos semanas.">
+    <IntelligencePage title="Riesgo de agotamiento" help="Considera las próximas dos semanas.">
       <AnalyticsBoundary result={result} what="el riesgo de agotamiento" skeleton={<ListSkeleton rows={8} label="Cargando el riesgo de agotamiento" />}>
         {(report) => <StockoutView report={report} />}
       </AnalyticsBoundary>

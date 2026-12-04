@@ -275,7 +275,7 @@ export default function AdminStatsPage() {
   }
 
   return (
-    <AdminPage title="Estadísticas" description="Tráfico del marketplace, cuentas, accesos y resultados comerciales de toda la plataforma.">
+    <AdminPage title="Estadísticas">
       <form aria-label="Periodo y agrupación" className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end" onSubmit={(event) => event.preventDefault()}>
         <SelectField id="stats-rango" label="Periodo" options={PRESETS} value={preset} onChange={(event) => update('rango', event.target.value)} containerClassName="w-full sm:w-56" />
         <GranularityControl value={granularity} onChange={(value) => update('agrupar', value)} />

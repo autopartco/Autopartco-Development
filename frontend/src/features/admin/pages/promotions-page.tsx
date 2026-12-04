@@ -37,7 +37,7 @@ export default function AdminPromotionsPage() {
   return (
     <AdminPage
       title="Promociones"
-      description="Descuentos de Autopartco para los productos de todos los almacenes. Elige si los ve cualquier comprador o solo los clientes frecuentes, y mide su efecto."
+      help="Elige si los ve cualquier comprador o solo los clientes frecuentes."
     >
       <PromotionsManager config={CONFIG} />
     </AdminPage>

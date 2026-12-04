@@ -140,7 +140,6 @@ export default function PortalServicesPage() {
       <title>Servicios | Autopartco</title>
       <PageHeader
         title="Servicios"
-        description="Lo que haces en tu taller: precio de referencia, agenda en línea y las sucursales donde lo prestas."
         actions={
           can('STORE_UPDATE') ? (
             <Button className="h-11 px-4" onClick={() => setCreating(true)}>

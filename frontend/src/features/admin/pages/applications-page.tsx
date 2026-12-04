@@ -222,6 +222,7 @@ export default function AdminApplicationsPage() {
           } satisfies DataColumn<StoreApplication>,
           {
             id: 'reviewedAt',
+            defaultHidden: true,
             header: 'Fecha de revisión',
             sortValue: (row) => (row.reviewedAt ? timeOf(row.reviewedAt) : 0),
             cell: (row) =>
@@ -259,7 +260,7 @@ export default function AdminApplicationsPage() {
   return (
     <AdminPage
       title="Solicitudes de almacenes"
-      description="Revisa los documentos de cada solicitud, decide si el almacén puede vender en Autopartco y consulta quién revisó las anteriores."
+      help="Revisa los documentos antes de decidir si el almacén puede vender en Autopartco."
       meta={pendingCount > 0 ? <StatusBadge tone="warning">{pluralize(pendingCount, 'en revisión', 'en revisión')}</StatusBadge> : null}
       actions={
         oldest ? (
@@ -371,6 +372,7 @@ export default function AdminApplicationsPage() {
                   <DataTable
                     key={viewValue}
                     caption={view.caption}
+                    columnsStorageKey="ap:cols:admin-solicitudes"
                     columns={columns}
                     rows={filtered}
                     getRowId={(row) => row.applicationId}

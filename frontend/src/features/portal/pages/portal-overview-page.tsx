@@ -296,7 +296,7 @@ export default function PortalOverviewPage() {
       <title>{`Inicio | ${name ?? 'Portal'} | Autopartco`}</title>
       <PageHeader
         title="Inicio"
-        description={name ? `Lo que necesita tu atención en ${name}.` : 'Lo que necesita tu atención en el almacén.'}
+        description={name ? `Almacén: ${name}.` : undefined}
         actions={
           can('PRODUCT_CREATE') ? (
             <Button className="h-11 px-4" nativeButton={false} render={<Link to={`/portal/${encodeURIComponent(storeId)}/productos/nuevo`} />}>

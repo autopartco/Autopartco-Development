@@ -228,7 +228,7 @@ export default function PortalSalesPage() {
       <title>Ventas | Autopartco</title>
       <PageHeader
         title="Ventas"
-        description={`Cómo van tus pedidos${branchName ? ` en ${branchName}` : ''}: ingresos, horas de más movimiento y en qué paso se quedan.`}
+        description={branchName ? `Sucursal: ${branchName}.` : undefined}
         actions={<RangeSelector value={days} onChange={setRange} />}
       />
       {/* Espera a conocer la sucursal activa para no mostrar antes las ventas de todo el almacén. */}

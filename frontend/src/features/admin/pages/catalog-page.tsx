@@ -327,7 +327,7 @@ export default function AdminCatalogPage() {
   ]
 
   return (
-    <AdminPage title="Catálogo" description="Categorías y fabricantes oficiales que usan todos los almacenes al publicar repuestos.">
+    <AdminPage title="Catálogo" help="Categorías y fabricantes oficiales que usan todos los almacenes al publicar.">
       <div role="tablist" aria-label="Datos del catálogo" className="relative -mt-2 mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ap-line">
         <TabIndicator group="admin-catalog" />
         {tabs.map((item) => (

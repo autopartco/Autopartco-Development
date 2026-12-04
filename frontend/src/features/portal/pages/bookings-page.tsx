@@ -254,7 +254,7 @@ export default function PortalBookingsPage() {
       <title>Citas | Autopartco</title>
       <PageHeader
         title="Citas"
-        description="Solicitudes de agenda de tus servicios. Confirma, propone otra hora o rechaza con una nota para el comprador."
+        help="Confirma, propone otra hora o rechaza con una nota para el comprador."
         actions={
           <div className={SEGMENT_GROUP_CLASS} role="group" aria-label="Vista">
             <button type="button" aria-pressed={!dayView} className={segmentClass(!dayView)} onClick={() => update({ vista: undefined })}>

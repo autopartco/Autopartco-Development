@@ -227,7 +227,7 @@ export default function AdminSearchesPage() {
   }
 
   return (
-    <AdminPage title="Búsquedas" description="Qué buscan las personas en el marketplace, desde dónde y qué no encuentran, para saber qué productos y almacenes hacen falta.">
+    <AdminPage title="Búsquedas">
       <div className="flex flex-col gap-6">
         <form role="search" aria-label="Periodo de las búsquedas" className="flex flex-col flex-wrap gap-3 sm:flex-row sm:items-end" onSubmit={(event) => event.preventDefault()}>
           <SelectField

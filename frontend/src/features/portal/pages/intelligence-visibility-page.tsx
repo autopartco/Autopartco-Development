@@ -235,7 +235,7 @@ export default function IntelligenceVisibilityPage() {
   return (
     <>
       <title>Visibilidad | Inteligencia | Autopartco</title>
-      <PageHeader title="Inteligencia" description="Cuántas personas ven tu perfil y tus publicaciones, cuántas veces las comparten y de dónde llegan." />
+      <PageHeader title="Inteligencia" />
       <IntelligenceTabs />
       <h2 className="sr-only">Visibilidad</h2>
       <form role="search" aria-label="Periodo de visibilidad" className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={(event) => event.preventDefault()}>
