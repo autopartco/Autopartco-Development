@@ -191,7 +191,7 @@ export const ServiceCard = memo(function ServiceCard({ service, layout = 'card',
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
         {kind}
-        <h3 className="text-base leading-snug font-semibold text-ap-ink">
+        <h3 className="line-clamp-2 text-base leading-snug font-semibold text-ap-ink">
           <Link to={href} className="underline-offset-4 hover:text-ap-red hover:underline group-hover:underline">
             {service.name}
           </Link>

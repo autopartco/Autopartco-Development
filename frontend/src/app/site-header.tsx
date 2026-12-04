@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { RouteProgress } from './route-progress'
 import { LocationPicker } from '@/features/location/components/location-picker'
 import { SearchBox } from '@/features/marketplace/components/search/search-box'
+import { useHeroSearchVisible } from '@/features/marketplace/lib/hero-search-visibility'
 import { CartIndicator } from '@/features/cart/components/cart-indicator'
 import { HeaderAccount, MobileMenuAccount } from '@/features/auth/components/account-menu'
 
@@ -132,6 +133,8 @@ function MobileMenu({ className }: { className?: string }) {
  */
 export function SiteHeader() {
   const { pathname } = useLocation()
+  const heroSearchVisible = useHeroSearchVisible()
+  const hideSearch = pathname === '/' && heroSearchVisible
   return (
     <header className="ap-surface-dark sticky top-0 z-40 bg-ap-graphite" style={{ viewTransitionName: 'site-header' }}>
       <Container className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 [grid-template-areas:'logo_actions'_'search_search'] xl:h-16 xl:grid-cols-[auto_minmax(12rem,1fr)_auto_auto] xl:gap-x-4 xl:[grid-template-areas:'logo_search_nav_actions']">
@@ -139,9 +142,12 @@ export function SiteHeader() {
           <Logo tone="dark" compact />
         </div>
         {/* En móvil la ubicación va junto al buscador: en la fila del logo no cabe sin solaparse con el imagotipo. */}
-        <div className="flex min-w-0 items-center gap-1 pb-3 [grid-area:search] xl:min-w-48 xl:max-w-2xl xl:pb-0">
-          <SearchBox tone="dark" shortcut className="min-w-0 flex-1" />
-          <LocationPicker className="md:hidden" />
+        <div className={cn('flex min-w-0 items-center gap-1 pb-3 [grid-area:search] xl:min-w-48 xl:max-w-2xl xl:pb-0', hideSearch && 'md:max-xl:hidden')}>
+          {/* En el inicio se oculta mientras el buscador del hero está a la vista; oculto no es enfocable (`inert`). */}
+          <div inert={hideSearch} className={cn('min-w-0 flex-1', hideSearch && 'hidden xl:invisible xl:block')}>
+            <SearchBox tone="dark" shortcut className="min-w-0 flex-1" />
+          </div>
+          <LocationPicker className="ml-auto md:hidden" />
         </div>
         {/* Enlaces desde xl, en la misma fila; por debajo van en el menú para dejar sitio a la ciudad y a la cuenta. */}
         <nav aria-label="Principal" className="hidden min-w-0 items-center gap-0 [grid-area:nav] xl:flex">
