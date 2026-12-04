@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -210,12 +211,14 @@ public class SearchIndexJobs {
         submitFull(false);
     }
 
+    @SchedulerLock(name = "SearchIndexJobs.nightly", lockAtMostFor = "PT2H", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 0 3 * * *", zone = "America/Bogota")
     public void nightly() {
         submitFull(true);
     }
 
     /** Cada 15 min: precios de servicios cuya promoción empezó o venció (lote pequeño: solo los alcanzados). */
+    @SchedulerLock(name = "SearchIndexJobs.servicePromotions", lockAtMostFor = "PT14M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 */15 * * * *", zone = "America/Bogota")
     public void servicePromotions() {
         execute(() -> {

@@ -1,5 +1,6 @@
 package com.autopartco.backend.storesuite.automation;
 
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,7 @@ public class StoreAlertJob {
     private final StoreService storeService;
     private final StoreAlertEvaluation evaluation;
 
+    @SchedulerLock(name = "StoreAlertJob.evaluateNightly", lockAtMostFor = "PT30M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 0 5 * * *", zone = "America/Bogota")
     public void evaluateNightly() {
         try {

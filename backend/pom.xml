@@ -22,6 +22,7 @@
 	<properties>
 		<java.version>26</java.version>
 		<spring-modulith.version>2.1.1</spring-modulith.version>
+		<shedlock.version>7.12.0</shedlock.version>
 	</properties>
 
 	<dependencyManagement>
@@ -153,6 +154,17 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<!-- ShedLock: una sola instancia ejecuta cada @Scheduled durante el despliegue blue/green. -->
+		<dependency>
+			<groupId>net.javacrumbs.shedlock</groupId>
+			<artifactId>shedlock-spring</artifactId>
+			<version>${shedlock.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>net.javacrumbs.shedlock</groupId>
+			<artifactId>shedlock-provider-jdbc-template</artifactId>
+			<version>${shedlock.version}</version>
 		</dependency>
 
 		<!-- Configuration -->
