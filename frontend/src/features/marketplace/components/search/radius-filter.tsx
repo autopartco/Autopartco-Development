@@ -48,7 +48,7 @@ export function NearMeFilter({ state, nearMe, onChange }: NearMeFilterProps) {
           onValueChange={(value) => onChange({ radiusKm: value ? Number(value) : undefined })}
         />
       ) : null}
-      <p role="status" className="text-xs text-ap-muted">
+      <p role="status" className="text-xs text-ap-muted empty:hidden">
         {locating
           ? 'Obteniendo tu ubicación…'
           : error
@@ -57,7 +57,7 @@ export function NearMeFilter({ state, nearMe, onChange }: NearMeFilterProps) {
               ? 'Necesitamos tu ubicación para buscar cerca. Se usa solo en este dispositivo.'
               : state.near && origin
                 ? 'Mostramos la distancia a la sede más cercana de cada tienda.'
-                : 'Te pediremos permiso para usar tu ubicación.'}
+                : null}
       </p>
       {state.near && !origin && !locating ? (
         <Button type="button" variant="outline" className="h-10 pointer-coarse:h-11" onClick={() => void request()}>
