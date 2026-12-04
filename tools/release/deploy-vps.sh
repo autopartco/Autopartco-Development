@@ -49,10 +49,10 @@ remote_q() {
   if [ "${DRY_RUN:-}" = "1" ]; then printf '  [remoto] %s\n' "$*" >&2; echo "${DRY_VALUE:-}"; return 0; fi
   ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "$@"
 }
-# push <local> <remoto>: copia un archivo por stdin.
+# push <local> <remoto>: copia un archivo por stdin, sin CR (un checkout en Windows puede dejar CRLF).
 push() {
   if [ "${DRY_RUN:-}" = "1" ]; then printf '  [copia] %s -> %s\n' "$1" "$2"; return 0; fi
-  ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "cat > '$2'" < "$1"
+  tr -d '\r' < "$1" | ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "cat > '$2'"
 }
 
 redacted_logs() {
