@@ -119,7 +119,9 @@ class WebSecurityConfigTest {
                 Arguments.of(HttpMethod.GET, BASE + "/marketplace/vehicles/makes"),
                 Arguments.of(HttpMethod.GET, BASE + "/marketplace/vehicles/makes/" + ID + "/models"),
                 Arguments.of(HttpMethod.GET, BASE + "/marketplace/vehicles/models/" + ID + "/versions"),
-                Arguments.of(HttpMethod.GET, "/actuator/health"));
+                Arguments.of(HttpMethod.GET, "/actuator/health"),
+                Arguments.of(HttpMethod.GET, "/actuator/health/liveness"),
+                Arguments.of(HttpMethod.GET, "/actuator/health/readiness"));
     }
 
     static Stream<Arguments> protectedRoutes() {

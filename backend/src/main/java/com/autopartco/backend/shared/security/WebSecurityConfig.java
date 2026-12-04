@@ -57,6 +57,8 @@ public class WebSecurityConfig {
         public static final String ROOT_AUTHORITY = "ROLE_ROOT";
         public static final String STAFF_AUTHORITY = "ROLE_STAFF";
         public static final String HEALTH_ENDPOINT = "/actuator/health";
+        /** Probes de liveness/readiness (despliegue blue/green): solo devuelven UP/DOWN, sin detalles. */
+        public static final String HEALTH_PROBES = "/actuator/health/**";
 
         public static final List<PublicRoute> PUBLIC_ROUTES = List.of(
                 // core.identity: flujos sin sesión (logout y logout/others siguen autenticados).
@@ -147,7 +149,7 @@ public class WebSecurityConfig {
                                         auth.requestMatchers(route.method(), route.pattern()).permitAll());
                                 auth.requestMatchers(ADMIN_MATCHER).hasAnyAuthority(ROOT_AUTHORITY, STAFF_AUTHORITY)
                                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                                        .requestMatchers(HEALTH_ENDPOINT).permitAll()
+                                        .requestMatchers(HEALTH_ENDPOINT, HEALTH_PROBES).permitAll()
                                         .anyRequest().authenticated();
                         })
 
