@@ -160,3 +160,14 @@ Secuencia: 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7. Las tareas 1 y 4 pueden 
 - **Webhooks de Wompi:** son POST, y nginx no los reintenta en la otra instancia. El apagado ordenado deja terminar los que están en curso, y Wompi reintenta los fallidos.
 - **Sesiones y caché:** JWT sin estado y Caffeine local; tras el cambio la caché arranca fría. Es aceptable, pero las primeras peticiones van más lentas por la latencia Boston↔Oregón.
 - **Cloudflare delante de nginx:** si hay caché o reintentos en Cloudflare, comprobar que no ocultan errores en la prueba de la tarea 7.
+
+## Estado de la tarea 5 (2026-12-04)
+
+Hecha en el VPS:
+- Respaldo del sitio en `/root/nginx-backups/autopartco-api.20261204075136`.
+- `/opt/autopartco/bin/{slot.sh,upstream.sh}` instalados; `/etc/nginx/conf.d/autopartco-upstream.conf` incluye `/etc/nginx/autopartco/upstream.conf` (→ 8081).
+- `location /` de `api.autopartco.co`: `proxy_pass http://autopartco_api`, `proxy_http_version 1.1`, `Connection ""`, `proxy_next_upstream error timeout http_502 http_503`, `proxy_next_upstream_tries 2`.
+- Contenedor renombrado a `autopartco-backend-blue` sin reiniciar; `/opt/autopartco/active-slot` = `blue`.
+- La API respondió 200 durante y después de cada recarga.
+
+Pendiente: `/opt/autopartco/run.sh` sigue siendo el script antiguo. Con `active-slot` presente, el `deploy-vps.sh` de `develop` debe ser ya el blue/green (fusionar `feature/despliegue-sin-corte` antes del próximo release): el antiguo llamaría a `run.sh`, que intentaría levantar otro contenedor en 8081.
