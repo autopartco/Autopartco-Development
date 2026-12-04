@@ -174,6 +174,8 @@ bluegreen_deploy() {
   log "3/7 Esperando readiness y pruebas de humo en :$NEW_PORT"
   wait_ready "$NEW_PORT" "autopartco-backend-$NEW_SLOT" || abort "la ranura $NEW_SLOT no quedó lista en 180 s"
   smoke "$NEW_PORT" || abort "falló la prueba de humo en :$NEW_PORT"
+  # Arrancó con prioridad de CPU baja para no frenar a la que atiende; antes de recibir tráfico pasa a la normal.
+  remote "$BIN/slot.sh promote $NEW_SLOT" || abort "no se pudo subir la prioridad de CPU de $NEW_SLOT"
 
   log "4/7 Tráfico gradual 3:1 durante ${OBSERVE_SECONDS}s"
   UPSTREAM_TOUCHED=1
