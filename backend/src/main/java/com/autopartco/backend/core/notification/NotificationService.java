@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -134,6 +135,7 @@ public class NotificationService {
     }
 
     /** Borra del histórico lo archivado hace más de {@value #RETENTION_DAYS} días. */
+    @SchedulerLock(name = "NotificationService.purgeArchived", lockAtMostFor = "PT30M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 30 3 * * *", zone = "America/Bogota")
     @Transactional
     public void purgeArchived() {

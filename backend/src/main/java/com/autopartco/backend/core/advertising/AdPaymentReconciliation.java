@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.PageRequest;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -75,6 +76,7 @@ class AdPaymentReconciliation {
         this.clock = clock;
     }
 
+    @SchedulerLock(name = "AdPaymentReconciliation.run", lockAtMostFor = "PT9M", lockAtLeastFor = "PT30S")
     @Scheduled(
             initialDelayString = "${app.ads.payment-reconciliation-initial-delay-ms:120000}",
             fixedDelayString = "${app.ads.payment-reconciliation-delay-ms:600000}")

@@ -1,6 +1,7 @@
 package com.autopartco.backend.marketplace.checkout;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +28,7 @@ class MarketplacePaymentJobs {
     private final ReconcilePendingPayments reconcilePendingPayments;
     private final ExpireAwaitingPayments expireAwaitingPayments;
 
+    @SchedulerLock(name = "MarketplacePaymentJobs.run", lockAtMostFor = "PT4M", lockAtLeastFor = "PT30S")
     @Scheduled(
             initialDelayString = "${app.checkout.payment-jobs-initial-delay-ms:60000}",
             fixedDelayString = "${app.checkout.payment-jobs-delay-ms:300000}")

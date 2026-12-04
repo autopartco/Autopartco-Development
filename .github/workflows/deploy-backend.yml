@@ -1,7 +1,10 @@
 name: Desplegar backend (VPS)
 
 # Despliega main en el VPS de Hostinger (api.autopartco.co) cuando "Promover a main" termina bien.
-# También se puede lanzar a mano. La lógica vive en tools/release/deploy-vps.sh.
+# También se puede lanzar a mano. La lógica vive en tools/release/deploy-vps.sh (blue/green sin corte).
+#
+# La imagen se construye aquí, en el runner, y viaja al VPS con docker save | ssh docker load: el VPS
+# (1 vCPU) no compila Maven mientras atiende tráfico.
 #
 # Secrets requeridos del repositorio:
 #   VPS_HOST     IP o hostname del VPS
@@ -24,7 +27,7 @@ jobs:
   deploy:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       # main solo trae lo necesario para deploy (sin tools/): el script se toma de develop
       # y el código que se despliega es origin/main.
@@ -32,6 +35,18 @@ jobs:
         with:
           ref: develop
           fetch-depth: 0
+
+      - name: Construir imagen de origin/main
+        id: image
+        run: |
+          set -euo pipefail
+          SHA="$(git rev-parse --short origin/main)"
+          rm -rf build-src && mkdir build-src
+          git archive origin/main backend | tar -x -C build-src
+          docker build -q -t "autopartco-backend:$SHA" --label "commit=$SHA" build-src/backend
+          docker save "autopartco-backend:$SHA" | gzip -1 > "$RUNNER_TEMP/image.tar.gz"
+          ls -lh "$RUNNER_TEMP/image.tar.gz"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Preparar SSH
         env:
@@ -47,4 +62,5 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
         run: |
-          SSH_KEY="$HOME/.ssh/deploy_key" bash tools/release/deploy-vps.sh origin/main
+          SSH_KEY="$HOME/.ssh/deploy_key" IMAGE_TAR="$RUNNER_TEMP/image.tar.gz" \
+            bash tools/release/deploy-vps.sh origin/main

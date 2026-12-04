@@ -1,6 +1,7 @@
 package com.autopartco.backend.core.analytics;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,7 @@ public class SearchRetention {
 
     private final JdbcClient jdbcClient;
 
+    @SchedulerLock(name = "SearchRetention.purge", lockAtMostFor = "PT30M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 30 3 * * *", zone = "America/Bogota")
     public void purge() {
         try {

@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -39,6 +40,7 @@ public class BookingExpiryJob {
         this.clock = clock;
     }
 
+    @SchedulerLock(name = "BookingExpiryJob.run", lockAtMostFor = "PT14M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 */15 * * * *", zone = "America/Bogota")
     public void run() {
         int expired = expireDue();

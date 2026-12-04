@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.PageRequest;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -41,6 +42,7 @@ class SubscriptionPaymentReconciler {
     private final WompiEventRouter eventRouter;
     private final WompiProperties wompiProperties;
 
+    @SchedulerLock(name = "SubscriptionPaymentReconciler.run", lockAtMostFor = "PT4M", lockAtLeastFor = "PT30S")
     @Scheduled(
             initialDelayString = "${app.billing.payment-reconciliation-initial-delay-ms:90000}",
             fixedDelayString = "${app.billing.payment-reconciliation-delay-ms:300000}")

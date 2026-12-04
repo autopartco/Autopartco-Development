@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -49,6 +50,7 @@ public class BookingReminderJob {
         this.clock = clock;
     }
 
+    @SchedulerLock(name = "BookingReminderJob.run", lockAtMostFor = "PT50M", lockAtLeastFor = "PT30S")
     @Scheduled(cron = "0 5 * * * *", zone = "America/Bogota")
     public void run() {
         int sent = remindDue();

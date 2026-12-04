@@ -8,8 +8,23 @@ spring:
       # Cambiar a `validate` cuando las entidades JPA y el esquema estén reconciliados (agente database).
       ddl-auto: none
     show-sql: false
+  lifecycle:
+    # Despliegue blue/green: al recibir SIGTERM termina las peticiones en curso antes de salir.
+    timeout-per-shutdown-phase: 30s
+
+management:
+  endpoint:
+    health:
+      probes:
+        # /actuator/health/liveness y /readiness: el script de despliegue espera a readiness=UP.
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
 
 server:
+  shutdown: graceful
   # La app corre detrás de nginx (VPS) con HTTPS: respeta X-Forwarded-*. `native` usa el RemoteIpValve de Tomcat,
   # que recorre X-Forwarded-For de derecha a izquierda saltando proxies internos (127.0.0.1, redes privadas): la IP
   # resultante es la que vio nginx. `framework` tomaba la de más a la izquierda, que escribe el cliente (ver ClientIp).
