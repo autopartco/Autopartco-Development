@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { HelpHint } from '@/components/common/help-hint'
 import { ErrorState } from '@/components/common/states'
 import { Skeleton } from '@/components/ui/skeleton'
 import { storeProductsPath } from '@/features/marketplace/lib/paths'
@@ -179,14 +180,6 @@ function RecommendedDot() {
   return (
     <span aria-hidden className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-ap-ink">
       <StarIcon className="size-2.5 fill-white text-white" />
-    </span>
-  )
-}
-
-function ClusterDot() {
-  return (
-    <span aria-hidden className="inline-flex size-4 shrink-0 items-center justify-center rounded-full border-2 border-ap-ink bg-ap-white text-[9px] font-semibold leading-none text-ap-ink">
-      3
     </span>
   )
 }
@@ -541,6 +534,10 @@ export function CoverageMap() {
     }
   }, [mapReady, branches, area, user])
 
+  const hasDistances = exact && !!branches?.some((branch) => branch.distanceKm !== undefined)
+  // Si la respuesta llegó al tope, no son todas las sedes del área.
+  const truncated = (branches?.filter((branch) => !branch.recommended).length ?? 0) >= (exact ? MAP_LIMIT_EXACT : MAP_LIMIT_ZONE)
+
   let body: ReactNode
   if (result.status === 'error') {
     body = (
@@ -572,11 +569,7 @@ export function CoverageMap() {
       </div>
     )
   } else {
-    const hasDistances = exact && branches.some((branch) => branch.distanceKm !== undefined)
     const hasRecommended = branches.some((branch) => branch.recommended)
-    const regularCount = branches.filter((branch) => !branch.recommended).length
-    // Si la respuesta llegó al tope, no son todas las sedes del área.
-    const truncated = regularCount >= (exact ? MAP_LIMIT_EXACT : MAP_LIMIT_ZONE)
     const listed = branches.slice(0, FALLBACK_LIST_MAX)
     body = (
       <>
@@ -591,7 +584,7 @@ export function CoverageMap() {
         {showMap ? (
           <p className="text-sm text-ap-muted tabular-nums">
             {truncated
-              ? `Mostrando ${pluralize(branches.length, 'almacén', 'almacenes')} de ${area.label}. Elige una zona más precisa para ver más.`
+              ? `Mostrando ${pluralize(branches.length, 'almacén', 'almacenes')} de ${area.label}`
               : `${pluralize(branches.length, 'almacén', 'almacenes')} en ${exact ? 'el mapa' : area.label}`}
           </p>
         ) : (
@@ -637,20 +630,12 @@ export function CoverageMap() {
               Recomendado (patrocinado)
             </p>
           ) : null}
-          {showMap && branches.length > 1 ? (
-            <p className="flex items-center gap-2">
-              <ClusterDot />
-              Varios almacenes juntos; tócalo para acercar
-            </p>
-          ) : null}
           {exact && user ? (
             <p className="flex items-center gap-2">
               <UserDot />
               Tu ubicación aproximada
             </p>
           ) : null}
-          {exact && hasDistances ? <p>Distancia en línea recta desde tu ubicación</p> : null}
-          {!exact && truncated ? <p>Muestra de almacenes en {area.label}; cambia en cada visita</p> : null}
         </div>
       </>
     )
@@ -665,8 +650,7 @@ export function CoverageMap() {
         result.isStale && branches && 'opacity-60',
       )}
     >
-      <div className="flex flex-col gap-1">
-        <p className="ap-index">Cobertura / {area.label}</p>
+      <div className="flex items-center justify-between gap-2">
         <h2 id="cerca-titulo" className="text-block-title text-ap-ink">
           {exact
             ? 'Almacenes cerca de ti'
@@ -674,6 +658,14 @@ export function CoverageMap() {
               ? 'Almacenes en Colombia'
               : `Almacenes cerca de ${area.label}`}
         </h2>
+        {showMap ? (
+          <HelpHint label="Ayuda: cómo usar el mapa">
+            <p>Toca un punto para ver el almacén. Si hay varios juntos, tócalos para acercar.</p>
+            {exact && hasDistances ? <p className="mt-1">Las distancias son en línea recta desde tu ubicación.</p> : null}
+            {!exact && truncated ? <p className="mt-1">Es una muestra de almacenes de {area.label}; cambia en cada visita.</p> : null}
+            <p className="mt-1">Con el cursor, usa Ctrl + rueda para acercar.</p>
+          </HelpHint>
+        ) : null}
       </div>
       {body}
       <Link
