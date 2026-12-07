@@ -29,7 +29,8 @@ public class BusinessTypeImpactQuery {
                      where ss.store_id = s.id and ss.active) as active_services,
                    (select count(*) from service_bookings sb
                      where sb.store_id = s.id and sb.status in ('REQUESTED', 'PROPOSED', 'CONFIRMED')
-                       and coalesce(sb.proposed_starts_at, sb.starts_at) >= now()) as upcoming_bookings
+                       and case when sb.status = 'PROPOSED' then coalesce(sb.proposed_starts_at, sb.starts_at)
+                                else sb.starts_at end >= now()) as upcoming_bookings
             from store s
             where s.id = :storeId and s.deleted_at is null
             """;
