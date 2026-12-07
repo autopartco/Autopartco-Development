@@ -21,7 +21,7 @@ import { getBranchService } from '../api/branch-service'
 import { readActiveBranch, writeActiveBranch } from '../lib/active-branch'
 import { useSession } from '@/features/auth/hooks'
 import { useCommandPalette } from '../lib/use-command-palette'
-import { PORTAL_SECTION_GROUPS, sectionOf } from '../lib/sections'
+import { findSectionGroup, sectionOf } from '../lib/sections'
 import { AlertsBell } from '../layout/alerts-bell'
 import { CommandPalette, CommandPaletteButton } from './command-palette'
 import { ListSkeleton } from './list-skeleton'
@@ -77,13 +77,15 @@ function MobileMenu() {
   )
 }
 
-/** Índice de la sección abierta (`OPERACIÓN / PEDIDOS`): orienta sin repetir el título de la página. */
+/**
+ * Índice de la sección abierta (`HOY / PEDIDOS`; fuera del menú, `AVISOS / ALERTAS`): orienta sin repetir el
+ * título de la página.
+ */
 function SectionLabel() {
   const { pathname } = useLocation()
-  const section = sectionOf(pathname)
-  const group = PORTAL_SECTION_GROUPS.find((candidate) => candidate.items.some((item) => item.to === section))
-  const item = group?.items.find((candidate) => candidate.to === section)
-  if (!group || !item) return null
+  const found = findSectionGroup(sectionOf(pathname))
+  if (!found) return null
+  const { group, item } = found
   return (
     <>
       <p className="ap-index hidden shrink-0 md:block">
