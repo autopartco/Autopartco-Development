@@ -50,7 +50,7 @@ export function VehicleRulesPicker({ id, value, onChange, error, ruleErrors, onB
   const [modelId, setModelId] = useState('')
   const [versionId, setVersionId] = useState('')
   const [notice, setNotice] = useState('')
-  const makeRef = useRef<HTMLSelectElement>(null)
+  const makeRef = useRef<HTMLButtonElement>(null)
   const listId = useId()
   const errorId = `${id}-error`
 
