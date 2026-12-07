@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { DownloadIcon, LineChartIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
@@ -129,6 +129,32 @@ function ComparisonTable({ totals, previous }: { totals: ReportTotals; previous:
   )
 }
 
+/** Filas visibles antes de «Ver todos». */
+const PREVIEW_ROWS = 10
+
+function ShowAllToggle({ total, expanded, onToggle }: { total: number; expanded: boolean; onToggle: () => void }) {
+  if (total <= PREVIEW_ROWS) return null
+  return (
+    <Button type="button" variant="outline" className="self-start" aria-expanded={expanded} onClick={onToggle}>
+      {expanded ? 'Ver menos' : `Ver todos (${total})`}
+    </Button>
+  )
+}
+
+function TopProductsTable({ rows }: { rows: TopProduct[] }) {
+  // Paginada por la propia tabla: el orden se aplica a todos los productos, no solo a los visibles.
+  return (
+    <DataTable
+      caption="Productos más vendidos del periodo"
+      columns={PRODUCT_COLUMNS}
+      rows={rows}
+      getRowId={(row) => row.productId}
+      defaultSort={{ columnId: 'ingresos', direction: 'desc' }}
+      pageSize={PREVIEW_ROWS}
+    />
+  )
+}
+
 const BRANCH_COLUMNS: DataColumn<BranchBreakdown>[] = [
   { id: 'sucursal', header: 'Sucursal', rowHeader: true, sortValue: (row) => row.branchName, cell: (row) => row.branchName },
   { id: 'ingresos', header: 'Ingresos', align: 'end', sortValue: (row) => row.revenue, cell: (row) => formatCOP(row.revenue) },
@@ -141,15 +167,16 @@ const BRANCH_COLUMNS: DataColumn<BranchBreakdown>[] = [
  * principal del panel (ingresos en el tiempo). Las cifras van en texto, con su participación; la barra es apoyo.
  */
 function CategoryBars({ rows, total }: { rows: CategoryBreakdown[]; total: number }) {
+  const [expanded, setExpanded] = useState(false)
   const sorted = rows.toSorted((a, b) => b.revenue - a.revenue)
   const max = sorted[0]?.revenue ?? 0
+  const shown = expanded ? sorted : sorted.slice(0, PREVIEW_ROWS)
   if (sorted.length === 0) return <ChartEmpty>Sin ventas por categoría en este periodo.</ChartEmpty>
   return (
-    // Altura acotada con desplazamiento propio: muchas categorías no alargan la página.
-    // `tabIndex` + `role="region"`: la zona desplazable se alcanza y recorre con teclado.
-    <div tabIndex={0} role="region" aria-label="Ventas por categoría" className="-mr-2 max-h-80 overflow-y-auto pr-2 focus-visible:outline-offset-2">
+    // Sin scroll anidado (§22.6): las primeras filas y «Ver todos» expande en la misma página.
+    <div className="flex flex-col gap-3">
       <ol className="flex flex-col gap-3">
-        {sorted.map((row) => (
+        {shown.map((row) => (
           <li key={row.categoryId} className="flex flex-col gap-1">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0 truncate font-semibold text-ap-ink">{humanizeCode(row.categoryCode)}</span>
@@ -167,6 +194,7 @@ function CategoryBars({ rows, total }: { rows: CategoryBreakdown[]; total: numbe
           </li>
         ))}
       </ol>
+      <ShowAllToggle total={sorted.length} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
     </div>
   )
 }
@@ -304,10 +332,7 @@ function ReportView({ report }: { report: SalesReport }) {
         {report.topProducts.length === 0 ? (
           <ChartEmpty>Ningún producto vendido en este periodo.</ChartEmpty>
         ) : (
-          // Altura acotada con desplazamiento propio: todos los productos sin alargar la página.
-          <div tabIndex={0} role="region" aria-label="Productos más vendidos" className="max-h-96 overflow-y-auto focus-visible:outline-offset-2">
-            <DataTable caption="Productos más vendidos del periodo" columns={PRODUCT_COLUMNS} rows={report.topProducts} getRowId={(row) => row.productId} defaultSort={{ columnId: 'ingresos', direction: 'desc' }} />
-          </div>
+          <TopProductsTable rows={report.topProducts} />
         )}
       </section>
     </div>
