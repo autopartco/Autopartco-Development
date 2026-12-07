@@ -24,6 +24,58 @@ public interface CollaboratorRepository extends JpaRepository<Collaborator, UUID
 
     Optional<Collaborator> findByIdAndStore_Id(UUID id, UUID storeId);
 
+    /*
+     * Variantes "accesibles": además del permiso exigen que el almacén no tenga solicitud o que esté ACTIVE, en la
+     * misma consulta (un viaje a la BD en vez de tres; ver StoreAccess).
+     */
+    @Query("""
+            SELECT CASE WHEN COUNT(permission) > 0 THEN true ELSE false END
+            FROM Collaborator collaborator
+            JOIN collaborator.roles role
+            JOIN role.permissions permission
+            WHERE collaborator.personId = :personId
+              AND collaborator.store.id = :storeId
+              AND collaborator.state.code = 'ACTIVE'
+              AND permission.code = :permissionCode
+              AND (NOT EXISTS (SELECT application FROM StoreApplication application WHERE application.store.id = :storeId)
+                   OR EXISTS (SELECT application FROM StoreApplication application WHERE application.store.id = :storeId
+                              AND application.status = com.autopartco.backend.core.organization.StoreApplicationStatus.ACTIVE))
+            """)
+    boolean hasPermissionInAccessibleStore(
+            @Param("personId") UUID personId,
+            @Param("storeId") UUID storeId,
+            @Param("permissionCode") String permissionCode
+    );
+
+    @Query("""
+            SELECT CASE WHEN COUNT(role) > 0 THEN true ELSE false END
+            FROM Collaborator collaborator
+            JOIN collaborator.roles role
+            WHERE collaborator.personId = :personId
+              AND collaborator.store.id = :storeId
+              AND collaborator.state.code = 'ACTIVE'
+              AND role.code = 'OWNER'
+              AND (NOT EXISTS (SELECT application FROM StoreApplication application WHERE application.store.id = :storeId)
+                   OR EXISTS (SELECT application FROM StoreApplication application WHERE application.store.id = :storeId
+                              AND application.status = com.autopartco.backend.core.organization.StoreApplicationStatus.ACTIVE))
+            """)
+    boolean isOwnerInAccessibleStore(@Param("personId") UUID personId, @Param("storeId") UUID storeId);
+
+    @Query("""
+            SELECT DISTINCT permission.code
+            FROM Collaborator collaborator
+            JOIN collaborator.roles role
+            JOIN role.permissions permission
+            WHERE collaborator.personId = :personId
+              AND collaborator.store.id = :storeId
+              AND collaborator.state.code = 'ACTIVE'
+              AND (NOT EXISTS (SELECT application FROM StoreApplication application WHERE application.store.id = :storeId)
+                   OR EXISTS (SELECT application FROM StoreApplication application WHERE application.store.id = :storeId
+                              AND application.status = com.autopartco.backend.core.organization.StoreApplicationStatus.ACTIVE))
+            ORDER BY permission.code
+            """)
+    List<String> findPermissionCodesInAccessibleStore(@Param("personId") UUID personId, @Param("storeId") UUID storeId);
+
     @Query("""
             select case when count(c) > 0 then true else false end
             from Collaborator c

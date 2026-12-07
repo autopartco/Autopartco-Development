@@ -386,20 +386,20 @@ class ProductCatalogAtomicTest {
     }
 
     @Test
-    void quitarImagenRestauraElObjetoSiLaTransaccionSeRevierte() {
+    void quitarImagenBorraDeStorageSoloTrasElCommit() {
         ProductImage first = image(true, 0);
         ProductImage second = image(false, 1);
         existingProduct();
         when(productImageRepository.findAllOfProduct(PRODUCT)).thenReturn(List.of(first, second));
-        SupabaseStorageService.StoredObject backup = new SupabaseStorageService.StoredObject(new byte[] {1}, "image/png");
-        when(storageService.download(first.getStoragePath())).thenReturn(backup);
 
         catalog.update(STORE, BRANCH, PRODUCT, update(Set.of(first.getId()), null, null, null), List.of(), true);
 
-        verify(storageService).delete(first.getStoragePath());
         verify(productImageRepository).markMain(PRODUCT, second.getId());
+        verifyNoInteractions(storageService);
         rollBack();
-        verify(storageService).upload(first.getStoragePath(), backup.content(), "image/png", true);
+        verifyNoInteractions(storageService);
+        TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
+        verify(storageService).delete(first.getStoragePath());
     }
 
     @Test

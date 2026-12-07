@@ -20,7 +20,8 @@ import lombok.AllArgsConstructor;
 
 /**
  * Permisos de una cuenta sobre un almacén. La usan los casos de uso de los productos antes de invocar
- * {@code core}. Deniega si el almacén tiene solicitud y esta no está {@code ACTIVE}.
+ * {@code core}. Deniega si el almacén tiene solicitud y esta no está {@code ACTIVE}. Cada comprobación cuesta dos
+ * consultas: la cuenta (persona, estado y tipo en un SELECT) y el permiso junto con el estado de la solicitud.
  */
 @Service
 @AllArgsConstructor
@@ -33,21 +34,14 @@ public class StoreAccess {
 
     @Transactional(readOnly = true)
     public List<String> permissionsFor(String email, UUID storeId) {
-        if (!applicationAllowsAccess(storeId)) {
-            return List.of();
-        }
         var account = findAccount(email);
-        return collaboratorRepository.findPermissionCodes(account.personId(), storeId);
+        return collaboratorRepository.findPermissionCodesInAccessibleStore(account.personId(), storeId);
     }
 
     @Transactional(readOnly = true)
     public void requirePermission(String email, UUID storeId, String permissionCode) {
         var account = findAccount(email);
-        if (!applicationAllowsAccess(storeId) || !collaboratorRepository.hasPermission(
-                account.personId(),
-                storeId,
-                permissionCode
-        )) {
+        if (!collaboratorRepository.hasPermissionInAccessibleStore(account.personId(), storeId, permissionCode)) {
             throw new AccessDeniedException("Store permission denied: " + permissionCode);
         }
     }
@@ -56,8 +50,7 @@ public class StoreAccess {
     @Transactional(readOnly = true)
     public boolean hasPermission(String email, UUID storeId, String permissionCode) {
         var account = findAccount(email);
-        return applicationAllowsAccess(storeId)
-                && collaboratorRepository.hasPermission(account.personId(), storeId, permissionCode);
+        return collaboratorRepository.hasPermissionInAccessibleStore(account.personId(), storeId, permissionCode);
     }
 
     /**
@@ -104,7 +97,7 @@ public class StoreAccess {
     @Transactional(readOnly = true)
     public void requireOwner(String email, UUID storeId) {
         var account = findAccount(email);
-        if (!applicationAllowsAccess(storeId) || !collaboratorRepository.isOwner(account.personId(), storeId)) {
+        if (!collaboratorRepository.isOwnerInAccessibleStore(account.personId(), storeId)) {
             throw new AccessDeniedException("Store owner required.");
         }
     }
@@ -119,7 +112,7 @@ public class StoreAccess {
     @Transactional(readOnly = true)
     public boolean isOwner(String email, UUID storeId) {
         var account = findAccount(email);
-        return applicationAllowsAccess(storeId) && collaboratorRepository.isOwner(account.personId(), storeId);
+        return collaboratorRepository.isOwnerInAccessibleStore(account.personId(), storeId);
     }
 
     private boolean applicationAllowsAccess(UUID storeId) {
