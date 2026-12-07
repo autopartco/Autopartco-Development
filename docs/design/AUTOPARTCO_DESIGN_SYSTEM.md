@@ -932,6 +932,14 @@ Antes de aprobar una pantalla:
 
 - [ ] Portal: los formularios de ajustes usan `SaveBar` y ningún campo muestra más de una línea de ayuda (§7.5).
 
+- [ ] Ningún elemento sin función, «Próximamente» ni duplicado en la misma pantalla (§22.1).
+
+- [ ] Menús con máximo 8 ítems visibles; selección según el número de opciones (segmentado, `Select` o `Combobox`) y «⋯» solo desde 3 acciones (§22.2, §22.3).
+
+- [ ] Conceptos propios explicados en ≤140 caracteres al alcance de un toque, sin párrafos nuevos visibles (§22.4).
+
+- [ ] Menús que abren sin esperar datos y piden su contenido al abrirse; revisado en 375 px y 1280 px (§22.5, §22.6).
+
 - [ ] La pantalla se entiende leyendo solo títulos, datos y botones.
 
 Si una pantalla cumple la lista pero sigue pareciendo una plantilla intercambiable, no está terminada: revisar composición, ritmo, tipografía y densidad.
@@ -1900,3 +1908,91 @@ Concreta §1.3 «Densidad controlada» con límites verificables. Cada pantalla 
 8. **Portal y administración.** Cabecera = título + acción principal; la descripción, si existe, tiene 120 caracteres como máximo y la ayuda larga va a `HelpHint`. Las tablas muestran como mucho 7 columnas por defecto; el resto, en un selector de columnas.
 
 **Regla final:** si un texto no ayuda a encontrar, decidir o completar la tarea de la pantalla (§1.1), se elimina.
+
+---
+
+## 22. Menús, desplegables y elementos interactivos
+
+Rige en todas las zonas (sitio público, cuenta, checkout, portal y administración). Complementa §7.5, §8 y §21. La prioridad es, en este orden: que se entienda sin explicación, que responda rápido y que se vea cuidado.
+
+### 22.1 Todo elemento tiene una función
+
+- Cada botón, icono, insignia o desplegable hace algo, informa algo que el usuario necesita o agrupa algo. Si no cumple ninguna de las tres, se quita.
+
+- No se muestran funciones que aún no existen («Próximamente»): se ocultan hasta que funcionen.
+
+- Un icono decorativo junto a un texto solo se usa en listas de navegación, donde acelera el reconocimiento. Cada ítem tiene un icono distinto; nunca se repite el mismo icono para dos destinos en un mismo menú.
+
+- Nada se repite en la misma pantalla: si la cabecera ya tiene carrito, campana o selector de tienda, el menú de cuenta no los repite.
+
+### 22.2 Menús de navegación
+
+- Máximo 8 ítems visibles por menú desplegable y 5 por grupo; si hay más, se agrupan con título o se mueven a otra superficie.
+
+- Los menús con más de 5 ítems llevan grupos separados por un separador y, si el destino no es obvio por su nombre, una descripción de una línea en gris.
+
+- El ítem de la página actual se marca (fondo tenue y `aria-current`).
+
+- Navegación principal y secundaria con la misma lógica de iconos en escritorio y en móvil.
+
+- Las barras laterales con más de 12 secciones agrupan por tarea y pliegan la configuración (como el portal, §7.5), y ofrecen paleta de comandos (Ctrl K) con la descripción de cada sección.
+
+### 22.3 Desplegables de selección y acciones
+
+- Selección de 2 a 5 opciones excluyentes y visibles a la vez: botones segmentados o radios, no un desplegable.
+
+- De 6 a 12 opciones: `Select` del sistema.
+
+- Más de 12 opciones (marcas, ciudades, sedes, fabricantes): `Combobox` con búsqueda escribiendo.
+
+- Nunca `<select>` nativo ni comboboxes escritos a mano: se usan los componentes de `components/ui`.
+
+- Acciones por fila o por tarjeta: 1–2 acciones van como botones visibles; desde 3 se agrupan en el menú «⋯» (`RowActions`). La acción destructiva va al final, separada y en rojo semántico.
+
+- Las opciones de un desplegable de orden o filtro dependen del contexto (pestaña, tipo de resultado): máximo 5, sin mezclar criterios que no aplican.
+
+- Las opciones que llevan a terceros (compartir, cómo llegar) usan el icono reconocible del servicio; no hay dos opciones que hagan lo mismo.
+
+### 22.4 Explicar sin aturdir
+
+- Todo concepto propio de Autopartco o técnico (compatibilidad, patrocinado, compra verificada, plan, severidad de alerta, estado del pedido frente al estado del pago) tiene una explicación de máximo 140 caracteres al alcance de un toque o del foco: `HelpHint` junto al término o tooltip en la insignia.
+
+- No se añaden párrafos visibles para explicar: si hace falta más de 140 caracteres, se enlaza a la ayuda.
+
+- Los estados se nombran por lo que el usuario puede hacer («Por confirmar», «Listo para enviar»), no por el nombre interno.
+
+- Nunca se muestran al público datos internos de carga o de operación (lotes, pesos de demanda, existencias iniciales, URLs de origen).
+
+- Una sola forma de orientarse por página: migas de pan o índice de sección, no ambas.
+
+### 22.5 Respuesta y carga
+
+- Un menú o desplegable se abre en menos de 100 ms y no espera datos para mostrarse: abre con su estructura y carga el contenido dentro, con esqueleto.
+
+- Los datos de un menú (notificaciones, alertas, resultados de la paleta) se piden al abrirlo, no al cargar cada página; en la cabecera solo se pide el contador.
+
+- La búsqueda dentro de un menú o paleta consulta el servidor con límite (máximo 6–10 resultados por grupo), nunca descarga listas completas.
+
+- Peticiones idénticas en vuelo se deduplican; las independientes van en paralelo.
+
+- Al pasar el cursor o enfocar un ítem de navegación se precargan la ruta y sus datos principales.
+
+- El esqueleto aparece solo si la espera supera 300 ms; las animaciones de apertura duran como máximo 200 ms.
+
+### 22.6 Responsive
+
+- Toda superficie se revisa en 375 px y 1280 px.
+
+- En móvil, los desplegables largos se abren como panel inferior; los objetivos táctiles miden al menos 44 px.
+
+- Ninguna página tiene scroll anidado salvo tablas anchas (horizontal) y listas dentro de un panel o menú.
+
+### 22.7 Atractivo con propósito
+
+- El atractivo sale de la jerarquía, el espaciado, las imágenes reales y los estados claros, no de adornos. Cada superficie tiene un elemento principal evidente.
+
+- Las tarjetas que llevan a un detalle son enlaces completos; no repiten un botón «Ver» en cada tarjeta.
+
+- Las imágenes únicas se muestran a su tamaño útil, sin grandes áreas vacías alrededor.
+
+- Un solo contorno de foco por control; nunca bordes dobles.

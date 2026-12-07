@@ -122,3 +122,129 @@ Secuencia: 1 → (2, 3 en paralelo) → 4 → 5 → 6 → 7. Las tareas 4 y 5 to
 - **Formularios en móvil:** el `Select` de Base UI en móvil no abre la rueda nativa. Hay que verificar que las listas largas (Categoría, Fabricante) sean usables en 375 px.
 - **Paleta de comandos y `SectionLabel`:** dependen de `PORTAL_SECTION_GROUPS`. Hay que probar las dos.
 - **Enlaces directos:** quitar «Alertas» del menú no puede romper `/alertas`. La campana tiene que enlazar a esa ruta.
+
+---
+
+## Estado tras v2.17.0 y fase 2 (revisión general de menús, 2026-12-07)
+
+### Lo hecho
+
+| Tarea | Estado | Versión | Corrección necesaria |
+|---|---|---|---|
+| 1. Reglas §7.5 / §17 | Hecha | v2.16.0 | Ninguna |
+| 2. Menú del portal por tareas | Hecha | v2.16.0 | Ninguna. Faltan las mismas reglas en `/admin` (tarea 11) |
+| 3. `SelectField` con Base UI | Hecha | v2.16.0 | Quedan 2 `<select>` nativos fuera del portal (tarea 9) |
+| 4. `FilterBar` | Hecha | v2.17.0 | Ninguna (los chips van en su propia fila desde la verificación) |
+| 5. `DataTable` pulida | Hecha | v2.17.0 | Solo Sucursales usa `rowActions`. Los demás «⋯» siguen hechos a mano (tarea 9) |
+| 6. Formularios split + `SaveBar` | Hecha | v2.17.0 | Ninguna |
+| 7. QA del diff | Pendiente | — | Entra en la tarea 15 |
+
+### Hallazgos de la revisión
+
+Se revisaron el sitio público, la cuenta, el checkout, el portal y `/admin`, en 1280 px y 375 px. El sitio público y el portal se vieron en producción; `/admin`, en modo simulado. Además, un inventario del código encontró 61 menús y desplegables.
+
+**Claridad y elementos sin función**
+1. La ficha de producto muestra datos internos en «Especificaciones»: «Foto fuente» con la URL, «Demanda peso», «Catalog batch», «Stock inicial» y «Unidades recomendadas». La descripción incluye los créditos y la URL de la foto.
+2. El botón de cámara del buscador principal es decorativo: sus 2 opciones dicen «Próximamente» (`marketplace/components/photo-search.tsx`).
+3. Hay conceptos sin explicar: «Sin compatibilidad publicada», «Recomendado (patrocinado)», «Compra verificada», la insignia del plan («Negocio · 39 días»), la severidad de las alertas y la diferencia entre estado del pedido y estado del pago.
+4. Algunas páginas se orientan dos veces: migas de pan más índice (`CATÁLOGO / BÚSQUEDA`, `FICHA TÉCNICA / FRENOS`). En `/admin` hay texto técnico en monoespaciada («Orden: fecha de envío…»).
+
+**Menús**
+5. El menú de cuenta tiene 12–15 ítems sin descripción. Repite «Carrito» (botón de la cabecera), «Notificaciones» (la campana) y los accesos de la tienda (Panel, Pedidos, Productos, Plan). Dentro de `/admin` vuelve a ofrecer «Administración». Usa el mismo icono para «Mis pedidos» y «Productos».
+6. La cabecera del portal tiene dos campanas iguales: alertas en un panel lateral y notificaciones en un desplegable.
+7. En el menú móvil público, la navegación principal no lleva iconos y la de la cuenta sí. Es una lista larga sin jerarquía.
+8. `/admin` tiene 21 ítems planos, sin grupos plegables ni paleta de comandos. Ya existen descripciones por sección que no se muestran.
+9. Hay tres implementaciones distintas del menú «⋯». Varios tienen 1–2 opciones, y algunos no separan la acción destructiva.
+10. «Ordenar» tiene 8 opciones planas y mezcla criterios de tienda y de producto.
+11. En «Compartir», TikTok e Instagram hacen lo mismo que «Copiar enlace», y ninguna opción lleva icono.
+12. Quedan `<select>` nativos (sedes en la ficha de tienda y orden de reseñas). Las listas largas no tienen búsqueda (marcas de vehículo, ciudades).
+13. Hay cuatro comboboxes escritos a mano (buscador, ubicación, paleta, fabricante con Tom Select) y ninguno en `components/ui`.
+
+**Rendimiento**
+14. Portal: la carga va en cadena (refresh → perfil → tiendas/permisos → datos), unos 5,6 s. En un caso `auth/refresh` tardó 20 s. Además:
+    - `me/stores` se pide dos veces.
+    - Las notificaciones se piden al montar la cabecera, en cada página.
+    - La paleta descarga todos los productos y pedidos al abrirse.
+    - Los contadores del menú suman 4 consultas.
+
+    La latencia de base (unos 70 ms por viaje Boston↔Oregón) está documentada aparte y no entra en este plan.
+15. Las sugerencias del buscador tardan unos 3 s.
+
+**Visual**
+16. El panel de filtros de la búsqueda pública tiene su propio scroll dentro de la página.
+17. El buscador muestra un doble borde de foco (el campo y su contenedor).
+18. Cada resultado repite un botón «Ver producto» aunque toda la tarjeta podría ser el enlace.
+19. La galería con una sola foto deja mucho espacio vacío.
+20. Algunas tablas de Inteligencia tienen scroll interno (`max-h-96`) y cortan filas.
+
+### Tareas de la fase 2
+
+Secuencia: 8 → 9 → (10, 11, 14 en secuencia: tocan cabeceras y componentes compartidos) → 12 → 13 → 15. La tarea 8 necesita el backend solo si se decide filtrar los atributos en el servidor.
+
+#### Tarea 8: Especificaciones públicas de la ficha
+- **Modelo:** Sonnet · **Agente:** `backend` y después `frontend`
+- **Archivos:** endpoint de detalle de producto del marketplace y `features/marketplace/pages/product-page.tsx` (o el componente de especificaciones)
+- **Instrucción:** exponer solo una lista blanca de atributos públicos (condición, unidad de venta, medidas, garantía, posición…). Ocultar los metadatos de carga (`photo_source`, `demand_weight`, `catalog_batch`, `initial_stock`, `recommended_units` o sus equivalentes). Los créditos de la foto van como pie pequeño de la imagen, no en la descripción.
+- **Aceptación:** la ficha de prueba (Brembo P 85 020) no muestra ninguno de esos campos y conserva los atributos útiles. Hay un test del filtro.
+
+#### Tarea 9: Componentes base de menús
+- **Modelo:** Sonnet · **Agente:** `frontend`
+- **Archivos:** `components/ui/combobox.tsx` (nuevo, Base UI Combobox), `components/common/row-actions.tsx` (nuevo, unifica `data-table` `rowActions` con `admin-kit` `RowActions`), páginas con «⋯» hechos a mano, `store-page.tsx:39`, `review-list.tsx:137` y `vehicle-picker.tsx`
+- **Instrucción:** aplicar §22. `RowActions` muestra 1–2 acciones como botones visibles y 3 o más en el menú «⋯», con separador antes de la destructiva. Los `<select>` nativos pasan a `Select`. Las listas de más de 12 opciones usan `Combobox` con búsqueda (marcas de vehículo, ciudades, sedes).
+- **Aceptación:** no queda ningún `<select>` en `src` (salvo el interno de Tom Select si sigue). Ningún menú «⋯» tiene menos de 3 opciones. La marca del vehículo se puede buscar escribiendo.
+
+#### Tarea 10: Cabeceras y menús de cuenta
+- **Modelo:** Sonnet · **Agente:** `frontend`
+- **Archivos:** `features/auth/lib/account-menu-items.ts`, `account-menu.tsx`, `app/site-header.tsx`, `portal/layout/alerts-bell.tsx`, `notifications/notifications-menu.tsx`
+- **Instrucción:**
+  - El menú de cuenta queda en 6–8 ítems en 2–3 grupos, sin repetir lo que ya está en la cabecera. Los accesos de la tienda se reducen a «Ir a mi almacén», con su nombre como descripción. «Administración» no aparece dentro de `/admin`. Cada ítem lleva su propio icono.
+  - En el portal, un solo centro de avisos con pestañas «Alertas del almacén» y «Notificaciones», que carga al abrirse.
+  - El menú móvil público usa iconos coherentes en todas las secciones y pliega la cuenta.
+- **Aceptación:** el menú de cuenta tiene como máximo 8 ítems. La cabecera del portal tiene una sola campana. Al cargar una página no se piden notificaciones hasta abrir el panel (solo el contador).
+
+#### Tarea 11: Navegación de `/admin`
+- **Modelo:** Sonnet · **Agente:** `frontend`
+- **Archivos:** `features/admin/lib/sections.ts`, `admin-root.tsx` y la paleta de comandos (reutilizar la del portal)
+- **Instrucción:** grupos por tarea con máximo 5 ítems por grupo y la configuración plegable, igual que en el portal. La descripción de cada sección se muestra en la paleta, no en el menú. Paleta con Ctrl K. Quitar el menú móvil duplicado (componente compartido con el portal).
+- **Aceptación:** en 1280×800 el menú de `/admin` cabe sin scroll y Ctrl K abre la paleta.
+
+#### Tarea 12: Explicaciones breves de conceptos
+- **Modelo:** Haiku · **Agente:** `frontend`
+- **Archivos:** los componentes donde aparecen los términos del hallazgo 3
+- **Instrucción:** aplicar §22.4. Un `HelpHint` o tooltip en el término mismo, con un máximo de 140 caracteres y sin párrafos nuevos visibles. Lista: compatibilidad, patrocinado, compra verificada, insignia de plan, severidad de alerta, estado de pedido frente a estado de pago.
+- **Aceptación:** cada término tiene su explicación al alcance de un toque o del foco, y no se añade texto visible permanente.
+
+#### Tarea 13: Rendimiento percibido del frontend
+- **Modelo:** Opus (diagnóstico) + Sonnet (implementación) · **Agente:** `frontend`
+- **Archivos:** `lib/use-async.ts`, `portal-layout.tsx`, `command-palette.tsx`, `notifications-menu.tsx`, servicios del portal
+- **Instrucción:**
+  - Deduplicar peticiones idénticas en vuelo (`me/stores`).
+  - Lanzar en paralelo las que no dependen entre sí.
+  - Cargar notificaciones y alertas al abrir.
+  - Hacer que la paleta busque en el servidor con límite (`?q=&size=6`) en vez de descargar todo.
+  - Precargar la ruta y los datos al pasar el cursor por un ítem del menú.
+  - Mostrar el esqueleto solo pasados 300 ms.
+- **Aceptación:** en producción, Pedidos del portal con caché fría pasa de unos 5,6 s a 3,5 s o menos (sin tocar backend). Ninguna petición sale duplicada en la carga.
+
+#### Tarea 14: Búsqueda pública
+- **Modelo:** Sonnet · **Agente:** `frontend`
+- **Archivos:** `search-box.tsx`, `photo-search.tsx`, `sort-select.tsx`, `filters-panel.tsx`, tarjeta de resultado, galería de la ficha
+- **Instrucción:**
+  - Ocultar la búsqueda por foto hasta que exista.
+  - «Ordenar» contextual por pestaña, con un máximo de 5 opciones.
+  - Filtros sin scroll anidado (`sticky` con la página).
+  - Un solo borde de foco en el buscador.
+  - Tarjeta de resultado como enlace completo, sin botón «Ver producto».
+  - Galería de una foto con el espacio ajustado a la imagen.
+  - Sugerencias con miniatura, y debounce o caché para que lleguen en 1 s o menos con resultados repetidos.
+- **Aceptación:** en 1280 y 375 px no hay scroll anidado ni botones sin función, y el foco del buscador muestra un solo contorno.
+
+#### Tarea 15: QA de la fase
+- **Modelo:** Sonnet · **Agente:** `qa-seguridad`
+- **Instrucción:** revisar solo el diff de las tareas 8 a 14 contra §7.5, §8 y §22. Teclado y lector en `Combobox`, `RowActions` y el centro de avisos. Medir la tarea 13 en producción.
+- **Aceptación:** un informe sin hallazgos críticos abiertos.
+
+### Riesgos
+- **`Combobox` de Base UI:** hay que verificar la versión instalada antes de usarlo. Si no existe, se compone con Popover y listbox, sin dependencia nueva salvo autorización.
+- **Unificar las campanas** cambia una ruta de atención diaria del gerente. Las alertas críticas tienen que seguir visibles sin abrir nada (contador rojo).
+- **Atributos de la ficha (tarea 8):** filtrarlos solo en el frontend deja los metadatos en la API pública. Por eso se recomienda filtrar en el backend.
