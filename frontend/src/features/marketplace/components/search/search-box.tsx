@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type CSSPr
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { LoaderCircleIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useMapArea } from '@/features/location/hooks'
+import { SmartImage } from '@/components/common/smart-image'
 import { formatCOP, initials } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { serviceCategoryIcon, serviceCategoryLabel } from '@/features/services/lib/categories'
@@ -10,7 +11,6 @@ import type { ServiceCategory, SuggestionKind } from '../../api/types'
 import { useSearchSuggestions } from '../../hooks'
 import { productPath, storePath } from '../../lib/paths'
 import { SEARCH_PARAMS } from '../../lib/search-query'
-import { PhotoSearchButton } from '../photo-search'
 
 interface SearchBoxProps {
   className?: string
@@ -37,7 +37,7 @@ const KIND_LABEL: Record<SuggestionKind, string> = {
 
 type Option =
   | { type: 'term'; id: string; term: string; kind: SuggestionKind }
-  | { type: 'product'; id: string; productId: string; name: string; price: number; partNumber?: string }
+  | { type: 'product'; id: string; productId: string; name: string; price: number; partNumber?: string; imageUrl?: string }
   | { type: 'serviceCategory'; id: string; category: ServiceCategory }
   | { type: 'service'; id: string; serviceId: string; name: string; category: ServiceCategory; storeName: string }
   | { type: 'store'; id: string; storeId: string; name: string; logoUrl?: string; city?: string }
@@ -115,6 +115,7 @@ export function SearchBox({ className, tone = 'light', autoFocus, shortcut, size
           name: product.name,
           price: product.price,
           partNumber: product.partNumber,
+          imageUrl: product.images[0]?.thumbUrl ?? product.images[0]?.cardUrl,
         }),
       ),
       ...data.serviceCategories.map((category): Option => ({ type: 'serviceCategory', id: `c${category}`, category })),
@@ -261,8 +262,8 @@ export function SearchBox({ className, tone = 'light', autoFocus, shortcut, size
           'group group/search flex w-full min-w-0 items-center overflow-hidden rounded-md border transition-[background-color,border-color,box-shadow] duration-200 ease-ap-out',
           size === 'lg' ? 'h-14' : 'h-11 xl:h-10',
           dark
-            ? 'border-white/15 bg-white/10 hover:bg-white/15 focus-within:border-ap-red-on-dark focus-within:bg-white focus-within:ring-2 focus-within:ring-ap-red-on-dark focus-within:hover:bg-white'
-            : 'border-input bg-ap-white focus-within:border-ap-red focus-within:ring-2 focus-within:ring-ap-red',
+            ? 'border-white/15 bg-white/10 hover:bg-white/15 has-[input:focus]:border-ap-red-on-dark has-[input:focus]:bg-white has-[input:focus]:ring-2 has-[input:focus]:ring-ap-red-on-dark has-[input:focus]:hover:bg-white'
+            : 'border-input bg-ap-white has-[input:focus]:border-ap-red has-[input:focus]:ring-2 has-[input:focus]:ring-ap-red',
         )}
       >
         <label htmlFor={`${uid}-input`} className="sr-only">
@@ -335,13 +336,6 @@ export function SearchBox({ className, tone = 'light', autoFocus, shortcut, size
             /
           </kbd>
         ) : null}
-        <PhotoSearchButton
-          className={cn(
-            'rounded-md xl:size-10',
-            dark &&
-              'text-ap-on-dark-muted hover:bg-white/10 hover:text-white group-focus-within:text-muted-foreground group-focus-within:hover:bg-ap-paper group-focus-within:hover:text-foreground',
-          )}
-        />
         <button
           type="submit"
           aria-label="Buscar"
@@ -399,6 +393,15 @@ export function SearchBox({ className, tone = 'light', autoFocus, shortcut, size
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(option)}
                 >
+                  <SmartImage
+                    src={option.imageUrl}
+                    alt=""
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    frameClassName="size-10 shrink-0 rounded border border-ap-line"
+                    className="p-0.5"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{option.name}</span>
                     {option.partNumber ? <span className="ap-ref block truncate text-xs text-ap-muted">REF. {option.partNumber}</span> : null}

@@ -62,7 +62,7 @@ export function useStoreState() {
 }
 
 /**
- * Sugerencias del buscador: espera 250 ms tras la última tecla, cancela la petición anterior y
+ * Sugerencias del buscador: espera 200 ms tras la última tecla, cancela la petición anterior, guarda cada término en memoria y
  * no consulta con menos de 2 letras. Un fallo simplemente no muestra sugerencias.
  */
 export function useSearchSuggestions(text: string, near: { lat: number; lng: number } | undefined, enabled: boolean) {
@@ -70,33 +70,46 @@ export function useSearchSuggestions(text: string, near: { lat: number; lng: num
   const lat = near?.lat
   const lng = near?.lng
   const [state, setState] = useState<{ key: string; data: SearchSuggestions } | undefined>()
-  const key = `${trimmed}|${lat ?? ''}|${lng ?? ''}`
+  const key = `${trimmed.toLowerCase()}|${lat ?? ''}|${lng ?? ''}`
   const active = enabled && trimmed.length >= 2
+  const cached = active ? SUGGESTION_CACHE.get(key) : undefined
 
   useEffect(() => {
-    if (!active) return
+    // Término ya consultado: responde al instante, sin espera ni petición.
+    if (!active || SUGGESTION_CACHE.has(key)) return
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
       getMarketplaceService()
         .then((service) => service.suggest(trimmed, lat !== undefined && lng !== undefined ? { lat, lng } : undefined, controller.signal))
         .then(
           (data) => {
-            if (!controller.signal.aborted) setState({ key, data })
+            if (controller.signal.aborted) return
+            rememberSuggestions(key, data)
+            setState({ key, data })
           },
           () => {
             if (!controller.signal.aborted) setState({ key, data: { suggestions: [], products: [], services: [], serviceCategories: [], stores: [] } })
           },
         )
-    }, 250)
+    }, 200)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
     }
   }, [active, key, trimmed, lat, lng])
 
-  return {
-    data: active && state?.key === key ? state.data : undefined,
-    loading: active && state?.key !== key,
+  const data = cached ?? (active && state?.key === key ? state.data : undefined)
+  return { data, loading: active && !data }
+}
+
+/** Caché en memoria por término (máx. 50): los términos repetidos responden sin red. */
+const SUGGESTION_CACHE = new Map<string, SearchSuggestions>()
+function rememberSuggestions(key: string, data: SearchSuggestions) {
+  SUGGESTION_CACHE.set(key, data)
+  // Al llegar al tope se vacía y se vuelve a llenar con lo que se use.
+  if (SUGGESTION_CACHE.size > 50) {
+    SUGGESTION_CACHE.clear()
+    SUGGESTION_CACHE.set(key, data)
   }
 }
 

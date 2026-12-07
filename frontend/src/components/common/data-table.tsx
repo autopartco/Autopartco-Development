@@ -1,7 +1,8 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
-import { ArrowDownIcon, Columns3Icon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react'
+import { ArrowDownIcon, Columns3Icon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { RowActions, type RowAction } from '@/components/common/row-actions'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
@@ -51,8 +52,8 @@ interface DataTableProps<T> {
    * `onRowClick` cuando el clic lleva a un detalle; esa celda no debe traer ya su propio enlace.
    */
   rowHref?: (row: T) => string
-  /** Elementos `DropdownMenuItem` del menú «⋯» de la fila, en una última columna. `null` = fila sin acciones. */
-  rowActions?: (row: T) => ReactNode
+  /** Acciones de la fila en una última columna (`RowActions`: botones con 1–2, menú «⋯» con 3 o más). `null` = fila sin acciones. */
+  rowActions?: (row: T) => (RowAction | false | null | undefined)[] | null
   /** Nombre del registro para «Acciones de <registro>». Por defecto, el id de la fila. */
   rowLabel?: (row: T) => string
   /** `compact`: filas de 40 px. Por defecto `comfortable`. */
@@ -204,21 +205,11 @@ export function DataTable<T>({
           header: 'Acciones',
           actions: true,
           align: 'end',
-          className: 'w-14',
+          className: 'w-px whitespace-nowrap',
           cell: (row) => {
-            const items = rowActions(row)
-            if (!items) return null
-            return (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  aria-label={`Acciones de ${rowLabel ? rowLabel(row) : getRowId(row)}`}
-                  className="inline-flex size-10 items-center justify-center rounded-md text-ap-graphite ap-transition-colors hover:bg-ap-white hover:text-ap-ink data-popup-open:bg-ap-white pointer-coarse:size-11"
-                >
-                  <MoreHorizontalIcon className="size-5" aria-hidden />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>{items}</DropdownMenuContent>
-              </DropdownMenu>
-            )
+            const actions = rowActions(row)
+            if (!actions) return null
+            return <RowActions label={`Acciones de ${rowLabel ? rowLabel(row) : getRowId(row)}`} actions={actions} />
           },
         },
       ]

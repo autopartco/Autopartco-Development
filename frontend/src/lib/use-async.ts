@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react'
+import { forgetSharedGets } from './api'
 
 /** Resultados ya resueltos por clave, para no repetir peticiones al volver a una pantalla. */
 const resolved = new Map<string, unknown>()
@@ -37,6 +38,15 @@ function load<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
   return promise
 }
 
+/**
+ * Adelanta la carga de una clave (p. ej. al pasar el cursor por un ítem del menú) sin montar nada: la pantalla que
+ * la use después la encuentra resuelta o en curso. Los errores se ignoran aquí; la pantalla los muestra al reintentar.
+ */
+export function preloadAsync<T>(key: string, fetcher: () => Promise<T>): void {
+  if (resolved.has(key)) return
+  load(key, fetcher).catch(() => undefined)
+}
+
 /** Contador de invalidaciones: los hooks montados vuelven a pedir sus datos cuando cambia. */
 let invalidations = 0
 const invalidationListeners = new Set<() => void>()
@@ -52,6 +62,9 @@ function subscribeInvalidations(listener: () => void): () => void {
  * respuesta conservan los últimos datos que ya tenían.
  */
 export function invalidateAsync(prefix: string): void {
+  // La recarga debe ir al servidor, no a un GET compartido reciente. Con `''` (cambio de sesión) no hace falta: los
+  // GET compartidos van por token, y así se conserva lo adelantado en paralelo al perfil al recuperar la sesión.
+  if (prefix) forgetSharedGets()
   for (const key of [...resolved.keys()]) {
     if (key.startsWith(prefix)) resolved.delete(key)
   }

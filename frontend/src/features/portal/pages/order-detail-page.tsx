@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { PackageSearchIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
+import { HelpHint } from '@/components/common/help-hint'
 import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
@@ -108,7 +109,10 @@ function OrderView({ order }: { order: OrderDetail }) {
         <Section id="pago-pedido" title="Pago">
           <dl className="flex flex-col gap-3 text-sm">
             <div>
-              <dt className="text-ap-muted">Estado del pago</dt>
+              <dt className="flex items-center gap-1 text-ap-muted">
+                Estado del pago
+                <HelpHint label="Ayuda: estado del pago">Si el cobro de este pedido está aprobado. El estado del pedido es el avance de la venta en tu tienda.</HelpHint>
+              </dt>
               <dd>
                 <StatusBadge tone={payment.tone}>{payment.label}</StatusBadge>
               </dd>
@@ -150,7 +154,14 @@ export default function PortalOrderDetailPage() {
         crumbs={[{ label: 'Pedidos', to: `${base}/pedidos` }, { label: data ? `Pedido #${data.orderNumber}` : 'Pedido' }]}
         title={data ? `Pedido #${data.orderNumber}` : 'Pedido'}
         description={data ? `Recibido el ${formatDateTime(data.createdAt)}.` : undefined}
-        meta={data ? <StatusBadge tone={ORDER_STATUS_TONE[data.status]}>{ORDER_STATUS_LABEL[data.status]}</StatusBadge> : undefined}
+        meta={
+          data ? (
+            <span className="inline-flex items-center gap-1">
+              <StatusBadge tone={ORDER_STATUS_TONE[data.status]}>{ORDER_STATUS_LABEL[data.status]}</StatusBadge>
+              <HelpHint label="Ayuda: estado del pedido">Avance de la venta en tu tienda: pendiente, confirmado, preparación o entrega. El cobro aparece en Estado del pago.</HelpHint>
+            </span>
+          ) : undefined
+        }
       />
       <QueryBoundary result={order} what="el pedido" skeleton={<ListSkeleton rows={4} label="Cargando el pedido" />}>
         {(value) => <OrderView order={value} />}

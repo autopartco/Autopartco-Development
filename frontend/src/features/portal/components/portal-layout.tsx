@@ -1,9 +1,9 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Link, Outlet, useLocation, useParams } from 'react-router'
-import { MenuIcon, ShieldAlertIcon, XIcon } from 'lucide-react'
+import { ShieldAlertIcon } from 'lucide-react'
+import { MobileNavSheet } from '@/components/common/mobile-nav-sheet'
 import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { ApiError } from '@/lib/api'
 import { invalidateAsync, useAsync } from '@/lib/use-async'
 import { getPortalService } from '../api/portal-service'
@@ -22,7 +22,7 @@ import { readActiveBranch, writeActiveBranch } from '../lib/active-branch'
 import { useSession } from '@/features/auth/hooks'
 import { useCommandPalette } from '../lib/use-command-palette'
 import { findSectionGroup, sectionOf } from '../lib/sections'
-import { AlertsBell } from '../layout/alerts-bell'
+import { NoticesCenter } from '../layout/notices-center'
 import { CommandPalette, CommandPaletteButton } from './command-palette'
 import { ListSkeleton } from './list-skeleton'
 import { QueryError } from './query-boundary'
@@ -30,50 +30,22 @@ import { SubscriptionBanner } from './subscription-banner'
 import { UpgradeDialog } from './upgrade-dialog'
 import { StoreInactiveNotice } from './store-inactive-notice'
 
-/**
- * Barra lateral grafito (§7.3): compacta (14rem) y continúa la cabecera hacia abajo. En el `Sheet`
- * móvil lleva arriba el logo y la etiqueta del portal (en escritorio ya están en la cabecera).
- */
-function SidebarContent({ onNavigate, withBrand = false }: { onNavigate?: () => void; withBrand?: boolean }) {
+/** Barra lateral grafito (§7.3): compacta (14rem) y continúa la cabecera hacia abajo. */
+function SidebarContent() {
   return (
     <div className="ap-surface-dark flex h-full min-h-0 flex-col gap-5 pt-4">
-      {withBrand ? <PortalBrand className="h-11 pr-14 pl-5" /> : null}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <PortalNav onNavigate={onNavigate} />
+        <PortalNav />
       </div>
     </div>
   )
 }
 
 function MobileMenu() {
-  const [open, setOpen] = useState(false)
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="size-11 shrink-0 text-ap-white hover:bg-sidebar-accent hover:text-ap-white aria-expanded:bg-sidebar-accent aria-expanded:text-ap-white lg:hidden"
-            aria-label="Abrir menú del portal"
-          />
-        }
-      >
-        <MenuIcon className="size-5" aria-hidden />
-      </SheetTrigger>
-      <SheetContent side="left" showCloseButton={false} className="w-[min(16rem,85vw)] gap-0 border-ap-line-on-dark p-0 sm:max-w-64">
-        <SheetHeader className="sr-only">
-          <SheetTitle>Menú del portal</SheetTitle>
-          <SheetDescription>Secciones del portal del almacén</SheetDescription>
-        </SheetHeader>
-        <SidebarContent withBrand onNavigate={() => setOpen(false)} />
-        <SheetClose
-          aria-label="Cerrar menú"
-          render={<Button variant="ghost" className="absolute top-2 right-2 size-11 text-ap-white hover:bg-sidebar-accent hover:text-ap-white" />}
-        >
-          <XIcon aria-hidden />
-        </SheetClose>
-      </SheetContent>
-    </Sheet>
+    <MobileNavSheet title="Menú del portal" description="Secciones del portal del almacén" brand={<PortalBrand className="h-11 pr-14 pl-5" />}>
+      {(close) => <PortalNav onNavigate={close} />}
+    </MobileNavSheet>
   )
 }
 
@@ -252,12 +224,12 @@ function PortalShell({ storeId }: { storeId: string }) {
         <PortalHeader
           start={<MobileMenu />}
           tools={
-            permissions.status === 'success' && accessError === undefined && !inactive ? (
-              <>
-                <AlertsBell />
+            <>
+              <NoticesCenter alerts={permissions.status === 'success' && accessError === undefined && !inactive && can('STORE_READ')} />
+              {permissions.status === 'success' && accessError === undefined && !inactive ? (
                 <CommandPaletteButton onClick={() => palette.setOpen(true)} />
-              </>
-            ) : null
+              ) : null}
+            </>
           }
         />
         <div className="flex-1 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">

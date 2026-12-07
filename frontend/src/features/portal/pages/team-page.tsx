@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { MailPlusIcon, MoreHorizontalIcon, RefreshCwIcon, SearchXIcon, ShieldCheckIcon, UserRoundCheckIcon, UserRoundXIcon, UsersIcon } from 'lucide-react'
+import { MailPlusIcon,RefreshCwIcon, SearchXIcon, ShieldCheckIcon, UserRoundCheckIcon, UserRoundXIcon, UsersIcon } from 'lucide-react'
 import { ResultCount, SearchField } from '../components/search-field'
 import { normalizeText } from '../lib/fuzzy'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { RowActions } from '@/components/common/row-actions'
+import { Button } from '@/components/ui/button'
 import { getStaffService } from '../api/staff-service'
 import type { Staff, StaffInvitation, StaffMember, StaffRole } from '../api/types'
 import { ChangeRoleDialog } from '../components/change-role-dialog'
@@ -102,31 +102,15 @@ function TeamView({ staff, roles }: { staff: Staff; roles: StaffRole[] | undefin
             align: 'end' as const,
             cell: (row: StaffMember) =>
               manageable(row) ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    aria-label={`Acciones para ${row.name} ${row.surname}`.trim()}
-                    className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-                  >
-                    <MoreHorizontalIcon className="size-5" aria-hidden />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    <DropdownMenuItem disabled={roles === undefined} onClick={() => setToChangeRole(row)}>
-                      <ShieldCheckIcon aria-hidden />
-                      Cambiar rol
-                    </DropdownMenuItem>
-                    {row.status === 'ACTIVE' ? (
-                      <DropdownMenuItem variant="destructive" onClick={() => setToDeactivate(row)}>
-                        <UserRoundXIcon aria-hidden />
-                        Desactivar acceso
-                      </DropdownMenuItem>
-                    ) : (
-                      <DropdownMenuItem disabled={busyId === row.id} onClick={() => void reactivate(row)}>
-                        <UserRoundCheckIcon aria-hidden />
-                        Reactivar acceso
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <RowActions
+                  label={`Acciones para ${row.name} ${row.surname}`.trim()}
+                  actions={[
+                    { label: 'Cambiar rol', icon: <ShieldCheckIcon aria-hidden />, disabled: roles === undefined, onSelect: () => setToChangeRole(row) },
+                    row.status === 'ACTIVE'
+                      ? { label: 'Desactivar acceso', icon: <UserRoundXIcon aria-hidden />, destructive: true, onSelect: () => setToDeactivate(row) }
+                      : { label: 'Reactivar acceso', icon: <UserRoundCheckIcon aria-hidden />, disabled: busyId === row.id, onSelect: () => void reactivate(row) },
+                  ]}
+                />
               ) : (
                 <span className="text-xs text-ap-muted">{row.owner ? 'Propietario' : '—'}</span>
               ),
@@ -152,24 +136,13 @@ function TeamView({ staff, roles }: { staff: Staff; roles: StaffRole[] | undefin
             actions: true,
             align: 'end' as const,
             cell: (row: StaffInvitation) => (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  aria-label={`Acciones para la invitación de ${row.email}`}
-                  className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-                >
-                  <MoreHorizontalIcon className="size-5" aria-hidden />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem disabled={busyId === row.id} onClick={() => void resend(row)}>
-                    <RefreshCwIcon aria-hidden />
-                    Reenviar invitación
-                  </DropdownMenuItem>
-                  <DropdownMenuItem variant="destructive" onClick={() => setToRevoke(row)}>
-                    <UserRoundXIcon aria-hidden />
-                    Revocar
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <RowActions
+                label={`Acciones para la invitación de ${row.email}`}
+                actions={[
+                  { label: 'Reenviar invitación', icon: <RefreshCwIcon aria-hidden />, disabled: busyId === row.id, onSelect: () => void resend(row) },
+                  { label: 'Revocar', icon: <UserRoundXIcon aria-hidden />, destructive: true, onSelect: () => setToRevoke(row) },
+                ]}
+              />
             ),
           },
         ]

@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ChevronDownIcon, CircleUserRoundIcon, LogOutIcon, UserRoundIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { NotificationsMenu } from '@/features/notifications/notifications-menu'
-import { SELLER_SETUP_PATH, useAccountStoreRoles, useSellerCta, type SellerCta } from '@/features/seller/hooks'
+import { SELLER_SETUP_PATH, useAccountStoreRoles, useMyStores, useSellerCta } from '@/features/seller/hooks'
 import type { Session } from '../api/types'
 import { useSession, useSignOut } from '../hooks'
 import {
@@ -29,44 +29,44 @@ function firstName(name: string): string {
 }
 
 export interface AccountMenuContext {
-  /** Dónde está el menú (cambia "Ir al portal" / "Ir al marketplace"). */
+  /** Dónde está el menú (cambia «Ir al marketplace» y oculta «Administración» dentro de `/admin`). */
   area?: AccountMenuArea
-  /** Almacén abierto en el portal; en el marketplace se usa el último abierto. */
+  /** Almacén abierto en el portal: dentro de él no se ofrece «Ir a mi almacén». */
   storeId?: string
-  /** Permisos del portal para ocultar secciones sin acceso (el servidor sigue decidiendo). */
-  can?: (permission: string) => boolean
+  /** Campana de notificaciones de la cuenta (por defecto sí); el portal usa su propio centro de avisos. */
+  bell?: boolean
 }
 
 /** Opciones compactas con ratón (36 px); en pantallas táctiles conservan 44 px (§ controles táctiles). */
 const COMPACT_ITEM = 'min-h-9 py-1 pointer-coarse:min-h-11'
 
-function groupsFor(
-  session: Session,
-  { area = 'marketplace', storeId, can }: AccountMenuContext,
-  seller?: SellerCta,
-) {
-  // Fuera del portal se usan los permisos recordados del último almacén abierto.
+/** Opciones del menú según el tipo de cuenta; «Ir a mi almacén» lleva el nombre del almacén como descripción. */
+function useAccountGroups(session: Session | undefined, { area = 'marketplace', storeId }: AccountMenuContext) {
+  const seller = useSellerCta()
+  const stores = useMyStores()
+  if (!session) return []
+  const active = (stores.data ?? []).filter((store) => store.applicationStatus === 'ACTIVE')
   const last = lastPortalStore()
-  const id = storeId ?? last?.storeId
-  const allowed = can ?? (last && last.storeId === id ? (permission: string) => last.permissions.includes(permission) : undefined)
+  const known = active.find((store) => store.storeId === (storeId ?? last?.storeId))
+  const storeName = known?.businessName ?? (active.length === 1 ? active[0]?.businessName : active.length > 1 ? `${active.length} almacenes` : undefined)
   return accountMenuGroups({
-    sellerApplicationTo: seller?.state === 'review' ? seller.to : undefined,
-    sellerSetupTo: seller?.application?.status === 'CONFIGURATION_PENDING' ? SELLER_SETUP_PATH : undefined,
+    sellerApplicationTo: seller.state === 'review' ? seller.to : undefined,
+    sellerSetupTo: seller.application?.status === 'CONFIGURATION_PENDING' ? SELLER_SETUP_PATH : undefined,
     root: session.roles.includes('ROLE_ROOT') || session.roles.includes('ROLE_STAFF'),
-    hasStore: seller?.state === 'manage',
+    hasStore: seller.state === 'manage',
     kind: accountKindOf(session.roles),
     area,
-    storeId: id,
-    can: allowed,
+    storeId,
+    storeName,
   })
 }
 
-/** Cierre de sesión. En el portal primero se sale: así la guarda no manda a login con un destino que ya no aplica. */
+/** Cierre de sesión. Fuera del marketplace primero se sale: así la guarda no manda a login con un destino que ya no aplica. */
 function useLeaveAndSignOut(area: AccountMenuArea) {
   const { signOut, pending } = useSignOut()
   const navigate = useNavigate()
   const leave = async () => {
-    if (area === 'portal') navigate('/', { replace: true })
+    if (area !== 'marketplace') navigate('/', { replace: true })
     await signOut()
   }
   return { leave, pending }
@@ -103,11 +103,11 @@ function AccountIdentity({ session, storeRoles = [] }: { session: Session; store
  * de `account-menu-items.ts` y "Cerrar sesión". Solo cambia lo que se muestra: la autorización
  * la aplica el servidor.
  */
-export function HeaderAccount({ className, ...context }: { className?: string } & AccountMenuContext) {
+export function HeaderAccount({ className, bell = true, ...context }: { className?: string } & AccountMenuContext) {
   const session = useSession()
   const area = context.area ?? 'marketplace'
   const { leave, pending } = useLeaveAndSignOut(area)
-  const seller = useSellerCta()
+  const groups = useAccountGroups(session, context)
   const storeRoles = useAccountStoreRoles()
 
   if (!session) {
@@ -136,7 +136,7 @@ export function HeaderAccount({ className, ...context }: { className?: string } 
 
   return (
     <>
-    <NotificationsMenu />
+    {bell ? <NotificationsMenu /> : null}
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Cuenta de ${session.user.name}`}
@@ -157,13 +157,20 @@ export function HeaderAccount({ className, ...context }: { className?: string } 
         <div className="px-3 py-2">
           <AccountIdentity session={session} storeRoles={storeRoles} />
         </div>
-        {groupsFor(session, context, seller).map((group) => (
+        {groups.map((group) => (
           <Fragment key={group[0]?.key}>
             <DropdownMenuSeparator />
             {group.map((item) => (
-              <DropdownMenuItem key={item.key} className={COMPACT_ITEM} render={<Link to={item.to} />}>
+              <DropdownMenuItem key={item.key} className={item.description ? 'min-h-11 py-1' : COMPACT_ITEM} render={<Link to={item.to} />}>
                 <item.icon aria-hidden />
-                {item.label}
+                {item.description ? (
+                  <span className="flex min-w-0 flex-col">
+                    {item.label}
+                    <span className="truncate text-xs font-normal text-ap-muted">{item.description}</span>
+                  </span>
+                ) : (
+                  item.label
+                )}
               </DropdownMenuItem>
             ))}
           </Fragment>
@@ -183,12 +190,30 @@ export function HeaderAccount({ className, ...context }: { className?: string } 
 export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
   const session = useSession()
   const { leave, pending } = useLeaveAndSignOut('marketplace')
-  const seller = useSellerCta()
+  const groups = useAccountGroups(session, { area: 'marketplace' })
   const storeRoles = useAccountStoreRoles()
+  // La cuenta va plegada: en el menú móvil lo principal es navegar por las secciones públicas.
+  const [expanded, setExpanded] = useState(false)
+  const panelId = useId()
   if (session) {
-    const links = groupsFor(session, { area: 'marketplace' }, seller).flat()
+    const links = groups.flat()
     return (
       <div className="flex flex-col gap-3">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          onClick={() => setExpanded((value) => !value)}
+          className="-mx-3 flex min-h-12 items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-ap-paper"
+        >
+          <CircleUserRoundIcon className="size-5 shrink-0 text-ap-muted" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold text-ap-ink">{session.user.name}</span>
+            <span className="block truncate text-sm text-ap-muted">{session.user.email}</span>
+          </span>
+          <ChevronDownIcon className={cn('size-4 shrink-0 text-ap-muted transition-transform duration-200', expanded && 'rotate-180')} aria-hidden />
+        </button>
+        <div id={panelId} hidden={!expanded} className="flex flex-col gap-3">
         <AccountIdentity session={session} storeRoles={storeRoles} />
         {links.length > 0 ? (
           <ul className="-mx-3 flex flex-col gap-1">
@@ -199,8 +224,11 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
                   onClick={onNavigate}
                   className="flex min-h-12 items-center gap-3 rounded-md px-3 text-base font-medium text-ap-ink transition-colors hover:bg-ap-paper"
                 >
-                  <item.icon className="size-5 text-ap-muted" aria-hidden />
-                  {item.label}
+                  <item.icon className="size-5 shrink-0 text-ap-muted" aria-hidden />
+                  <span className="min-w-0">
+                    {item.label}
+                    {item.description ? <span className="block truncate text-sm font-normal text-ap-muted">{item.description}</span> : null}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -219,6 +247,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
           <LogOutIcon aria-hidden />
           Cerrar sesión
         </Button>
+        </div>
       </div>
     )
   }

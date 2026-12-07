@@ -3,7 +3,7 @@ import { XIcon } from 'lucide-react'
 import { Container, PageIntro } from '@/components/common/page-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Combobox } from '@/components/ui/combobox'
 import { pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useStoreSearch, useStoreState } from '../../hooks'
@@ -15,8 +15,6 @@ import { TabPanel } from '@/components/common/tab-panel'
 import { SearchTabs } from './search-tabs'
 import { errorCopy, useCityOptions } from './store-search-support'
 
-const ALL_CITIES = 'all'
-
 /** Pestaña «Tiendas» de `/buscar`: texto y ciudad en la URL, filas con separadores y paginación con enlaces. */
 export function StoresSearchView() {
   const [state, update] = useStoreState()
@@ -26,7 +24,6 @@ export function StoresSearchView() {
   const page = result.data
   const cityName = state.cityCode ? cities.find((city) => city.code === state.cityCode)?.name : undefined
   const title = state.q ? `Tiendas para “${state.q}”` : 'Todas las tiendas'
-  const items = [{ value: ALL_CITIES, label: 'Todas las ciudades' }, ...cities.map((city) => ({ value: city.code, label: city.name }))]
 
   let content
   if (result.status === 'error') {
@@ -122,22 +119,15 @@ export function StoresSearchView() {
               <Label htmlFor="ciudad-tiendas" className="text-sm font-normal text-ap-muted">
                 Ciudad
               </Label>
-              <Select
-                items={items}
-                value={state.cityCode ?? ALL_CITIES}
-                onValueChange={(next) => next && update({ cityCode: next === ALL_CITIES ? undefined : next })}
-              >
-                <SelectTrigger id="ciudad-tiendas" className="h-11 min-w-44 bg-ap-white">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end">
-                  {items.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Combobox
+                id="ciudad-tiendas"
+                options={cities.map((city) => ({ value: city.code, label: city.name }))}
+                value={state.cityCode ?? ''}
+                allLabel="Todas las ciudades"
+                placeholder="Todas las ciudades"
+                onValueChange={(next) => update({ cityCode: next || undefined })}
+                className="w-56"
+              />
             </div>
           ) : null}
         </div>

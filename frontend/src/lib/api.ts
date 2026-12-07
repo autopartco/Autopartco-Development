@@ -65,7 +65,59 @@ export interface RequestOptions {
   credentials?: RequestCredentials
 }
 
+/**
+ * GET compartidos (§22.5): dos GET idénticos (misma ruta y mismo token) en curso hacen una sola petición, y una
+ * respuesta llegada hace menos de `RECENT_MS` se reutiliza. Así la carga de una pantalla no repite `/me/stores` ni el
+ * perfil aunque los pidan varios componentes, y lo adelantado en paralelo (`prefetch`) sirve al montarlos. Cualquier
+ * escritura vacía lo compartido, para que la recarga posterior vaya al servidor. No aplica con `signal` ni
+ * `credentials` (login, refresh): esas peticiones son siempre propias.
+ */
+// Corto a propósito: cubre la carga de una pantalla, pero no la consulta repetida de quien sondea un estado (los
+// resultados de pago consultan cada 3 s y cada consulta debe llegar al servidor).
+const RECENT_MS = 2_000
+const sharedGets = new Map<string, { promise: Promise<unknown>; settledAt?: number }>()
+
+/** Olvida los GET compartidos (tras una escritura o al invalidar datos en memoria). */
+export function forgetSharedGets(): void {
+  sharedGets.clear()
+}
+
+function sharedGet<T>(key: string, run: () => Promise<T>): Promise<T> {
+  const now = Date.now()
+  const known = sharedGets.get(key)
+  if (known && (known.settledAt === undefined || now - known.settledAt < RECENT_MS)) return known.promise as Promise<T>
+  for (const [candidate, entry] of sharedGets) {
+    if (entry.settledAt !== undefined && now - entry.settledAt >= RECENT_MS) sharedGets.delete(candidate)
+  }
+  const entry: { promise: Promise<T>; settledAt?: number } = { promise: run() }
+  sharedGets.set(key, entry)
+  entry.promise.then(
+    () => {
+      entry.settledAt = Date.now()
+    },
+    () => {
+      // Los errores no se reutilizan: el siguiente intento vuelve al servidor.
+      if (sharedGets.get(key) === entry) sharedGets.delete(key)
+    },
+  )
+  return entry.promise
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = options.method ?? (options.body !== undefined ? 'POST' : 'GET')
+  if (method !== 'GET') {
+    forgetSharedGets()
+    try {
+      return await sendRequest<T>(path, options)
+    } finally {
+      forgetSharedGets()
+    }
+  }
+  if (options.signal || options.credentials) return sendRequest<T>(path, options)
+  return sharedGet(`${options.token ?? ''} ${path}`, () => sendRequest<T>(path, options))
+}
+
+async function sendRequest<T>(path: string, options: RequestOptions): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   let body: BodyInit | undefined
   if (options.body instanceof FormData) {

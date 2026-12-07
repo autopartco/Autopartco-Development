@@ -10,7 +10,8 @@ export function PageFallback() {
       <span className="sr-only" role="status">
         Cargando página
       </span>
-      <div className="flex flex-col gap-3" aria-hidden>
+      {/* Solo se dibuja si la espera pasa de 300 ms (§22.5). */}
+      <div className="ap-skeleton-delay flex flex-col gap-3" aria-hidden>
         <Skeleton className="h-3 w-40" />
         <Skeleton className="h-8 w-2/3 max-w-lg" />
         <Skeleton className="h-4 w-1/2 max-w-md" />

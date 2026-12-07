@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { CircleCheckIcon, DollarSignIcon, EyeIcon, EyeOffIcon, MoreHorizontalIcon, PackageIcon, PencilIcon, PlusIcon, SearchXIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { CircleCheckIcon, DollarSignIcon, EyeIcon, EyeOffIcon, PackageIcon, PencilIcon, PlusIcon, SearchXIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { RowActions } from '@/components/common/row-actions'
 import { SmartImage } from '@/components/common/smart-image'
 import { formatCOP } from '@/lib/format'
 import { useAsync } from '@/lib/use-async'
@@ -331,35 +331,19 @@ function ProductsView({ rows }: { rows: ProductRow[] }) {
       actions: true,
       align: 'end',
       cell: (row) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={`Acciones para ${row.name}`}
-            className="inline-flex size-10 items-center justify-center rounded-md text-ap-ink hover:bg-ap-paper data-popup-open:bg-ap-paper pointer-coarse:size-11"
-          >
-            <MoreHorizontalIcon className="size-5" aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuItem render={<Link to={`${base}/productos/${encodeURIComponent(row.id)}`} />}>
-              <PencilIcon aria-hidden />
-              Editar
-            </DropdownMenuItem>
-            {canPublish ? (
-              <DropdownMenuItem disabled={busyId === row.id} onClick={() => (row.state === 'ACTIVE' ? setToRetire(row) : void setPublished(row, true))}>
-                {row.state === 'ACTIVE' ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
-                {row.state === 'ACTIVE' ? 'Retirar del marketplace' : 'Publicar'}
-              </DropdownMenuItem>
-            ) : null}
-            {canDelete ? (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onClick={() => setToDelete(row)}>
-                  <Trash2Icon aria-hidden />
-                  Eliminar
-                </DropdownMenuItem>
-              </>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <RowActions
+          label={`Acciones para ${row.name}`}
+          actions={[
+            { label: 'Editar', icon: <PencilIcon aria-hidden />, href: `${base}/productos/${encodeURIComponent(row.id)}` },
+            canPublish && {
+              label: row.state === 'ACTIVE' ? 'Retirar del marketplace' : 'Publicar',
+              icon: row.state === 'ACTIVE' ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />,
+              disabled: busyId === row.id,
+              onSelect: () => (row.state === 'ACTIVE' ? setToRetire(row) : void setPublished(row, true)),
+            },
+            canDelete && { label: 'Eliminar', icon: <Trash2Icon aria-hidden />, destructive: true, onSelect: () => setToDelete(row) },
+          ]}
+        />
       ),
     },
   ]

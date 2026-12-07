@@ -50,6 +50,8 @@ export interface ProductResponseDto {
   universal: boolean | null
   vehicleRules: VehicleRuleResponseDto[] | null
   images: ProductImageResponseDto[] | null
+  /** Crédito de la foto principal; `null` si no hay. */
+  photoCredit?: string | null
   /** Promedio de reseñas (un decimal); `null` sin reseñas. */
   rating?: number | null
   reviewCount?: number | null

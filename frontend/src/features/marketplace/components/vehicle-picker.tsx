@@ -38,6 +38,7 @@ export function VehiclePicker({ value, onChange, className, disabled }: VehicleP
       <OptionSelect
         id={`${id}-make`}
         label="Marca del vehículo"
+        searchable
         emptyLabel={makes.status === 'loading' ? 'Cargando marcas…' : 'Todas las marcas'}
         value={value.makeId ?? ''}
         disabled={disabled || makes.status !== 'success'}

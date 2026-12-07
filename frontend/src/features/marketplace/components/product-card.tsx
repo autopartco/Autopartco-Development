@@ -4,7 +4,6 @@ import { ArrowRightIcon } from 'lucide-react'
 import { Reveal } from '@/components/common/reveal'
 import { SmartImage } from '@/components/common/smart-image'
 import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatKm } from '@/features/location/lib/geo'
 import { formatCOP } from '@/lib/format'
@@ -27,25 +26,23 @@ interface ProductItemProps {
 
 /**
  * Resultado como fila de catálogo: imagen, referencia, nombre, compatibilidad y tienda;
- * a la derecha, en columna estable, precio, existencias y acción. El nombre es el único
- * destino de tabulación; el botón "Ver producto" repite el enlace para el puntero.
+ * a la derecha, en columna estable, precio, existencias y acción. Toda la fila es un
+ * enlace (el del nombre, estirado); no hay botón «Ver producto».
  * En móvil se apila: imagen y datos arriba, precio y acción debajo.
  */
 export const ProductRow = memo(function ProductRow({ product, eager = false, distanceKm }: ProductItemProps) {
   const href = productPath(product.id)
   return (
-    <Reveal as="article" className="group grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 py-5 sm:grid-cols-[7rem_minmax(0,1fr)_11.5rem] sm:gap-x-5">
-      <Link to={href} tabIndex={-1} aria-hidden className="row-span-1 self-start">
-        <SmartImage
-          src={product.images[0]?.thumbUrl ?? product.images[0]?.cardUrl}
-          alt=""
-          width={112}
-          height={112}
-          loading={eager ? 'eager' : 'lazy'}
-          frameClassName="ap-zoom-frame aspect-square w-full rounded-md border border-ap-line transition-colors ap-dur-panel group-hover:border-ap-graphite"
-          className="p-1.5"
-        />
-      </Link>
+    <Reveal as="article" className="group relative grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 py-5 sm:grid-cols-[7rem_minmax(0,1fr)_11.5rem] sm:gap-x-5">
+      <SmartImage
+        src={product.images[0]?.thumbUrl ?? product.images[0]?.cardUrl}
+        alt=""
+        width={112}
+        height={112}
+        loading={eager ? 'eager' : 'lazy'}
+        frameClassName="ap-zoom-frame row-span-1 aspect-square w-full self-start rounded-md border border-ap-line transition-colors ap-dur-panel group-hover:border-ap-graphite"
+        className="p-1.5"
+      />
 
       <div className="flex min-w-0 flex-col gap-1.5">
         <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs">
@@ -53,7 +50,11 @@ export const ProductRow = memo(function ProductRow({ product, eager = false, dis
           {product.brand ? <BrandName brand={product.brand} className="text-xs" /> : null}
         </p>
         <h3 className="text-base leading-snug font-semibold text-ap-ink">
-          <Link to={href} className="underline-offset-4 hover:text-ap-red hover:underline group-hover:underline">
+          <Link
+            to={href}
+            data-stretched-link
+            className="outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[var(--focus)] underline-offset-4 hover:text-ap-red hover:underline group-hover:underline"
+          >
             {product.name}
           </Link>
         </h3>
@@ -72,14 +73,6 @@ export const ProductRow = memo(function ProductRow({ product, eager = false, dis
           ) : null}
           {product.availability ? <AvailabilityLabel availability={product.availability} /> : null}
         </div>
-        <Link
-          to={href}
-          tabIndex={-1}
-          aria-hidden
-          className={cn(buttonVariants({ variant: 'outline' }), 'shrink-0 sm:mt-auto sm:w-full')}
-        >
-          Ver producto
-        </Link>
       </div>
     </Reveal>
   )

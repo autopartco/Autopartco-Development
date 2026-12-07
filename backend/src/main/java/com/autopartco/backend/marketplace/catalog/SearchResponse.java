@@ -72,6 +72,11 @@ public record SearchResponse(
             boolean sponsored,
             String adImpressionToken
     ) {
+        /** Toda tarjeta pública (búsqueda, inicio, anuncios) sale sin metadatos internos de carga. */
+        public Item {
+            listing = PublicProductView.of(listing);
+        }
+
         static Item organic(SearchResult.Hit hit) {
             return new Item(hit.listing(), hit.distanceKm(), false, null);
         }

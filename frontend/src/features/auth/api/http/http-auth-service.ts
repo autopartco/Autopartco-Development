@@ -65,6 +65,16 @@ interface Tokens {
 }
 
 let tokenProvider: (() => Promise<string | undefined>) | undefined
+const restoredListeners = new Set<() => void>()
+
+/**
+ * Avisa una vez cuando `restore()` ya tiene access token y aún pide el perfil: quien sepa qué va a necesitar la
+ * pantalla (p. ej. el portal) puede pedirlo en paralelo al perfil en vez de esperar a la sesión completa.
+ */
+export function onAccessTokenRestored(listener: () => void): () => void {
+  restoredListeners.add(listener)
+  return () => restoredListeners.delete(listener)
+}
 
 /** Access token vigente para otros servicios http (portal). Sin sesión devuelve `undefined`. */
 export function getAccessToken(): Promise<string | undefined> {
@@ -110,17 +120,25 @@ export function createHttpAuthService(): AuthService {
   }
 
   /** Access token vigente; si está por vencer, lo renueva con la cookie. */
+  let renewing: Promise<string | undefined> | undefined
+
   async function accessToken(): Promise<string | undefined> {
     if (!tokens) return undefined
     if (Date.now() < tokens.renewAt) return tokens.access
-    try {
-      keep(await refreshSession())
-      syncRoles()
-      return tokens.access
-    } catch {
-      tokens = undefined
-      return undefined
-    }
+    // Varias peticiones a la vez con el token por vencer comparten una sola renovación.
+    renewing ??= (async () => {
+      try {
+        keep(await refreshSession())
+        syncRoles()
+        return tokens?.access
+      } catch {
+        tokens = undefined
+        return undefined
+      } finally {
+        renewing = undefined
+      }
+    })()
+    return renewing
   }
 
   tokenProvider = accessToken
@@ -136,6 +154,7 @@ export function createHttpAuthService(): AuthService {
         tokens = undefined
         return undefined
       }
+      for (const listener of [...restoredListeners]) listener()
       try {
         const profile = await apiRequest<ProfileResponseDto>(PATHS.profile, { token: tokens?.access })
         return { user: toUser(profile), roles: currentRoles(), simulated: false }

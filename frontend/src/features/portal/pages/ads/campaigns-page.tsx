@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { BarChart3Icon, CreditCardIcon, MegaphoneIcon, MoreHorizontalIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { BarChart3Icon, CreditCardIcon, MegaphoneIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { RowActions } from '@/components/common/row-actions'
 import { formatCOP, pluralize } from '@/lib/format'
 import { invalidateAsync, useAsync } from '@/lib/use-async'
 import { adsApi, type AdCampaign } from '../../api/ads-api'
@@ -112,66 +112,20 @@ export default function PortalAdsCampaignsPage() {
         const showStats = canStats && row.paidAt !== null
         const hasWrite = canWrite && (isDraft || live || (stopped && !adminPause) || stopped)
         if (!showStats && !hasWrite) return null
+        const busy = busyId === row.id
         return (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label={`Acciones para ${row.name}`}
-              disabled={busyId === row.id}
-              className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-            >
-              <MoreHorizontalIcon className="size-5" aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              {showStats ? (
-                <DropdownMenuItem render={<Link to={`${base}/${encodeURIComponent(row.id)}/estadisticas`} />}>
-                  <BarChart3Icon aria-hidden />
-                  Estadísticas
-                </DropdownMenuItem>
-              ) : null}
-              {canWrite && isDraft ? (
-                <>
-                  <DropdownMenuItem onClick={() => setConfirm({ kind: 'pay', campaign: row })}>
-                    <CreditCardIcon aria-hidden />
-                    Pagar
-                  </DropdownMenuItem>
-                  <DropdownMenuItem render={<Link to={`${base}/${encodeURIComponent(row.id)}/editar`} />}>
-                    <PencilIcon aria-hidden />
-                    Editar
-                  </DropdownMenuItem>
-                </>
-              ) : null}
-              {canWrite && row.status === 'ACTIVE' ? (
-                <DropdownMenuItem onClick={() => setConfirm({ kind: 'pause', campaign: row })}>
-                  <PauseIcon aria-hidden />
-                  Pausar
-                </DropdownMenuItem>
-              ) : null}
-              {canWrite && stopped && !adminPause ? (
-                <DropdownMenuItem onClick={() => void run(row, () => adsApi.resume(storeId, row.id), 'Reanudaste la campaña.')}>
-                  <PlayIcon aria-hidden />
-                  Reanudar
-                </DropdownMenuItem>
-              ) : null}
-              {canWrite && (live || stopped) ? (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onClick={() => setConfirm({ kind: 'cancel', campaign: row })}>
-                    <XIcon aria-hidden />
-                    Cancelar campaña
-                  </DropdownMenuItem>
-                </>
-              ) : null}
-              {canWrite && isDraft ? (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onClick={() => setConfirm({ kind: 'delete', campaign: row })}>
-                    <Trash2Icon aria-hidden />
-                    Eliminar
-                  </DropdownMenuItem>
-                </>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <RowActions
+            label={`Acciones para ${row.name}`}
+            actions={[
+              showStats && { label: 'Estadísticas', icon: <BarChart3Icon aria-hidden />, href: `${base}/${encodeURIComponent(row.id)}/estadisticas`, disabled: busy },
+              canWrite && isDraft && { label: 'Pagar', icon: <CreditCardIcon aria-hidden />, disabled: busy, onSelect: () => setConfirm({ kind: 'pay', campaign: row }) },
+              canWrite && isDraft && { label: 'Editar', icon: <PencilIcon aria-hidden />, href: `${base}/${encodeURIComponent(row.id)}/editar`, disabled: busy },
+              canWrite && row.status === 'ACTIVE' && { label: 'Pausar', icon: <PauseIcon aria-hidden />, disabled: busy, onSelect: () => setConfirm({ kind: 'pause', campaign: row }) },
+              canWrite && stopped && !adminPause && { label: 'Reanudar', icon: <PlayIcon aria-hidden />, disabled: busy, onSelect: () => void run(row, () => adsApi.resume(storeId, row.id), 'Reanudaste la campaña.') },
+              canWrite && (live || stopped) && { label: 'Cancelar campaña', icon: <XIcon aria-hidden />, destructive: true, disabled: busy, onSelect: () => setConfirm({ kind: 'cancel', campaign: row }) },
+              canWrite && isDraft && { label: 'Eliminar', icon: <Trash2Icon aria-hidden />, destructive: true, disabled: busy, onSelect: () => setConfirm({ kind: 'delete', campaign: row }) },
+            ]}
+          />
         )
       },
     },
