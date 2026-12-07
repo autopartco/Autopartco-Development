@@ -90,6 +90,21 @@ class AcceptStaffInvitationTest {
     }
 
     @Test
+    void rejectsAnAccountSuspendedByThePlatformWithoutReactivatingIt() {
+        when(staffInvitations.lockPendingByToken("token")).thenReturn(invitation);
+        when(accountLookup.lockByEmail("nuevo@example.com")).thenReturn(Optional.of(account("INACTIVE")));
+
+        ConflictException exception = assertThrows(
+                ConflictException.class,
+                () -> acceptStaffInvitation.execute(new InvitationAcceptRequest("token", null))
+        );
+
+        assertEquals("SELLER_COLLABORATOR_ACCOUNT_INACTIVE", exception.getCode());
+        verifyNoInteractions(accountProvisioning, staffDirectory);
+        verify(staffInvitations, never()).markAccepted(any());
+    }
+
+    @Test
     void activatesAPendingAccountThenAddsTheCollaboratorAndConsumesTheInvitation() {
         AccountRef pending = account("PENDING");
         when(staffInvitations.lockPendingByToken("token")).thenReturn(invitation);
