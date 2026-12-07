@@ -14,8 +14,8 @@ import { getProductService } from '../api/product-service'
 import type { ProductBulkAction, ProductBulkInput, ProductBulkResult, ProductRow } from '../api/types'
 import { BulkPriceDialog, type BulkPriceInput } from '../components/bulk-price-dialog'
 import { ConfirmDialog } from '../components/confirm-dialog'
-import { SelectField } from '../components/form-controls'
-import { ResultCount, SearchField } from '../components/search-field'
+import { FilterBar } from '../components/filter-bar'
+import { ResultCount } from '../components/search-field'
 import { PageHeader } from '../components/page-header'
 import { QueryBoundary } from '../components/query-boundary'
 import { StatusBadge, StockQuantity } from '../components/status-badge'
@@ -26,10 +26,6 @@ import { actionErrorMessage } from '../lib/errors'
 import { humanizeCode } from '../lib/labels'
 import { BULK_DELETE_LIMIT_TEXT, BULK_DELETE_MAX, BULK_DONE, BULK_MAX, isLowStock, minStockOf, skipReason } from '../lib/product-bulk'
 
-const STATE_OPTIONS = [
-  { value: 'publicados', label: 'Publicados' },
-  { value: 'borradores', label: 'Sin publicar' },
-]
 const STOCK_OPTIONS = [
   { value: 'agotado', label: 'Agotados' },
   { value: 'bajo', label: 'Stock bajo (en o bajo el mínimo)' },
@@ -131,6 +127,23 @@ function ProductsView({ rows }: { rows: ProductRow[] }) {
       { replace: true },
     )
   }
+
+  function clearFilters() {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        // Sin `sucursal` vuelve a la sucursal activa de la barra de contexto, como «Quitar filtros».
+        for (const name of ['q', 'estado', 'stock', 'sucursal', 'categoria', 'fabricante', 'imagenes']) next.delete(name)
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  const stateCounts = useMemo(
+    () => ({ ACTIVE: rows.filter((row) => row.state === 'ACTIVE').length, INACTIVE: rows.filter((row) => row.state === 'INACTIVE').length }),
+    [rows],
+  )
 
   const branches = useMemo(() => [...new Map(rows.map((row) => [row.branchId, row.branchName])).entries()], [rows])
   const manufacturers = useMemo(
@@ -361,39 +374,49 @@ function ProductsView({ rows }: { rows: ProductRow[] }) {
         <UsageMeter capacity="PRODUCTS" used={productsUsage.used} limit={productsUsage.limit} upgradeTo={`${base}/plan`} className="max-w-md border-l-2 border-ap-warning py-1 pl-4" />
       ) : null}
 
-      <form role="search" aria-label="Filtrar productos" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SearchField value={q} onChange={(value) => setFilter('q', value)} placeholder="Nombre, SKU o referencia" />
-        <SelectField id="filtro-estado" label="Estado" placeholder="Todos" options={STATE_OPTIONS} value={estado} onChange={(event) => setFilter('estado', event.target.value)} />
-        <SelectField id="filtro-stock" label="Existencias" placeholder="Todas" options={STOCK_OPTIONS} value={stock} onChange={(event) => setFilter('stock', event.target.value)} />
-        {branches.length > 1 ? (
-          <SelectField
-            id="filtro-sucursal"
-            label="Sucursal"
-            placeholder="Todas"
-            options={branches.map(([value, label]) => ({ value, label }))}
-            value={sucursal}
-            onChange={(event) => setFilter('sucursal', branchParamValue(event.target.value))}
-          />
-        ) : null}
-        <SelectField
-          id="filtro-categoria"
-          label="Categoría"
-          placeholder={options.status === 'error' ? 'No disponible' : 'Todas'}
-          options={categoryOptions}
-          value={categoria}
-          disabled={options.status === 'error' && !categoria}
-          onChange={(event) => setFilter('categoria', event.target.value)}
-        />
-        <SelectField
-          id="filtro-fabricante"
-          label="Fabricante"
-          placeholder="Todos"
-          options={manufacturers.map(([value, label]) => ({ value, label }))}
-          value={fabricante}
-          onChange={(event) => setFilter('fabricante', event.target.value)}
-        />
-        <SelectField id="filtro-imagenes" label="Imágenes" placeholder="Todas" options={IMAGE_OPTIONS} value={imagenes} onChange={(event) => setFilter('imagenes', event.target.value)} />
-      </form>
+      <FilterBar
+        label="Filtrar productos"
+        search={{ label: 'Buscar', value: q, onChange: (value) => setFilter('q', value), placeholder: 'Nombre, SKU o referencia' }}
+        quick={{
+          label: 'Estado',
+          value: estado,
+          onChange: (value) => setFilter('estado', value),
+          options: [
+            { value: '', label: 'Todos', count: rows.length },
+            { value: 'publicados', label: 'Publicados', count: stateCounts.ACTIVE },
+            { value: 'borradores', label: 'Sin publicar', count: stateCounts.INACTIVE },
+          ],
+        }}
+        more={[
+          { id: 'filtro-stock', label: 'Existencias', placeholder: 'Todas', options: STOCK_OPTIONS, value: stock, onChange: (value) => setFilter('stock', value) },
+          ...(branches.length > 1
+            ? [
+                {
+                  id: 'filtro-sucursal',
+                  label: 'Sucursal',
+                  placeholder: 'Todas',
+                  options: branches.map(([value, label]) => ({ value, label })),
+                  value: sucursal,
+                  // La sucursal activa de la barra de contexto no cuenta como filtro elegido.
+                  active: params.has('sucursal'),
+                  onChange: (value: string) => setFilter('sucursal', branchParamValue(value)),
+                },
+              ]
+            : []),
+          {
+            id: 'filtro-categoria',
+            label: 'Categoría',
+            placeholder: options.status === 'error' ? 'No disponible' : 'Todas',
+            options: categoryOptions,
+            value: categoria,
+            disabled: options.status === 'error' && !categoria,
+            onChange: (value) => setFilter('categoria', value),
+          },
+          { id: 'filtro-fabricante', label: 'Fabricante', options: manufacturers.map(([value, label]) => ({ value, label })), value: fabricante, onChange: (value) => setFilter('fabricante', value) },
+          { id: 'filtro-imagenes', label: 'Imágenes', placeholder: 'Todas', options: IMAGE_OPTIONS, value: imagenes, onChange: (value) => setFilter('imagenes', value) },
+        ]}
+        onClearAll={clearFilters}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ResultCount shown={filtered.length} total={rows.length} singular="publicación" plural="publicaciones" />

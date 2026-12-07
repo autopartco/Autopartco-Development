@@ -1,14 +1,14 @@
-import { useMemo } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { ClipboardListIcon, SearchXIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import { formatCOP } from '@/lib/format'
+import { formatCOP, formatShortDateTime } from '@/lib/format'
 import { getOrderService } from '../api/order-service'
 import type { OrderStatus, OrderSummary } from '../api/types'
-import { SelectField } from '../components/form-controls'
-import { ResultCount, SearchField } from '../components/search-field'
+import { FilterBar } from '../components/filter-bar'
+import { ResultCount } from '../components/search-field'
 import { normalizeText } from '../lib/fuzzy'
 import { PageHeader } from '../components/page-header'
 import { ListSkeleton } from '../components/list-skeleton'
@@ -16,7 +16,7 @@ import { QueryBoundary } from '../components/query-boundary'
 import { StatusBadge } from '../components/status-badge'
 import { usePortal } from '../context'
 import { useStoreQuery } from '../hooks'
-import { formatDateTime, ORDER_STATUS_LABEL, ORDER_STATUS_TONE, paymentStatus, SHIPMENT_STATUS_LABEL } from '../lib/labels'
+import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE, paymentStatus, SHIPMENT_STATUS_LABEL } from '../lib/labels'
 
 const STATUS_OPTIONS = (Object.keys(ORDER_STATUS_LABEL) as OrderStatus[])
   .filter((status) => status !== 'REJECTED')
@@ -25,7 +25,6 @@ const STATUS_OPTIONS = (Object.keys(ORDER_STATUS_LABEL) as OrderStatus[])
 function OrdersView({ rows }: { rows: OrderSummary[] }) {
   const { storeId } = usePortal()
   const base = `/portal/${encodeURIComponent(storeId)}`
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const estado = params.get('estado') ?? ''
   const q = params.get('q') ?? ''
@@ -50,6 +49,12 @@ function OrdersView({ rows }: { rows: OrderSummary[] }) {
     })
   }, [rows, estado, q])
   const pending = rows.filter((row) => row.status === 'PENDING').length
+  const statusCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const row of rows) counts.set(row.status, (counts.get(row.status) ?? 0) + 1)
+    return counts
+  }, [rows])
+  const [columnsSlot, setColumnsSlot] = useState<HTMLElement | null>(null)
 
   const columns: DataColumn<OrderSummary>[] = [
     {
@@ -57,13 +62,10 @@ function OrdersView({ rows }: { rows: OrderSummary[] }) {
       header: 'Pedido',
       rowHeader: true,
       sortValue: (row) => row.orderNumber,
-      cell: (row) => (
-        <Link to={`${base}/pedidos/${encodeURIComponent(row.saleId)}`} className="ap-ref inline-flex min-h-11 items-center font-semibold text-ap-ink underline-offset-4 hover:underline @max-[40rem]:min-h-0">
-          #{row.orderNumber}
-        </Link>
-      ),
+      // `rowHref` envuelve esta celda en el enlace al detalle.
+      cell: (row) => <span className="ap-ref">#{row.orderNumber}</span>,
     },
-    { id: 'fecha', header: 'Fecha', sortValue: (row) => row.createdAt, cell: (row) => <time dateTime={row.createdAt} className="ap-ref text-ap-muted">{formatDateTime(row.createdAt)}</time> },
+    { id: 'fecha', header: 'Fecha', sortValue: (row) => row.createdAt, cell: (row) => <time dateTime={row.createdAt} className="whitespace-nowrap text-ap-muted tabular-nums">{formatShortDateTime(row.createdAt)}</time> },
     { id: 'cliente', header: 'Cliente', sortValue: (row) => row.customerName ?? '', cell: (row) => row.customerName ?? 'Cliente sin nombre' },
     { id: 'items', defaultHidden: true, header: 'Unidades', align: 'end', sortValue: (row) => row.itemCount, cell: (row) => <span className="tabular-nums">{row.itemCount}</span> },
     { id: 'total', header: 'Total', align: 'end', sortValue: (row) => row.total, cell: (row) => <span className="ap-price">{formatCOP(row.total)}</span> },
@@ -98,17 +100,18 @@ function OrdersView({ rows }: { rows: OrderSummary[] }) {
           <strong className="font-semibold">{pending === 1 ? 'Tienes 1 pedido pendiente.' : `Tienes ${pending} pedidos pendientes.`}</strong> Confírmalos o cancélalos para que el cliente sepa qué pasa.
         </p>
       ) : null}
-      <form role="search" aria-label="Filtrar pedidos" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <SearchField value={q} onChange={(value) => setFilter('q', value)} placeholder="Número de pedido o cliente" />
-        <SelectField
-          id="filtro-estado-pedido"
-          label="Estado del pedido"
-          placeholder="Todos"
-          options={STATUS_OPTIONS}
-          value={estado}
-          onChange={(event) => setFilter('estado', event.target.value)}
-        />
-      </form>
+      <FilterBar
+        label="Filtrar pedidos"
+        search={{ label: 'Buscar', value: q, onChange: (value) => setFilter('q', value), placeholder: 'Número de pedido o cliente' }}
+        quick={{
+          label: 'Estado del pedido',
+          value: estado,
+          onChange: (value) => setFilter('estado', value),
+          options: [{ value: '', label: 'Todos', count: rows.length }, ...STATUS_OPTIONS.map((option) => ({ ...option, count: statusCounts.get(option.value) ?? 0 }))],
+        }}
+        onClearAll={() => setParams({}, { replace: true })}
+        trailing={<div ref={setColumnsSlot} />}
+      />
       <ResultCount shown={filtered.length} total={rows.length} singular="pedido" plural="pedidos" />
       {filtered.length === 0 ? (
         <EmptyState icon={<SearchXIcon />} title="Ningún pedido coincide" description="Revisa el número o el nombre, o prueba con otro estado." className="py-8">
@@ -120,12 +123,13 @@ function OrdersView({ rows }: { rows: OrderSummary[] }) {
         <DataTable
           caption="Pedidos recibidos por el almacén"
           columnsStorageKey="ap:cols:portal-pedidos"
+          columnsMenuContainer={columnsSlot}
           columns={columns}
           rows={filtered}
           getRowId={(row) => row.saleId}
           defaultSort={{ columnId: 'fecha', direction: 'desc' }}
           pageSize={10}
-          onRowClick={(row) => navigate(`${base}/pedidos/${encodeURIComponent(row.saleId)}`)}
+          rowHref={(row) => `${base}/pedidos/${encodeURIComponent(row.saleId)}`}
         />
       )}
     </div>

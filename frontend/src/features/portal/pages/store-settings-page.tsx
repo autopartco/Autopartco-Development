@@ -1,14 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
-import { FormAlert } from '@/components/common/form-fields'
 import { FormSection } from '@/components/common/form-section'
-import { UnsavedChangesDialog } from '@/components/common/unsaved-changes-dialog'
+import { SaveBar } from '@/components/common/save-bar'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { ApiError } from '@/lib/api'
 import { useDraftForm, type FieldErrors } from '@/lib/use-draft-form'
 import { useSubmitOnce } from '@/lib/use-submit-once'
-import { useUnsavedChanges } from '@/lib/use-unsaved-changes'
 import { invalidateAsync } from '@/lib/use-async'
 import {
   DEFAULT_WHATSAPP_SERVICE_MESSAGE,
@@ -56,9 +54,14 @@ function SettingsForm({ settings }: { settings: StoreSettings }) {
   })
   const { values } = draft
   const submit = useSubmitOnce(async (patch: StoreSettingsPatch) => (await getStoreSettingsService()).patch(storeId, patch))
-  const blocker = useUnsavedChanges(draft.isDirty && !submit.pending)
   const [formError, setFormError] = useState<string>()
-  const alertRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  /** «Descartar» de la barra: vuelve a los últimos valores guardados y limpia el error. */
+  function discard() {
+    draft.reset()
+    setFormError(undefined)
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -89,18 +92,13 @@ function SettingsForm({ settings }: { settings: StoreSettings }) {
         requestAnimationFrame(() => focusById(MESSAGE_ID))
       }
       setFormError(actionErrorMessage(error, 'No pudimos guardar la configuración. Inténtalo de nuevo.'))
-      requestAnimationFrame(() => alertRef.current?.focus())
     }
   }
 
   return (
-    <form noValidate onSubmit={(event) => void handleSubmit(event)} className="flex max-w-2xl flex-col gap-5" aria-busy={submit.pending || undefined}>
-      {formError ? (
-        <FormAlert ref={alertRef} title="No se guardaron los cambios">
-          {formError}
-        </FormAlert>
-      ) : null}
+    <form ref={formRef} noValidate onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-6" aria-busy={submit.pending || undefined}>
       <FormSection
+        layout="split"
         title="WhatsApp de servicios"
         description="El texto que se escribe cuando un comprador te contacta desde la página de un servicio."
         className="border-t border-ap-line-strong pt-4"
@@ -116,7 +114,12 @@ function SettingsForm({ settings }: { settings: StoreSettings }) {
           onChange={(event) => draft.set('whatsappServiceMessage', event.target.value)}
           hint={
             <>
-              {values.whatsappServiceMessage.length} de {MESSAGE_MAX} caracteres. Debe incluir <code>{'{enlace}'}</code>. Puedes usar{' '}
+              {values.whatsappServiceMessage.length} de {MESSAGE_MAX} caracteres. Debe incluir <code>{'{enlace}'}</code>.
+            </>
+          }
+          helpHint={
+            <>
+              Puedes usar{' '}
               {PLACEHOLDERS.map((item, index) => (
                 <span key={item}>
                   {index > 0 ? ', ' : ''}
@@ -131,7 +134,7 @@ function SettingsForm({ settings }: { settings: StoreSettings }) {
           Usar el mensaje por defecto
         </Button>
       </FormSection>
-      <FormSection title="Avisos por correo" description="A qué correos te escribimos cuando pasa algo en tu agenda." className="border-t border-ap-line-strong pt-4">
+      <FormSection layout="split" title="Avisos por correo" description="A qué correos te escribimos cuando pasa algo en tu agenda." className="border-t border-ap-line-strong pt-4">
         <div className="flex items-start gap-3 rounded-md border border-ap-line bg-ap-paper p-3">
           <Switch id={SWITCH_ID} checked={values.newBooking} onCheckedChange={(checked) => draft.set('newBooking', checked)} aria-labelledby={`${SWITCH_ID}-label`} aria-describedby={`${SWITCH_ID}-hint`} className="mt-0.5" />
           <div className="text-sm">
@@ -144,15 +147,7 @@ function SettingsForm({ settings }: { settings: StoreSettings }) {
           </div>
         </div>
       </FormSection>
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-ap-line bg-ap-white px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-        <Button type="submit" className="h-11 px-6" loading={submit.pending} loadingText="Guardando…" disabled={!draft.isDirty}>
-          Guardar cambios
-        </Button>
-        <p role="status" className="text-sm text-ap-muted">
-          {draft.isDirty ? 'Tienes cambios sin guardar.' : 'Sin cambios por guardar.'}
-        </p>
-      </div>
-      <UnsavedChangesDialog blocker={blocker} />
+      <SaveBar dirty={draft.isDirty} saving={submit.pending} error={formError} onSave={() => formRef.current?.requestSubmit()} onDiscard={discard} />
     </form>
   )
 }

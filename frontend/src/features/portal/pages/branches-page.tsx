@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ArrowLeftRightIcon, MapPinIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, PowerOffIcon, SearchXIcon } from 'lucide-react'
+import { ArrowLeftRightIcon, MapPinIcon, PencilIcon, PlusIcon, PowerOffIcon, SearchXIcon } from 'lucide-react'
 import { SelectField } from '../components/form-controls'
 import { ResultCount, SearchField } from '../components/search-field'
 import { normalizeText } from '../lib/fuzzy'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { getBranchService } from '../api/branch-service'
 import type { Branch } from '../api/types'
 import { BranchSheet } from '../components/branch-sheet'
@@ -72,52 +72,39 @@ function BranchesView({ branches }: { branches: Branch[] }) {
       sortValue: (row) => row.state,
       cell: (row) => (row.state === 'ACTIVE' ? <StatusBadge tone="success">Activa</StatusBadge> : <StatusBadge>Inactiva</StatusBadge>),
     },
-    ...(can('BRANCH_UPDATE') || can('BRANCH_DELETE') || canTransfer
-      ? [
-          {
-            id: 'acciones',
-            header: 'Acciones',
-            actions: true,
-            align: 'end' as const,
-            cell: (row: Branch) => (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  aria-label={`Acciones para ${row.name}`}
-                  className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-                >
-                  <MoreHorizontalIcon className="size-5" aria-hidden />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  {can('BRANCH_UPDATE') ? (
-                    <DropdownMenuItem
-                      onClick={() => {
-                        setEditing(row)
-                        setSheetOpen(true)
-                      }}
-                    >
-                      <PencilIcon aria-hidden />
-                      Editar
-                    </DropdownMenuItem>
-                  ) : null}
-                  {canTransfer && row.state === 'ACTIVE' ? (
-                    <DropdownMenuItem onClick={() => void navigate(`/portal/${encodeURIComponent(storeId)}/inventario/transferencias?origen=${encodeURIComponent(row.id)}`)}>
-                      <ArrowLeftRightIcon aria-hidden />
-                      Transferir inventario
-                    </DropdownMenuItem>
-                  ) : null}
-                  {can('BRANCH_DELETE') && row.state === 'ACTIVE' ? (
-                    <DropdownMenuItem variant="destructive" onClick={() => setToDeactivate(row)}>
-                      <PowerOffIcon aria-hidden />
-                      Desactivar
-                    </DropdownMenuItem>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ),
-          },
-        ]
-      : []),
   ]
+
+  const rowActions =
+    can('BRANCH_UPDATE') || can('BRANCH_DELETE') || canTransfer
+      ? (row: Branch) =>
+          !can('BRANCH_UPDATE') && row.state !== 'ACTIVE' ? null : (
+          <>
+            {can('BRANCH_UPDATE') ? (
+              <DropdownMenuItem
+                onClick={() => {
+                  setEditing(row)
+                  setSheetOpen(true)
+                }}
+              >
+                <PencilIcon aria-hidden />
+                Editar
+              </DropdownMenuItem>
+            ) : null}
+            {canTransfer && row.state === 'ACTIVE' ? (
+              <DropdownMenuItem onClick={() => void navigate(`/portal/${encodeURIComponent(storeId)}/inventario/transferencias?origen=${encodeURIComponent(row.id)}`)}>
+                <ArrowLeftRightIcon aria-hidden />
+                Transferir inventario
+              </DropdownMenuItem>
+            ) : null}
+            {can('BRANCH_DELETE') && row.state === 'ACTIVE' ? (
+              <DropdownMenuItem variant="destructive" onClick={() => setToDeactivate(row)}>
+                <PowerOffIcon aria-hidden />
+                Desactivar
+              </DropdownMenuItem>
+            ) : null}
+          </>
+        )
+      : undefined
 
   return (
     <div className="flex flex-col gap-5">
@@ -151,7 +138,7 @@ function BranchesView({ branches }: { branches: Branch[] }) {
           </Button>
         </EmptyState>
       ) : (
-        <DataTable caption="Sucursales del almacén" columns={columns} rows={filtered} getRowId={(row) => row.id} defaultSort={{ columnId: 'nombre', direction: 'asc' }} pageSize={10} />
+        <DataTable caption="Sucursales del almacén" columns={columns} rows={filtered} getRowId={(row) => row.id} defaultSort={{ columnId: 'nombre', direction: 'asc' }} pageSize={10} rowActions={rowActions} rowLabel={(row) => row.name} />
       )}
 
       <BranchSheet open={sheetOpen} onOpenChange={setSheetOpen} branch={editing} />

@@ -15,11 +15,11 @@ import { cn } from '@/lib/utils'
 import { getReviewPortalService } from '../api/review-service'
 import type { PortalProductRating, PortalReview, PortalReviewType } from '../api/review-types'
 import { ConfirmDialog } from '../components/confirm-dialog'
-import { TextAreaField, SelectField } from '../components/form-controls'
+import { TextAreaField } from '../components/form-controls'
+import { FilterBar } from '../components/filter-bar'
 import { ListSkeleton } from '../components/list-skeleton'
 import { PageHeader } from '../components/page-header'
 import { QueryBoundary } from '../components/query-boundary'
-import { SEGMENT_GROUP_CLASS, segmentClass } from '../components/segmented'
 import { ServerPager } from '../components/server-pager'
 import { StatusBadge } from '../components/status-badge'
 import { usePortal } from '../context'
@@ -35,6 +35,8 @@ const TYPE_FILTERS: { value: '' | PortalReviewType; label: string }[] = [
   { value: 'store', label: 'Del almacén' },
   { value: 'product', label: 'De productos' },
 ]
+/** Valor de `?tipo=` en la URL para cada tipo. */
+const TYPE_PARAM: Record<'' | PortalReviewType, string> = { '': '', store: 'almacen', product: 'productos' }
 
 function typeOf(review: PortalReview): PortalReviewType {
   return review.type === 'STORE' ? 'store' : 'product'
@@ -260,6 +262,7 @@ export default function PortalReviewsPage() {
   const canReply = can('STORE_UPDATE')
   const [params, setParams] = useSearchParams()
   const starsId = useId()
+  const typeId = useId()
 
   const type: '' | PortalReviewType = params.get('tipo') === 'almacen' ? 'store' : params.get('tipo') === 'productos' ? 'product' : ''
   const unanswered = params.get('respuesta') === 'sin-responder'
@@ -308,43 +311,37 @@ export default function PortalReviewsPage() {
             Todas las reseñas
           </h2>
 
-          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
-            <div role="group" aria-label="Filtrar por tipo de reseña" className={SEGMENT_GROUP_CLASS}>
-              {TYPE_FILTERS.map((option) => (
-                <button
-                  key={option.label}
-                  type="button"
-                  aria-pressed={type === option.value}
-                  className={segmentClass(type === option.value)}
-                  onClick={() => update({ tipo: option.value === 'store' ? 'almacen' : option.value === 'product' ? 'productos' : '' })}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            <div role="group" aria-label="Filtrar por respuesta" className={SEGMENT_GROUP_CLASS}>
-              <button type="button" aria-pressed={!unanswered} className={segmentClass(!unanswered)} onClick={() => update({ respuesta: '' })}>
-                Todas
-              </button>
-              <button type="button" aria-pressed={unanswered} className={segmentClass(unanswered)} onClick={() => update({ respuesta: 'sin-responder' })}>
-                Sin responder{pendingReplies > 0 ? ` (${formatNumber(pendingReplies)})` : ''}
-              </button>
-            </div>
-            <SelectField
-              id={starsId}
-              label="Calificación"
-              placeholder="Todas las estrellas"
-              value={stars ? String(stars) : ''}
-              onChange={(event) => update({ estrellas: event.target.value })}
-              options={[5, 4, 3, 2, 1].map((value) => ({ value: String(value), label: `${value} ${value === 1 ? 'estrella' : 'estrellas'}` }))}
-              containerClassName="w-full sm:w-48"
-            />
-            {filtered ? (
-              <Button variant="ghost" className="h-11 px-3 underline underline-offset-4" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
-                Quitar filtros
-              </Button>
-            ) : null}
-          </div>
+          <FilterBar
+            label="Filtrar reseñas"
+            quick={{
+              label: 'Filtrar por respuesta',
+              value: unanswered ? 'sin-responder' : '',
+              onChange: (value) => update({ respuesta: value }),
+              options: [
+                { value: '', label: 'Todas' },
+                { value: 'sin-responder', label: 'Sin responder', count: summary.data ? pendingReplies : undefined },
+              ],
+            }}
+            more={[
+              {
+                id: typeId,
+                label: 'Tipo de reseña',
+                placeholder: 'Todas',
+                value: TYPE_PARAM[type],
+                onChange: (value) => update({ tipo: value }),
+                options: TYPE_FILTERS.filter((option) => option.value !== '').map((option) => ({ value: TYPE_PARAM[option.value], label: option.label })),
+              },
+              {
+                id: starsId,
+                label: 'Calificación',
+                placeholder: 'Todas las estrellas',
+                value: stars ? String(stars) : '',
+                onChange: (value) => update({ estrellas: value }),
+                options: [5, 4, 3, 2, 1].map((value) => ({ value: String(value), label: `${value} ${value === 1 ? 'estrella' : 'estrellas'}` })),
+              },
+            ]}
+            onClearAll={() => setParams(new URLSearchParams(), { replace: true })}
+          />
 
           <QueryBoundary result={list} what="las reseñas" keepPrevious skeleton={<ListSkeleton rows={4} label="Cargando las reseñas" />}>
             {(data) =>

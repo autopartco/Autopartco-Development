@@ -1,9 +1,9 @@
 import { ReceiptTextIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
-import { formatCOP } from '@/lib/format'
+import { formatCOP, formatShortDateTime } from '@/lib/format'
 import type { SubscriptionPayment } from '../api/types'
-import { formatDate, formatDateTime, paymentStatus } from '../lib/labels'
+import { formatDate, paymentStatus } from '../lib/labels'
 import { StatusBadge } from './status-badge'
 
 const COLUMNS: DataColumn<SubscriptionPayment>[] = [
@@ -12,7 +12,7 @@ const COLUMNS: DataColumn<SubscriptionPayment>[] = [
     header: 'Fecha',
     rowHeader: true,
     sortValue: (row) => row.createdAt,
-    cell: (row) => <span className="ap-ref">{formatDateTime(row.paidAt ?? row.createdAt)}</span>,
+    cell: (row) => <span className="whitespace-nowrap tabular-nums">{formatShortDateTime(row.paidAt ?? row.createdAt)}</span>,
   },
   { id: 'plan', header: 'Plan', sortValue: (row) => row.planName, cell: (row) => row.planName },
   { id: 'meses', header: 'Meses', align: 'end', sortValue: (row) => row.months, cell: (row) => <span className="tabular-nums">{row.months}</span> },

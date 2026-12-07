@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { ArrowLeftIcon, ArrowRightIcon, EyeIcon, EyeOffIcon, PackageSearchIcon, SaveIcon, Trash2Icon } from 'lucide-react'
 import { FormAlert, TextField } from '@/components/common/form-fields'
 import { FormSection } from '@/components/common/form-section'
+import { HelpHint } from '@/components/common/help-hint'
 import { SmartImage } from '@/components/common/smart-image'
 import { EmptyState } from '@/components/common/states'
 import { Stepper, type StepStatus } from '@/components/common/stepper'
@@ -518,7 +519,7 @@ function ProductForm({
               maxLength={200}
               autoComplete="off"
               required
-              hint="Como lo buscaría un comprador. Ej.: Pastillas de freno delanteras."
+              helpHint="Como lo buscaría un comprador. Ej.: Pastillas de freno delanteras."
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <ManufacturerCombobox
@@ -529,7 +530,7 @@ function ProductForm({
                 onChange={setManufacturer}
                 onBlur={() => draft.touch('manufacturerId')}
                 error={draft.errorFor('manufacturerId')}
-                hint="Escribe para buscar. Si no está, agrégalo: solo tu almacén lo ve como opción hasta que un administrador lo apruebe; puedes publicar con él."
+                helpHint="Escribe para buscar. Si no está, agrégalo: solo tu almacén lo ve como opción hasta que un administrador lo apruebe; puedes publicar con él."
                 required
                 disabled={busy}
               />
@@ -589,7 +590,7 @@ function ProductForm({
               onBlur={() => draft.touch('description')}
               error={draft.errorFor('description')}
               required
-              hint="Explícalo como en el mostrador: qué es, material, medidas, posición (delantero/trasero, izquierdo/derecho), garantía y detalles de compatibilidad."
+              helpHint="Explícalo como en el mostrador: qué es, material, medidas, posición (delantero/trasero, izquierdo/derecho), garantía y detalles de compatibilidad."
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
@@ -616,7 +617,7 @@ function ProductForm({
                 maxLength={50}
                 className="font-mono"
                 autoComplete="off"
-                hint="El número de parte que pone el fabricante (OEM o de catálogo); ayuda a encontrar la pieza exacta."
+                helpHint="El número de parte que pone el fabricante (OEM o de catálogo); ayuda a encontrar la pieza exacta."
               />
             </div>
           </FormSection>
@@ -629,7 +630,7 @@ function ProductForm({
             description="Marca → modelo → versión. «Todos los modelos» (o «todas las versiones») significa que sirve para cualquiera de esa marca, incluidos los que se agreguen después."
             disabled={busy}
           >
-            <div className="flex flex-col gap-1 border-y border-ap-line py-2">
+            <div className="flex items-center gap-1 border-y border-ap-line py-2">
               <label htmlFor={fieldId('universal')} className="flex min-h-9 cursor-pointer items-center gap-3 text-sm font-medium pointer-coarse:min-h-11">
                 <Checkbox
                   id={fieldId('universal')}
@@ -639,13 +640,10 @@ function ProductForm({
                     draft.set('universal', checked === true)
                   }}
                   disabled={busy}
-                  aria-describedby={`${fieldId('universal')}-ayuda`}
                 />
                 Este producto no depende del vehículo (universal)
               </label>
-              <p id={`${fieldId('universal')}-ayuda`} className="pl-7 text-xs text-ap-muted">
-                Aceites, herramientas, accesorios… se muestra en cualquier búsqueda por vehículo.
-              </p>
+              <HelpHint label="Ayuda: producto universal">Aceites, herramientas, accesorios… se muestra en cualquier búsqueda por vehículo.</HelpHint>
             </div>
             {values.universal ? (
               <p role="status" className="text-sm text-ap-muted">
@@ -683,7 +681,7 @@ function ProductForm({
                 onBlur={() => draft.touch('price')}
                 error={draft.errorFor('price')}
                 required
-                hint={branches.length > 1 ? 'Precio general en pesos colombianos, sin decimales. Puedes cambiarlo en cada sucursal.' : 'Precio de venta en pesos colombianos, sin decimales. Ej.: 85.000.'}
+                helpHint={branches.length > 1 ? 'Precio general en pesos colombianos, sin decimales. Puedes cambiarlo en cada sucursal.' : 'Precio de venta en pesos colombianos, sin decimales. Ej.: 85.000.'}
               />
               <CreateListingsEditor
                 id={fieldId('listings')}
@@ -725,7 +723,7 @@ function ProductForm({
                 onBlur={() => draft.touch('price')}
                 error={draft.errorFor('price')}
                 required
-                hint="Precio de venta en pesos colombianos, sin decimales. Ej.: 85.000."
+                helpHint="Precio de venta en pesos colombianos, sin decimales. Ej.: 85.000."
               />
               <TextField
                 id={fieldId('quantity')}
@@ -737,7 +735,7 @@ function ProductForm({
                 error={draft.errorFor('quantity')}
                 autoComplete="off"
                 required
-                hint="Unidades disponibles hoy en esta sucursal. Con 0 puedes publicar, pero aparecerá como agotado."
+                helpHint="Unidades disponibles hoy en esta sucursal. Con 0 puedes publicar, pero aparecerá como agotado."
               />
             </div>
             {first ? (

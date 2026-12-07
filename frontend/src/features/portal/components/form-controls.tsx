@@ -7,6 +7,8 @@ type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> & {
   id: string
   label: ReactNode
   hint?: ReactNode
+  /** Ayuda larga en un «?» junto a la etiqueta (ver `FieldShell`). */
+  helpHint?: ReactNode
   error?: string
   optional?: boolean
   containerClassName?: string
@@ -14,11 +16,11 @@ type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> & {
 
 /** Área de texto con etiqueta visible, ayuda y error enlazados (`aria-describedby`, `aria-invalid`). */
 export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextAreaField(
-  { id, label, hint, error, optional, containerClassName, className, ...props },
+  { id, label, hint, helpHint, error, optional, containerClassName, className, ...props },
   ref,
 ) {
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional} className={containerClassName}>
+    <FieldShell id={id} label={label} hint={hint} helpHint={helpHint} error={error} optional={optional} className={containerClassName}>
       {(describedBy) => (
         <textarea
           ref={ref}
@@ -43,6 +45,8 @@ type SelectProps = {
   id: string
   label: ReactNode
   hint?: ReactNode
+  /** Ayuda larga en un «?» junto a la etiqueta (ver `FieldShell`). */
+  helpHint?: ReactNode
   error?: string
   optional?: boolean
   containerClassName?: string
@@ -84,6 +88,7 @@ export const SelectField = forwardRef<HTMLButtonElement, SelectProps>(function S
     id,
     label,
     hint,
+    helpHint,
     error,
     optional,
     containerClassName,
@@ -104,7 +109,7 @@ export const SelectField = forwardRef<HTMLButtonElement, SelectProps>(function S
   const items: Item[] = placeholder !== undefined ? [{ value: null, label: placeholder }, ...options] : options
 
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional} className={containerClassName}>
+    <FieldShell id={id} label={label} hint={hint} helpHint={helpHint} error={error} optional={optional} className={containerClassName}>
       {(describedBy) => (
         <Select
           items={items}
