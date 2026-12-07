@@ -13,6 +13,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,6 +38,8 @@ public class StoreProfileController {
     private final ListMyStorePermissions listMyStorePermissions;
     private final GetStoreProfile getStoreProfile;
     private final UploadStoreBrand uploadStoreBrand;
+    private final BusinessTypeImpactQuery businessTypeImpactQuery;
+    private final ChangeBusinessType changeBusinessType;
 
     @GetMapping("/{storeId}/profile")
     public StoreProfileResponse profile(@PathVariable UUID storeId, Authentication authentication) {
@@ -66,6 +70,21 @@ public class StoreProfileController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeBrand(@PathVariable UUID storeId, @PathVariable String assetType, Authentication authentication) {
         uploadStoreBrand.remove(storeId, authentication.getName(), assetType);
+    }
+
+    /** Vista previa del cambio de enfoque: productos, servicios y citas que hay hoy. */
+    @GetMapping("/{storeId}/business-type/impact")
+    public BusinessTypeImpact businessTypeImpact(@PathVariable UUID storeId, @RequestParam String to,
+            Authentication authentication) {
+        return businessTypeImpactQuery.impact(storeId, authentication.getName(), to);
+    }
+
+    /** Cambia el enfoque (repuestos, servicios o ambos); 204 tanto si cambió como si ya lo tenía. */
+    @PutMapping("/{storeId}/business-type")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeBusinessType(@PathVariable UUID storeId, @Valid @RequestBody BusinessTypeRequest request,
+            Authentication authentication) {
+        changeBusinessType.execute(storeId, authentication.getName(), request.businessType());
     }
 
     @GetMapping("/{storeId}/status")

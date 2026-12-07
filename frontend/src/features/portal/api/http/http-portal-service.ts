@@ -1,6 +1,6 @@
 import { apiAssetUrl } from '@/lib/api'
 import type { PortalService } from '../portal-service'
-import type { MyStore, StorePermission, StoreProfile } from '../types'
+import type { BusinessTypeImpact, MyStore, StorePermission, StoreProfile } from '../types'
 import { portalRequest, storePath } from './portal-http'
 
 /** El backend envía logo y banner como rutas de la API: aquí se vuelven URLs cargables (API en otro dominio). */
@@ -24,6 +24,10 @@ export function createHttpPortalService(): PortalService {
     },
     async removeBrand(storeId, asset) {
       await portalRequest(storePath(storeId, `/brand/${asset}`), { method: 'DELETE' })
+    },
+    businessTypeImpact: (storeId, to) => portalRequest<BusinessTypeImpact>(storePath(storeId, `/business-type/impact?to=${encodeURIComponent(to)}`)),
+    async changeBusinessType(storeId, businessType) {
+      await portalRequest(storePath(storeId, '/business-type'), { method: 'PUT', body: { businessType } })
     },
   }
 }
