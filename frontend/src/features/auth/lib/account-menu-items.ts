@@ -1,44 +1,39 @@
 import {
-  BellIcon,
   CalendarCheckIcon,
-  ClipboardListIcon,
-  StarIcon,
-  UserRoundIcon,
-  CreditCardIcon,
   FileClockIcon,
   GiftIcon,
-  LayoutDashboardIcon,
-  PackageIcon,
-  ShoppingBagIcon,
+  ReceiptTextIcon,
   SettingsIcon,
   ShieldCheckIcon,
-  ShoppingCartIcon,
+  ShoppingBagIcon,
+  StarIcon,
   StoreIcon,
+  UserRoundIcon,
   type LucideIcon,
 } from 'lucide-react'
 
 /**
  * Única definición de las opciones del menú de cuenta. La consumen `HeaderAccount` y
- * `MobileMenuAccount` (marketplace) y `PortalAccountMenu` (portal de almacenes), para que
- * los dos menús ofrezcan lo mismo según el tipo de cuenta.
+ * `MobileMenuAccount` (marketplace) y `PortalAccountMenu` (portal de almacenes y /admin), para que
+ * los menús ofrezcan lo mismo según el tipo de cuenta.
  *
  * El tipo de cuenta sale del claim `roles` del token y SOLO decide qué se muestra:
  * cada pantalla y cada petición las autoriza el servidor. Solo se enlazan rutas que
- * existen en `app/router.tsx`. Todas las cuentas comparten el grupo «Mi cuenta» (perfil, pedidos, por calificar,
- * notificaciones); después van las opciones propias del rol.
+ * existen en `app/router.tsx`. Máximo 7 enlaces más «Cerrar sesión» (§22.2), sin repetir lo que ya está en la
+ * cabecera (carrito y campana de notificaciones) y con un icono distinto por destino (§22.1).
  */
 export type AccountKind = 'store' | 'customer' | 'admin' | 'unknown'
 
-/** Dónde se abre el menú: cambia el enlace de "ir al otro lado" (portal o marketplace). */
-export type AccountMenuArea = 'marketplace' | 'portal'
+/** Dónde se abre el menú: cambia el enlace de "ir al otro lado" (portal, marketplace o consola de administración). */
+export type AccountMenuArea = 'marketplace' | 'portal' | 'admin'
 
 export interface AccountMenuLink {
   key: string
   label: string
   to: string
   icon: LucideIcon
-  /** Permiso de tienda que hace visible la opción dentro del portal (el servidor sigue decidiendo). */
-  permission?: string
+  /** Una línea en gris bajo la etiqueta, solo cuando el destino no es obvio por su nombre. */
+  description?: string
 }
 
 export const ACCOUNT_KIND_LABEL: Record<AccountKind, string> = {
@@ -58,10 +53,10 @@ export function accountKindOf(roles: readonly string[]): AccountKind {
 interface MenuOptions {
   kind: AccountKind
   area: AccountMenuArea
-  /** Almacén abierto (o el último visitado) para enlazar sus secciones; sin él, solo "Mis almacenes". */
+  /** Almacén abierto en el portal: dentro de él no se ofrece «Ir a mi almacén» (ya están el selector y la barra lateral). */
   storeId?: string
-  /** Permisos de la cuenta en `storeId`; sin ellos no se enlazan secciones del almacén. */
-  can?: (permission: string) => boolean
+  /** Nombre del almacén (o «N almacenes») que acompaña a «Ir a mi almacén». */
+  storeName?: string
   /** Ruta de la solicitud de almacén en curso del cliente; sin ella no se muestra la opción. */
   sellerApplicationTo?: string
   /** Ruta para terminar la configuración de una solicitud aprobada (`CONFIGURATION_PENDING`); sin ella no se muestra. */
@@ -73,25 +68,13 @@ interface MenuOptions {
 }
 
 const MY_ACCOUNT: AccountMenuLink = { key: 'mi-cuenta', label: 'Mi cuenta', to: '/cuenta', icon: UserRoundIcon }
-const MY_ORDERS: AccountMenuLink = { key: 'mis-pedidos', label: 'Mis pedidos', to: '/mis-pedidos', icon: PackageIcon }
+const MY_ORDERS: AccountMenuLink = { key: 'mis-pedidos', label: 'Mis pedidos', to: '/mis-pedidos', icon: ReceiptTextIcon }
 const MY_BOOKINGS: AccountMenuLink = { key: 'mis-citas', label: 'Mis citas', to: '/mis-citas', icon: CalendarCheckIcon }
 const TO_RATE: AccountMenuLink = { key: 'por-calificar', label: 'Por calificar', to: '/cuenta/calificar', icon: StarIcon }
-const NOTIFICATIONS: AccountMenuLink = { key: 'notificaciones', label: 'Notificaciones', to: '/cuenta/notificaciones', icon: BellIcon }
-/** Igual para cualquier cuenta: un almacén o un administrador también compra y administra su cuenta. */
-const COMMON: AccountMenuLink[] = [MY_ACCOUNT, MY_ORDERS, MY_BOOKINGS, TO_RATE, NOTIFICATIONS]
+/** Carrito y notificaciones no van aquí: ya están en la cabecera. */
+const COMMON: AccountMenuLink[] = [MY_ACCOUNT, MY_ORDERS, MY_BOOKINGS, TO_RATE]
 const MY_BENEFITS: AccountMenuLink = { key: 'mis-beneficios', label: 'Tus beneficios', to: '/mis-beneficios', icon: GiftIcon }
-const CART: AccountMenuLink = { key: 'carrito', label: 'Carrito', to: '/carrito', icon: ShoppingCartIcon }
 const MARKETPLACE: AccountMenuLink = { key: 'marketplace', label: 'Ir al marketplace', to: '/buscar', icon: ShoppingBagIcon }
-
-function storeSections(storeId: string): AccountMenuLink[] {
-  const base = `/portal/${encodeURIComponent(storeId)}`
-  return [
-    { key: 'inicio', label: 'Panel', to: `${base}/inicio`, icon: LayoutDashboardIcon, permission: 'STORE_READ' },
-    { key: 'pedidos', label: 'Pedidos', to: `${base}/pedidos`, icon: ClipboardListIcon, permission: 'ORDER_READ' },
-    { key: 'productos', label: 'Productos', to: `${base}/productos`, icon: PackageIcon, permission: 'PRODUCT_READ' },
-    { key: 'plan', label: 'Plan y suscripción', to: `${base}/plan`, icon: CreditCardIcon, permission: 'STORE_READ' },
-  ]
-}
 
 /**
  * Grupos de enlaces (se separan con una línea). "Cerrar sesión" no va aquí: cada menú
@@ -101,25 +84,25 @@ export function accountMenuGroups({
   kind,
   area,
   storeId,
-  can,
+  storeName,
   sellerApplicationTo,
   sellerSetupTo,
   root,
   hasStore,
 }: MenuOptions): AccountMenuLink[][] {
   const groups: AccountMenuLink[][] = [COMMON]
-  const storeGroup = (): AccountMenuLink[] => [
-    { key: 'almacenes', label: area === 'portal' ? 'Mis almacenes' : 'Ir al portal del almacén', to: '/portal', icon: StoreIcon },
-    // En el portal las secciones ya están en la barra lateral; fuera, solo con permisos conocidos.
-    ...(area !== 'portal' && storeId && can ? storeSections(storeId).filter((item) => !item.permission || can(item.permission)) : []),
-  ]
+  const away = area !== 'marketplace'
+  const storeGroup = (): AccountMenuLink[] =>
+    // Dentro de un almacén ya están el selector de la cabecera y la barra lateral.
+    area === 'portal' && storeId
+      ? []
+      : [{ key: 'almacen', label: 'Ir a mi almacén', to: '/portal', icon: StoreIcon, description: storeName }]
 
   if (kind === 'store') {
     groups.push(storeGroup())
-    groups.push(area === 'portal' ? [MARKETPLACE, CART] : [CART])
+    if (away) groups.push([MARKETPLACE])
   } else if (kind === 'customer') {
-    if (hasStore) groups.push(storeGroup())
-    const seller: AccountMenuLink[] = []
+    const seller: AccountMenuLink[] = hasStore ? storeGroup() : []
     if (sellerSetupTo) {
       seller.push({ key: 'configuracion-almacen', label: 'Terminar configuración', to: sellerSetupTo, icon: SettingsIcon })
     }
@@ -127,10 +110,13 @@ export function accountMenuGroups({
       seller.push({ key: 'solicitud-almacen', label: 'Ver mi solicitud de almacén', to: sellerApplicationTo, icon: FileClockIcon })
     }
     if (seller.length > 0) groups.push(seller)
-    groups.push(area === 'portal' ? [MARKETPLACE, MY_BENEFITS, CART] : [MY_BENEFITS, CART])
+    groups.push(away ? [MARKETPLACE, MY_BENEFITS] : [MY_BENEFITS])
   } else {
-    if (root) groups.push([{ key: 'administracion', label: 'Administración', to: '/admin', icon: ShieldCheckIcon }])
-    if (area === 'portal') groups.push([MARKETPLACE])
+    // Dentro de /admin la consola ya está abierta: no se ofrece.
+    const links: AccountMenuLink[] = []
+    if (root && area !== 'admin') links.push({ key: 'administracion', label: 'Administración', to: '/admin', icon: ShieldCheckIcon })
+    if (away) links.push(MARKETPLACE)
+    groups.push(links)
   }
 
   return groups.filter((group) => group.length > 0)
@@ -147,15 +133,14 @@ export interface LastPortalStore {
 }
 
 /**
- * Recuerda el último almacén abierto en el portal (y sus permisos) para enlazar desde el
- * marketplace solo las secciones que el rol permite. Es solo un atajo de navegación (el id no
+ * Recuerda el último almacén abierto en el portal (y sus permisos) como atajo de navegación (el id no
  * es secreto y el servidor vuelve a comprobar el acceso); se borra al cerrar sesión.
  */
 export function rememberPortalStore(storeId: string, permissions: readonly string[]): void {
   try {
     window.sessionStorage.setItem(LAST_STORE_KEY, JSON.stringify({ storeId, permissions }))
   } catch {
-    // Sin almacenamiento: el menú solo ofrece "Ir al portal".
+    // Sin almacenamiento: el menú solo ofrece "Ir a mi almacén".
   }
 }
 

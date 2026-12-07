@@ -317,6 +317,9 @@ public class SearchController {
             @RequestParam(required = false) BigDecimal lng
     ) {
         suggestLimiter.acquire(ClientIp.of(http));
-        return ResponseEntity.ok(suggestions.suggest(q, lat, lng));
+        Suggestions.Result result = suggestions.suggest(q, lat, lng);
+        // Mismo filtro público que la búsqueda y la ficha: sin metadatos internos de carga.
+        return ResponseEntity.ok(new Suggestions.Result(result.suggestions(), PublicProductView.of(result.products()),
+                result.services(), result.serviceCategories(), result.stores()));
     }
 }

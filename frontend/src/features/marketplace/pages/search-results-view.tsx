@@ -32,7 +32,6 @@ import { TabPanel } from '@/components/common/tab-panel'
 import { SearchTabs } from '../components/search/search-tabs'
 import { InterpretedChips } from '../components/search/interpreted-chips'
 import { SortSelect } from '../components/search/sort-select'
-import { useFitStickyPanel } from '../components/search/use-fit-sticky-panel'
 import { useNearMe } from '../components/search/use-near-me'
 import { useFilterOptions, useListingSearch, useSearchState, useStores, useVehicleFilterLabel } from '../hooks'
 import { categoryPath } from '../lib/paths'
@@ -242,7 +241,6 @@ function ProductSearchView({ fixedCategory }: { fixedCategory?: string }) {
   const [state, update] = useSearchState(fixedCategory)
   const [searchParams] = useSearchParams()
   const nearMe = useNearMe()
-  const filtersPanelRef = useFitStickyPanel<HTMLDivElement>()
   const options = useFilterOptions()
   const stores = useStores()
   const vehicleLabel = useVehicleFilterLabel(state)
@@ -348,15 +346,10 @@ function ProductSearchView({ fixedCategory }: { fixedCategory?: string }) {
       ) : null}
 
       <TabPanel group="search" index={state.tab === 'parts' || isCategoryRoute ? 1 : 0}>
-      <div className="grid gap-6 lg:min-h-[calc(100svh-var(--header-h)-1.5rem)] lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
+      <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
         <aside aria-labelledby="filtros-titulo" className="hidden lg:block">
-          {/*
-           * Columna fija con scroll propio. La cuadrícula mide al menos una pantalla, así el pie queda
-           * al fondo aunque haya pocos resultados; al llegar al pie el panel se encoge (`useFitStickyPanel`).
-           * El contenedor con scroll es `relative`: si no, los campos ocultos (`sr-only`, absolutos) de los
-           * filtros escapan del recorte y alargan la página con un hueco blanco bajo el pie.
-           */}
-          <div ref={filtersPanelRef} className="sticky top-[calc(var(--header-h)+1.5rem)] flex max-h-[calc(100svh-var(--header-h)-3rem)] flex-col">
+          {/* Panel pegajoso que se desplaza con la página: sin scroll propio (§22). */}
+          <div className="flex flex-col">
             <div className="mb-4 flex min-h-11 items-center justify-between gap-2 border-b border-ap-graphite pb-1">
               <h2 id="filtros-titulo" className="ap-index text-ap-ink">
                 Filtrar resultados
@@ -367,7 +360,7 @@ function ProductSearchView({ fixedCategory }: { fixedCategory?: string }) {
                 </Button>
               ) : null}
             </div>
-            <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3 [scrollbar-width:thin]">
+            <div className="relative">
               <SearchFilters {...filters} />
             </div>
           </div>

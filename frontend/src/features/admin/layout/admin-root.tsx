@@ -1,9 +1,10 @@
-import { Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Link, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
-import { MenuIcon, ShieldAlertIcon, XIcon } from 'lucide-react'
+import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from 'react'
+import { Link, Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { ShieldAlertIcon } from 'lucide-react'
 import { Logo } from '@/components/common/logo'
+import { MobileNavSheet } from '@/components/common/mobile-nav-sheet'
+import { SectionNav } from '@/components/common/section-nav'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Toaster } from '@/components/ui/sonner'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -16,7 +17,15 @@ import { useAsync } from '@/lib/use-async'
 import { getAdminConsoleService } from '../api/admin-console-service'
 import { ADMIN_CACHE_PREFIX } from '../hooks'
 import { useAdminAccess } from '../lib/access'
-import { ADMIN_SECTION_GROUPS, sectionOf, visibleSectionGroups } from '../lib/sections'
+import { ADMIN_DEFAULT_COLLAPSED, ADMIN_SECTION_GROUPS, sectionOf, visibleSectionGroups } from '../lib/sections'
+import {
+  CommandPaletteButton,
+  PaletteDialog,
+  type PaletteConfig,
+  type PaletteItem,
+  type PaletteSource,
+} from '@/features/portal/components/command-palette'
+import { useCommandPalette } from '@/features/portal/lib/use-command-palette'
 
 function AdminLoading() {
   return (
@@ -40,100 +49,85 @@ function AdminBrand({ className }: { className?: string }) {
   )
 }
 
+const COLLAPSED_KEY = 'autopartco:admin-nav-collapsed'
+
 /**
- * Menú de la consola sobre grafito (§7.3/§7.4): grupos con índice mono; el ítem activo lleva fondo
- * tenue, texto blanco y la línea `ap-red-on-dark` (4.6:1 sobre grafito), además de `aria-current`.
- * «Solicitudes» muestra cuántas esperan revisión (dato del servidor, en texto).
+ * Menú de la consola sobre grafito (§7.5, §22.2), con el mismo `SectionNav` del portal: grupos por tarea y
+ * «Configuración» plegable. «Solicitudes» muestra cuántas esperan revisión (dato del servidor, en texto). La
+ * descripción de cada sección vive en la paleta de comandos (Ctrl K), no aquí.
  */
 function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   const access = useAdminAccess()
+  const { pathname } = useLocation()
   const pending = usePendingApplications(access.can('PLATFORM_APPLICATIONS_REVIEW')).data?.length ?? 0
   return (
-    <nav aria-label="Administración" className="flex flex-col gap-5 px-3">
-      {visibleSectionGroups(access.can).map((group) => {
-        const headingId = `admin-nav-${group.label}`
-        return (
-          <div key={group.label} className="flex flex-col gap-1">
-            <p id={headingId} className="ap-index px-3 pb-1">
-              {group.label}
-            </p>
-            <ul aria-labelledby={headingId} className="flex flex-col">
-              {group.items.map((item) => {
-                const count = item.to === 'solicitudes' ? pending : 0
-                return (
-                  <li key={item.to}>
-                    <NavLink
-                      to={`/admin/${item.to}`}
-                      onClick={onNavigate}
-                      className={({ isActive }) =>
-                        cn(
-                          'relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors duration-150 hover:bg-sidebar-accent hover:text-ap-white lg:min-h-10',
-                          'before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:bg-ap-red-on-dark before:opacity-0',
-                          isActive ? 'bg-sidebar-accent text-ap-white before:opacity-100' : 'text-ap-on-dark-muted',
-                        )
-                      }
-                    >
-                      <item.icon className="size-4 shrink-0" aria-hidden />
-                      <span className="flex-1">{item.label}</span>
-                      {count > 0 ? (
-                        <span className="ap-ref text-ap-white">
-                          <span className="sr-only">, por revisar: </span>
-                          {formatNumber(count)}
-                        </span>
-                      ) : null}
-                    </NavLink>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )
-      })}
-    </nav>
+    <SectionNav
+      dense
+      label="Administración"
+      groups={visibleSectionGroups(access.can)}
+      hrefOf={(item) => `/admin/${item.to}`}
+      activeTo={pathname.split('/')[2] ?? ''}
+      storageKey={COLLAPSED_KEY}
+      defaultCollapsed={ADMIN_DEFAULT_COLLAPSED}
+      onNavigate={onNavigate}
+      renderCount={(item) =>
+        item.to === 'solicitudes' && pending > 0 ? (
+          <span className="ap-ref ml-auto text-ap-white">
+            <span className="sr-only">, por revisar: </span>
+            {formatNumber(pending)}
+          </span>
+        ) : null
+      }
+    />
   )
 }
 
-function SidebarContent({ onNavigate, withBrand = false }: { onNavigate?: () => void; withBrand?: boolean }) {
+function SidebarContent() {
   return (
     <div className="ap-surface-dark flex h-full min-h-0 flex-col gap-5 pt-4">
-      {withBrand ? <AdminBrand className="h-11 pr-14 pl-5" /> : null}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <AdminNav onNavigate={onNavigate} />
+        <AdminNav />
       </div>
     </div>
   )
 }
 
+/** Menú móvil: el mismo panel del portal (`MobileNavSheet`) con la marca de la consola. */
 function MobileMenu() {
-  const [open, setOpen] = useState(false)
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="size-11 shrink-0 text-ap-white hover:bg-sidebar-accent hover:text-ap-white aria-expanded:bg-sidebar-accent aria-expanded:text-ap-white lg:hidden"
-            aria-label="Abrir menú de administración"
-          />
-        }
-      >
-        <MenuIcon className="size-5" aria-hidden />
-      </SheetTrigger>
-      <SheetContent side="left" showCloseButton={false} className="w-[min(16rem,85vw)] gap-0 border-ap-line-on-dark p-0 sm:max-w-64">
-        <SheetHeader className="sr-only">
-          <SheetTitle>Menú de administración</SheetTitle>
-          <SheetDescription>Secciones de la consola de administración</SheetDescription>
-        </SheetHeader>
-        <SidebarContent withBrand onNavigate={() => setOpen(false)} />
-        <SheetClose
-          aria-label="Cerrar menú"
-          render={<Button variant="ghost" className="absolute top-2 right-2 size-11 text-ap-white hover:bg-sidebar-accent hover:text-ap-white" />}
-        >
-          <XIcon aria-hidden />
-        </SheetClose>
-      </SheetContent>
-    </Sheet>
+    <MobileNavSheet title="Menú de administración" description="Secciones de la consola de administración" brand={<AdminBrand className="h-11 pr-14 pl-5" />}>
+      {(close) => <AdminNav onNavigate={close} />}
+    </MobileNavSheet>
   )
+}
+
+/** Paleta de comandos de `/admin`: salta a cualquier sección permitida y muestra su descripción. */
+function useAdminPaletteSource(): PaletteSource {
+  const access = useAdminAccess()
+  const items: PaletteItem[] = visibleSectionGroups(access.can).flatMap((group) =>
+    group.items.map((section) => ({
+      id: `seccion-${section.to}`,
+      group: 'Secciones',
+      label: section.label,
+      hint: section.description,
+      to: section.to,
+      icon: section.icon,
+      search: `${section.label} ${group.label} ${section.description}`,
+    })),
+  )
+  return { items, loading: false, failed: false }
+}
+
+const ADMIN_PALETTE: PaletteConfig = {
+  useSource: useAdminPaletteSource,
+  groupOrder: ['Secciones'],
+  groupLimit: { Secciones: 20 },
+  browseGroups: ['Secciones'],
+  resolve: (to) => `/admin/${to}`,
+  inputLabel: 'Buscar una sección de administración',
+  placeholder: 'Busca una sección…',
+  description: 'Escribe para buscar secciones de administración. Usa las flechas y Enter.',
+  emptyHint: 'Prueba con otra palabra.',
 }
 
 /** Índice de la sección abierta (`PLATAFORMA / SOLICITUDES`): orienta sin repetir el título de la página. */
@@ -220,13 +214,14 @@ function NoAccess() {
   )
 }
 
-function AdminHeader({ start }: { start?: ReactNode }) {
+function AdminHeader({ start, tools }: { start?: ReactNode; tools?: ReactNode }) {
   return (
     <header className="ap-surface-dark sticky top-0 z-40 border-b border-ap-line-on-dark">
       <div className="flex h-14 items-center gap-1 px-3 sm:gap-2 sm:px-6 lg:px-5">
         {start}
         <AdminBrand className="flex-1" />
-        <HeaderAccount area="portal" />
+        {tools}
+        <HeaderAccount area="admin" />
       </div>
     </header>
   )
@@ -235,6 +230,7 @@ function AdminHeader({ start }: { start?: ReactNode }) {
 function AdminShell({ email }: { email: string }) {
   const mainRef = useRef<HTMLElement>(null)
   useFocusMainOnNavigate(mainRef)
+  const palette = useCommandPalette()
   return (
     <div className="flex min-h-svh flex-col bg-ap-white">
       <a
@@ -243,7 +239,8 @@ function AdminShell({ email }: { email: string }) {
       >
         Saltar al contenido
       </a>
-      <AdminHeader start={<MobileMenu />} />
+      <AdminHeader start={<MobileMenu />} tools={<CommandPaletteButton onClick={() => palette.setOpen(true)} />} />
+      <PaletteDialog open={palette.open} onOpenChange={palette.setOpen} config={ADMIN_PALETTE} />
       <div className="flex-1 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
         <aside className="hidden bg-ap-graphite lg:block">
           <div className="sticky top-14 h-[calc(100svh-3.5rem)]">

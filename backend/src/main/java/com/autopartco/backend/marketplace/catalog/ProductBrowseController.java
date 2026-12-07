@@ -120,7 +120,9 @@ public class ProductBrowseController {
                 categoryId, null, (int) Math.min(Integer.MAX_VALUE, total), sessionId,
                 CatalogTracking.isAuthenticated(authentication)));
         CatalogTracking.recordExposures(exposureRecorder, buyer, response.getBody());
-        return response;
+        return response.getBody() == null ? response
+                : ResponseEntity.status(response.getStatusCode()).headers(response.getHeaders())
+                        .body(PublicProductView.of(response.getBody()));
     }
 
     /** Consulta anterior al índice de búsqueda: todos los listados publicados filtrados en memoria. */
@@ -170,7 +172,7 @@ public class ProductBrowseController {
         BuyerContext buyer = buyerContexts.forBrowsing(authentication);
         ProductResponse listing = listingQueries.detail(productId, buyer);
         CatalogTracking.recordExposures(exposureRecorder, buyer, List.of(listing));
-        return listing;
+        return PublicProductView.of(listing);
     }
 
     @GetMapping(OPTIONS)

@@ -6,6 +6,7 @@ import { EmptyState, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Combobox } from '@/components/ui/combobox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -17,7 +18,6 @@ import { useStoreSearch } from '../hooks'
 import { SEARCH_PARAMS } from '../lib/search-query'
 
 const PAGE_SIZE = 24
-const ALL = 'all'
 
 type TypeFilter = 'all' | 'parts' | 'services'
 type StoreOrder = 'relevance' | 'name' | 'rating' | 'catalog'
@@ -76,7 +76,6 @@ export default function StoresPage() {
   const data = result.data
   const items = data ? arrange(data.items, type, order) : []
   const cityName = cityCode ? cities.find((city) => city.code === cityCode)?.name : undefined
-  const cityItems = [{ value: ALL, label: 'Todas las ciudades' }, ...cities.map((city) => ({ value: city.code, label: city.name }))]
   const hasFilters = Boolean(q || cityCode || type !== 'all')
 
   const update = (patch: Record<string, string | undefined>) => {
@@ -234,22 +233,15 @@ export default function StoresPage() {
               <Label htmlFor="ciudad-tiendas" className="text-sm font-normal text-ap-muted">
                 Ciudad
               </Label>
-              <Select
-                items={cityItems}
-                value={cityCode ?? ALL}
-                onValueChange={(next) => next && update({ [SEARCH_PARAMS.cityCode]: next === ALL ? undefined : next })}
-              >
-                <SelectTrigger id="ciudad-tiendas" className="h-11 min-w-44 bg-ap-white">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end">
-                  {cityItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Combobox
+                id="ciudad-tiendas"
+                options={cities.map((city) => ({ value: city.code, label: city.name }))}
+                value={cityCode ?? ''}
+                allLabel="Todas las ciudades"
+                placeholder="Todas las ciudades"
+                onValueChange={(next) => update({ [SEARCH_PARAMS.cityCode]: next || undefined })}
+                className="w-56"
+              />
             </div>
           ) : null}
           <div className="flex items-center gap-2">

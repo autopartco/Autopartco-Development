@@ -12,22 +12,52 @@ import { usePortal } from '../context'
 import { fuzzyScore } from '../lib/fuzzy'
 import { canOpenSection, PORTAL_NAV_GROUPS } from '../lib/sections'
 
-type Group = 'Acciones' | 'Secciones' | 'Productos' | 'Pedidos'
+type Group = string
 
-interface PaletteItem {
+export interface PaletteItem {
   id: string
   group: Group
   label: string
   hint?: string
-  /** Ruta relativa a `/portal/:storeId/`. */
+  /** Ruta que abre el elemento: la paleta del portal la resuelve bajo `/portal/:storeId/`. */
   to: string
   icon: ComponentType<LucideProps>
   /** Texto sobre el que busca la coincidencia difusa. */
   search: string
 }
 
-const GROUP_ORDER: Group[] = ['Acciones', 'Secciones', 'Productos', 'Pedidos']
-const GROUP_LIMIT: Record<Group, number> = { Acciones: 5, Secciones: 8, Productos: 6, Pedidos: 6 }
+const PORTAL_GROUP_ORDER: Group[] = ['Acciones', 'Secciones', 'Productos', 'Pedidos']
+const PORTAL_GROUP_LIMIT: Record<Group, number> = { Acciones: 5, Secciones: 8, Productos: 6, Pedidos: 6 }
+
+/** Contenido y textos de una paleta; el portal y `/admin` aportan los suyos. */
+export interface PaletteSource {
+  items: PaletteItem[]
+  /** Aún llegan datos de servidor (productos, pedidos…): se avisa al buscar. */
+  loading: boolean
+  failed: boolean
+}
+
+export interface PaletteConfig {
+  /**
+   * Hook que entrega los elementos; se llama al abrir la paleta, no al cargar la página. Recibe el texto escrito con
+   * debounce (250 ms): los datos de servidor se piden solo al buscar, nunca al abrir (§22.5).
+   */
+  useSource: (query: string) => PaletteSource
+  /** Grupos en su orden de presentación y cuántos resultados muestra cada uno. */
+  groupOrder: Group[]
+  groupLimit: Record<Group, number>
+  /** Grupos que se muestran sin escribir nada. */
+  browseGroups: Group[]
+  /** Convierte `to` en la ruta final. */
+  resolve: (to: string) => string
+  inputLabel: string
+  placeholder: string
+  description: string
+  /** Texto mientras cargan los datos de servidor (opcional). */
+  loadingText?: string
+  failedText?: string
+  emptyHint: string
+}
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
@@ -51,10 +81,27 @@ export function CommandPaletteButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-function usePaletteItems(): { items: PaletteItem[]; loading: boolean; failed: boolean } {
+/** Texto mínimo para pedir productos y pedidos al servidor. */
+const MIN_SERVER_QUERY = 2
+const QUERY_DEBOUNCE_MS = 250
+
+/**
+ * Elementos de la paleta del portal. Secciones y acciones no piden nada; productos y pedidos se piden solo al escribir
+ * 2 caracteres o más, con la misma clave (y caché) que las pantallas «Productos» y «Pedidos»: si ya se visitaron, la
+ * búsqueda es inmediata. Los endpoints del portal no filtran por texto (`?q=`), así que la coincidencia se calcula aquí.
+ */
+function usePaletteItems(query: string): { items: PaletteItem[]; loading: boolean; failed: boolean } {
   const { storeId, can } = usePortal()
-  const products = useAsync(`portal:${storeId}:palette-products`, async () => (can('PRODUCT_READ') ? (await getProductService()).list(storeId) : []))
-  const orders = useAsync(`portal:${storeId}:palette-orders`, async () => (can('ORDER_READ') ? (await getOrderService()).list(storeId) : []))
+  const searching = query.trim().length >= MIN_SERVER_QUERY
+  const productsOn = searching && can('PRODUCT_READ')
+  const ordersOn = searching && can('ORDER_READ')
+  // Misma clave y llamada que `useStoreQuery('products')` y `useStoreQuery('orders:all')` de esas pantallas.
+  const products = useAsync(productsOn ? `portal:${storeId}:products` : `portal:${storeId}:palette-idle`, async () =>
+    productsOn ? (await getProductService()).list(storeId) : [],
+  )
+  const orders = useAsync(ordersOn ? `portal:${storeId}:orders:all` : `portal:${storeId}:palette-idle`, async () =>
+    ordersOn ? (await getOrderService()).list(storeId, { branchId: undefined }) : [],
+  )
 
   const items = useMemo(() => {
     const list: PaletteItem[] = []
@@ -104,21 +151,26 @@ function usePaletteItems(): { items: PaletteItem[]; loading: boolean; failed: bo
 
   return {
     items,
-    loading: products.status === 'loading' || orders.status === 'loading',
-    failed: products.status === 'error' || orders.status === 'error',
+    loading: (productsOn && products.status === 'loading') || (ordersOn && orders.status === 'loading'),
+    failed: (productsOn && products.status === 'error') || (ordersOn && orders.status === 'error'),
   }
 }
 
-function PaletteBody({ onClose }: { onClose: () => void }) {
-  const { storeId } = usePortal()
+function PaletteBody({ onClose, config }: { onClose: () => void; config: PaletteConfig }) {
   const navigate = useNavigate()
-  const { items, loading, failed } = usePaletteItems()
   const [query, setQuery] = useState('')
+  const [settledQuery, setSettledQuery] = useState('')
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettledQuery(query), QUERY_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [query])
+  const { items, loading, failed } = config.useSource(settledQuery)
+  const waiting = (loading || query !== settledQuery) && query.trim().length >= MIN_SERVER_QUERY
   const [active, setActive] = useState(0)
 
   const results = useMemo(() => {
     const term = query.trim()
-    const pool = term ? items : items.filter((item) => item.group === 'Acciones' || item.group === 'Secciones')
+    const pool = term ? items : items.filter((item) => config.browseGroups.includes(item.group))
     const scored = pool
       .map((item) => {
         // El título manda: una coincidencia en él supera siempre a una en palabras clave o datos extra.
@@ -128,16 +180,18 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         return { item, score }
       })
       .filter((entry): entry is { item: PaletteItem; score: number } => entry.score !== null)
-    const grouped = GROUP_ORDER.map((group) =>
-      scored
-        .filter((entry) => entry.item.group === group)
-        .toSorted((a, b) => b.score - a.score)
-        .slice(0, GROUP_LIMIT[group]),
-    ).filter((entries) => entries.length > 0)
+    const grouped = config.groupOrder
+      .map((group) =>
+        scored
+          .filter((entry) => entry.item.group === group)
+          .toSorted((a, b) => b.score - a.score)
+          .slice(0, config.groupLimit[group] ?? 6),
+      )
+      .filter((entries) => entries.length > 0)
     // Con texto escrito, el grupo con la mejor coincidencia va primero.
     if (term) grouped.sort((a, b) => (b[0]?.score ?? 0) - (a[0]?.score ?? 0))
     return grouped.map((entries) => entries.map((entry) => entry.item))
-  }, [items, query])
+  }, [items, query, config])
 
   const flat = results.flat()
   const current = flat.length === 0 ? -1 : Math.min(active, flat.length - 1)
@@ -150,7 +204,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
   function run(item: PaletteItem | undefined) {
     if (!item) return
     onClose()
-    void navigate(`/portal/${encodeURIComponent(storeId)}/${item.to}`)
+    void navigate(config.resolve(item.to))
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -174,7 +228,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         <input
           autoFocus
           role="combobox"
-          aria-label="Buscar secciones, productos y pedidos"
+          aria-label={config.inputLabel}
           aria-expanded
           aria-controls="cmd-listbox"
           aria-autocomplete="list"
@@ -187,7 +241,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
             setActive(0)
           }}
           onKeyDown={onKeyDown}
-          placeholder="Busca una sección, un producto o un pedido…"
+          placeholder={config.placeholder}
           className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ap-muted"
         />
       </div>
@@ -214,7 +268,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                   >
                     <item.icon className="size-4 shrink-0 text-ap-muted" aria-hidden />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.label}</span>
-                    {item.hint ? <span className="truncate text-xs text-ap-muted">{item.hint}</span> : null}
+                    {item.hint ? <span className="hidden max-w-[55%] truncate text-xs text-ap-muted sm:inline">{item.hint}</span> : null}
                     {selected ? <CornerDownLeftIcon className="size-3.5 shrink-0 text-ap-muted" aria-hidden /> : null}
                   </div>
                 )
@@ -224,7 +278,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         })}
         {flat.length === 0 ? (
           <p className="px-3 py-8 text-center text-sm text-ap-muted">
-            {loading && query ? 'Cargando productos y pedidos…' : `Nada coincide con “${query}”. Prueba con otra palabra o el número de pedido.`}
+            {waiting && config.loadingText ? config.loadingText : `Nada coincide con “${query}”. ${config.emptyHint}`}
           </p>
         ) : null}
       </div>
@@ -236,22 +290,44 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         <span>↑↓ para moverte</span>
         <span>Enter para abrir</span>
         <span>Esc para cerrar</span>
-        {loading ? <span className="ml-auto">Cargando productos y pedidos…</span> : null}
-        {failed ? <span className="ml-auto font-medium text-ap-warning">No pudimos cargar productos o pedidos; las secciones sí funcionan.</span> : null}
+        {waiting && config.loadingText ? <span className="ml-auto">{config.loadingText}</span> : null}
+        {failed && config.failedText ? <span className="ml-auto font-medium text-ap-warning">{config.failedText}</span> : null}
       </div>
     </>
   )
 }
 
-/** Paleta de comandos del portal: salta a secciones, productos y pedidos o lanza acciones rápidas. */
-export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+/** Diálogo de paleta de comandos (Ctrl K), común al portal y a `/admin`: cada uno aporta su contenido. */
+export function PaletteDialog({ open, onOpenChange, config }: { open: boolean; onOpenChange: (open: boolean) => void; config: PaletteConfig }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className="top-[10svh] max-w-xl translate-y-0 gap-0 p-0 sm:p-0">
         <DialogTitle className="sr-only">Buscar o ir a…</DialogTitle>
-        <DialogDescription className="sr-only">Escribe para buscar secciones, productos y pedidos. Usa las flechas y Enter.</DialogDescription>
-        <PaletteBody onClose={() => onOpenChange(false)} />
+        <DialogDescription className="sr-only">{config.description}</DialogDescription>
+        <PaletteBody onClose={() => onOpenChange(false)} config={config} />
       </DialogContent>
     </Dialog>
   )
+}
+
+/** Paleta de comandos del portal: salta a secciones, productos y pedidos o lanza acciones rápidas. */
+export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { storeId } = usePortal()
+  const config = useMemo<PaletteConfig>(
+    () => ({
+      useSource: usePaletteItems,
+      groupOrder: PORTAL_GROUP_ORDER,
+      groupLimit: PORTAL_GROUP_LIMIT,
+      browseGroups: ['Acciones', 'Secciones'],
+      resolve: (to) => `/portal/${encodeURIComponent(storeId)}/${to}`,
+      inputLabel: 'Buscar secciones, productos y pedidos',
+      placeholder: 'Busca una sección, un producto o un pedido…',
+      description: 'Escribe para buscar secciones, productos y pedidos. Usa las flechas y Enter.',
+      loadingText: 'Cargando productos y pedidos…',
+      failedText: 'No pudimos cargar productos o pedidos; las secciones sí funcionan.',
+      emptyHint: 'Prueba con otra palabra o el número de pedido.',
+    }),
+    [storeId],
+  )
+  return <PaletteDialog open={open} onOpenChange={onOpenChange} config={config} />
 }

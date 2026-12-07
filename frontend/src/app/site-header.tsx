@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { MenuIcon, StoreIcon } from 'lucide-react'
+import { BriefcaseBusinessIcon, CogIcon, MenuIcon, StoreIcon, WrenchIcon } from 'lucide-react'
 import { useSellerCta } from '@/features/seller/hooks'
 import { Container } from '@/components/common/page-header'
 import { Logo } from '@/components/common/logo'
@@ -16,9 +16,9 @@ import { HeaderAccount, MobileMenuAccount } from '@/features/auth/components/acc
 
 /** `also`: rutas hijas que cuentan como la misma sección (categoría y producto pertenecen a Repuestos; el servicio, a Servicios). */
 const NAV = [
-  { to: '/categorias', label: 'Repuestos', also: ['/categoria/', '/producto/'] },
-  { to: '/servicios', label: 'Servicios', also: ['/servicio/'] },
-  { to: '/tiendas', label: 'Tiendas', also: [] as string[] },
+  { to: '/categorias', label: 'Repuestos', icon: CogIcon, also: ['/categoria/', '/producto/'] },
+  { to: '/servicios', label: 'Servicios', icon: WrenchIcon, also: ['/servicio/'] },
+  { to: '/tiendas', label: 'Tiendas', icon: StoreIcon, also: [] as string[] },
 ]
 
 function isSectionActive(item: (typeof NAV)[number], pathname: string, isActive: boolean): boolean {
@@ -41,7 +41,7 @@ function navClass({ isActive }: { isActive: boolean }) {
 /** Enlace del menú móvil (panel claro): el activo lleva fondo papel y línea de acento roja. */
 function menuLinkClass({ isActive }: { isActive: boolean }) {
   return cn(
-    'flex min-h-12 items-center justify-between rounded-md px-3 text-base font-semibold text-ap-ink transition-colors hover:bg-ap-paper',
+    'flex min-h-12 items-center gap-3 rounded-md px-3 text-base font-semibold text-ap-ink transition-colors hover:bg-ap-paper',
     isActive && 'bg-ap-paper shadow-[inset_3px_0_0_var(--ap-red)]',
   )
 }
@@ -99,6 +99,7 @@ function MobileMenu({ className }: { className?: string }) {
                 className={({ isActive }) => menuLinkClass({ isActive: isSectionActive(item, pathname, isActive) })}
                 onClick={close}
               >
+                <item.icon className="size-5 shrink-0 text-ap-muted" aria-hidden />
                 {item.label}
               </NavLink>
             ))}
@@ -116,7 +117,7 @@ function MobileMenu({ className }: { className?: string }) {
               onClick={close}
               className="inline-flex min-h-11 items-center gap-2 font-semibold text-ap-red underline-offset-4 hover:text-ap-red-hover hover:underline"
             >
-              <StoreIcon className="size-5" aria-hidden />
+              <BriefcaseBusinessIcon className="size-5" aria-hidden />
               {cta.state === 'loading' ? 'Registra tu almacén' : cta.label}
             </Link>
           </div>

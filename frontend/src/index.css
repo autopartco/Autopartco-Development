@@ -355,6 +355,12 @@
     animation: ap-fade-in var(--ap-dur-base) var(--ap-ease-out) both;
 }
 
+/* Esqueleto de carga: invisible los primeros 300 ms (§22.5); si los datos llegan antes, no parpadea. El retraso se
+   conserva con movimiento reducido: no es animación, solo espera. */
+@utility ap-skeleton-delay {
+    animation: ap-fade-in var(--ap-dur-fast) var(--ap-ease-out) 300ms both;
+}
+
 /* Contenido de una pestaña: fundido con 8 px de desplazamiento hacia la dirección del cambio. */
 @keyframes ap-tab-from-right {
     from { opacity: 0; transform: translateX(8px); }

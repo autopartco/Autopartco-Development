@@ -109,6 +109,8 @@ export interface Product {
   universal: boolean
   vehicleRules: VehicleRule[]
   specifications: Specification[]
+  /** Crédito de la foto principal (pie de imagen); `undefined` si el servidor no lo envía. */
+  photoCredit?: string
   /** Solo en la búsqueda: distancia en km a la sede, cuando se envió la ubicación. */
   distanceKm?: number
   /** Solo en la búsqueda: es un anuncio pagado; debe llevar la etiqueta «Patrocinado». */

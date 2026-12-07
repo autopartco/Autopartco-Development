@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { BarChart3Icon, MoreHorizontalIcon, PencilIcon, PlusIcon, TagIcon, Trash2Icon } from 'lucide-react'
+import { BarChart3Icon, PencilIcon, PlusIcon, TagIcon, Trash2Icon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { RowActions } from '@/components/common/row-actions'
+import { Button } from '@/components/ui/button'
 import { useAsync } from '@/lib/use-async'
 import type { Promotion, PromotionAudience } from '../api/promotion-types'
 import { formatDate } from '../lib/labels'
@@ -93,32 +93,14 @@ export function PromotionsManager({ config, startCreating = false, initialAudien
       actions: true,
       align: 'end',
       cell: (row) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={`Acciones para ${row.name}`}
-            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-          >
-            <MoreHorizontalIcon className="size-5" aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuItem onClick={() => setResults(row)}>
-              <BarChart3Icon aria-hidden />
-              Ver resultados
-            </DropdownMenuItem>
-            {config.canUpdate ? (
-              <DropdownMenuItem onClick={() => setEditing(row)}>
-                <PencilIcon aria-hidden />
-                Editar
-              </DropdownMenuItem>
-            ) : null}
-            {config.canDelete ? (
-              <DropdownMenuItem variant="destructive" onClick={() => setToDelete(row)}>
-                <Trash2Icon aria-hidden />
-                Eliminar
-              </DropdownMenuItem>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <RowActions
+          label={`Acciones para ${row.name}`}
+          actions={[
+            { label: 'Ver resultados', icon: <BarChart3Icon aria-hidden />, onSelect: () => setResults(row) },
+            config.canUpdate && { label: 'Editar', icon: <PencilIcon aria-hidden />, onSelect: () => setEditing(row) },
+            config.canDelete && { label: 'Eliminar', icon: <Trash2Icon aria-hidden />, destructive: true, onSelect: () => setToDelete(row) },
+          ]}
+        />
       ),
     },
   ]

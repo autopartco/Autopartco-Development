@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { MegaphoneIcon, MoreHorizontalIcon, PauseIcon, PlayIcon, XCircleIcon } from 'lucide-react'
+import { MegaphoneIcon, PauseIcon, PlayIcon, XCircleIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { TextField } from '@/components/common/form-fields'
 import { EmptyState } from '@/components/common/states'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { RowActions } from '@/components/common/row-actions'
 import { formatCOP, pluralize } from '@/lib/format'
 import { invalidateAsync, useAsync } from '@/lib/use-async'
 import { ConfirmDialog } from '@/features/portal/components/confirm-dialog'
@@ -194,32 +194,16 @@ export default function AdminAdsPage() {
         const canPause = row.status === 'ACTIVE' || row.status === 'SCHEDULED'
         const canResume = row.status === 'PAUSED'
         if (!canReject && !canPause && !canResume) return null
+        const busy = busyId === row.id
         return (
-          <DropdownMenu>
-            <DropdownMenuTrigger aria-label={`Acciones para ${row.name}`} disabled={busyId === row.id} className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
-              <MoreHorizontalIcon className="size-5" aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              {canPause ? (
-                <DropdownMenuItem onClick={() => setPausing(row)}>
-                  <PauseIcon aria-hidden />
-                  Pausar
-                </DropdownMenuItem>
-              ) : null}
-              {canResume ? (
-                <DropdownMenuItem onClick={() => void run(row, () => adminAdsApi.resume(row.id), 'Reanudaste la campaña.')}>
-                  <PlayIcon aria-hidden />
-                  Reanudar
-                </DropdownMenuItem>
-              ) : null}
-              {canReject ? (
-                <DropdownMenuItem variant="destructive" onClick={() => setRejecting(row)}>
-                  <XCircleIcon aria-hidden />
-                  Rechazar
-                </DropdownMenuItem>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <RowActions
+            label={`Acciones para ${row.name}`}
+            actions={[
+              canPause && { label: 'Pausar', icon: <PauseIcon aria-hidden />, disabled: busy, onSelect: () => setPausing(row) },
+              canResume && { label: 'Reanudar', icon: <PlayIcon aria-hidden />, disabled: busy, onSelect: () => void run(row, () => adminAdsApi.resume(row.id), 'Reanudaste la campaña.') },
+              canReject && { label: 'Rechazar', icon: <XCircleIcon aria-hidden />, destructive: true, disabled: busy, onSelect: () => setRejecting(row) },
+            ]}
+          />
         )
       },
     },

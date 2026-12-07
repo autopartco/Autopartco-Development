@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { MoreHorizontalIcon, PencilIcon, PlusIcon, PowerOffIcon, WrenchIcon } from 'lucide-react'
+import { PencilIcon, PlusIcon, PowerOffIcon, WrenchIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { RowActions } from '@/components/common/row-actions'
+import { Button } from '@/components/ui/button'
 import { serviceCategoryLabel } from '@/features/services/lib/categories'
 import { formatCOP } from '@/lib/format'
 import { getStoreServicesService, type StoreServiceItem } from '../api/store-services-service'
@@ -71,23 +71,13 @@ function ServicesView({ services, onCreate }: { services: StoreServiceItem[]; on
             actions: true,
             align: 'end' as const,
             cell: (row: StoreServiceItem) => (
-              <DropdownMenu>
-                <DropdownMenuTrigger aria-label={`Acciones para ${row.name}`} className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
-                  <MoreHorizontalIcon className="size-5" aria-hidden />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onClick={() => setEditingId(row.id)}>
-                    <PencilIcon aria-hidden />
-                    Editar
-                  </DropdownMenuItem>
-                  {row.active ? (
-                    <DropdownMenuItem variant="destructive" onClick={() => setToDeactivate(row)}>
-                      <PowerOffIcon aria-hidden />
-                      Desactivar
-                    </DropdownMenuItem>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <RowActions
+                label={`Acciones para ${row.name}`}
+                actions={[
+                  { label: 'Editar', icon: <PencilIcon aria-hidden />, onSelect: () => setEditingId(row.id) },
+                  row.active && { label: 'Desactivar', icon: <PowerOffIcon aria-hidden />, destructive: true, onSelect: () => setToDeactivate(row) },
+                ]}
+              />
             ),
           },
         ]

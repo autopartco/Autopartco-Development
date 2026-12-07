@@ -1,3 +1,4 @@
+import { HelpHint } from '@/components/common/help-hint'
 import { Badge } from '@/components/ui/badge'
 import { formatCOP, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -91,6 +92,19 @@ export function BrandName({ brand, className }: { brand: Brand; className?: stri
   )
 }
 
+/** Explicación de «Sin compatibilidad publicada» (≤140 caracteres, §22.4). */
+export const NO_FITMENT_EXPLANATION = 'La tienda no publicó vehículos para esta pieza. Confirma la referencia antes de comprar.'
+
+/** Término «Sin compatibilidad publicada» con su explicación al alcance del foco o de un toque. */
+export function NoFitmentLabel({ className }: { className?: string }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1', className)}>
+      Sin compatibilidad publicada
+      <HelpHint label="Ayuda: sin compatibilidad publicada">{NO_FITMENT_EXPLANATION}</HelpHint>
+    </span>
+  )
+}
+
 /**
  * Compatibilidad como dato de primer nivel. El catálogo informa reglas por vehículo o
  * que la pieza es universal; no informa si cada regla está confirmada, así que no se
@@ -116,7 +130,9 @@ export function FitmentLine({
   }
   if (!first) {
     return showMissing ? (
-      <p className={cn('text-sm text-ap-muted', className)}>Sin compatibilidad publicada: confirma con la tienda</p>
+      <p className={cn('text-sm text-ap-muted', className)}>
+        <NoFitmentLabel />: confirma con la tienda
+      </p>
     ) : null
   }
   return (
@@ -143,9 +159,13 @@ export const RECOMMENDED_EXPLANATION = 'Tiendas con buen servicio y respuesta en
  */
 export function RecommendedMark({ className }: { className?: string }) {
   return (
-    <Badge variant="info" className={className}>
-      Recomendado
-    </Badge>
+    <span className={cn('inline-flex items-center gap-1', className)}>
+      <Badge variant="info">Recomendado</Badge>
+      {/* z-10: dentro de filas con enlace estirado, el botón debe seguir siendo pulsable. */}
+      <span className="relative z-10 inline-flex">
+        <HelpHint label="Ayuda: distintivo Recomendado">{RECOMMENDED_EXPLANATION}</HelpHint>
+      </span>
+    </span>
   )
 }
 

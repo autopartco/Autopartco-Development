@@ -1,9 +1,8 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { MoreHorizontalIcon, RotateCwIcon, ShieldAlertIcon, TriangleAlertIcon } from 'lucide-react'
+import { RotateCwIcon, ShieldAlertIcon, TriangleAlertIcon } from 'lucide-react'
 import { FormAlert } from '@/components/common/form-fields'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import type { AsyncResult } from '@/lib/use-async'
@@ -130,47 +129,7 @@ export function FigureList({ items, className }: { items: Figure[]; className?: 
   )
 }
 
-export interface RowAction {
-  label: string
-  icon: ReactNode
-  onSelect: () => void
-  destructive?: boolean
-}
-
-/**
- * Menú «…» de acciones por fila (§8.5): edición primero y, separadas por un divisor, las destructivas en
- * rojo semántico (cada una pide confirmación en la pantalla que la usa).
- */
-export function RowActions({ label, actions }: { label: string; actions: RowAction[] }) {
-  if (actions.length === 0) return null
-  const safe = actions.filter((action) => !action.destructive)
-  const destructive = actions.filter((action) => action.destructive)
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={label}
-        className="inline-flex size-11 items-center justify-center rounded-md text-ap-graphite outline-none hover:bg-ap-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ap-red data-popup-open:bg-ap-paper"
-      >
-        <MoreHorizontalIcon className="size-5" aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        {safe.map((action) => (
-          <DropdownMenuItem key={action.label} onClick={action.onSelect}>
-            {action.icon}
-            {action.label}
-          </DropdownMenuItem>
-        ))}
-        {safe.length > 0 && destructive.length > 0 ? <DropdownMenuSeparator /> : null}
-        {destructive.map((action) => (
-          <DropdownMenuItem key={action.label} variant="destructive" onClick={action.onSelect}>
-            {action.icon}
-            {action.label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
+export { RowActions, type RowAction } from '@/components/common/row-actions'
 
 interface FormSheetProps {
   open: boolean
