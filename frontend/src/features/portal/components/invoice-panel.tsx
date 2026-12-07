@@ -6,9 +6,9 @@ import { saveBlob } from '@/lib/download'
 import { getOrderService } from '../api/order-service'
 import type { OrderDetail } from '../api/types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { formatDateTime } from '../lib/labels'
-import { ConfirmDialog } from './confirm-dialog'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 
 const MAX_BYTES = 5 * 1024 * 1024
 

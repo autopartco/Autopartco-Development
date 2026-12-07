@@ -7,7 +7,7 @@ import { useSubmitOnce } from '@/lib/use-submit-once'
 import { getStaffService } from '../api/staff-service'
 import type { StaffMember, StaffRole, StaffRoleCode } from '../api/types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { RolePicker } from './role-picker'
 
 function ChangeRoleForm({ member, roles, onDone }: { member: StaffMember; roles: readonly StaffRole[]; onDone: () => void }) {

@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api'
-import type { Tone } from '@/features/portal/lib/labels'
+import type { Tone } from '@/components/common/status-badge'
 import type { BookingStatus } from '../api/booking-types'
 
 const TIME_ZONE = 'America/Bogota'

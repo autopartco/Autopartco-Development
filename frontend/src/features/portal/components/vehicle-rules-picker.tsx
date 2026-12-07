@@ -6,7 +6,7 @@ import { useAsync, type AsyncResult } from '@/lib/use-async'
 import { getProductService } from '../api/product-service'
 import type { VehicleRule } from '../api/types'
 import { addRule, MAX_VEHICLE_RULES, ruleLabel } from '../lib/vehicle-rules'
-import { SelectField } from './form-controls'
+import { SelectField } from '@/components/common/form-controls'
 
 interface VehicleRulesPickerProps {
   id: string

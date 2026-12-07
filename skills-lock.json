@@ -13,12 +13,6 @@
       "skillPath": "skills/brainstorming/SKILL.md",
       "computedHash": "9c462616182917fb389d7d630c59000cff31ed18081baaa644ff148d4c967390"
     },
-    "firebase-security-rules-auditor": {
-      "source": "firebase/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/firebase-security-rules-auditor/SKILL.md",
-      "computedHash": "c910ebaa427236f3b6d5e72112c85c44676dc9046787988dbd07c5573cca7f1b"
-    },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",

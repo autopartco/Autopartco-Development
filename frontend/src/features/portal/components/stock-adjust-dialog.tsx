@@ -9,7 +9,7 @@ import { getInventoryService } from '../api/inventory-service'
 import { usePortal } from '../context'
 import { useStoreQuery } from '../hooks'
 import { inventoryErrorMessage, reasonOptionLabel } from '../lib/inventory'
-import { SelectField, TextAreaField } from './form-controls'
+import { SelectField, TextAreaField } from '@/components/common/form-controls'
 
 /** Listado (producto en una sucursal) cuyas existencias se ajustan. */
 export interface AdjustTarget {

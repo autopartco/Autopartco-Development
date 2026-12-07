@@ -1,5 +1,5 @@
 import { apiRequest } from '@/lib/api'
-import { portalRequest } from '@/features/portal/api/http/portal-http'
+import { authRequest } from '@/lib/auth-request'
 import type { SellerApplicationService, SellerDocumentKey, StoreApplicationStatus, StoreRegistration } from '../types'
 
 /** `SellerSignupResponse` (storesuite/onboarding). Solo los campos que usa la UI. */
@@ -90,7 +90,7 @@ export function createHttpSellerApplicationService(): SellerApplicationService {
 
     async applyAsCurrentUser(input) {
       const request = { store: trimStore(input.store), legalType: input.legalType }
-      const dto = await portalRequest<StoreApplicationCreatedDto>('/me/store-applications', {
+      const dto = await authRequest<StoreApplicationCreatedDto>('/me/store-applications', {
         method: 'POST',
         body: multipart(request, input.documents),
       })
@@ -103,7 +103,7 @@ export function createHttpSellerApplicationService(): SellerApplicationService {
     },
 
     async completeSetupAuthenticated(applicationId, input) {
-      const dto = await portalRequest<StoreSetupDto>(`/me/store-applications/${encodeURIComponent(applicationId)}/setup`, {
+      const dto = await authRequest<StoreSetupDto>(`/me/store-applications/${encodeURIComponent(applicationId)}/setup`, {
         method: 'POST',
         body: setupForm(input),
       })
@@ -111,11 +111,11 @@ export function createHttpSellerApplicationService(): SellerApplicationService {
     },
 
     async requestSetupLink(applicationId) {
-      await portalRequest<void>(`/me/store-applications/${encodeURIComponent(applicationId)}/setup-link`, { method: 'POST' })
+      await authRequest<void>(`/me/store-applications/${encodeURIComponent(applicationId)}/setup-link`, { method: 'POST' })
     },
 
     async myApplications() {
-      const list = await portalRequest<StoreApplicationDto[]>('/me/store-applications')
+      const list = await authRequest<StoreApplicationDto[]>('/me/store-applications')
       return list.map((dto) => ({
         applicationId: dto.applicationId,
         storeId: dto.storeId,

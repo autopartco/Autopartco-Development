@@ -8,12 +8,12 @@ import { useSubmitOnce } from '@/lib/use-submit-once'
 import { getOrderService } from '../api/order-service'
 import type { OrderDetail, ShipmentStatus } from '../api/types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { focusById } from '../lib/forms'
 import { formatDateTime, SHIPMENT_ACTION_LABEL, SHIPMENT_NEXT, SHIPMENT_STATUS_LABEL } from '../lib/labels'
-import { TextAreaField } from './form-controls'
-import { ConfirmDialog } from './confirm-dialog'
-import { StatusBadge } from './status-badge'
+import { TextAreaField } from '@/components/common/form-controls'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
+import { StatusBadge } from '@/components/common/status-badge'
 
 /** Registro del envío: solo con el pedido en preparación (`SELLER_SHIPMENT_ORDER_NOT_PREPARING` en el servidor). */
 function ShipmentCreateForm({ order }: { order: OrderDetail }) {

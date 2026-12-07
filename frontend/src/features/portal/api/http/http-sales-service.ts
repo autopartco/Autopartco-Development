@@ -1,7 +1,8 @@
 import { buildActivity, buildSalesAnalytics } from '../../lib/sales-analytics'
 import type { SalesService } from '../sales-service'
 import type { OrderSummary, ProductRow } from '../types'
-import { portalRequest, storePath } from './portal-http'
+import { authRequest } from '@/lib/auth-request'
+import { storePath } from './portal-http'
 
 const PAGE_SIZE = 100
 const MAX_PAGES = 5
@@ -15,7 +16,7 @@ function ordersPath(storeId: string, page: number, branchId?: string): string {
 async function recentOrders(storeId: string, since: Date, branchId?: string): Promise<OrderSummary[]> {
   const all: OrderSummary[] = []
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    const rows = await portalRequest<OrderSummary[]>(ordersPath(storeId, page, branchId))
+    const rows = await authRequest<OrderSummary[]>(ordersPath(storeId, page, branchId))
     all.push(...rows)
     if (rows.length < PAGE_SIZE || rows.some((row) => new Date(row.createdAt) < since)) break
   }
@@ -25,7 +26,7 @@ async function recentOrders(storeId: string, since: Date, branchId?: string): Pr
 /** Sin `PRODUCT_READ` el stock bajo simplemente no aparece (no es un error de la pantalla). */
 async function productsOrEmpty(storeId: string): Promise<ProductRow[]> {
   try {
-    return await portalRequest<ProductRow[]>(storePath(storeId, '/products'))
+    return await authRequest<ProductRow[]>(storePath(storeId, '/products'))
   } catch {
     return []
   }
@@ -43,7 +44,7 @@ export function createHttpSalesService(): SalesService {
     },
     async activity(storeId, branchId) {
       const [orders, products] = await Promise.all([
-        portalRequest<OrderSummary[]>(ordersPath(storeId, 0, branchId)),
+        authRequest<OrderSummary[]>(ordersPath(storeId, 0, branchId)),
         productsOrEmpty(storeId),
       ])
       return buildActivity(orders, branchId ? products.filter((product) => product.branchId === branchId) : products)

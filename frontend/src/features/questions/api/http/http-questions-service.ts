@@ -1,9 +1,9 @@
 import { apiRequest } from '@/lib/api'
 import { getAuthService } from '@/features/auth/api/auth-service'
 import { getAccessToken } from '@/features/auth/api/http/http-auth-service'
-import { requireAccessToken } from '@/features/checkout/api/http/http-checkout-service'
 import type { PageResponseDto } from '@/features/marketplace/api/dto'
 import type { ProductQuestion, QuestionsService } from '../types'
+import { authRequest } from '@/lib/auth-request'
 
 const base = (productId: string) => `/marketplace/products/${encodeURIComponent(productId)}/questions`
 
@@ -27,10 +27,10 @@ export function createHttpQuestionsService(): QuestionsService {
       return apiRequest<PageResponseDto<ProductQuestion>>(`${base(productId)}?${params}`, { token: await optionalToken() })
     },
     async ask(productId, question) {
-      return apiRequest<ProductQuestion>(base(productId), { method: 'POST', body: { question }, token: await requireAccessToken() })
+      return authRequest<ProductQuestion>(base(productId), { method: 'POST', body: { question } })
     },
     async remove(productId, questionId) {
-      await apiRequest<void>(`${base(productId)}/${encodeURIComponent(questionId)}`, { method: 'DELETE', token: await requireAccessToken() })
+      await authRequest<void>(`${base(productId)}/${encodeURIComponent(questionId)}`, { method: 'DELETE' })
     },
   }
 }

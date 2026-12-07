@@ -8,9 +8,9 @@ import { TabIndicator } from '@/components/common/tab-indicator'
 import type { AsyncResult } from '@/lib/use-async'
 import { usePortal } from '../context'
 import { useActiveBranches } from '../hooks'
-import { isPlanError } from '../lib/errors'
-import { SelectField } from './form-controls'
-import { PageHeader } from './page-header'
+import { isPlanError } from '@/lib/errors'
+import { SelectField } from '@/components/common/form-controls'
+import { PageHeader } from '@/components/common/workspace-header'
 import { QueryBoundary } from './query-boundary'
 
 /** Capability del plan Empresarial que habilita la inteligencia comercial. */

@@ -11,7 +11,7 @@ import { ACCOUNT_FIELDS, readAccount, readPasswordConfirm, validateAccount } fro
 import { AuthShell, SimulatedNotice } from '@/features/auth/components/auth-shell'
 import { CheckEmail } from '@/features/auth/components/check-email'
 import { compact, emailError, requiredText, type FieldErrors } from '@/features/auth/lib/validation'
-import { SelectField } from '@/features/portal/components/form-controls'
+import { SelectField } from '@/components/common/form-controls'
 import { UnsavedChangesDialog } from '@/components/common/unsaved-changes-dialog'
 import { ApiError } from '@/lib/api'
 import { useFormTouched } from '@/lib/use-form-touched'

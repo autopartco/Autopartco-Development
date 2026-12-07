@@ -1,7 +1,8 @@
 import { apiRequest } from '@/lib/api'
 import type { StaffService } from '../staff-service'
 import type { Staff, StaffInvitation, StaffInvitationAccepted, StaffInvitationPreview, StaffRole } from '../types'
-import { portalRequest, storePath } from './portal-http'
+import { authRequest } from '@/lib/auth-request'
+import { storePath } from './portal-http'
 
 /** `storesuite/staff/StaffController` y `StaffInvitationPublicController`. */
 export function createHttpStaffService(): StaffService {
@@ -11,20 +12,20 @@ export function createHttpStaffService(): StaffService {
     storePath(storeId, `/staff/members/${encodeURIComponent(id)}${suffix}`)
 
   return {
-    list: (storeId) => portalRequest<Staff>(storePath(storeId, '/staff')),
-    roles: (storeId) => portalRequest<StaffRole[]>(storePath(storeId, '/staff/roles')),
+    list: (storeId) => authRequest<Staff>(storePath(storeId, '/staff')),
+    roles: (storeId) => authRequest<StaffRole[]>(storePath(storeId, '/staff/roles')),
     invite: (storeId, input) =>
-      portalRequest<StaffInvitation>(storePath(storeId, '/staff/invitations'), { method: 'POST', body: input }),
+      authRequest<StaffInvitation>(storePath(storeId, '/staff/invitations'), { method: 'POST', body: input }),
     resend: (storeId, invitationId) =>
-      portalRequest<StaffInvitation>(invitation(storeId, invitationId, '/resend'), { method: 'POST' }),
+      authRequest<StaffInvitation>(invitation(storeId, invitationId, '/resend'), { method: 'POST' }),
     async revoke(storeId, invitationId) {
-      await portalRequest(invitation(storeId, invitationId, '/revoke'), { method: 'PATCH' })
+      await authRequest(invitation(storeId, invitationId, '/revoke'), { method: 'PATCH' })
     },
     async changeRole(storeId, memberId, roleCode) {
-      await portalRequest(member(storeId, memberId, '/role'), { method: 'PATCH', body: { roleCode } })
+      await authRequest(member(storeId, memberId, '/role'), { method: 'PATCH', body: { roleCode } })
     },
     async setActive(storeId, memberId, active) {
-      await portalRequest(member(storeId, memberId, active ? '/reactivate' : '/deactivate'), { method: 'PATCH' })
+      await authRequest(member(storeId, memberId, active ? '/reactivate' : '/deactivate'), { method: 'PATCH' })
     },
     previewInvitation: (token) =>
       apiRequest<StaffInvitationPreview>(`/staff-invitations/preview?token=${encodeURIComponent(token)}`),

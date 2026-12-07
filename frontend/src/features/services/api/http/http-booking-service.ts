@@ -1,13 +1,13 @@
 import { apiRequest } from '@/lib/api'
-import { requireAccessToken } from '@/features/checkout/api/http/http-checkout-service'
 import type { Availability, Booking, BookingPage, BookingService } from '../booking-types'
+import { authRequest } from '@/lib/auth-request'
 
 const id = encodeURIComponent
 
 /** `BuyerBookingController` (con sesión) y `ServiceAvailabilityController` (público). */
 export function createHttpBookingService(): BookingService {
   const call = async <T>(path: string, options: { method?: 'POST'; body?: unknown } = {}) =>
-    apiRequest<T>(path, { ...options, token: await requireAccessToken() })
+    authRequest<T>(path, options)
 
   return {
     simulated: false,

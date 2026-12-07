@@ -9,10 +9,10 @@ import { formatCOP } from '@/lib/format'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { getSubscriptionService } from '../api/subscription-service'
 import type { Plan, SimulatedPaymentResult, Subscription } from '../api/types'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { formatDate } from '../lib/labels'
-import { savePendingCheckout } from '../lib/pending-checkout'
-import { SelectField } from './form-controls'
+import { savePendingCheckout } from '@/lib/pending-checkout'
+import { SelectField } from '@/components/common/form-controls'
 
 interface CheckoutDialogProps {
   open: boolean

@@ -8,7 +8,7 @@ import { useAsync } from '@/lib/use-async'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { cn } from '@/lib/utils'
 import type { StoreBooking } from '../api/store-bookings-service'
-import { SelectField } from './form-controls'
+import { SelectField } from '@/components/common/form-controls'
 import { QueryError } from './query-boundary'
 
 interface BaseProps {
