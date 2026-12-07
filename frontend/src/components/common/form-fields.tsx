@@ -1,5 +1,6 @@
 import { forwardRef, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { CircleAlertIcon, EyeIcon, EyeOffIcon } from 'lucide-react'
+import { HelpHint } from '@/components/common/help-hint'
 import { cn } from '@/lib/utils'
 
 /**
@@ -14,22 +15,34 @@ interface FieldShellProps {
   id: string
   label: ReactNode
   hint?: ReactNode
+  /** Ayuda larga (> 60 caracteres, §7.5/§21): se abre bajo demanda en un «?» junto a la etiqueta. */
+  helpHint?: ReactNode
   error?: string
   optional?: boolean
   className?: string
   children: (describedBy: string | undefined) => ReactNode
 }
 
-export function FieldShell({ id, label, hint, error, optional, className, children }: FieldShellProps) {
+export function FieldShell({ id, label, hint, helpHint, error, optional, className, children }: FieldShellProps) {
   const hintId = hint ? `${id}-ayuda` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined
+  const labelNode = (
+    <label htmlFor={id} className="text-sm font-semibold text-ap-ink">
+      {label}
+      {optional ? <span className="ml-1 font-normal text-ap-muted">(opcional)</span> : null}
+    </label>
+  )
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-sm font-semibold text-ap-ink">
-        {label}
-        {optional ? <span className="ml-1 font-normal text-ap-muted">(opcional)</span> : null}
-      </label>
+      {helpHint ? (
+        <div className="flex items-center gap-1">
+          {labelNode}
+          <HelpHint label={typeof label === 'string' ? `Ayuda: ${label}` : 'Ayuda del campo'}>{helpHint}</HelpHint>
+        </div>
+      ) : (
+        labelNode
+      )}
       {children(describedBy)}
       {error ? (
         <p id={errorId} className="flex items-start gap-1.5 text-sm font-medium text-ap-danger">
@@ -50,17 +63,19 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
   id: string
   label: ReactNode
   hint?: ReactNode
+  /** Ayuda larga en un «?» junto a la etiqueta (ver `FieldShell`). */
+  helpHint?: ReactNode
   error?: string
   optional?: boolean
   containerClassName?: string
 }
 
 export const TextField = forwardRef<HTMLInputElement, InputProps>(function TextField(
-  { id, label, hint, error, optional, containerClassName, className, ...props },
+  { id, label, hint, helpHint, error, optional, containerClassName, className, ...props },
   ref,
 ) {
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} optional={optional} className={containerClassName}>
+    <FieldShell id={id} label={label} hint={hint} helpHint={helpHint} error={error} optional={optional} className={containerClassName}>
       {(describedBy) => (
         <input
           ref={ref}
@@ -76,10 +91,10 @@ export const TextField = forwardRef<HTMLInputElement, InputProps>(function TextF
 })
 
 /** Contraseña con botón para mostrarla u ocultarla (el botón anuncia su estado con `aria-pressed`). */
-export function PasswordField({ id, label, hint, error, containerClassName, className, ...props }: InputProps) {
+export function PasswordField({ id, label, hint, helpHint, error, containerClassName, className, ...props }: InputProps) {
   const [visible, setVisible] = useState(false)
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} className={containerClassName}>
+    <FieldShell id={id} label={label} hint={hint} helpHint={helpHint} error={error} className={containerClassName}>
       {(describedBy) => (
         <div className="relative">
           <input

@@ -6,18 +6,18 @@ import { Button } from '@/components/ui/button'
 import { productPath } from '@/features/marketplace/lib/paths'
 import { relativeDate } from '@/features/marketplace/lib/review-labels'
 import { ApiError } from '@/lib/api'
-import { formatNumber, pluralize } from '@/lib/format'
+import { pluralize } from '@/lib/format'
 import { useAsync } from '@/lib/use-async'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { cn } from '@/lib/utils'
 import { getQuestionPortalService } from '../api/question-service'
 import type { PortalQuestion } from '../api/question-types'
 import { ConfirmDialog } from '../components/confirm-dialog'
-import { SelectField, TextAreaField } from '../components/form-controls'
+import { TextAreaField } from '../components/form-controls'
+import { FilterBar } from '../components/filter-bar'
 import { ListSkeleton } from '../components/list-skeleton'
 import { PageHeader } from '../components/page-header'
 import { QueryBoundary } from '../components/query-boundary'
-import { SEGMENT_GROUP_CLASS, segmentClass } from '../components/segmented'
 import { ServerPager } from '../components/server-pager'
 import { StatusBadge } from '../components/status-badge'
 import { usePortal } from '../context'
@@ -258,32 +258,31 @@ export default function PortalQuestionsPage() {
           <h2 id="lista-preguntas" className="sr-only">
             Lista de preguntas
           </h2>
-          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
-            <div role="group" aria-label="Filtrar por respuesta" className={SEGMENT_GROUP_CLASS}>
-              {STATUS_FILTERS.map((option) => (
-                <button key={option.value} type="button" aria-pressed={status === option.value} className={segmentClass(status === option.value)} onClick={() => update({ estado: option.value })}>
-                  {option.label}
-                  {option.value === 'sin-responder' && pendingCount > 0 ? ` (${formatNumber(pendingCount)})` : ''}
-                </button>
-              ))}
-            </div>
-            {branches.length > 1 ? (
-              <SelectField
-                id={branchFieldId}
-                label="Sucursal"
-                placeholder="Todas las sucursales"
-                value={branchId}
-                onChange={(event) => update({ sucursal: event.target.value })}
-                options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
-                containerClassName="w-full sm:w-56"
-              />
-            ) : null}
-            {filtered ? (
-              <Button variant="ghost" className="h-11 px-3 underline underline-offset-4" onClick={reset}>
-                Quitar filtros
-              </Button>
-            ) : null}
-          </div>
+          <FilterBar
+            label="Filtrar preguntas"
+            quick={{
+              label: 'Filtrar por respuesta',
+              value: status,
+              defaultValue: 'sin-responder',
+              onChange: (value) => update({ estado: value }),
+              options: STATUS_FILTERS.map((option) => ({ ...option, count: option.value === 'sin-responder' && pending.data !== undefined ? pendingCount : undefined })),
+            }}
+            more={
+              branches.length > 1
+                ? [
+                    {
+                      id: branchFieldId,
+                      label: 'Sucursal',
+                      placeholder: 'Todas las sucursales',
+                      value: branchId,
+                      onChange: (value) => update({ sucursal: value }),
+                      options: branches.map((branch) => ({ value: branch.id, label: branch.name })),
+                    },
+                  ]
+                : []
+            }
+            onClearAll={reset}
+          />
 
           {target && data && !found && lastPage ? (
             <p role="status" className="rounded-md border border-ap-line bg-ap-paper p-3 text-sm text-ap-ink">

@@ -10,11 +10,12 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ApiError } from '@/lib/api'
-import { formatNumber, pluralize } from '@/lib/format'
+import { formatNumber, formatShortDateTime, pluralize } from '@/lib/format'
 import { getInventoryService } from '../api/inventory-service'
 import { getProductService } from '../api/product-service'
 import type { StockTransfer, StockTransferSummary, TransferInput } from '../api/types'
 import { ConfirmDialog } from '../components/confirm-dialog'
+import { FilterBar } from '../components/filter-bar'
 import { SelectField, TextAreaField } from '../components/form-controls'
 import { InventoryTabs, MIN_BRANCHES_TO_TRANSFER, TransfersRequirement } from '../components/inventory-tabs'
 import { PageHeader } from '../components/page-header'
@@ -302,7 +303,7 @@ function TransferDetail({ transferId }: { transferId: string }) {
       {(transfer: StockTransfer) => (
         <div className="flex flex-col gap-3">
           <p className="text-sm text-ap-ink">
-            <time dateTime={transfer.createdAt} className="ap-ref">{formatDateTime(transfer.createdAt)}</time> · {MODE_LABEL[transfer.mode]} · {pluralize(transfer.totalUnits, 'unidad', 'unidades')} · {actorLabel(transfer.actorName)}
+            <time dateTime={transfer.createdAt} className="tabular-nums">{formatDateTime(transfer.createdAt)}</time> · {MODE_LABEL[transfer.mode]} · {pluralize(transfer.totalUnits, 'unidad', 'unidades')} · {actorLabel(transfer.actorName)}
           </p>
           {transfer.notes ? <p className="rounded-md border border-ap-line bg-ap-paper p-3 text-sm text-ap-ink">{transfer.notes}</p> : null}
           <div className="max-h-80 overflow-auto rounded-lg border border-ap-line" tabIndex={0} role="region" aria-label={`Productos movidos (${transfer.items.length})`}>
@@ -342,12 +343,16 @@ function History({ branches }: { branches: { id: string; name: string }[] }) {
   const [branchId, setBranchId] = useState(() => (activeBranchId && branches.some((branch) => branch.id === activeBranchId) ? activeBranchId : ''))
   const [page, setPage] = useState(1)
   const [openId, setOpenId] = useState<string>()
+  function changeBranch(value: string) {
+    setBranchId(value)
+    setPage(1)
+  }
   const result = useStoreQuery(`transfers:${branchId}:${page}`, async (id) =>
     (await getInventoryService()).listTransfers(id, { branchId: branchId || undefined, page, size: 10 }),
   )
 
   const columns: DataColumn<StockTransferSummary>[] = [
-    { id: 'fecha', header: 'Fecha', rowHeader: true, cell: (row) => <time dateTime={row.createdAt} className="ap-ref text-ap-ink">{formatDateTime(row.createdAt)}</time> },
+    { id: 'fecha', header: 'Fecha', rowHeader: true, cell: (row) => <time dateTime={row.createdAt} className="whitespace-nowrap text-ap-ink tabular-nums">{formatShortDateTime(row.createdAt)}</time> },
     {
       id: 'ruta',
       header: 'Origen y destino',
@@ -378,23 +383,19 @@ function History({ branches }: { branches: { id: string; name: string }[] }) {
 
   return (
     <section aria-labelledby="historial-transferencias" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="historial-transferencias" className="text-block-title text-ap-ink">
-          Historial
-        </h2>
-        <SelectField
-          id="hist-sucursal"
-          label="Sucursal"
-          placeholder="Todas"
-          containerClassName="w-full sm:w-64"
-          options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
-          value={branchId}
-          onChange={(event) => {
-            setBranchId(event.target.value)
-            setPage(1)
-          }}
-        />
-      </div>
+      <h2 id="historial-transferencias" className="text-block-title text-ap-ink">
+        Historial
+      </h2>
+      <FilterBar
+        label="Filtrar historial de transferencias"
+        quick={{
+          label: 'Sucursal',
+          value: branchId,
+          onChange: changeBranch,
+          options: [{ value: '', label: 'Todas' }, ...branches.map((branch) => ({ value: branch.id, label: branch.name }))],
+        }}
+        onClearAll={() => changeBranch('')}
+      />
       <QueryBoundary result={result} what="las transferencias" keepPrevious>
         {(data) =>
           data.items.length === 0 ? (

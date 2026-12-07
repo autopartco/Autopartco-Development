@@ -26,6 +26,8 @@ interface ManufacturerComboboxProps {
   onBlur?: () => void
   label?: string
   hint?: string
+  /** Ayuda larga en un «?» junto a la etiqueta (ver `FieldShell`). */
+  helpHint?: string
   error?: string
   required?: boolean
   disabled?: boolean
@@ -58,7 +60,7 @@ const BADGE_NEW = 'Nuevo · pendiente de revisión'
  * producto. Antes consulta la búsqueda (solo lectura) y, si hay nombres parecidos, pregunta
  * «¿Quisiste decir…?»; «No, crear» marca `confirmed` localmente.
  */
-export function ManufacturerCombobox({ id, storeId, options, value, onChange, onBlur, label = 'Fabricante', hint, error, required, disabled }: ManufacturerComboboxProps) {
+export function ManufacturerCombobox({ id, storeId, options, value, onChange, onBlur, label = 'Fabricante', hint, helpHint, error, required, disabled }: ManufacturerComboboxProps) {
   const selectRef = useRef<HTMLSelectElement>(null)
   const tomRef = useRef<TomSelect | null>(null)
   const similarRef = useRef<HTMLDivElement>(null)
@@ -271,7 +273,7 @@ export function ManufacturerCombobox({ id, storeId, options, value, onChange, on
   }, [similar])
 
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error}>
+    <FieldShell id={id} label={label} hint={hint} helpHint={helpHint} error={error}>
       {() => (
         <>
           <div>

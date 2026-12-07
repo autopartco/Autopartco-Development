@@ -18,13 +18,15 @@ interface CopFieldProps {
   onChange: (digits: string) => void
   onBlur?: () => void
   hint?: string
+  /** Ayuda larga en un «?» junto a la etiqueta (ver `FieldShell`). */
+  helpHint?: string
   error?: string
   required?: boolean
   disabled?: boolean
 }
 
 /** Campo de precio en pesos colombianos con máscara de miles; conserva la posición del cursor al reformatear. */
-export function CopField({ id, label, value, onChange, onBlur, hint, error, required, disabled }: CopFieldProps) {
+export function CopField({ id, label, value, onChange, onBlur, hint, helpHint, error, required, disabled }: CopFieldProps) {
   const ref = useRef<HTMLInputElement>(null)
   const digitsBeforeCaret = useRef<number | null>(null)
 
@@ -43,7 +45,7 @@ export function CopField({ id, label, value, onChange, onBlur, hint, error, requ
   }, [value])
 
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error}>
+    <FieldShell id={id} label={label} hint={hint} helpHint={helpHint} error={error}>
       {(describedBy) => (
         <div className="relative">
           <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-sm text-ap-muted">
