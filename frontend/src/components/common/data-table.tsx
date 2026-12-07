@@ -113,10 +113,23 @@ export function DataTable<T>({
   // ¿La tabla es más ancha que su contenedor? Solo entonces hace falta scroll horizontal, que rompe el `sticky`
   // respecto a la ventana. Si cabe, el contenedor recorta sin ser área de scroll y el encabezado se fija bajo la barra.
   const [overflowing, setOverflowing] = useState(false)
+  // ¿Algún ancestro es área de scroll vertical propia (no la ventana)? Entonces el offset `top-28` (barra del portal)
+  // no aplica: el encabezado flotaría a 112 px dentro de ese contenedor y alargaría su scroll.
+  const [nestedScroll, setNestedScroll] = useState(false)
   useLayoutEffect(() => {
     const region = regionRef.current
     const table = tableRef.current
     if (!region || !table) return
+    let ancestor = region.parentElement
+    let nested = false
+    while (ancestor && ancestor !== document.body && ancestor !== document.documentElement) {
+      if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(ancestor).overflowY)) {
+        nested = true
+        break
+      }
+      ancestor = ancestor.parentElement
+    }
+    setNestedScroll(nested)
     const measure = () => setOverflowing(table.offsetWidth > region.clientWidth + 1)
     measure()
     const observer = new ResizeObserver(measure)
@@ -231,7 +244,7 @@ export function DataTable<T>({
   // Con scroll horizontal el encabezado solo puede fijarse dentro del área: se limita su alto, y solo en tablas
   // largas para no crear scrolls anidados en las cortas.
   const innerScroll = stickyHeader && overflowing && visible.length >= LONG_TABLE_ROWS
-  const stickyClass = !stickyHeader ? undefined : !overflowing ? 'sticky top-28 z-10' : innerScroll ? 'sticky top-0 z-10' : undefined
+  const stickyClass = !stickyHeader ? undefined : !overflowing ? (nestedScroll ? 'sticky top-0 z-10' : 'sticky top-28 z-10') : innerScroll ? 'sticky top-0 z-10' : undefined
 
   const sortedColumn = columns.find((column) => column.id === sort?.columnId)
 
