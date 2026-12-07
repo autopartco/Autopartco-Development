@@ -5,6 +5,7 @@ import { ClockIcon, FileDownIcon, ImageOffIcon, InfoIcon, PackageSearchIcon, Rec
 import { getCheckoutService } from '@/features/checkout/api/checkout-service'
 import { formatPaymentDeadline, isSafeCheckoutUrl } from '@/features/checkout/lib/order-payment'
 import { orderResultPath } from '@/features/checkout/lib/paths'
+import { HelpHint } from '@/components/common/help-hint'
 import { Container, PageIntro } from '@/components/common/page-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
 import { Badge } from '@/components/ui/badge'
@@ -125,10 +126,13 @@ export default function OrderDetailPage() {
         }
         title={`Pedido #${order.orderNumber}`}
       >
-        <Badge variant={status.tone} className="h-auto min-h-6 px-2 py-0.5 text-sm whitespace-normal">
-          <span className="sr-only">Estado: </span>
-          {status.label}
-        </Badge>
+        <span className="inline-flex flex-wrap items-center gap-1">
+          <Badge variant={status.tone} className="h-auto min-h-6 px-2 py-0.5 text-sm whitespace-normal">
+            <span className="sr-only">Estado: </span>
+            {status.label}
+          </Badge>
+          <HelpHint label="Ayuda: estado del pedido">Avance de tu compra en las tiendas. El cobro se muestra aparte, en la sección Pago.</HelpHint>
+        </span>
       </PageIntro>
 
       {unpaid ? <UnpaidOrderNotice orderId={order.orderId} orderStatus={order.status} /> : null}
@@ -226,7 +230,10 @@ export default function OrderDetailPage() {
 
         <aside className="flex flex-col gap-5 rounded-xl border border-ap-line bg-ap-white p-5" aria-label="Pago y entrega">
           <section className="flex flex-col gap-3">
-            <h2 className="text-block-title text-ap-ink">Pago</h2>
+            <h2 className="flex items-center gap-1 text-block-title text-ap-ink">
+              Pago
+              <HelpHint label="Ayuda: estado del pago">Si el cobro de tu pedido está aprobado. Es distinto del estado del pedido.</HelpHint>
+            </h2>
             <p className="ap-price text-2xl text-ap-ink">{formatCOP(order.total)}</p>
             <dl className="flex flex-col divide-y divide-ap-line border-y border-ap-line text-sm">
               <Row label="Subtotal" value={formatCOP(order.subtotal)} spaced />

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { BellIcon, CheckCheckIcon, ChevronRightIcon, ArchiveIcon } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -48,7 +49,9 @@ export function NotificationRow({ notification, linked }: { notification: AppNot
 export function NotificationsMenu({ className }: { className?: string }) {
   const session = useSession()
   const owner = session?.user.email ?? 'none'
-  const list = useAsync(`${NOTIFICATIONS_KEY}menu:${owner}`, async () => (session ? listNotifications('active', 1, MENU_SIZE) : null))
+  // La lista se pide al abrir el menú (§22.5); al montar solo se pide el contador.
+  const [opened, setOpened] = useState(false)
+  const list = useAsync(`${NOTIFICATIONS_KEY}menu:${owner}:${opened ? 'on' : 'off'}`, async () => (session && opened ? listNotifications('active', 1, MENU_SIZE) : null))
   const count = useAsync(`${NOTIFICATIONS_KEY}count:${owner}`, async () => (session ? unreadNotificationCount() : 0))
   if (!session) return null
 
@@ -57,7 +60,13 @@ export function NotificationsMenu({ className }: { className?: string }) {
   const unread = count.data ?? items.filter((item) => !item.read).length
   const hasRead = items.some((item) => item.read)
   return (
-    <DropdownMenu onOpenChange={(open) => open && refreshNotifications()}>
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (!open) return
+        refreshNotifications()
+        setOpened(true)
+      }}
+    >
       <DropdownMenuTrigger
         aria-label={unread > 0 ? `Notificaciones, ${unread} sin leer` : 'Notificaciones'}
         className={cn(

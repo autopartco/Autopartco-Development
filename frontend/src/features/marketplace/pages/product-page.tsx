@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 import { isNotFoundError, type Product } from '../api/types'
 import { FrequentlyBought } from '../components/frequently-bought'
 import { ProductCard, ProductGrid } from '../components/product-card'
-import { AvailabilityLabel, BrandName, Price, RECOMMENDED_EXPLANATION, RecommendedMark, UniversalTag } from '../components/product-meta'
+import { AvailabilityLabel, BrandName, NoFitmentLabel, Price, RECOMMENDED_EXPLANATION, RecommendedMark, UniversalTag } from '../components/product-meta'
 import { SponsoredListing } from '../components/ads/sponsored-listing'
 import { ReviewHighlights } from '../components/reviews/review-highlights'
 import { ReviewsSection } from '../components/reviews/reviews-section'
@@ -48,9 +48,11 @@ function Gallery({ product }: { product: Product }) {
         height={600}
         loading="eager"
         fetchPriority="high"
-        frameClassName="aspect-[4/3] w-full rounded-xl border border-ap-line"
+        // Con una sola foto el marco es cuadrado y acotado: sin miniaturas ni hueco sobrante.
+        frameClassName={cn('w-full rounded-xl border border-ap-line', images.length > 1 ? 'aspect-[4/3]' : 'mx-auto aspect-square max-h-[32rem]')}
         className="p-4"
       />
+      {product.photoCredit ? <p className="text-xs text-ap-muted">Foto: {product.photoCredit}</p> : null}
       {images.length > 1 ? (
         // Rejilla de ancho fijo: las miniaturas se encogen con la pantalla en vez de desbordarla.
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5" aria-label="Imágenes del repuesto">
@@ -118,7 +120,12 @@ function compatibilitySummary(product: Product): ReactNode {
     )
   }
   const count = product.vehicleRules.length
-  if (count === 0) return <span className="text-ap-muted">Sin compatibilidad publicada: confirma con la tienda</span>
+  if (count === 0)
+    return (
+      <span className="text-ap-muted">
+        <NoFitmentLabel />: confirma con la tienda
+      </span>
+    )
   return (
     <a href="#compatibilidad" className="font-medium text-ap-red underline-offset-4 hover:underline">
       {count === 1 ? '1 vehículo publicado' : `${count} vehículos publicados`}

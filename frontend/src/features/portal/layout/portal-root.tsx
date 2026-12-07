@@ -1,8 +1,9 @@
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import { Toaster } from '@/components/ui/sonner'
 import { RequireSession } from '@/features/auth/components/require-session'
 import { ListSkeleton } from '../components/list-skeleton'
+import { prefetchPortalLanding } from '../lib/preload'
 
 function PortalLoading() {
   return (
@@ -17,6 +18,9 @@ function PortalLoading() {
  * monta los avisos emergentes. No incluye la cabecera ni el pie del marketplace.
  */
 export function PortalRoot() {
+  // Mientras se recupera la sesión, ya se descargan la carcasa y la pantalla de la URL, y sus datos salen en paralelo
+  // al perfil (§22.5).
+  useEffect(() => prefetchPortalLanding(window.location.pathname), [])
   return (
     <>
       <RequireSession fallback={<PortalLoading />}>

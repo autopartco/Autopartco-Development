@@ -1,7 +1,9 @@
 import { useId, useState } from 'react'
 import { BadgeCheckIcon, CornerDownRightIcon } from 'lucide-react'
+import { HelpHint } from '@/components/common/help-hint'
 import { ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import type { Review, ReviewSort, ReviewTarget } from '../../api/types'
@@ -34,6 +36,7 @@ function ReviewItem({ review, kind, storeName }: { review: Review; kind: ReviewK
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-ap-success">
             <BadgeCheckIcon aria-hidden className="size-3.5" />
             Compra verificada
+            <HelpHint label="Ayuda: compra verificada">Quien opina tiene un pedido registrado de este producto en Autopartco.</HelpHint>
           </span>
         ) : null}
         <time dateTime={review.createdAt} title={dateFormatter.format(new Date(review.createdAt))} className="text-sm text-ap-muted">
@@ -134,21 +137,26 @@ export function ReviewList({ target, kind, storeName, stars, onStarsChange }: Re
             <label htmlFor={sortId} className="text-xs text-ap-muted">
               Ordenar por
             </label>
-            <select
-              id={sortId}
+            <Select
+              items={SORT_OPTIONS}
               value={sort}
-              onChange={(event) => {
-                setSort(event.target.value as ReviewSort)
+              onValueChange={(next) => {
+                if (!next) return
+                setSort(next as ReviewSort)
                 setPage(1)
               }}
-              className="h-11 rounded-md border border-input bg-ap-white px-3 text-base text-ap-ink sm:text-sm"
             >
-              {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id={sortId} className="h-11 min-w-44 bg-ap-white">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {SORT_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>

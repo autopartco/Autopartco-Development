@@ -25,3 +25,20 @@ export function writeActiveBranch(userKey: string | undefined, storeId: string, 
     // Sin almacenamiento disponible: la elección vale solo para esta visita.
   }
 }
+
+/**
+ * `true` si alguna persona de este navegador recordó una sucursal para el almacén. Antes de conocer el perfil sirve
+ * para no adelantar consultas que dependen de la sucursal activa: sin preferencia guardada se trabaja con todas.
+ */
+export function hasStoredBranchPreference(storeId: string): boolean {
+  try {
+    const suffix = `:${storeId}`
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index)
+      if (key?.startsWith(`${PREFIX}:`) && key.endsWith(suffix)) return true
+    }
+    return false
+  } catch {
+    return true
+  }
+}

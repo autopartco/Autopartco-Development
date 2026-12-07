@@ -1,4 +1,14 @@
-import { invalidateAsync } from '@/lib/use-async'
+import { useSession } from '@/features/auth/hooks'
+import { invalidateAsync, useAsync } from '@/lib/use-async'
+import { unreadNotificationCount } from './api'
+
+/** Contador de no leídas de la cuenta: es lo único que se pide al cargar la página (§22.5). */
+export function useUnreadNotifications(): number {
+  const session = useSession()
+  const owner = session?.user.email ?? 'none'
+  const count = useAsync(`${NOTIFICATIONS_KEY}count:${owner}`, async () => (session ? unreadNotificationCount() : 0))
+  return count.data ?? 0
+}
 
 /** Prefijo de caché: empieza por `portal:` para que se descarte al cerrar sesión (ver RequireSession). */
 export const NOTIFICATIONS_KEY = 'portal:notifications:'

@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import { MegaphoneIcon } from 'lucide-react'
+import { HelpHint } from '@/components/common/help-hint'
 import { cn } from '@/lib/utils'
 import type { Product } from '../../api/types'
 import { trackAdClick } from '../../lib/ad-events'
@@ -12,6 +13,7 @@ export function SponsoredLabel({ className }: { className?: string }) {
     <span className={cn('inline-flex items-center gap-1 text-xs font-semibold text-ap-muted', className)}>
       <MegaphoneIcon className="size-3.5" aria-hidden />
       Patrocinado
+      <HelpHint label="Ayuda: anuncio patrocinado">Anuncio pagado del almacén. Lo marcamos para distinguirlo de los resultados de búsqueda.</HelpHint>
     </span>
   )
 }

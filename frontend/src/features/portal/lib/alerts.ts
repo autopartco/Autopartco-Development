@@ -19,10 +19,11 @@ export const ALERT_TYPE_DESCRIPTION: Record<AlertType, string> = {
   DEAD_STOCK: 'Te avisamos cuando hay productos con existencias que llevan tiempo sin venderse.',
 }
 
-export const SEVERITY_LABEL: Record<AlertSeverity, { label: string; tone: Tone }> = {
-  CRITICAL: { label: 'Crítica', tone: 'danger' },
-  WARNING: { label: 'Atención', tone: 'warning' },
-  INFO: { label: 'Informativa', tone: 'info' },
+/** `help`: explicación de la gravedad (≤140 caracteres), al alcance de un toque o del foco. */
+export const SEVERITY_LABEL: Record<AlertSeverity, { label: string; tone: Tone; help: string }> = {
+  CRITICAL: { label: 'Crítica', tone: 'danger', help: 'Crítica: el problema necesita atención cuanto antes.' },
+  WARNING: { label: 'Atención', tone: 'warning', help: 'Atención: conviene revisarla en los próximos días.' },
+  INFO: { label: 'Informativa', tone: 'info', help: 'Informativa: solo para tu seguimiento, sin acción urgente.' },
 }
 
 const text = (value: unknown): string | undefined => (typeof value === 'string' && value ? value : undefined)

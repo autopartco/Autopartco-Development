@@ -46,6 +46,7 @@ import {
   type MarketplaceService,
   type Product,
   type ProductImage,
+  type Specification,
   type ProductQuery,
   type Review,
   type ReviewSummary,
@@ -216,6 +217,55 @@ interface Lookups {
   stores: Map<string, StoreSummary>
 }
 
+/** Atributos internos de carga u operación: el servidor ya los filtra; aquí es una segunda defensa (§22.4). */
+const HIDDEN_ATTRIBUTES = new Set([
+  'stock_origin',
+  'originality',
+  'fitment_evidence',
+  'base_price_cop',
+  'vehicle_make',
+  'vehicle_model',
+  'foto_fuente',
+  'demanda_peso',
+  'catalog_batch',
+  'stock_inicial',
+  'unidades_recomendadas',
+])
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+const counted = (value: string, one: string, many: string) => {
+  const count = Number(value)
+  return Number.isFinite(count) ? `${count} ${count === 1 ? one : many}` : value
+}
+
+/** Etiquetas en español y formato de valor de las claves reales del catálogo. */
+const ATTRIBUTE_FORMATS: Record<string, { label: string; format?: (value: string) => string }> = {
+  unit: { label: 'Unidad de medida' },
+  unidad_venta: { label: 'Unidad de venta' },
+  condicion: { label: 'Condición' },
+  modalidad_venta: { label: 'Modalidad de venta', format: (value) => capitalize(value.replace(/_/g, ' ').toLowerCase()) },
+  preparacion_dias: { label: 'Tiempo de preparación', format: (value) => counted(value, 'día', 'días') },
+  garantia_demo_meses: { label: 'Garantía', format: (value) => counted(value, 'mes', 'meses') },
+  garantia_meses: { label: 'Garantía', format: (value) => counted(value, 'mes', 'meses') },
+  unidades_por_presentacion: { label: 'Unidades por presentación' },
+}
+
+function toSpecifications(attributes: Record<string, unknown> | null | undefined): Specification[] {
+  const seen = new Set<string>()
+  const result: Specification[] = []
+  for (const [key, raw] of Object.entries(attributes ?? {})) {
+    if (raw === null || raw === undefined || raw === '' || HIDDEN_ATTRIBUTES.has(key.toLowerCase())) continue
+    const known = ATTRIBUTE_FORMATS[key.toLowerCase()]
+    const label = known?.label ?? humanizeCode(key)
+    // Dos claves de garantía no deben dar dos filas «Garantía».
+    if (seen.has(label)) continue
+    seen.add(label)
+    const text = String(raw)
+    result.push({ label, value: known?.format ? known.format(text) : text })
+  }
+  return result
+}
+
 export function createHttpMarketplaceService(baseUrl: string): MarketplaceService {
   const root = baseUrl.replace(/\/+$/, '')
 
@@ -346,9 +396,8 @@ export function createHttpMarketplaceService(baseUrl: string): MarketplaceServic
       reviewCount: dto.reviewCount != null && dto.reviewCount > 0 ? dto.reviewCount : undefined,
       universal: dto.universal === true,
       vehicleRules: dto.universal ? [] : (dto.vehicleRules ?? []),
-      specifications: Object.entries(dto.attributes ?? {})
-        .filter(([, value]) => value !== null && value !== undefined && value !== '')
-        .map(([label, value]) => ({ label: humanizeCode(label), value: String(value) })),
+      specifications: toSpecifications(dto.attributes),
+      photoCredit: dto.photoCredit?.trim() || undefined,
     }
   }
 

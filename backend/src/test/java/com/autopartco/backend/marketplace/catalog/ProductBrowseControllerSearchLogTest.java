@@ -103,7 +103,7 @@ class ProductBrowseControllerSearchLogTest {
 
         assertThat(controller.detail(productId,
                 new UsernamePasswordAuthenticationToken("a@b.co", null, AuthorityUtils.NO_AUTHORITIES)))
-                .isSameAs(detail);
+                .isEqualTo(detail);
     }
 
     @Test

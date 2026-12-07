@@ -268,4 +268,21 @@ class SearchControllerServicesTest {
         assertThat(new Suggestions.Result(List.of(), List.of(), null, null).services()).isEmpty();
         assertThat(Suggestions.Result.EMPTY.serviceCategories()).isEmpty();
     }
+
+    @Test
+    void suggestHidesInternalAttributes() throws Exception {
+        ProductResponse product = new ProductResponse(PRODUCT, UUID.randomUUID(), UUID.randomUUID(), "Centro",
+                "Pastillas", "SKU-2", null, null, BigDecimal.TEN, BigDecimal.TEN, BigDecimal.ZERO, null, 1, null,
+                "Brembo", true, null, "ACTIVE", false, Map.of("foto_fuente", "https://img.test/a.jpg",
+                        "stock_origin", "synthetic", "condicion", "Nuevo"), List.of(), List.of());
+        when(suggestions.suggest(any(), any(), any()))
+                .thenReturn(new Suggestions.Result(List.of(), List.of(product), List.of(), List.of(), List.of()));
+
+        mvc.perform(get(SearchController.SUGGEST).param("q", "pastillas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].attributes.condicion").value("Nuevo"))
+                .andExpect(jsonPath("$.products[0].attributes.foto_fuente").doesNotExist())
+                .andExpect(jsonPath("$.products[0].attributes.stock_origin").doesNotExist())
+                .andExpect(jsonPath("$.products[0].photoCredit").value("img.test"));
+    }
 }

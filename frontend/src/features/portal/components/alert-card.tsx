@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { CheckCheckIcon, EyeIcon } from 'lucide-react'
+import { HelpHint } from '@/components/common/help-hint'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { StoreAlert } from '../api/alert-types'
@@ -31,7 +32,11 @@ export function AlertCard({ alert, actions, onNavigate, compact }: AlertCardProp
   return (
     <article className={cn('flex flex-col gap-2.5 px-4 py-4', unread && 'shadow-[inset_3px_0_0_var(--ap-red)]')} aria-label={alert.title}>
       <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge tone={severity.tone}>{severity.label}</StatusBadge>
+        <span className="inline-flex items-center gap-1">
+          <StatusBadge tone={severity.tone}>{severity.label}</StatusBadge>
+          {/* En el centro de avisos (compact) la gravedad no lleva ayuda: solo la página de alertas la explica. */}
+          {compact ? null : <HelpHint label="Ayuda: severidad de la alerta">{severity.help}</HelpHint>}
+        </span>
         {unread ? <StatusBadge tone="neutral">Sin leer</StatusBadge> : null}
         {alert.resolvedAt ? <StatusBadge tone="success">Resuelta</StatusBadge> : null}
         <time dateTime={alert.createdAt} className="ap-ref ml-auto text-ap-muted">

@@ -3,6 +3,7 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { Breadcrumbs, Container } from '@/components/common/page-header'
 import { SectionHeader } from '@/components/common/section-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
+import { OptionSelect } from '@/components/common/option-select'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/auth/hooks'
@@ -32,24 +33,15 @@ function BranchFilter({ branches, value, onChange }: { branches: StoreBranch[]; 
   const selectId = useId()
   if (branches.length > MAX_BRANCH_CHIPS) {
     return (
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={selectId} className="text-sm font-semibold text-ap-ink">
-          Ver repuestos de la sede
-        </label>
-        <select
-          id={selectId}
-          value={value ?? ''}
-          onChange={(event) => onChange(event.target.value || undefined)}
-          className="h-11 w-full max-w-sm rounded-md border border-input bg-ap-white px-3 text-base text-ap-ink sm:text-sm"
-        >
-          <option value="">Todas las sedes</option>
-          {branches.map((branch) => (
-            <option key={branch.id} value={branch.id}>
-              {branch.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <OptionSelect
+        id={selectId}
+        label="Ver repuestos de la sede"
+        emptyLabel="Todas las sedes"
+        value={value ?? ''}
+        options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
+        onValueChange={(branchId) => onChange(branchId || undefined)}
+        className="max-w-sm"
+      />
     )
   }
   const chip = (selected: boolean) =>

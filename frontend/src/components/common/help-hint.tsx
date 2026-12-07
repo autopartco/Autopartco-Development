@@ -18,7 +18,7 @@ export function HelpHint({ label, children }: HelpHintProps) {
     <Popover>
       <PopoverTrigger
         aria-label={label}
-        className="inline-grid size-6 shrink-0 place-items-center rounded-full text-ap-muted transition-colors hover:text-ap-ink data-popup-open:text-ap-ink"
+        className="relative inline-grid size-6 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[''] place-items-center rounded-full text-ap-muted transition-colors hover:text-ap-ink data-popup-open:text-ap-ink"
       >
         <CircleHelpIcon className="size-4" aria-hidden />
       </PopoverTrigger>
