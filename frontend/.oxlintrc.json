@@ -4,5 +4,43 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/components/**", "src/lib/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/features/portal/*", "@/features/admin/*"], "message": "Lo compartido no depende del portal ni del admin." }]
+        }]
+      }
+    },
+    {
+      "files": [
+        "src/features/marketplace/**", "src/features/cart/**", "src/features/checkout/**", "src/features/orders/**",
+        "src/features/account/**", "src/features/questions/**", "src/features/reviews/**", "src/features/services/**",
+        "src/features/location/**", "src/features/benefits/**", "src/features/notifications/**", "src/features/auth/**"
+      ],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/features/portal/*", "@/features/admin/*"], "message": "El marketplace no importa del portal ni del admin: usa src/components/common o src/lib." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/features/portal/**", "src/features/seller/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/features/admin/*"], "message": "El portal no importa del admin: mueve lo común a src/components/common o src/lib." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/features/admin/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/features/portal/pages/*", "@/features/portal/layout/*", "@/features/portal/context*"], "message": "El admin solo reutiliza el dominio del portal (api y lib), no sus pantallas." }]
+        }]
+      }
+    }
+  ]
 }

@@ -3,7 +3,8 @@ import { getAccessToken } from '@/features/auth/api/http/http-auth-service'
 import { setSession } from '@/features/auth/session-store'
 import type { InventoryService } from '../inventory-service'
 import type { CsvImportResult, LowStockItem, MovementReason, Page, StockMovement, StockTransfer, StockTransferSummary } from '../types'
-import { portalRequest, storePath } from './portal-http'
+import { authRequest } from '@/lib/auth-request'
+import { storePath } from './portal-http'
 import { csvFilename } from '../../lib/inventory'
 
 const id = encodeURIComponent
@@ -18,22 +19,22 @@ function query(params: Record<string, string | number | undefined>): string {
 /** `storesuite/inventory/InventoryController` y `storesuite/stockalerts`. */
 export function createHttpInventoryService(): InventoryService {
   return {
-    listReasons: (storeId) => portalRequest<MovementReason[]>(storePath(storeId, '/inventory/movement-reasons')),
-    adjust: (storeId, input) => portalRequest<StockMovement>(storePath(storeId, '/inventory/adjustments'), { method: 'POST', body: input }),
+    listReasons: (storeId) => authRequest<MovementReason[]>(storePath(storeId, '/inventory/movement-reasons')),
+    adjust: (storeId, input) => authRequest<StockMovement>(storePath(storeId, '/inventory/adjustments'), { method: 'POST', body: input }),
     listMovements: (storeId, filters) =>
-      portalRequest<Page<StockMovement>>(storePath(storeId, `/inventory/movements${query({ ...filters })}`)),
+      authRequest<Page<StockMovement>>(storePath(storeId, `/inventory/movements${query({ ...filters })}`)),
     listLowStock: (storeId, branchId) =>
-      portalRequest<LowStockItem[]>(storePath(storeId, `/inventory/low-stock${query({ branchId })}`)),
+      authRequest<LowStockItem[]>(storePath(storeId, `/inventory/low-stock${query({ branchId })}`)),
     async setMinStock(storeId, branchId, productId, minStock) {
-      await portalRequest(storePath(storeId, `/branches/${id(branchId)}/products/${id(productId)}/min-stock`), {
+      await authRequest(storePath(storeId, `/branches/${id(branchId)}/products/${id(productId)}/min-stock`), {
         method: 'PATCH',
         body: { minStock },
       })
     },
-    transfer: (storeId, input) => portalRequest<StockTransfer>(storePath(storeId, '/inventory/transfers'), { method: 'POST', body: input }),
+    transfer: (storeId, input) => authRequest<StockTransfer>(storePath(storeId, '/inventory/transfers'), { method: 'POST', body: input }),
     listTransfers: (storeId, filters) =>
-      portalRequest<Page<StockTransferSummary>>(storePath(storeId, `/inventory/transfers${query({ ...filters })}`)),
-    getTransfer: (storeId, transferId) => portalRequest<StockTransfer>(storePath(storeId, `/inventory/transfers/${id(transferId)}`)),
+      authRequest<Page<StockTransferSummary>>(storePath(storeId, `/inventory/transfers${query({ ...filters })}`)),
+    getTransfer: (storeId, transferId) => authRequest<StockTransfer>(storePath(storeId, `/inventory/transfers/${id(transferId)}`)),
     async exportCsv(storeId, branchId) {
       try {
         const blob = await apiBlob(storePath(storeId, `/inventory/export.csv${query({ branchId })}`), { token: await getAccessToken() })
@@ -46,7 +47,7 @@ export function createHttpInventoryService(): InventoryService {
     importCsv(storeId, file, dryRun) {
       const form = new FormData()
       form.append('file', file, file.name)
-      return portalRequest<CsvImportResult>(storePath(storeId, `/inventory/import?dryRun=${dryRun}`), { method: 'POST', body: form })
+      return authRequest<CsvImportResult>(storePath(storeId, `/inventory/import?dryRun=${dryRun}`), { method: 'POST', body: form })
     },
   }
 }

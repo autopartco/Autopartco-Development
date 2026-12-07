@@ -9,13 +9,13 @@ import { formatCOP, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { BranchBreakdown, CategoryBreakdown, Granularity, ReportTotals, SalesReport, TopProduct } from '../api/analytics-types'
 import { getAnalyticsService } from '../api/analytics-service'
-import { AnalyticsChart, type ChartPoint } from '../components/analytics-chart'
+import { AnalyticsChart, type ChartPoint } from '@/components/common/analytics-chart'
 import { Delta } from '../components/bento'
-import { ChartEmpty, ChartSection, ChartSkeleton } from '../components/chart-section'
-import { SelectField } from '../components/form-controls'
+import { ChartEmpty, ChartSection, ChartSkeleton } from '@/components/common/chart-section'
+import { SelectField } from '@/components/common/form-controls'
 import { AnalyticsBoundary, BranchSelect, IntelligencePage } from '../components/intelligence-shell'
 import { branchParamValue, useBranchSearchParam, useStoreQuery } from '../hooks'
-import { CHART_BG } from '../lib/chart-palette'
+import { CHART_BG } from '@/lib/chart-palette'
 import {
   GRANULARITY_OPTIONS,
   MAX_RANGE_DAYS,

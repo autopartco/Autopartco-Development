@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '@/lib/utils'
-import { CHART_COLOR } from '../lib/chart-palette'
+import { CHART_COLOR } from '@/lib/chart-palette'
 
 export interface ChartPoint {
   /** Etiqueta corta del eje y del tooltip («5 nov»). */

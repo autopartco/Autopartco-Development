@@ -40,15 +40,15 @@ Prioridad: **C** crítica, **A** alta (bloquea el roadmap), **M** media, **B** b
 | # | Prio | Hallazgo | Tarea | Modelo · agente | Aceptación |
 |---|---|---|---|---|---|
 | F1 | A | 0 pruebas | `vitest` y suites de `lib/api`, `lib/http`, `use-async`, `return-path`, `order-payment`. Aut. (dependencia) | Sonnet · `frontend` | `npm run test` en verde, ≥ 5 suites |
-| F2 | A | `portal` es librería compartida (140 imports desde admin; ciclo portal↔admin) | Mover UI genérica a `src/shared/` | Sonnet · `frontend` | Fuera de portal, `@/features/portal` solo para dominio del portal |
-| F3 | A | Dos clientes autenticados; `requireAccessToken` mete checkout en el chunk inicial | `src/lib/auth-request.ts` con una política de 401 | Sonnet · `frontend` | Checkout fuera del modulepreload; `requireAccessToken` = 0 |
-| F4 | A | Fronteras sin control | `no-restricted-imports` en `.oxlintrc.json` | Haiku · `frontend` | El lint falla ante un import prohibido |
+| F2 | A · **hecho** (UI y utilidades genéricas en `src/components/common` y `src/lib`; el admin solo reutiliza api/lib de dominio del portal) | `portal` es librería compartida (140 imports desde admin; ciclo portal↔admin) | Mover UI genérica a `src/shared/` | Sonnet · `frontend` | Fuera de portal, `@/features/portal` solo para dominio del portal |
+| F3 | A · **hecho** (`src/lib/auth-request.ts`: `authRequest`/`authBlob`) | Dos clientes autenticados; `requireAccessToken` mete checkout en el chunk inicial | `src/lib/auth-request.ts` con una política de 401 | Sonnet · `frontend` | Checkout fuera del modulepreload; `requireAccessToken` = 0 |
+| F4 | A · **hecho** (`overrides` en `.oxlintrc.json`) | Fronteras sin control | `no-restricted-imports` en `.oxlintrc.json` | Haiku · `frontend` | El lint falla ante un import prohibido |
 | F5 | A | Caché de `use-async` sin TTL ni límite; sin `AbortSignal` | TTL, límite y cancelación (o TanStack Query, Aut.) | Opus decide · Sonnet implementa | Pruebas de caducidad y cancelación |
 | F6 | A | Un router y una carcasa para tres apps (~230 kB gzip iniciales) | `src/apps/{marketplace,portal,admin}` (base de v4.3) | Opus diseña · Sonnet | El entry del portal no incluye `SearchBox` ni `LocationPicker` |
 | F7 | M | Dependencias muertas (`motion`, `cn`, `geist`, `next-themes`), `tom-select` duplica Base UI, `shadcn` en dependencies | Quitar y sustituir. Aut. | Haiku · `frontend` | 0 imports; baja el chunk inicial |
 | F8 | M | `product-form-page.tsx` 1078 líneas, `seller-register-page.tsx` 755 | Dividir por secciones con hook | Sonnet · `frontend` | Ningún archivo > 300 líneas |
 | F9 | M | ~6.500 líneas de mocks y ~4.000 de tipos a mano | ADR: OpenAPI con springdoc + `openapi-typescript`; retirar mocks con http | Opus · `arquitecto` | ADR aprobado |
-| F10 | M | `live-activity.tsx:55` sin `branchId` en dependencias (bug) | Corregir y limpiar avisos de fast-refresh | Haiku · `frontend` | `npm run lint` sin avisos |
+| F10 | M · **hecho en parte** (dependencia corregida; quedan 6 avisos de fast-refresh) | `live-activity.tsx:55` sin `branchId` en dependencias (bug) | Corregir y limpiar avisos de fast-refresh | Haiku · `frontend` | `npm run lint` sin avisos |
 | F11 | M | Refresh por cookie HttpOnly no sirve en WebView de Capacitor | ADR de sesión en apps (antes de v7.0) | Opus · `arquitecto` | ADR 0010 lo resuelve |
 
 ### 2.3 Base de datos (Supabase `autopartco-dev`; SQL solo allí, Aut. por ser comandos contra la BD)

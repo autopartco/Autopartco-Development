@@ -1,9 +1,10 @@
 import type { StoreSettings, StoreSettingsService } from '../store-settings-service'
-import { portalRequest, storePath } from './portal-http'
+import { authRequest } from '@/lib/auth-request'
+import { storePath } from './portal-http'
 
 export function createHttpStoreSettingsService(): StoreSettingsService {
   return {
-    get: (storeId) => portalRequest<StoreSettings>(storePath(storeId, '/settings')),
-    patch: (storeId, patch) => portalRequest<StoreSettings>(storePath(storeId, '/settings'), { method: 'PATCH', body: patch }),
+    get: (storeId) => authRequest<StoreSettings>(storePath(storeId, '/settings')),
+    patch: (storeId, patch) => authRequest<StoreSettings>(storePath(storeId, '/settings'), { method: 'PATCH', body: patch }),
   }
 }

@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { useSubmitOnce } from '@/lib/use-submit-once'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 
 interface ConfirmDialogProps {
   open: boolean

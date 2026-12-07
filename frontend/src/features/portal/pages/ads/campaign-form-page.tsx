@@ -10,8 +10,8 @@ import { useSubmitOnce } from '@/lib/use-submit-once'
 import { adsApi, type AdCampaign, type AdCampaignInput, type AdPlacement, type AdPlacementPrice } from '../../api/ads-api'
 import { getProductService } from '../../api/product-service'
 import { startAdCheckout } from '../../components/ads/start-ad-checkout'
-import { TextAreaField } from '../../components/form-controls'
-import { PageHeader } from '../../components/page-header'
+import { TextAreaField } from '@/components/common/form-controls'
+import { PageHeader } from '@/components/common/workspace-header'
 import { QueryBoundary } from '../../components/query-boundary'
 import { usePortal } from '../../context'
 import {
@@ -28,7 +28,7 @@ import {
   PLACEMENT_ORDER,
   toDayString,
 } from '../../lib/ads'
-import { actionErrorMessage } from '../../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { humanizeCode } from '../../lib/labels'
 
 const MAX_PRODUCTS = 20

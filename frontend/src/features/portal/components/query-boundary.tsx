@@ -4,8 +4,8 @@ import { RotateCwIcon, ShieldAlertIcon, TriangleAlertIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { AsyncResult } from '@/lib/use-async'
-import { describeError } from '../lib/errors'
-import { ListSkeleton } from './list-skeleton'
+import { describeError } from '@/lib/errors'
+import { ListSkeleton } from '@/components/common/list-skeleton'
 
 /** Error de carga con causa y siguiente paso: reintentar, volver a login o cambiar de almacén. */
 export function QueryError({ error, what, onRetry, className }: { error: unknown; what?: string; onRetry?: () => void; className?: string }) {

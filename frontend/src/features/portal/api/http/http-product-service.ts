@@ -11,7 +11,8 @@ import type {
   VehicleModel,
   VehicleVersion,
 } from '../types'
-import { portalRequest, storePath } from './portal-http'
+import { authRequest } from '@/lib/auth-request'
+import { storePath } from './portal-http'
 
 /** Multipart del backend: `data` es un Blob `application/json`; los archivos van en `field`. */
 function productForm(data: unknown, field: 'images' | 'newImages', files: File[] = []): FormData {
@@ -24,61 +25,61 @@ function productForm(data: unknown, field: 'images' | 'newImages', files: File[]
 /** `storesuite/products` (`StoreProductController`, `StoreProductImageController`). */
 export function createHttpProductService(): ProductService {
   return {
-    list: (storeId) => portalRequest<ProductRow[]>(storePath(storeId, '/products')),
+    list: (storeId) => authRequest<ProductRow[]>(storePath(storeId, '/products')),
     // Opciones públicas del catálogo (misma fuente que el marketplace).
     options: () => apiRequest<ProductOptions>('/marketplace/product-options'),
     listMakes: () => apiRequest<VehicleMake[]>('/marketplace/vehicles/makes'),
     listModels: (makeId) => apiRequest<VehicleModel[]>(`/marketplace/vehicles/makes/${encodeURIComponent(makeId)}/models`),
     listVersions: (modelId) => apiRequest<VehicleVersion[]>(`/marketplace/vehicles/models/${encodeURIComponent(modelId)}/versions`),
-    listManufacturers: (storeId) => portalRequest<StoreManufacturer[]>(storePath(storeId, '/manufacturers')),
+    listManufacturers: (storeId) => authRequest<StoreManufacturer[]>(storePath(storeId, '/manufacturers')),
     searchManufacturers: (storeId, q) =>
       q.trim().length < 2
         ? Promise.resolve([])
-        : portalRequest<ManufacturerMatch[]>(storePath(storeId, `/manufacturers/search?q=${encodeURIComponent(q.trim())}`)),
+        : authRequest<ManufacturerMatch[]>(storePath(storeId, `/manufacturers/search?q=${encodeURIComponent(q.trim())}`)),
     createManufacturer: (storeId, input) =>
-      portalRequest<StoreManufacturer>(storePath(storeId, '/manufacturers'), { method: 'POST', body: input }),
+      authRequest<StoreManufacturer>(storePath(storeId, '/manufacturers'), { method: 'POST', body: input }),
     create: (storeId, input, images) =>
-      portalRequest<ProductRow>(storePath(storeId, '/products'), { method: 'POST', body: productForm(input, 'images', images) }),
+      authRequest<ProductRow>(storePath(storeId, '/products'), { method: 'POST', body: productForm(input, 'images', images) }),
     async addListing(storeId, productId, input) {
-      await portalRequest(storePath(storeId, `/products/${encodeURIComponent(productId)}/listings`), { method: 'POST', body: input })
+      await authRequest(storePath(storeId, `/products/${encodeURIComponent(productId)}/listings`), { method: 'POST', body: input })
     },
     async removeListing(storeId, productId, branchId) {
-      await portalRequest(
+      await authRequest(
         storePath(storeId, `/products/${encodeURIComponent(productId)}/listings/${encodeURIComponent(branchId)}`),
         { method: 'DELETE' },
       )
     },
-    bulk: (storeId, input) => portalRequest<ProductBulkResult>(storePath(storeId, '/products/bulk'), { method: 'POST', body: input }),
+    bulk: (storeId, input) => authRequest<ProductBulkResult>(storePath(storeId, '/products/bulk'), { method: 'POST', body: input }),
     update: (storeId, branchId, productId, input, newImages) =>
-      portalRequest<ProductRow>(
+      authRequest<ProductRow>(
         storePath(storeId, `/branches/${encodeURIComponent(branchId)}/products/${encodeURIComponent(productId)}`),
         { method: 'PATCH', body: productForm(input, 'newImages', newImages) },
       ),
     async setPublished(storeId, productId, published) {
-      await portalRequest(storePath(storeId, `/products/${encodeURIComponent(productId)}/publication`), {
+      await authRequest(storePath(storeId, `/products/${encodeURIComponent(productId)}/publication`), {
         method: 'PATCH',
         body: { published },
       })
     },
     async remove(storeId, productId) {
-      await portalRequest(storePath(storeId, `/products/${encodeURIComponent(productId)}`), { method: 'DELETE' })
+      await authRequest(storePath(storeId, `/products/${encodeURIComponent(productId)}`), { method: 'DELETE' })
     },
     uploadImages(storeId, productId, files) {
       const form = new FormData()
       for (const file of files) form.append('files', file, file.name)
-      return portalRequest<ProductImage[]>(storePath(storeId, `/products/${encodeURIComponent(productId)}/images`), {
+      return authRequest<ProductImage[]>(storePath(storeId, `/products/${encodeURIComponent(productId)}/images`), {
         method: 'POST',
         body: form,
       })
     },
     async setMainImage(storeId, productId, imageId) {
-      await portalRequest(
+      await authRequest(
         storePath(storeId, `/products/${encodeURIComponent(productId)}/images/${encodeURIComponent(imageId)}/main`),
         { method: 'PATCH' },
       )
     },
     async removeImage(storeId, productId, imageId) {
-      await portalRequest(
+      await authRequest(
         storePath(storeId, `/products/${encodeURIComponent(productId)}/images/${encodeURIComponent(imageId)}`),
         { method: 'DELETE' },
       )

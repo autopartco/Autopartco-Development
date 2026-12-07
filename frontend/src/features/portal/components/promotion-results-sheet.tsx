@@ -9,7 +9,7 @@ import { AUDIENCE_LABEL, discountText, formatFraction, MIN_EXPOSED_BUYERS } from
 import { formatDate } from '../lib/labels'
 import { QueryBoundary } from './query-boundary'
 import { StatCard } from './stat-card'
-import { StatusBadge } from './status-badge'
+import { StatusBadge } from '@/components/common/status-badge'
 
 function ResultsSkeleton() {
   return (

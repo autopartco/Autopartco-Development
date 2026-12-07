@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
-import type { Tone } from '../lib/labels'
+
+export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info'
 
 /**
  * Insignia de estado del portal (§8.4): `Badge` compacto (radio 4px) con la variante semántica

@@ -14,13 +14,13 @@ import {
   type StoreSettings,
   type StoreSettingsPatch,
 } from '../api/store-settings-service'
-import { TextAreaField } from '../components/form-controls'
-import { ListSkeleton } from '../components/list-skeleton'
-import { PageHeader } from '../components/page-header'
+import { TextAreaField } from '@/components/common/form-controls'
+import { ListSkeleton } from '@/components/common/list-skeleton'
+import { PageHeader } from '@/components/common/workspace-header'
 import { QueryBoundary } from '../components/query-boundary'
 import { usePortal } from '../context'
 import { useStoreQuery } from '../hooks'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { focusById } from '../lib/forms'
 
 const MESSAGE_MAX = 300

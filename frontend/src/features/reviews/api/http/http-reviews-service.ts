@@ -1,8 +1,7 @@
-import { apiRequest } from '@/lib/api'
-import { requireAccessToken } from '@/features/checkout/api/http/http-checkout-service'
 import type { ReviewResponseDto } from '@/features/marketplace/api/dto'
 import type { Review, ReviewTarget } from '@/features/marketplace/api/types'
 import type { PendingReview, ReviewDraft, ReviewsService } from '../types'
+import { authRequest } from '@/lib/auth-request'
 
 const id = (value: string) => encodeURIComponent(value)
 
@@ -35,24 +34,20 @@ export function createHttpReviewsService(): ReviewsService {
   return {
     simulated: false,
     async pending() {
-      return apiRequest<PendingReview[]>('/account/reviews/pending', { token: await requireAccessToken() })
+      return authRequest<PendingReview[]>('/account/reviews/pending')
     },
     async create(target, orderId, draft) {
-      const token = await requireAccessToken()
-      return toReview(await apiRequest<ReviewResponseDto>(reviewsBase(target), { method: 'POST', body: { orderId, ...payload(draft) }, token }))
+      return toReview(await authRequest<ReviewResponseDto>(reviewsBase(target), { method: 'POST', body: { orderId, ...payload(draft) } }))
     },
     async update(target, reviewId, draft) {
-      const token = await requireAccessToken()
-      return toReview(await apiRequest<ReviewResponseDto>(`${reviewsBase(target)}/${id(reviewId)}`, { method: 'PUT', body: payload(draft), token }))
+      return toReview(await authRequest<ReviewResponseDto>(`${reviewsBase(target)}/${id(reviewId)}`, { method: 'PUT', body: payload(draft) }))
     },
     async mine(target, orderId) {
-      const token = await requireAccessToken()
       const query = target.type === 'store' && orderId ? `?orderId=${id(orderId)}` : ''
-      return toReview(await apiRequest<ReviewResponseDto>(`${reviewsBase(target)}/mine${query}`, { token }))
+      return toReview(await authRequest<ReviewResponseDto>(`${reviewsBase(target)}/mine${query}`))
     },
     async discard(target, reviewId) {
-      const token = await requireAccessToken()
-      await apiRequest<void>(`${reviewsBase(target)}/${id(reviewId)}`, { method: 'DELETE', token })
+      await authRequest<void>(`${reviewsBase(target)}/${id(reviewId)}`, { method: 'DELETE' })
     },
   }
 }

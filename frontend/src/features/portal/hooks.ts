@@ -7,7 +7,7 @@ import { getProductService } from './api/product-service'
 import { getPortalService } from './api/portal-service'
 import type { Branch, BusinessType, ProductRow } from './api/types'
 import { usePortal } from './context'
-import { actionErrorMessage, publishBlockers } from './lib/errors'
+import { actionErrorMessage, publishBlockers } from '@/lib/errors'
 
 /** Consulta con caché en memoria acotada a la tienda actual (`portal:{storeId}:{name}`). */
 export function useStoreQuery<T>(name: string, fetcher: (storeId: string) => Promise<T>): AsyncResult<T> {

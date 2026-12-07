@@ -71,7 +71,7 @@ export function LiveActivity({ initial }: { initial: SalesEvent[] }) {
       cancelled = true
       window.clearInterval(timer)
     }
-  }, [running, storeId])
+  }, [running, storeId, branchId])
 
   const base = `/portal/${encodeURIComponent(storeId)}`
 

@@ -1,7 +1,7 @@
 import { ApiError } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
 import type { MovementReason } from '../api/types'
-import { actionErrorMessage } from './errors'
+import { actionErrorMessage } from '@/lib/errors'
 
 /** Mensaje en español para cada código de error de inventario del servidor. */
 const ERROR_TEXT: Record<string, string> = {
