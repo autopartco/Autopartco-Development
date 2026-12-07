@@ -6,29 +6,23 @@ import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { INPUT_CLASS } from '@/components/common/form-fields'
 import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import { formatNumber, pluralize } from '@/lib/format'
+import { pluralize } from '@/lib/format'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { getInventoryService } from '../api/inventory-service'
 import { getProductService } from '../api/product-service'
 import type { LowStockItem, ProductRow } from '../api/types'
 import { CsvImportDialog } from '../components/csv-import-dialog'
-import { SelectField } from '../components/form-controls'
+import { FilterBar } from '../components/filter-bar'
 import { InventoryTabs, MIN_BRANCHES_TO_TRANSFER, TransfersRequirement } from '../components/inventory-tabs'
 import { PageHeader } from '../components/page-header'
 import { QueryBoundary } from '../components/query-boundary'
-import { ResultCount, SearchField } from '../components/search-field'
+import { ResultCount } from '../components/search-field'
 import { StockAdjustDialog, type AdjustTarget } from '../components/stock-adjust-dialog'
 import { StockQuantity } from '../components/status-badge'
-import { SEGMENT_GROUP_CLASS, segmentClass } from '../components/segmented'
 import { usePortal } from '../context'
 import { branchParamValue, useActiveBranches, useBranchSearchParam, useStoreQuery } from '../hooks'
 import { inventoryErrorMessage, saveFile } from '../lib/inventory'
 import { isLowStock } from '../lib/product-bulk'
-
-const STOCK_OPTIONS = [
-  { value: 'agotado', label: 'Agotados' },
-  { value: 'disponible', label: 'Con existencias' },
-]
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const rowKey = (row: ProductRow) => `${row.id}:${row.branchId}`
@@ -207,13 +201,27 @@ function InventoryView({ rows }: { rows: ProductRow[] }) {
     )
   }
 
-  function setView(low: boolean) {
+  /** Chips de existencias: «Stock bajo» abre la vista de stock bajo (`?vista=bajo`); el resto filtra `?stock=`. */
+  function setStockView(value: string) {
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
         next.delete('stock')
-        if (low) next.set('vista', 'bajo')
-        else next.delete('vista')
+        next.delete('vista')
+        if (value === 'bajo') next.set('vista', 'bajo')
+        else if (value) next.set('stock', value)
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  function clearFilters() {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        // Sin `sucursal` vuelve a la sucursal activa de la barra de contexto.
+        for (const name of ['q', 'stock', 'vista', 'sucursal']) next.delete(name)
         return next
       },
       { replace: true },
@@ -284,31 +292,34 @@ function InventoryView({ rows }: { rows: ProductRow[] }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-ap-muted tabular-nums">
-        {pluralize(rows.length, 'publicación', 'publicaciones')} · {formatNumber(totals.low)} en stock bajo · {pluralize(totals.out, 'agotada', 'agotadas')}
-      </p>
-
-      <div className={SEGMENT_GROUP_CLASS} role="group" aria-label="Vista del inventario">
-        <button type="button" className={segmentClass(!lowView)} aria-pressed={!lowView} onClick={() => setView(false)}>
-          Todas las existencias
-        </button>
-        <button type="button" className={segmentClass(lowView)} aria-pressed={lowView} onClick={() => setView(true)}>
-          Stock bajo <span className="tabular-nums">({formatNumber(totals.low)})</span>
-        </button>
-      </div>
-
-      <form
-        role="search"
-        aria-label="Filtrar inventario"
-        onSubmit={(event) => event.preventDefault()}
-        className={lowView ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]'}
-      >
-        <SearchField value={q} onChange={(value) => setFilter('q', value)} placeholder="Nombre, SKU o referencia" />
-        <SelectField id="inv-sucursal" label="Sucursal" placeholder="Todas" options={branches.map(([value, label]) => ({ value, label }))} value={sucursal} onChange={(event) => setFilter('sucursal', branchParamValue(event.target.value))} />
-        {lowView ? null : (
-          <SelectField id="inv-stock" label="Existencias" placeholder="Todas" options={STOCK_OPTIONS} value={stock} onChange={(event) => setFilter('stock', event.target.value)} />
-        )}
-      </form>
+      <FilterBar
+        label="Filtrar inventario"
+        search={{ label: 'Buscar', value: q, onChange: (value) => setFilter('q', value), placeholder: 'Nombre, SKU o referencia' }}
+        quick={{
+          label: 'Existencias',
+          value: lowView ? 'bajo' : stock,
+          onChange: setStockView,
+          options: [
+            { value: '', label: 'Todas', count: rows.length },
+            { value: 'bajo', label: 'Stock bajo', count: totals.low },
+            { value: 'agotado', label: 'Agotados', count: totals.out },
+            { value: 'disponible', label: 'Con existencias', count: rows.length - totals.out },
+          ],
+        }}
+        more={[
+          {
+            id: 'inv-sucursal',
+            label: 'Sucursal',
+            placeholder: 'Todas',
+            options: branches.map(([value, label]) => ({ value, label })),
+            value: sucursal,
+            // La sucursal activa de la barra de contexto no cuenta como filtro elegido.
+            active: params.has('sucursal'),
+            onChange: (value) => setFilter('sucursal', branchParamValue(value)),
+          },
+        ]}
+        onClearAll={clearFilters}
+      />
 
       {lowView ? (
         <LowStockView q={q} branchId={sucursal} canEditMin={can('PRODUCT_UPDATE')} onAdjust={canAdjust ? setAdjusting : undefined} />

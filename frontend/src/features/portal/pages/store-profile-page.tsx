@@ -2,15 +2,14 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRightIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { FormAlert, TextField } from '@/components/common/form-fields'
+import { TextField } from '@/components/common/form-fields'
 import { FormSection } from '@/components/common/form-section'
+import { SaveBar } from '@/components/common/save-bar'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
-import { UnsavedChangesDialog } from '@/components/common/unsaved-changes-dialog'
 import { invalidateAsync } from '@/lib/use-async'
 import { useDraftForm, type FieldErrors } from '@/lib/use-draft-form'
 import { useSubmitOnce } from '@/lib/use-submit-once'
-import { useUnsavedChanges } from '@/lib/use-unsaved-changes'
 import { getPortalService } from '../api/portal-service'
 import type { BusinessType, StoreContact, StoreProfile, StoreProfileUpdate } from '../api/types'
 import { BrandUploader } from '../components/brand-uploader'
@@ -96,11 +95,14 @@ function ProfileForm({ profile }: { profile: StoreProfile }) {
   })
   const { values } = draft
   const submit = useSubmitOnce(async (input: StoreProfileUpdate) => (await getPortalService()).updateProfile(storeId, input))
-  const blocker = useUnsavedChanges(draft.isDirty && !submit.pending)
   const [formError, setFormError] = useState<string>()
-  const alertRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
 
-  const dirty = draft.isDirty
+  /** «Descartar» de la barra: vuelve a los últimos valores guardados y limpia el error. */
+  function discard() {
+    draft.reset()
+    setFormError(undefined)
+  }
 
   const bind = (field: Field) => ({
     id: fieldId(field),
@@ -155,19 +157,18 @@ function ProfileForm({ profile }: { profile: StoreProfile }) {
         if (target) requestAnimationFrame(() => focusById(fieldId(target)))
       }
       setFormError(actionErrorMessage(error, 'No pudimos guardar los datos de la tienda. Inténtalo de nuevo.'))
-      requestAnimationFrame(() => alertRef.current?.focus())
     }
   }
 
   return (
-    <form noValidate onSubmit={(event) => void handleSubmit(event)} className="flex max-w-2xl flex-col gap-5" aria-busy={submit.pending || undefined}>
+    <form ref={formRef} noValidate onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-6" aria-busy={submit.pending || undefined}>
       {!editable ? (
         <p role="note" className="border-l-2 border-ap-line-strong py-1 pl-3 text-sm text-ap-ink">
           Estás en modo de solo lectura: tu rol no puede editar los datos de la tienda.
         </p>
       ) : null}
-      {formError ? <FormAlert ref={alertRef} title="No se guardaron los cambios">{formError}</FormAlert> : null}
       <FormSection
+        layout="split"
         title="Identificación"
         description="Cómo aparece tu almacén en el marketplace."
         aside={<StatusBadge tone={profile.state === 'ACTIVE' ? 'success' : 'warning'}>{profile.state === 'ACTIVE' ? 'Tienda activa' : 'Tienda pendiente'}</StatusBadge>}
@@ -180,10 +181,10 @@ function ProfileForm({ profile }: { profile: StoreProfile }) {
           value={profile.nit}
           readOnly
           className="font-mono"
-          hint="El NIT no se puede cambiar desde el portal porque identifica legalmente al almacén. Si tiene un error, escríbenos."
+          helpHint="El NIT no se puede cambiar desde el portal porque identifica legalmente al almacén. Si tiene un error, escríbenos."
         />
       </FormSection>
-      <FormSection title="Contacto y presentación" description="Lo que leen los compradores y por dónde te escribimos." className="border-t border-ap-line-strong pt-4">
+      <FormSection layout="split" title="Contacto y presentación" description="Lo que leen los compradores y por dónde te escribimos." className="border-t border-ap-line-strong pt-4">
         <TextField {...bind('businessEmail')} label="Correo del almacén" type="email" inputMode="email" maxLength={200} autoComplete="off" required hint="Aquí te escribimos sobre pedidos y tu suscripción." onChange={(event) => change('businessEmail', event.target.value)} />
         <SelectField
           id={fieldId('businessType')}
@@ -192,7 +193,7 @@ function ProfileForm({ profile }: { profile: StoreProfile }) {
           value={values.businessType}
           error={draft.errorFor('businessType')}
           disabled={!editable}
-          hint="Qué ofreces. Con «Servicios» no necesitas publicar productos para completar tu perfil."
+          helpHint="Qué ofreces. Con «Servicios» no necesitas publicar productos para completar tu perfil."
           onChange={(event) => change('businessType', event.target.value)}
         />
         <TextAreaField
@@ -201,11 +202,13 @@ function ProfileForm({ profile }: { profile: StoreProfile }) {
           optional
           maxLength={DESCRIPTION_MAX + 100}
           className="min-h-32"
-          hint={`${values.description.length} de ${DESCRIPTION_MAX} caracteres. Cuéntales a los compradores qué vendes y desde cuándo.`}
+          hint={`${values.description.length} de ${DESCRIPTION_MAX} caracteres.`}
+          helpHint="Cuéntales a los compradores qué vendes y desde cuándo."
           onChange={(event) => change('description', event.target.value)}
         />
       </FormSection>
       <FormSection
+        layout="split"
         title="Imagen de marca"
         description="El logo aparece en el directorio de tiendas, en tus publicaciones y en tu perfil; el banner, arriba de tu perfil."
         className="border-t border-ap-line-strong pt-4"
@@ -214,6 +217,7 @@ function ProfileForm({ profile }: { profile: StoreProfile }) {
         <BrandUploader asset="banner" url={profile.bannerUrl} editable={editable} published={profile.state === 'ACTIVE'} />
       </FormSection>
       <FormSection
+        layout="split"
         title="Contacto público"
         description="Se muestra en tu perfil para que los compradores te escriban. Todos son opcionales: deja vacío lo que no quieras publicar."
         className="border-t border-ap-line-strong pt-4"
@@ -230,16 +234,8 @@ function ProfileForm({ profile }: { profile: StoreProfile }) {
         </div>
       </FormSection>
       {editable ? (
-        <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-ap-line bg-ap-white px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-          <Button type="submit" className="h-11 px-6" loading={submit.pending} loadingText="Guardando…" disabled={!dirty}>
-            Guardar cambios
-          </Button>
-          <p role="status" className="text-sm text-ap-muted">
-            {dirty ? 'Tienes cambios sin guardar.' : 'Sin cambios por guardar.'}
-          </p>
-        </div>
+        <SaveBar dirty={draft.isDirty} saving={submit.pending} error={formError} onSave={() => formRef.current?.requestSubmit()} onDiscard={discard} />
       ) : null}
-      <UnsavedChangesDialog blocker={blocker} />
     </form>
   )
 }

@@ -1,14 +1,14 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ArrowDownIcon, ArrowUpIcon, HistoryIcon, SearchXIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
 import { TextField } from '@/components/common/form-fields'
 import { EmptyState } from '@/components/common/states'
-import { Button } from '@/components/ui/button'
 import { getInventoryService } from '../api/inventory-service'
 import { getProductService } from '../api/product-service'
 import type { StockMovement } from '../api/types'
-import { SelectField } from '../components/form-controls'
+import { FilterBar } from '../components/filter-bar'
+import { formatFilterDay } from '../lib/filter-day'
 import { InventoryTabs } from '../components/inventory-tabs'
 import { PageHeader } from '../components/page-header'
 import { QueryBoundary } from '../components/query-boundary'
@@ -16,9 +16,10 @@ import { ServerPager } from '../components/server-pager'
 import { StatusBadge } from '../components/status-badge'
 import { branchParamValue, useActiveBranches, useBranchSearchParam, useStoreQuery } from '../hooks'
 import { actorLabel, endOfDay, startOfDay, SYSTEM_REASONS } from '../lib/inventory'
-import { formatDateTime } from '../lib/labels'
+import { formatShortDateTime } from '@/lib/format'
 
 const PAGE_SIZE = 20
+const RANGE_ERROR = 'La fecha final debe ser igual o posterior a la inicial.'
 
 interface Filters {
   sucursal: string
@@ -28,7 +29,7 @@ interface Filters {
   hasta: string
 }
 
-function MovementsList({ filters, page, onPageChange }: { filters: Filters; page: number; onPageChange: (page: number) => void }) {
+function MovementsList({ filters, page, onPageChange, columnsMenuContainer }: { filters: Filters; page: number; onPageChange: (page: number) => void; columnsMenuContainer: HTMLElement | null }) {
   const key = JSON.stringify([filters, page])
   const result = useStoreQuery(`movements:${key}`, async (id) =>
     (await getInventoryService()).listMovements(id, {
@@ -48,7 +49,7 @@ function MovementsList({ filters, page, onPageChange }: { filters: Filters; page
       id: 'fecha',
       header: 'Fecha',
       rowHeader: true,
-      cell: (row) => <time dateTime={row.occurredAt} className="ap-ref text-ap-ink">{formatDateTime(row.occurredAt)}</time>,
+      cell: (row) => <time dateTime={row.occurredAt} className="whitespace-nowrap text-ap-ink tabular-nums">{formatShortDateTime(row.occurredAt)}</time>,
     },
     {
       id: 'producto',
@@ -118,7 +119,7 @@ function MovementsList({ filters, page, onPageChange }: { filters: Filters; page
           />
         ) : (
           <div className="flex flex-col gap-4">
-            <DataTable columnsStorageKey="ap:cols:portal-movimientos" caption="Movimientos de inventario, del más reciente al más antiguo" columns={columns} rows={data.items} getRowId={(row) => row.id} />
+            <DataTable columnsStorageKey="ap:cols:portal-movimientos" caption="Movimientos de inventario, del más reciente al más antiguo" columns={columns} rows={data.items} getRowId={(row) => row.id} columnsMenuContainer={columnsMenuContainer} />
             <ServerPager page={data.page} totalPages={data.totalPages} total={data.total} singular="movimiento" plural="movimientos" onPageChange={onPageChange} busy={result.status === 'loading'} />
           </div>
         )
@@ -143,6 +144,7 @@ export default function PortalInventoryMovementsPage() {
     desde: params.get('desde') ?? '',
     hasta: params.get('hasta') ?? '',
   }
+  const [columnsSlot, setColumnsSlot] = useState<HTMLElement | null>(null)
   const page = Math.max(1, Number.parseInt(params.get('pagina') ?? '1', 10) || 1)
   const badRange = Boolean(filters.desde && filters.hasta && filters.desde > filters.hasta)
 
@@ -171,8 +173,6 @@ export default function PortalInventoryMovementsPage() {
     return [...new Map(all.map((option) => [option.value, option])).values()]
   }, [reasons.data])
   const branchOptions = branches.map((branch) => ({ value: branch.id, label: branch.name }))
-  // La sucursal que viene de la barra de contexto no cuenta: «Quitar filtros» vuelve a ella.
-  const filtering = Object.entries(filters).some(([name, value]) => (name === 'sucursal' ? params.has('sucursal') : Boolean(value)))
 
   return (
     <>
@@ -180,29 +180,50 @@ export default function PortalInventoryMovementsPage() {
       <PageHeader title="Movimientos" />
       <InventoryTabs />
       <div className="flex flex-col gap-5">
-        <form role="search" aria-label="Filtrar movimientos" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <SelectField id="mov-sucursal" label="Sucursal" placeholder="Todas" options={branchOptions} value={filters.sucursal} onChange={(event) => setParam('sucursal', branchParamValue(event.target.value))} />
-          <SelectField id="mov-producto" label="Producto" placeholder="Todos" options={productOptions} value={filters.producto} onChange={(event) => setParam('producto', event.target.value)} />
-          <SelectField id="mov-motivo" label="Motivo" placeholder="Todos" options={reasonOptions} value={filters.motivo} onChange={(event) => setParam('motivo', event.target.value)} />
-          <TextField id="mov-desde" type="date" label="Desde" value={filters.desde} max={filters.hasta || undefined} onChange={(event) => setParam('desde', event.target.value)} />
-          <TextField
-            id="mov-hasta"
-            type="date"
-            label="Hasta"
-            value={filters.hasta}
-            min={filters.desde || undefined}
-            error={badRange ? 'La fecha final debe ser igual o posterior a la inicial.' : undefined}
-            onChange={(event) => setParam('hasta', event.target.value)}
-          />
-          {filtering ? (
-            <div className="flex items-end">
-              <Button type="button" variant="outline" className="h-11 px-4" onClick={() => setParams({}, { replace: true })}>
-                Quitar filtros
-              </Button>
-            </div>
-          ) : null}
-        </form>
-        {badRange ? null : <MovementsList filters={filters} page={page} onPageChange={(next) => setParam('pagina', next > 1 ? String(next) : '')} />}
+        <FilterBar
+          label="Filtrar movimientos"
+          more={[
+            {
+              id: 'mov-sucursal',
+              label: 'Sucursal',
+              placeholder: 'Todas',
+              options: branchOptions,
+              value: filters.sucursal,
+              // La sucursal que viene de la barra de contexto no cuenta: «Limpiar filtros» vuelve a ella.
+              active: params.has('sucursal'),
+              onChange: (value) => setParam('sucursal', branchParamValue(value)),
+            },
+            { id: 'mov-producto', label: 'Producto', options: productOptions, value: filters.producto, onChange: (value) => setParam('producto', value) },
+            { id: 'mov-motivo', label: 'Motivo', options: reasonOptions, value: filters.motivo, onChange: (value) => setParam('motivo', value) },
+          ]}
+          moreContent={
+            <>
+              <TextField id="mov-desde" type="date" label="Desde" value={filters.desde} max={filters.hasta || undefined} onChange={(event) => setParam('desde', event.target.value)} />
+              <TextField
+                id="mov-hasta"
+                type="date"
+                label="Hasta"
+                value={filters.hasta}
+                min={filters.desde || undefined}
+                error={badRange ? RANGE_ERROR : undefined}
+                onChange={(event) => setParam('hasta', event.target.value)}
+              />
+            </>
+          }
+          moreActive={[
+            ...(filters.desde ? [{ id: 'mov-desde', label: `Desde: ${formatFilterDay(filters.desde)}`, onRemove: () => setParam('desde', '') }] : []),
+            ...(filters.hasta ? [{ id: 'mov-hasta', label: `Hasta: ${formatFilterDay(filters.hasta)}`, onRemove: () => setParam('hasta', '') }] : []),
+          ]}
+          onClearAll={() => setParams({}, { replace: true })}
+          trailing={<div ref={setColumnsSlot} />}
+        />
+        {badRange ? (
+          <p role="alert" className="text-sm font-medium text-ap-danger">
+            {RANGE_ERROR}
+          </p>
+        ) : (
+          <MovementsList filters={filters} page={page} columnsMenuContainer={columnsSlot} onPageChange={(next) => setParam('pagina', next > 1 ? String(next) : '')} />
+        )}
       </div>
     </>
   )

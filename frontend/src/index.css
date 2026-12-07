@@ -246,6 +246,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Chrome deja el contenido de un <details> cerrado con caja propia: su altura alarga la página
+     (franja en blanco bajo el menú lateral del portal). Cerrado, el contenido no ocupa espacio. */
+  details:not([open]) > :not(summary) {
+    display: none;
+  }
   html {
     @apply font-sans;
     -webkit-font-smoothing: antialiased;

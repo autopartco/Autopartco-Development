@@ -15,6 +15,29 @@ export function formatNumber(value: number): string {
   return numberFormatter.format(value)
 }
 
+const shortDateTimeFormatter = new Intl.DateTimeFormat('es-CO', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'America/Bogota',
+})
+
+/**
+ * Fecha y hora corta de listas: «4 dic, 15:00» (hora de Colombia). Los `LocalDateTime` del API llegan sin zona
+ * y se leen como hora de Bogotá (UTC−5, sin horario de verano). Vacío o inválido: «—».
+ */
+export function formatShortDateTime(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const zoned = /(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(iso) || !iso.includes('T') ? iso : `${iso}-05:00`
+  const date = new Date(zoned)
+  if (Number.isNaN(date.getTime())) return '—'
+  const parts = shortDateTimeFormatter.formatToParts(date)
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? ''
+  return `${part('day')} ${part('month').replace('.', '')}, ${part('hour')}:${part('minute')}`
+}
+
 /** "1 repuesto" / "12 repuestos". */
 export function pluralize(count: number, singular: string, plural: string): string {
   return `${formatNumber(count)} ${count === 1 ? singular : plural}`

@@ -20,12 +20,13 @@ import {
   todayInBogota,
 } from '@/features/services/lib/booking'
 import { ApiError } from '@/lib/api'
-import { formatCOP, formatNumber } from '@/lib/format'
+import { formatCOP } from '@/lib/format'
 import { invalidateAsync } from '@/lib/use-async'
 import { getStoreBookingsService, type BookingDecisionBody, type StoreBooking, type StoreBookingAction } from '../api/store-bookings-service'
 import { ConfirmDialog } from '../components/confirm-dialog'
 import { NoteDecisionDialog, ProposeDialog } from '../components/booking-decision-dialogs'
-import { SelectField } from '../components/form-controls'
+import { FilterBar } from '../components/filter-bar'
+import { formatFilterDay } from '../lib/filter-day'
 import { ListSkeleton } from '../components/list-skeleton'
 import { PageHeader } from '../components/page-header'
 import { QueryBoundary } from '../components/query-boundary'
@@ -266,52 +267,47 @@ export default function PortalBookingsPage() {
           </div>
         }
       />
-      <form role="search" aria-label="Filtrar citas" onSubmit={(event) => event.preventDefault()} className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SelectField
-          id="citas-estado"
-          label="Estado"
-          placeholder="Todos"
-          value={status ?? ''}
-          onChange={(event) => update({ estado: event.target.value || undefined })}
-          options={BOOKING_STATUSES.map((code) => ({ value: code, label: bookingStatus(code).label }))}
-        />
-        {activeBranches.length > 1 ? (
-          <SelectField
-            id="citas-sucursal"
-            label="Sucursal"
-            placeholder="Todas"
-            value={branchId}
-            onChange={(event) => update({ sucursal: branchParamValue(event.target.value) })}
-            options={branchOptions}
-          />
-        ) : null}
-        {dayView ? (
-          <TextField id="citas-dia" type="date" label="Día" value={day} onChange={(event) => update({ dia: event.target.value || undefined })} />
-        ) : (
-          <>
-            <TextField id="citas-desde" type="date" label="Desde" value={from} max={to || undefined} onChange={(event) => update({ desde: event.target.value || undefined })} />
-            <TextField id="citas-hasta" type="date" label="Hasta" value={to} min={from || undefined} onChange={(event) => update({ hasta: event.target.value || undefined })} />
-          </>
-        )}
-      </form>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Button
-          variant={status === 'REQUESTED' ? 'default' : 'outline'}
-          className="h-11 px-4"
-          aria-pressed={status === 'REQUESTED'}
-          onClick={() => update({ estado: status === 'REQUESTED' ? undefined : 'REQUESTED' })}
-        >
-          Pendientes de respuesta
-          <span className="ml-1 inline-flex min-w-6 items-center justify-center rounded-full bg-ap-red px-1.5 text-xs font-semibold text-ap-white tabular-nums" aria-label={`${pendingCount} pendientes`}>
-            {formatNumber(pendingCount)}
-          </span>
-        </Button>
-        {status || from || to || branchId ? (
-          <Button variant="ghost" className="h-11 px-3" onClick={() => setParams(new URLSearchParams(dayView ? { vista: 'dia', sucursal: ALL_BRANCHES_PARAM } : { sucursal: ALL_BRANCHES_PARAM }), { replace: true })}>
-            Quitar filtros
-          </Button>
-        ) : null}
-      </div>
+      <FilterBar
+        label="Filtrar citas"
+        className="mb-4"
+        quick={{
+          label: 'Estado',
+          value: status ?? '',
+          onChange: (value) => update({ estado: value || undefined }),
+          options: [
+            { value: '', label: 'Todas' },
+            // Solo «Pendiente» tiene conteo en el cliente (consulta de pendientes del servidor).
+            ...BOOKING_STATUSES.map((code) => ({ value: code, label: bookingStatus(code).label, count: code === 'REQUESTED' ? pendingCount : undefined })),
+          ],
+        }}
+        more={
+          activeBranches.length > 1
+            ? [{ id: 'citas-sucursal', label: 'Sucursal', placeholder: 'Todas', value: branchId, onChange: (value) => update({ sucursal: branchParamValue(value) }), options: branchOptions }]
+            : []
+        }
+        moreContent={
+          dayView ? undefined : (
+            <>
+              <TextField id="citas-desde" type="date" label="Desde" value={from} max={to || undefined} onChange={(event) => update({ desde: event.target.value || undefined })} />
+              <TextField id="citas-hasta" type="date" label="Hasta" value={to} min={from || undefined} onChange={(event) => update({ hasta: event.target.value || undefined })} />
+            </>
+          )
+        }
+        moreActive={
+          dayView
+            ? []
+            : [
+                ...(from ? [{ id: 'citas-desde', label: `Desde: ${formatFilterDay(from)}`, onRemove: () => update({ desde: undefined }) }] : []),
+                ...(to ? [{ id: 'citas-hasta', label: `Hasta: ${formatFilterDay(to)}`, onRemove: () => update({ hasta: undefined }) }] : []),
+              ]
+        }
+        onClearAll={() => setParams(new URLSearchParams(dayView ? { vista: 'dia', sucursal: ALL_BRANCHES_PARAM } : { sucursal: ALL_BRANCHES_PARAM }), { replace: true })}
+        trailing={
+          dayView ? (
+            <TextField id="citas-dia" type="date" label="Día" value={day} onChange={(event) => update({ dia: event.target.value || undefined })} />
+          ) : undefined
+        }
+      />
       <QueryBoundary result={result} what="tus citas" keepPrevious skeleton={<ListSkeleton rows={3} label="Cargando tus citas" />}>
         {(data) => {
           const items = dayView ? data.items.toSorted((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)) : data.items
