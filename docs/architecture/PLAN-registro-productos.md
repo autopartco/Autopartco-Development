@@ -181,7 +181,7 @@ Archivos: `core/search/SearchIndexer.java`, `SearchSql.java`, `SearchCriteria`, 
 Aceptación: `-Dtest=SearchSqlTest` con filtros nuevos, código de barras exacto y número OEM normalizado; EXPLAIN usa los índices; la consulta sin filtros nuevos da los mismos resultados que antes.
 
 **T6 — Contrato para el frontend** · Haiku · `arquitecto`
-Archivo: `docs/api/productos-v2.md` con §3.3, ejemplos y errores (el frontend se trabaja desde otra cuenta).
+Archivo: `docs/api/productos-v2.md` con §3.3, ejemplos y errores.
 Aceptación: cada endpoint con request, response y errores, igual a los DTO.
 
 **T7 — Portal: formulario por secciones y edición masiva** · Sonnet · `frontend`

@@ -58,7 +58,7 @@ Backlog sin versión (se planifican cuando haya datos): `../backlog/PLAN-identif
 | Mientras se hace… | …se puede avanzar |
 |---|---|
 | v3.1 backend | Centro de ayuda (v3.0.x), activación de segmentos (datos) |
-| v4.x backend | v4.3 frontends separados (otra cuenta) |
+| v4.x backend | v4.3 frontends separados |
 | v5.0–5.1 | E2 (ADR de facturación) y E1 (contador) de v6.0 |
 | v6.x | B1–B2 de v7.0 (proyectos Capacitor) |
 

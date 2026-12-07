@@ -117,7 +117,7 @@ El usuario sube una foto de la pieza o de su etiqueta y recibe los productos del
   - Un archivo no imagen → `400`.
   - La foto no se escribe en disco ni en Storage.
 
-**T4 — Interfaz.** Modelo: Sonnet. Agente: `frontend` (otra cuenta; contrato en este documento).
+**T4 — Interfaz.** Modelo: Sonnet. Agente: `frontend`.
 - Contexto: §4 Frontend y `docs/design/AUTOPARTCO_DESIGN_SYSTEM.md` (§17 y §20.15). Agregar el texto del aviso a la política de tratamiento de datos existente, con su `policyVersion`.
 - Aceptación:
   - La imagen enviada pesa ≤ 2 MB y no tiene EXIF (verificar con un archivo con GPS).

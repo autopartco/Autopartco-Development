@@ -123,9 +123,9 @@ Archivos: `storesuite/integrations/connectors/alegra/**` y tests con WireMock. C
 Archivos: `pushOrder` en T7 y T8, y un listener del evento de pedido pagado. Contexto: crea un pedido o remisión en el ERP y guarda la referencia externa; si falla, reintenta vía outbox y no bloquea el pedido. Aceptación: tests de pedido pagado → `external_ref` creada, ERP caído → reintento y sin duplicados al reintentar.
 
 ### T10: Contrato para frontend · Sonnet · `arquitecto`
-Archivos: `docs/architecture/2026-12-xx-integraciones-contrato-frontend.md`. Contexto: endpoints del portal de T3, T5 y T6 con ejemplos JSON, estados de conexión y códigos de error (el frontend se trabaja desde otra cuenta). Aceptación: cada endpoint del portal aparece con su request, su response y sus errores, y coincide con los DTO.
+Archivos: `docs/architecture/2026-12-xx-integraciones-contrato-frontend.md`. Contexto: endpoints del portal de T3, T5 y T6 con ejemplos JSON, estados de conexión y códigos de error. Aceptación: cada endpoint del portal aparece con su request, su response y sus errores, y coincide con los DTO.
 
-### T11: Portal «Integraciones» · Sonnet · `frontend` (otra cuenta)
+### T11: Portal «Integraciones» · Sonnet · `frontend`
 Archivos: `frontend/src/features/portal/integrations/**`. Contexto: T10 + `docs/design/AUTOPARTCO_DESIGN_SYSTEM.md`. El asistente tiene 4 pasos: elegir ERP → credenciales → mapear sedes con bodegas → vista previa (`dry-run`: cuántos productos coinciden, cuántos son nuevos, errores) → activar. También: pantalla de API keys (la key se muestra una vez, con botón de copiar), webhooks (URL, eventos, enviar prueba) e historial de sincronizaciones con errores descargables. Las opciones que el plan no incluye se muestran bloqueadas con su plan. Aceptación: criterios §17 y §20.15 del sistema de diseño; flujo completo contra el backend local.
 
 ### T12: Guía para integradores y OpenAPI · Haiku u OpenCode · `redactor`

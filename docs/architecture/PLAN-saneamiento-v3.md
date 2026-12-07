@@ -35,7 +35,7 @@ Prioridad: **C** crítica, **A** alta (bloquea el roadmap), **M** media, **B** b
 | B14 | B | Clases grandes (`QueryParser` 816, `ListingQueries` 628…); pool estático en `SearchController`; `PaymentSyncRateLimiter` sin límite | Dividir al tocarlas; executor gestionado; reutilizar `RateLimiters` | Sonnet · `backend` | Sin `Executors.new*` estáticos |
 | B15 | B | `ddl-auto: update` duplicado en `application.yaml` y `-dev`; `package-info` «No implementado» desactualizados | Dejar `update` solo en dev local; `ddl-auto: validate` en prod tras B2 | Haiku · `backend` | `application.yaml` sin `update` |
 
-### 2.2 Frontend (otra cuenta; contratos y tareas en `docs/api` y aquí)
+### 2.2 Frontend
 
 | # | Prio | Hallazgo | Tarea | Modelo · agente | Aceptación |
 |---|---|---|---|---|---|

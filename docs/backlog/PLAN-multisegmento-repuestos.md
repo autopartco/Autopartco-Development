@@ -186,7 +186,7 @@ Contexto: decisión 5.3. Con reglas → unión de `model.segment_code` de sus mo
 Acepta: `-Dtest=ProductVehicleRulesTest` cubre los tres casos; un producto creado como hoy (sin `segments`) queda `{AUTO}`.
 
 **T0.4 · Haiku · arquitecto** — Contrato para el frontend.
-Archivo: `docs/architecture/2026-12-04-multisegmento-contrato-frontend.md` con §4.2, §4.3 y §6 de este plan (el frontend se trabaja desde otra cuenta).
+Archivo: `docs/architecture/2026-12-04-multisegmento-contrato-frontend.md` con §4.2, §4.3 y §6 de este plan.
 Acepta: el documento lista cada endpoint con ejemplo de request/response y los defaults.
 
 ### F1 — Plataforma multisegmento
