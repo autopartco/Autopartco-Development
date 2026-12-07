@@ -3,7 +3,7 @@
 - Estado: **Aceptado** (decisión del dueño del producto)
 - Fecha: 2026-10-16
 - Autor: agente `arquitecto`
-- Relacionado: `docs/architecture/2026-10-16-endurecimiento-identidad-plan.md`, `docs/architecture/2026-10-15-configuracion-almacen-sin-token-plan.md` (su flujo con token queda reemplazado)
+- Relacionado: `docs/architecture/2026-10-16-endurecimiento-identidad-plan.md`, `docs/architecture/2026-10-15-configuracion-almacen-sin-token-plan.md` (su flujo con token queda reemplazado) (los planes `docs/architecture/2026-*` se retiraron en v3.0.0; están en el historial de git).
 
 ## 1. Contexto
 

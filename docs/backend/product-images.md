@@ -40,7 +40,7 @@ Todos los endpoints usan el prefijo `/api/v1`.
 
 Las respuestas de producto incluyen una lista `images` ordenada por `displayOrder`, con `id`, `url`, `thumbUrl`, `cardUrl`, `isMain`, `displayOrder` y `createdAt`. La imagen principal se mantiene única mediante una restricción de PostgreSQL.
 
-La creación y edición de productos suben las imágenes junto con los datos en un único `multipart` (ver `PLAN.md`): parte `data` (JSON) y partes `images` / `newImages`. Los endpoints por imagen de la tabla anterior siguen disponibles.
+La creación y edición de productos suben las imágenes junto con los datos en un único `multipart`: parte `data` (JSON) y partes `images` / `newImages`. Los endpoints por imagen de la tabla anterior siguen disponibles.
 
 ## Miniaturas (`thumbUrl` 400 px, `cardUrl` 800 px)
 

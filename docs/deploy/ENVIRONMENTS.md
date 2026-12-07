@@ -33,11 +33,11 @@ El perfil `prod` (`application-prod.yaml`) aplica `ddl-auto: none`, CORS obligat
 | `RSA_PUBLIC_KEY_PATH` / `RSA_PRIVATE_KEY_PATH` | Par que firma los JWT | `classpath:certs/…` | `file:` con par **exclusivo** de producción |
 | `SUPABASE_*` | Almacenamiento de imágenes y documentos | proyecto de desarrollo | proyecto/buckets de producción |
 | `MAIL_*` | Correo de verificación y recuperación | SMTP de pruebas | SMTP real con dominio verificado (SPF/DKIM) |
-| `WOMPI_*` | Suscripciones de almacenes | sandbox o vacío | sandbox hasta la decisión comercial (blueprint §9.4) |
+| `WOMPI_*` | Cobros de pedidos, suscripciones y anuncios | sandbox | llaves de Wompi (hoy sandbox como producción; ADR 0004) |
 | `APP_PUBLIC_BASE_URL`, `APP_FRONTEND_BASE_URL` | Enlaces en correos y redirecciones | localhost | URLs públicas con https |
 | `APP_CORS_ALLOWED_ORIGINS` | Orígenes del frontend (obligatorio con `prod`) | `http://localhost:5173` | dominio real, sin comodines |
 | `AUTH_COOKIE_SECURE` | Cookie del refresh token | `false` (sin HTTPS) | `true` |
-| `APP_CHECKOUT_SIMULATED_PAYMENTS_ENABLED`, `SIMULATED_PAYMENTS_ENABLED` | Pagos simulados | `true` | `true` por decisión para la demo; `false` antes de clientes reales |
+| `APP_CHECKOUT_SIMULATED_PAYMENTS_ENABLED`, `SIMULATED_PAYMENTS_ENABLED` | Pagos simulados | `true` | `false` (**obligatorio**: `WompiConfigurationValidator` lo exige con el perfil `prod`) |
 | `VITE_MARKETPLACE_DATA_SOURCE` | Origen de datos del frontend | `http` (o `mock`) | `http` (**obligatorio**) |
 | `VITE_API_BASE_URL` | API con prefijo de versión | `http://localhost:8081/api/v1` | `https://…/api/v1` |
 
@@ -46,8 +46,8 @@ El perfil `prod` (`application-prod.yaml`) aplica `ddl-auto: none`, CORS obligat
 Publicar es un despliegue y requiere autorización explícita (`git tag vX.Y.Z origin/develop` + `git push origin vX.Y.Z`; revisar antes con `DRY_RUN=1 bash tools/release/promote-to-main.sh`).
 
 1. **Secretos:** ninguno en el repositorio; todos inyectados por el entorno. Par RSA nuevo, distinto al de local.
-2. **Pagos:** el simulador sigue activo por decisión del usuario (2026-10-14). Mientras lo esté, cualquier usuario autenticado puede crear pedidos "pagados" sin cobro. Desactivarlo (`false`) es obligatorio antes de vender a clientes reales y requiere integrar Wompi para pedidos (hoy fuera del MVP).
-3. **Base de datos:** esquema aplicado con `database/init.sql` y migraciones (`database/migrations/`), **no** con `ddl-auto`. Hay migraciones sin aplicar (`U202610130925__tenant_isolation_triggers.sql`, `…0930__append_only_tables.sql`): aplicarlas en un ensayo y verificar el checkout. Respaldos automáticos activados y una restauración probada.
+2. **Pagos:** cobros reales por Wompi (`docs/api/payments-wompi.md`); el simulador está prohibido con el perfil `prod`.
+3. **Base de datos:** el esquema vive en Supabase `autopartco-dev`; el SQL nuevo se aplica allí, nunca con `ddl-auto`. Respaldos: ver `PLAN-saneamiento-v3.md` §3.
 4. **CORS:** `APP_CORS_ALLOWED_ORIGINS` solo con el dominio real del frontend.
 5. **HTTPS:** frontend y API con certificado válido; el frontend usa `https://` (el build lo exige).
 6. **Correo:** dominio verificado (SPF, DKIM, DMARC); probar verificación de cuenta y recuperación de contraseña.
@@ -59,6 +59,6 @@ Publicar es un despliegue y requiere autorización explícita (`git tag vX.Y.Z o
 
 | # | Pregunta | Efecto |
 |---|---|---|
-| A1 | ¿Dónde se aloja producción (VPS con Docker, Railway/Render/Fly, Vercel + backend aparte)? | Define Dockerfiles, proxy y el workflow de despliegue. Aún no se genera ninguno para no suponer. |
-| A2 | ¿Hay ambiente *staging* previo a producción? | Sería otra fila en §3. |
-| A3 | ¿Dominio de producción? | Define `APP_CORS_ALLOWED_ORIGINS`, las URLs públicas y `VITE_API_BASE_URL`. |
+| A1 | Resuelta: backend en VPS Hostinger con Docker y nginx (`tools/release/deploy-vps.sh`, `docs/architecture/PLAN-despliegue-sin-corte.md`); frontend en Vercel. | — |
+| A2 | ¿Hay ambiente *staging* previo a producción? Hoy no; se prueba en local (`PLAN-fundacion-v3.md`). | Sería otra fila en §3. |
+| A3 | Resuelta: `autopartco.co`. | Define `APP_CORS_ALLOWED_ORIGINS`, las URLs públicas y `VITE_API_BASE_URL`. |

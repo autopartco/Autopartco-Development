@@ -1,6 +1,6 @@
 # Pagos con Wompi: contrato HTTP para el frontend
 
-- Decisión: `docs/adr/0004-cobros-wompi-produccion.md`. Plan: `docs/architecture/2026-11-04-wompi-produccion-plan.md`.
+- Decisión: `docs/adr/0004-cobros-wompi-produccion.md`.
 - Convenciones: `docs/api/conventions.md` (sin envoltorio `data`, `camelCase`) y errores con el formato de `docs/api/error-handling.md` (`{ "error": { code, message, details } }`). El frontend muestra `error.message` y decide solo por `error.code`.
 - Fechas: `LocalDateTime` en hora de Colombia, sin desfase (`2026-11-04T10:30:00`), como el resto de la API (ADR 0002).
 - Montos: `amountInCents` en centavos enteros de COP, porque así los recibe Wompi. Para mostrar el monto: `amountInCents / 100`.
