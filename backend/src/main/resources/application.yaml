@@ -32,6 +32,13 @@ spring:
     url: "jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:autopartco}"
     username: "${DB_USERNAME:postgres}"
     password: "${DB_PASSWORD}"
+    # Pool acotado y explícito: una sola instancia en el VPS; mejor fallar en 10 s que esperar 30 s por una conexión.
+    # El aviso de fuga señala transacciones que retienen la conexión (p. ej. llamadas remotas dentro de @Transactional).
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: 10000
+      leak-detection-threshold: 20000
     driver-class-name: "org.postgresql.Driver"
 
   mail:
