@@ -1,5 +1,6 @@
 package com.autopartco.backend.core.organization;
 
+import static com.autopartco.backend.core.organization.StorePermissionCodes.AD_MANAGE;
 import static com.autopartco.backend.core.organization.StorePermissionCodes.ALERT_MANAGE;
 import static com.autopartco.backend.core.organization.StorePermissionCodes.ANALYTICS_READ;
 import static com.autopartco.backend.core.organization.StorePermissionCodes.BOOKING_MANAGE;
@@ -24,6 +25,9 @@ import static com.autopartco.backend.core.organization.StorePermissionCodes.PROM
 import static com.autopartco.backend.core.organization.StorePermissionCodes.PROMOTION_DELETE;
 import static com.autopartco.backend.core.organization.StorePermissionCodes.PROMOTION_READ;
 import static com.autopartco.backend.core.organization.StorePermissionCodes.PROMOTION_UPDATE;
+import static com.autopartco.backend.core.organization.StorePermissionCodes.QUESTION_ANSWER;
+import static com.autopartco.backend.core.organization.StorePermissionCodes.REVIEW_REPLY;
+import static com.autopartco.backend.core.organization.StorePermissionCodes.SERVICE_MANAGE;
 import static com.autopartco.backend.core.organization.StorePermissionCodes.SHIPMENT_UPDATE;
 import static com.autopartco.backend.core.organization.StorePermissionCodes.STORE_READ;
 import static com.autopartco.backend.core.organization.StorePermissionCodes.STORE_UPDATE;
@@ -69,16 +73,33 @@ public class StaffRoles {
                             PRODUCT_IMAGE_MANAGE, INVENTORY_ADJUST, INVENTORY_TRANSFER,
                             PROMOTION_READ, PROMOTION_CREATE, PROMOTION_UPDATE, PROMOTION_DELETE,
                             ORDER_READ, ORDER_UPDATE, SHIPMENT_UPDATE, ANALYTICS_READ, ALERT_MANAGE,
-                            COLLABORATOR_READ, COLLABORATOR_MANAGE, BOOKING_READ, BOOKING_MANAGE)),
+                            COLLABORATOR_READ, COLLABORATOR_MANAGE, BOOKING_READ, BOOKING_MANAGE,
+                            QUESTION_ANSWER, REVIEW_REPLY, SERVICE_MANAGE, AD_MANAGE)),
             new Definition("SALES", "Ventas y pedidos",
-                    "Atiende pedidos, envíos y citas de servicio; consulta productos, existencias y promociones.",
+                    "Atiende pedidos, envíos, citas de servicio y preguntas de productos; consulta productos, "
+                            + "existencias y promociones.",
                     List.of(STORE_READ, BRANCH_READ, PRODUCT_READ, PROMOTION_READ,
-                            ORDER_READ, ORDER_UPDATE, SHIPMENT_UPDATE, BOOKING_READ, BOOKING_MANAGE)),
+                            ORDER_READ, ORDER_UPDATE, SHIPMENT_UPDATE, BOOKING_READ, BOOKING_MANAGE,
+                            QUESTION_ANSWER)),
             new Definition("INVENTORY", "Inventario y productos",
-                    "Crea y publica productos, ajusta existencias y transfiere entre sucursales.",
+                    "Crea y publica productos, ajusta existencias, transfiere entre sucursales y responde "
+                            + "preguntas de productos.",
                     List.of(STORE_READ, BRANCH_READ, PRODUCT_READ, PRODUCT_CREATE, PRODUCT_UPDATE,
                             PRODUCT_PUBLISH, PRODUCT_DELETE, PRODUCT_IMAGE_MANAGE,
-                            INVENTORY_ADJUST, INVENTORY_TRANSFER)),
+                            INVENTORY_ADJUST, INVENTORY_TRANSFER, QUESTION_ANSWER)),
+            new Definition("SUPPORT", "Atención al cliente",
+                    "Responde preguntas y reseñas; consulta pedidos, citas y productos.",
+                    List.of(STORE_READ, BRANCH_READ, PRODUCT_READ, ORDER_READ, BOOKING_READ,
+                            QUESTION_ANSWER, REVIEW_REPLY)),
+            new Definition("MARKETING", "Marketing y promociones",
+                    "Crea promociones y campañas de publicidad, ve los reportes y responde preguntas y reseñas.",
+                    List.of(STORE_READ, BRANCH_READ, PRODUCT_READ,
+                            PROMOTION_READ, PROMOTION_CREATE, PROMOTION_UPDATE, PROMOTION_DELETE,
+                            AD_MANAGE, ANALYTICS_READ, QUESTION_ANSWER, REVIEW_REPLY)),
+            new Definition("WORKSHOP", "Taller y servicios",
+                    "Gestiona los servicios del taller y atiende sus citas; responde preguntas de productos.",
+                    List.of(STORE_READ, BRANCH_READ, PRODUCT_READ, SERVICE_MANAGE,
+                            BOOKING_READ, BOOKING_MANAGE, QUESTION_ANSWER)),
             new Definition("VIEWER", "Solo lectura",
                     "Consulta el almacén, pedidos, productos y reportes sin poder cambiar nada.",
                     List.of(STORE_READ, BRANCH_READ, PRODUCT_READ, PROMOTION_READ, ORDER_READ,

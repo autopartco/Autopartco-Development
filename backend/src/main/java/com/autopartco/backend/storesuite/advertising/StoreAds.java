@@ -27,9 +27,9 @@ import lombok.AllArgsConstructor;
 /**
  * Casos de uso de publicidad del almacén. Permisos por código, como el resto de {@code storesuite}:
  * <ul>
- *   <li>Escribir (crear, editar, borrar, pagar, pausar, reanudar, cancelar): {@code STORE_UPDATE}.</li>
+ *   <li>Escribir (crear, editar, borrar, pagar, pausar, reanudar, cancelar): {@code AD_MANAGE}.</li>
  *   <li>Estadísticas: {@code ANALYTICS_READ}.</li>
- *   <li>Leer tarifas y campañas: {@code STORE_UPDATE} o {@code ANALYTICS_READ}.</li>
+ *   <li>Leer tarifas y campañas: {@code AD_MANAGE} o {@code ANALYTICS_READ}.</li>
  * </ul>
  * Crear, editar, pagar y reanudar exigen la suscripción activa (409 {@code SUBSCRIPTION_INACTIVE}). Una campaña de
  * otro almacén responde 404 {@code AD_CAMPAIGN_NOT_FOUND}.
@@ -114,14 +114,14 @@ public class StoreAds {
     }
 
     private void requireWrite(UUID storeId, String email) {
-        storeAccess.requirePermission(email, storeId, StorePermissionCodes.STORE_UPDATE);
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.AD_MANAGE);
     }
 
     private void requireRead(UUID storeId, String email) {
         List<String> permissions = storeAccess.permissionsFor(email, storeId);
-        if (!permissions.contains(StorePermissionCodes.STORE_UPDATE)
+        if (!permissions.contains(StorePermissionCodes.AD_MANAGE)
                 && !permissions.contains(StorePermissionCodes.ANALYTICS_READ)) {
-            throw new AccessDeniedException("Store permission denied: STORE_UPDATE or ANALYTICS_READ");
+            throw new AccessDeniedException("Store permission denied: AD_MANAGE or ANALYTICS_READ");
         }
     }
 

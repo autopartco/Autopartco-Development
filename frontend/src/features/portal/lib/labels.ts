@@ -133,6 +133,12 @@ export const PERMISSION_LABEL: Partial<Record<StorePermission, string>> = {
   PROMOTION_UPDATE: 'Editar promociones',
   PROMOTION_DELETE: 'Eliminar promociones',
   ALERT_MANAGE: 'Configurar alertas',
+  BOOKING_READ: 'Ver citas',
+  BOOKING_MANAGE: 'Gestionar citas',
+  QUESTION_ANSWER: 'Responder preguntas',
+  REVIEW_REPLY: 'Responder reseñas',
+  SERVICE_MANAGE: 'Gestionar servicios',
+  AD_MANAGE: 'Gestionar publicidad',
 }
 
 export { formatDate, formatDateTime, formatDays, humanizeCode } from '@/lib/format'

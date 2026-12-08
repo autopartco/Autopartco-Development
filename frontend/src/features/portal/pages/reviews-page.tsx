@@ -255,11 +255,11 @@ function SummarySection({ stars, onStars }: { stars: number | undefined; onStars
 
 /**
  * `/portal/:storeId/resenas`: reseñas del almacén y de sus productos. Los filtros viven en la URL; con
- * `STORE_UPDATE` se responde en línea y sin él la pantalla es de solo lectura.
+ * `REVIEW_REPLY` se responde en línea y sin él la pantalla es de solo lectura.
  */
 export default function PortalReviewsPage() {
   const { storeId, can } = usePortal()
-  const canReply = can('STORE_UPDATE')
+  const canReply = can('REVIEW_REPLY')
   const [params, setParams] = useSearchParams()
   const starsId = useId()
   const typeId = useId()

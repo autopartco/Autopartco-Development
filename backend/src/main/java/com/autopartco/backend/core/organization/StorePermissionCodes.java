@@ -35,6 +35,15 @@ public final class StorePermissionCodes {
     /** Confirmar, proponer otra hora, rechazar, cancelar y cerrar citas de servicio. */
     public static final String BOOKING_MANAGE = "BOOKING_MANAGE";
 
+    /** Responder y quitar respuestas a las preguntas de los productos del almacén. */
+    public static final String QUESTION_ANSWER = "QUESTION_ANSWER";
+    /** Responder y quitar respuestas a las reseñas del almacén y de sus productos. */
+    public static final String REVIEW_REPLY = "REVIEW_REPLY";
+    /** Crear, editar, desactivar e ilustrar los servicios del almacén. */
+    public static final String SERVICE_MANAGE = "SERVICE_MANAGE";
+    /** Crear, pausar y cancelar campañas de publicidad (ver sus resultados exige además {@code ANALYTICS_READ}). */
+    public static final String AD_MANAGE = "AD_MANAGE";
+
     private StorePermissionCodes() {
     }
 }

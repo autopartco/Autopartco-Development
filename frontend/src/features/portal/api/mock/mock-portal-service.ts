@@ -1,6 +1,16 @@
 import { ApiError } from '@/lib/api'
 import type { PortalService } from '../portal-service'
+import type { BusinessType } from '../types'
 import { getStore, permissionsOf, requirePermission, simulateNetwork, storesForSession, summaryOf } from './mock-state'
+import { activeServiceCount } from './mock-store-services-service'
+
+const BUSINESS_TYPES: readonly BusinessType[] = ['PARTS', 'SERVICES', 'BOTH']
+
+function requireBusinessType(value: string): BusinessType {
+  const type = BUSINESS_TYPES.find((candidate) => candidate === value)
+  if (!type) throw new ApiError('Elige repuestos, servicios o ambos.', { status: 400, code: 'STORE_BUSINESS_TYPE_INVALID' })
+  return type
+}
 
 /** Tiendas, permisos y perfil simulados (ver `mock-state.ts` para los casos de prueba). */
 export function createMockPortalService(): PortalService {
@@ -72,6 +82,32 @@ export function createMockPortalService(): PortalService {
       requirePermission(store, 'STORE_UPDATE')
       if (asset === 'logo') store.profile.logoUrl = null
       else store.profile.bannerUrl = null
+    },
+
+    async businessTypeImpact(storeId, to) {
+      await simulateNetwork(400)
+      const store = getStore(storeId)
+      requirePermission(store, 'STORE_UPDATE')
+      const target = requireBusinessType(to)
+      const publishedProducts = new Set(store.products.filter((row) => row.state === 'ACTIVE').map((row) => row.id)).size
+      const activeServices = activeServiceCount(storeId)
+      return {
+        from: store.profile.businessType ?? 'PARTS',
+        to: target,
+        publishedProducts,
+        activeServices,
+        // El modo simulado no tiene citas de compradores.
+        upcomingBookings: 0,
+        profileIncomplete: target !== 'SERVICES' && publishedProducts === 0,
+        recommendBoth: target !== 'BOTH' && publishedProducts > 0 && activeServices > 0,
+      }
+    },
+
+    async changeBusinessType(storeId, businessType) {
+      await simulateNetwork(500)
+      const store = getStore(storeId)
+      requirePermission(store, 'STORE_UPDATE')
+      store.profile.businessType = requireBusinessType(businessType)
     },
   }
 }

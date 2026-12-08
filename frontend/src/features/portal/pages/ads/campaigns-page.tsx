@@ -31,7 +31,7 @@ export default function PortalAdsCampaignsPage() {
   const campaigns = useAsync(`${cachePrefix}list:${status ?? 'all'}`, () => adsApi.list(storeId, status))
   const [busyId, setBusyId] = useState<string>()
   const [confirm, setConfirm] = useState<Confirm>()
-  const canWrite = can('STORE_UPDATE')
+  const canWrite = can('AD_MANAGE')
   const canStats = can('ANALYTICS_READ')
   const base = `/portal/${encodeURIComponent(storeId)}/publicidad`
 

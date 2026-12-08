@@ -16,10 +16,10 @@ import com.autopartco.backend.shared.web.PageResponse;
 import lombok.AllArgsConstructor;
 
 /**
- * Preguntas sobre los productos del almacén en el portal. Con {@code STORE_READ} (leer) o {@code STORE_UPDATE}
- * (responder) se trabaja sobre todo el almacén; sin ese permiso, un colaborador asignado a sucursales trabaja solo con
- * los productos que tienen inventario en ellas. Sin permiso ni sucursales: 403. Una pregunta de otro almacén o fuera
- * del alcance: 404 {@code QUESTION_NOT_FOUND}.
+ * Preguntas sobre los productos del almacén en el portal. Leer: con {@code STORE_READ} se ve todo el almacén; sin
+ * ese permiso, un colaborador asignado a sucursales ve solo los productos que tienen inventario en ellas (sin permiso
+ * ni sucursales: 403). Responder o quitar la respuesta exige {@code QUESTION_ANSWER}; la sucursal asignada no basta.
+ * Una pregunta de otro almacén o fuera del alcance: 404 {@code QUESTION_NOT_FOUND}.
  */
 @Service
 @AllArgsConstructor
@@ -50,12 +50,14 @@ public class StoreQuestionsPortal {
 
     @Transactional
     public PortalQuestion answer(UUID storeId, String email, UUID questionId, String text) {
-        return desk.answer(storeId, questionId, scope(storeId, email, StorePermissionCodes.STORE_UPDATE), email, text);
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.QUESTION_ANSWER);
+        return desk.answer(storeId, questionId, null, email, text);
     }
 
     @Transactional
     public void removeAnswer(UUID storeId, String email, UUID questionId) {
-        desk.removeAnswer(storeId, questionId, scope(storeId, email, StorePermissionCodes.STORE_UPDATE));
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.QUESTION_ANSWER);
+        desk.removeAnswer(storeId, questionId, null);
     }
 
     /** {@code null} = todo el almacén (tiene el permiso); si no, sus sucursales asignadas (403 si no tiene ninguna). */

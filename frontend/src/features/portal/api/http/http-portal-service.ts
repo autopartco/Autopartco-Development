@@ -1,6 +1,6 @@
 import { apiAssetUrl } from '@/lib/api'
 import type { PortalService } from '../portal-service'
-import type { MyStore, StorePermission, StoreProfile } from '../types'
+import type { BusinessTypeImpact, MyStore, StorePermission, StoreProfile } from '../types'
 import { authRequest } from '@/lib/auth-request'
 import { storePath } from './portal-http'
 
@@ -25,6 +25,10 @@ export function createHttpPortalService(): PortalService {
     },
     async removeBrand(storeId, asset) {
       await authRequest(storePath(storeId, `/brand/${asset}`), { method: 'DELETE' })
+    },
+    businessTypeImpact: (storeId, to) => authRequest<BusinessTypeImpact>(storePath(storeId, `/business-type/impact?to=${encodeURIComponent(to)}`)),
+    async changeBusinessType(storeId, businessType) {
+      await authRequest(storePath(storeId, '/business-type'), { method: 'PUT', body: { businessType } })
     },
   }
 }

@@ -124,4 +124,27 @@ class StaffRolesTest {
 
         assertThrows(BadRequestException.class, () -> staffRoles.ensure(storeId, "ADMIN"));
     }
+
+    @Test
+    void everyCustomerFacingTaskHasANonAdminRole() {
+        assertTrue(permissions("SUPPORT").containsAll(Set.of(StorePermissionCodes.QUESTION_ANSWER,
+                StorePermissionCodes.REVIEW_REPLY)));
+        assertTrue(permissions("MARKETING").containsAll(Set.of(StorePermissionCodes.PROMOTION_CREATE,
+                StorePermissionCodes.AD_MANAGE, StorePermissionCodes.REVIEW_REPLY)));
+        assertTrue(permissions("WORKSHOP").containsAll(Set.of(StorePermissionCodes.SERVICE_MANAGE,
+                StorePermissionCodes.BOOKING_MANAGE)));
+        assertTrue(permissions("SALES").contains(StorePermissionCodes.QUESTION_ANSWER));
+        assertTrue(permissions("INVENTORY").contains(StorePermissionCodes.QUESTION_ANSWER));
+        assertTrue(permissions("ADMIN").containsAll(Set.of(StorePermissionCodes.QUESTION_ANSWER,
+                StorePermissionCodes.REVIEW_REPLY, StorePermissionCodes.SERVICE_MANAGE, StorePermissionCodes.AD_MANAGE)));
+        assertFalse(permissions("SALES").contains(StorePermissionCodes.SERVICE_MANAGE));
+        assertFalse(permissions("VIEWER").contains(StorePermissionCodes.QUESTION_ANSWER));
+        for (String code : List.of("SUPPORT", "MARKETING", "WORKSHOP")) {
+            assertFalse(permissions(code).contains(StorePermissionCodes.STORE_UPDATE), code);
+        }
+    }
+
+    private static List<String> permissions(String code) {
+        return StaffRoles.require(code).permissionCodes();
+    }
 }
