@@ -175,11 +175,8 @@ public class TwoFactorLoginService {
                 Map.of("reason", "TWO_FACTOR_CODE"));
         short attempts = (short) (challenge.getAttempts() + 1);
         challenge.setAttempts(attempts);
-        boolean lockAccount = loginAttemptService.hasExceededFailedAttempts(account.getId());
-        if (lockAccount) {
-            accountStatusService.lock(account, ipAddress, LoginAttemptService.MAX_FAILED_ATTEMPTS);
-        }
-        if (attempts >= MAX_ATTEMPTS || lockAccount) {
+        boolean throttled = loginAttemptService.isThrottled(account.getId(), ipAddress);
+        if (attempts >= MAX_ATTEMPTS || throttled) {
             challenge.setUsed(true);
             accountTokenRepository.save(challenge);
             throw new TooManyRequestsException(

@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.autopartco.backend.core.billing.PlanEntitlements;
 import com.autopartco.backend.core.catalog.ProductCatalog;
+import com.autopartco.backend.core.catalog.ProductImageUploads;
 import com.autopartco.backend.core.catalog.ProductResponse;
 import com.autopartco.backend.core.catalog.ProductUpdateRequest;
 import com.autopartco.backend.core.organization.StoreAccess;
@@ -31,8 +31,8 @@ public class UpdateProduct {
     private final PlanEntitlements planEntitlements;
     private final ProductCatalog productCatalog;
     private final InventoryActor inventoryActor;
+    private final ProductImageUploads imageUploads;
 
-    @Transactional
     public ProductResponse execute(
             UUID storeId,
             UUID branchId,
@@ -43,7 +43,7 @@ public class UpdateProduct {
         return execute(storeId, branchId, productId, email, request, List.of());
     }
 
-    @Transactional
+    /** Permisos sin transacción; las imágenes se suben antes de abrirla y se descartan si la edición falla. */
     public ProductResponse execute(
             UUID storeId,
             UUID branchId,
@@ -65,10 +65,12 @@ public class UpdateProduct {
         if (request.publish() != null) {
             storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_PUBLISH);
         }
-        storeService.requireExists(storeId);
-        boolean subscriptionActive = !Boolean.TRUE.equals(request.publish())
-                || planEntitlements.isSubscriptionActive(storeId);
-        inventoryActor.bind(email);
-        return productCatalog.update(storeId, branchId, productId, request, files, subscriptionActive);
+        return imageUploads.withImages(productId, files, staged -> {
+            storeService.requireExists(storeId);
+            boolean subscriptionActive = !Boolean.TRUE.equals(request.publish())
+                    || planEntitlements.isSubscriptionActive(storeId);
+            inventoryActor.bind(email);
+            return productCatalog.update(storeId, branchId, productId, request, staged, subscriptionActive);
+        });
     }
 }

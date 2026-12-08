@@ -44,23 +44,14 @@ public class LoginService {
             throw invalidCredentials();
         }
 
-        if (loginAttemptService.hasExceededFailedAttempts(account.getId())) {
-            accountStatusService.lock(account, ipAddress, 5);
+        if (loginAttemptService.isThrottled(account.getId(), ipAddress)) {
+            // Sin registrar el intento: el enfriamiento corre desde el último fallo real.
             throw invalidCredentials();
         }
 
         if (!passwordEncoder.matches(request.password(), account.getPassword())) {
             loginAttemptService.record(account, false, ipAddress);
             auditService.record(account.getId(), "LOGIN_FAILED", "ACCOUNT", account.getId(), ipMetadata(ipAddress));
-
-            if (loginAttemptService.hasExceededFailedAttempts(account.getId())) {
-                accountStatusService.lock(
-                        account,
-                        ipAddress,
-                        LoginAttemptService.MAX_FAILED_ATTEMPTS
-                );
-            }
-
             throw invalidCredentials();
         }
 

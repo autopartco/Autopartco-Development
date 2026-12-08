@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import com.autopartco.backend.core.identity.LoginResponse;
 import com.autopartco.backend.shared.config.AppProperties;
+import com.autopartco.backend.shared.security.WebSecurityConfig;
 
 import lombok.AllArgsConstructor;
 
@@ -45,7 +46,7 @@ public class AuthTokenService {
                 .claim("name", account.getPerson().getName())
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
-                .issuer("autopartco")
+                .issuer(WebSecurityConfig.TOKEN_ISSUER)
                 .claim("sid", sessionId.toString())
                 .claim("roles", roles)
                 .build();

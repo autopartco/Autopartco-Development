@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
@@ -144,15 +145,15 @@ class TwoFactorLoginTest {
     }
 
     @Test
-    void failedCodesLockTheAccountLikeFailedLogins() {
+    void failedCodesEndTheChallengeWhenTheIpIsThrottled() {
         LoginResponse challenge = login();
-        when(loginAttemptService.hasExceededFailedAttempts(account.getId())).thenReturn(true);
+        when(loginAttemptService.isThrottled(account.getId(), "192.0.2.1")).thenReturn(true);
         String wrong = sentCode().equals("000000") ? "111111" : "000000";
 
         assertThrows(TooManyRequestsException.class,
                 () -> twoFactor.verify(challenge.challengeId(), wrong, "192.0.2.1", "ua"));
 
-        verify(accountStatusService).lock(account, "192.0.2.1", LoginAttemptService.MAX_FAILED_ATTEMPTS);
+        verify(accountStatusService, never()).lock(any(), any(), anyInt());
         assertThat(savedTokens.get(0).isUsed()).isTrue();
     }
 

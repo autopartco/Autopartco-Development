@@ -11,14 +11,13 @@ import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 import com.autopartco.backend.core.catalog.internal.Category;
 import com.autopartco.backend.core.catalog.internal.CategoryRepository;
 import com.autopartco.backend.core.catalog.internal.Manufacturer;
 import com.autopartco.backend.core.catalog.internal.ManufacturerRepository;
 import com.autopartco.backend.core.catalog.internal.Product;
-import com.autopartco.backend.core.catalog.internal.ProductImageValidator.ValidatedImage;
+import com.autopartco.backend.core.catalog.ProductImages.StagedImage;
 import com.autopartco.backend.core.catalog.internal.ProductRepository;
 import com.autopartco.backend.core.inventory.StockService;
 import com.autopartco.backend.core.organization.BranchService;
@@ -38,8 +37,9 @@ import lombok.AllArgsConstructor;
  * suscripción está activa, requisito de publicación).
  *
  * <p>Alta y edición son atómicas y en dos fases: primero se valida todo sin escribir (sucursal, imágenes, fabricante,
- * categoría, reglas, galería y, si se publica, requisitos de publicación); después se escribe. Cualquier fallo revierte
- * la transacción y {@link ProductImages} limpia lo subido a Storage o restaura lo borrado.</p>
+ * categoría, reglas, galería y, si se publica, requisitos de publicación); después se escribe. Las imágenes llegan ya
+ * subidas a Storage ({@link ProductImageUploads}), que las descarta si la transacción falla; las quitadas se borran de
+ * Storage tras el commit.</p>
  */
 @Service
 @AllArgsConstructor
@@ -62,22 +62,22 @@ public class ProductCatalog {
      * Alta atómica: producto, un listado por sucursal (todas del almacén y activas, validadas antes de escribir; cada
      * una con su {@code INITIAL_LOAD}), fabricante nuevo si se indicó, reglas de
      * vehículo, imágenes y, con {@code publish=true}, publicación. Si se pide publicar y falta algún requisito, 409
-     * {@code PRODUCT_NOT_PUBLISHABLE} sin crear ni subir nada.
+     * {@code PRODUCT_NOT_PUBLISHABLE} sin crear nada.
      */
     @Transactional
     public ProductResponse create(
             UUID storeId,
             ProductCreateRequest request,
-            List<MultipartFile> files,
+            List<StagedImage> images,
             boolean subscriptionActive
     ) {
         com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
+        images = images == null ? List.of() : images;
         // Fase 1: validaciones y lecturas.
         List<ProductCreateRequest.Listing> listings = request.effectiveListings();
         for (ProductCreateRequest.Listing listing : listings) {
             branchService.requireActiveInStore(storeId, listing.branchId());
         }
-        List<ValidatedImage> images = productImages.validateAll(files);
         String mainToken = null;
         if (request.mainImageIndex() != null) {
             if (request.mainImageIndex() >= images.size()) {
@@ -135,7 +135,7 @@ public class ProductCatalog {
             UUID branchId,
             UUID productId,
             ProductUpdateRequest request,
-            List<MultipartFile> files,
+            List<StagedImage> images,
             boolean subscriptionActive
     ) {
         com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
@@ -145,7 +145,7 @@ public class ProductCatalog {
         Product product = productRepository.lockOwned(storeId, productId).orElseThrow(ProductCatalog::productNotFound);
 
         // Fase 1: validaciones y lecturas.
-        List<ValidatedImage> images = productImages.validateAll(files);
+        images = images == null ? List.of() : images;
         boolean galleryTouched = !images.isEmpty() || request.changesGallery();
         if (!request.changesProductData() && !galleryTouched && request.publish() == null) {
             throw new BadRequestException("NO_CHANGES", "Debe proporcionar al menos un campo para actualizar.");

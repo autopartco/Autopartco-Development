@@ -50,36 +50,13 @@ class LoginServiceTest {
     private LoginService loginService;
 
     @Test
-    void locksAccountOnlyWhenTheFailedAttemptThresholdIsReached() {
+    void aFailedPasswordIsRecordedButNeverLocksTheAccount() {
         UUID accountId = UUID.randomUUID();
         Account account = activeAccount(accountId);
         when(accountRepository.findByEmailIgnoreCase("ana@example.com"))
                 .thenReturn(Optional.of(account));
         when(accountStatusService.isLocked(account)).thenReturn(false);
-        when(loginAttemptService.hasExceededFailedAttempts(accountId))
-                .thenReturn(false, true);
-        when(passwordEncoder.matches("WrongPassword123!", "encoded-password")).thenReturn(false);
-
-        assertThrows(UnauthorizedException.class, () -> loginService.login(
-                new LoginRequest("Ana@Example.com", "WrongPassword123!"),
-                "192.0.2.10",
-                "test-agent"
-        ));
-
-        verify(loginAttemptService).record(account, false, "192.0.2.10");
-        verify(accountStatusService).lock(account, "192.0.2.10", 3);
-        verify(accountSessionService, never()).create(any(), any(), any(), any(), any(), any());
-    }
-
-    @Test
-    void doesNotLockAccountForAFailedAttemptBelowTheThreshold() {
-        UUID accountId = UUID.randomUUID();
-        Account account = activeAccount(accountId);
-        when(accountRepository.findByEmailIgnoreCase("ana@example.com"))
-                .thenReturn(Optional.of(account));
-        when(accountStatusService.isLocked(account)).thenReturn(false);
-        when(loginAttemptService.hasExceededFailedAttempts(accountId))
-                .thenReturn(false, false);
+        when(loginAttemptService.isThrottled(accountId, "192.0.2.10")).thenReturn(false);
         when(passwordEncoder.matches("WrongPassword123!", "encoded-password")).thenReturn(false);
 
         assertThrows(UnauthorizedException.class, () -> loginService.login(
@@ -92,13 +69,33 @@ class LoginServiceTest {
         verify(accountStatusService, never()).lock(any(), any(), anyInt());
     }
 
+    @Test
+    void aThrottledIpIsRejectedWithoutCheckingThePasswordOrRecordingTheAttempt() {
+        UUID accountId = UUID.randomUUID();
+        Account account = activeAccount(accountId);
+        when(accountRepository.findByEmailIgnoreCase("ana@example.com"))
+                .thenReturn(Optional.of(account));
+        when(accountStatusService.isLocked(account)).thenReturn(false);
+        when(loginAttemptService.isThrottled(accountId, "192.0.2.10")).thenReturn(true);
+
+        assertThrows(UnauthorizedException.class, () -> loginService.login(
+                new LoginRequest("Ana@Example.com", "CorrectPassword123!"),
+                "192.0.2.10",
+                "test-agent"
+        ));
+
+        verify(passwordEncoder, never()).matches(any(), any());
+        verify(loginAttemptService, never()).record(any(), org.mockito.ArgumentMatchers.anyBoolean(), any());
+        verify(accountStatusService, never()).lock(any(), any(), anyInt());
+    }
+
     private Account activeAccount(UUID accountId) {
         Account account = mock(Account.class);
         State activeState = new State();
         activeState.setCode("ACTIVE");
         when(account.getId()).thenReturn(accountId);
         when(account.getState()).thenReturn(activeState);
-        when(account.getPassword()).thenReturn("encoded-password");
+        org.mockito.Mockito.lenient().when(account.getPassword()).thenReturn("encoded-password");
         return account;
     }
 }

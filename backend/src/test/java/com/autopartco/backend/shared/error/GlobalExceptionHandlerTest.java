@@ -10,6 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -107,5 +112,21 @@ class GlobalExceptionHandlerTest {
         assertEquals("PAYMENT_METHOD_NOT_SUPPORTED", badRequest.getBody().error().getCode());
         assertNull(badRequest.getBody().error().getDetails());
         assertNull(conflict.getBody().error().getDetails());
+    }
+
+    @Test
+    void frameworkClientErrorsMapToTheirStatusInsteadOf500() {
+        var notFound = handler.handleNoResource(new NoResourceFoundException(HttpMethod.GET, "/api/v1/nope", "api/v1/nope"));
+        var notAllowed = handler.handleMethodNotSupported(new HttpRequestMethodNotSupportedException("DELETE"));
+        var missing = handler.handleMissingParameter(new MissingServletRequestParameterException("q", "String"));
+        var conflict = handler.handleDataIntegrity(new DuplicateKeyException("duplicate key value violates unique constraint"));
+
+        assertEquals(HttpStatus.NOT_FOUND, notFound.getStatusCode());
+        assertEquals("NOT_FOUND", notFound.getBody().error().getCode());
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, notAllowed.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, missing.getStatusCode());
+        assertEquals("MISSING_PARAMETER", missing.getBody().error().getCode());
+        assertEquals(HttpStatus.CONFLICT, conflict.getStatusCode());
+        assertEquals("DATA_CONFLICT", conflict.getBody().error().getCode());
     }
 }

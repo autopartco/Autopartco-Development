@@ -332,11 +332,22 @@ class WebSecurityConfigTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void validlySignedTokensFromAnotherIssuerAreRejected() throws Exception {
+        mockMvc.perform(withIssuerToken(request(HttpMethod.GET, BASE + "/me/profile"), "someone-else", "ROLE_CUSTOMER"))
+                .andExpect(status().isUnauthorized());
+    }
+
     private MockHttpServletRequestBuilder withToken(MockHttpServletRequestBuilder builder, String... roles) {
+        return withIssuerToken(builder, WebSecurityConfig.TOKEN_ISSUER, roles);
+    }
+
+    private MockHttpServletRequestBuilder withIssuerToken(MockHttpServletRequestBuilder builder, String issuer,
+            String... roles) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject("user@example.com")
-                .issuer("autopartco")
+                .issuer(issuer)
                 .issuedAt(now)
                 .expiresAt(now.plus(5, ChronoUnit.MINUTES))
                 .claim("roles", List.of(roles))

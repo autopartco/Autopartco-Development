@@ -29,9 +29,10 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Imágenes de un producto del almacén (Supabase Storage + {@code product_images}). Lo subido se borra de Storage si la
- * transacción se revierte; lo que se quita se borra de Storage solo después del commit, así que no se descargan
- * copias de respaldo ni se hacen borrados remotos con la conexión de BD tomada. Cada operación bloquea el producto acotado por {@code storeId}. No resuelve permisos:
+ * Imágenes de un producto del almacén (Supabase Storage + {@code product_images}). Las nuevas se suben a Storage antes
+ * de abrir la transacción ({@link #stage}, vía {@link ProductImageUploads}), que las descarta si la escritura falla; lo
+ * que se quita se borra de Storage solo después del commit. Así ninguna llamada remota ocurre con la conexión de BD
+ * tomada ni con el producto bloqueado. Cada operación bloquea el producto acotado por {@code storeId}. No resuelve permisos:
  * lo hacen los casos de uso de los productos.
  */
 @Service
@@ -46,11 +47,50 @@ public class ProductImages {
     private final ProductImageMapper imageMapper;
     private final SupabaseStorageService storageService;
 
+    /** Imagen ya subida a Storage por {@link #stage}, pendiente de registrarse en {@code product_images}. */
+    public record StagedImage(String storagePath, String contentType) {
+    }
+
+    /**
+     * Valida (tipo real, tamaño, dimensiones; más de 10, {@code PRODUCT_IMAGE_LIMIT_REACHED}) y sube a Storage sin
+     * transacción. Si una subida falla, borra las anteriores y relanza. {@code folderId}: el producto, o un id nuevo
+     * en un alta.
+     */
+    public List<StagedImage> stage(UUID folderId, List<MultipartFile> files) {
+        List<ProductImageValidator.ValidatedImage> validated = validateAll(files);
+        List<StagedImage> staged = new ArrayList<>(validated.size());
+        try {
+            for (ProductImageValidator.ValidatedImage file : validated) {
+                staged.add(upload(folderId, file));
+            }
+        } catch (RuntimeException exception) {
+            discard(staged);
+            throw exception;
+        }
+        return List.copyOf(staged);
+    }
+
+    /** Como {@link #stage} para un único archivo (reemplazo). */
+    public StagedImage stageOne(UUID folderId, MultipartFile file) {
+        return upload(folderId, imageValidator.validate(file));
+    }
+
+    /** Borra de Storage lo preparado con {@link #stage} cuando la escritura no llegó a confirmarse. */
+    public void discard(List<StagedImage> staged) {
+        staged.forEach(image -> cleanupObject(image.storagePath()));
+    }
+
+    private StagedImage upload(UUID folderId, ProductImageValidator.ValidatedImage file) {
+        String path = storagePath(folderId, file.extension());
+        storageService.upload(path, file.content(), file.contentType(), false);
+        return new StagedImage(path, file.contentType());
+    }
+
     @Transactional
     public List<ProductImageResponse> upload(
             UUID storeId,
             UUID productId,
-            List<MultipartFile> files
+            List<StagedImage> files
     ) {
         com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         Product product = lockOwned(storeId, productId);
@@ -66,24 +106,13 @@ public class ProductImages {
                     "Un producto puede tener como máximo 10 imágenes."
             );
         }
-        List<ProductImageValidator.ValidatedImage> validatedFiles = files.stream()
-                .map(imageValidator::validate)
-                .toList();
-
-        List<String> pathsToClean = new ArrayList<>();
-        registerRollback(() -> cleanupUploadedFiles(pathsToClean));
-
         int displayOrder = productImageRepository.findMaxDisplayOrder(productId) + 1;
         boolean firstImage = existing.isEmpty();
         List<ProductImage> savedImages = new ArrayList<>();
-        for (ProductImageValidator.ValidatedImage file : validatedFiles) {
-            String path = storagePath(productId, file.extension());
-            pathsToClean.add(path);
-            storageService.upload(path, file.content(), file.contentType(), false);
-
+        for (StagedImage file : files) {
             ProductImage image = ProductImage.builder()
                     .product(product)
-                    .storagePath(path)
+                    .storagePath(file.storagePath())
                     .contentType(file.contentType())
                     .isMain(firstImage && savedImages.isEmpty())
                     .displayOrder(displayOrder++)
@@ -144,22 +173,16 @@ public class ProductImages {
             UUID storeId,
             UUID productId,
             UUID imageId,
-            MultipartFile replacement
+            StagedImage replacement
     ) {
         com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
-        Product product = lockOwned(storeId, productId);
+        lockOwned(storeId, productId);
         ProductImage image = findImage(productId, imageId);
-        ProductImageValidator.ValidatedImage validated = imageValidator.validate(replacement);
         String oldPath = image.getStoragePath();
-        String newPath = storagePath(productId, validated.extension());
-
-        registerRollback(() -> cleanupObject(newPath));
         registerAfterCommit(() -> cleanupObject(oldPath));
 
-        storageService.upload(newPath, validated.content(), validated.contentType(), false);
-
-        image.setStoragePath(newPath);
-        image.setContentType(validated.contentType());
+        image.setStoragePath(replacement.storagePath());
+        image.setContentType(replacement.contentType());
         return imageMapper.toResponse(productImageRepository.saveAndFlush(image));
     }
 
@@ -238,7 +261,7 @@ public class ProductImages {
     public GalleryPlan planGallery(
             UUID productId,
             Set<UUID> removeImageIds,
-            List<ProductImageValidator.ValidatedImage> newImages,
+            List<StagedImage> newImages,
             List<String> orderTokens,
             String mainToken
     ) {
@@ -298,27 +321,22 @@ public class ProductImages {
     }
 
     /**
-     * Aplica un {@link GalleryPlan} al producto ya bloqueado por el llamador: sube las nuevas, quita las filas de las
-     * eliminadas, ordena y marca la principal. Si la transacción se revierte, borra de Storage lo subido; las quitadas
-     * se borran de Storage después del commit.
+     * Aplica un {@link GalleryPlan} al producto ya bloqueado por el llamador: registra las nuevas (ya subidas por
+     * {@link #stage}), quita las filas de las eliminadas, ordena y marca la principal. Las quitadas se borran de
+     * Storage después del commit.
      */
     @Transactional
     public void applyGallery(Product product, GalleryPlan plan) {
         com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         UUID productId = product.getId();
         List<String> removedPaths = plan.removed().stream().map(ProductImage::getStoragePath).toList();
-        List<String> uploadedPaths = new ArrayList<>();
-        registerRollback(() -> cleanupUploadedFiles(uploadedPaths));
         registerAfterCommit(() -> cleanupUploadedFiles(removedPaths));
 
         List<ProductImage> created = new ArrayList<>();
-        for (ProductImageValidator.ValidatedImage file : plan.newImages()) {
-            String path = storagePath(productId, file.extension());
-            uploadedPaths.add(path);
-            storageService.upload(path, file.content(), file.contentType(), false);
+        for (StagedImage file : plan.newImages()) {
             created.add(productImageRepository.save(ProductImage.builder()
                     .product(product)
-                    .storagePath(path)
+                    .storagePath(file.storagePath())
                     .contentType(file.contentType())
                     .isMain(false)
                     .displayOrder(MAX_IMAGES_PER_PRODUCT + created.size())
@@ -351,7 +369,7 @@ public class ProductImages {
     /** Galería resultante calculada por {@link #planGallery}; {@code order} y {@code main} usan {@link Slot}. */
     public record GalleryPlan(
             List<ProductImage> removed,
-            List<ProductImageValidator.ValidatedImage> newImages,
+            List<StagedImage> newImages,
             List<Slot> order,
             Slot main
     ) {
@@ -427,8 +445,8 @@ public class ProductImages {
                 ));
     }
 
-    private String storagePath(UUID productId, String extension) {
-        return "products/" + productId + "/" + UUID.randomUUID() + "." + extension;
+    private String storagePath(UUID folderId, String extension) {
+        return "products/" + folderId + "/" + UUID.randomUUID() + "." + extension;
     }
 
     private BadRequestException invalidImageOrder() {
@@ -436,20 +454,6 @@ public class ProductImages {
                 "INVALID_PRODUCT_IMAGE_ORDER",
                 "El orden debe incluir todas las imágenes del producto una sola vez."
         );
-    }
-
-    private void registerRollback(Runnable action) {
-        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-            throw new IllegalStateException("Las operaciones de imágenes requieren una transacción activa.");
-        }
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                if (status == STATUS_ROLLED_BACK) {
-                    action.run();
-                }
-            }
-        });
     }
 
     /** Borra de Storage tras el commit: si el borrado remoto falla queda un objeto huérfano, nunca una fila rota. */

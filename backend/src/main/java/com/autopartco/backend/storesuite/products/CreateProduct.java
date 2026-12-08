@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.autopartco.backend.core.billing.PlanEntitlements;
 import com.autopartco.backend.core.catalog.ProductCatalog;
+import com.autopartco.backend.core.catalog.ProductImageUploads;
 import com.autopartco.backend.core.catalog.ProductCreateRequest;
 import com.autopartco.backend.core.catalog.ProductResponse;
 import com.autopartco.backend.core.organization.StoreAccess;
@@ -32,13 +32,13 @@ public class CreateProduct {
     private final PlanEntitlements planEntitlements;
     private final ProductCatalog productCatalog;
     private final InventoryActor inventoryActor;
+    private final ProductImageUploads imageUploads;
 
-    @Transactional
     public ProductResponse execute(UUID storeId, String email, ProductCreateRequest request) {
         return execute(storeId, email, request, List.of());
     }
 
-    @Transactional
+    /** Permisos sin transacción; las imágenes se suben antes de abrirla y se descartan si el alta falla. */
     public ProductResponse execute(UUID storeId, String email, ProductCreateRequest request,
             List<MultipartFile> images) {
         List<MultipartFile> files = images == null ? List.of() : images;
@@ -49,11 +49,14 @@ public class CreateProduct {
         if (request.publishRequested()) {
             storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_PUBLISH);
         }
-        storeService.requireExists(storeId);
-        storeService.lockForUpdate(storeId);
-        boolean subscriptionActive = !request.publishRequested() || planEntitlements.isSubscriptionActive(storeId);
-        planEntitlements.requireCapacity(storeId, PlanEntitlements.Capacity.PRODUCTS, 1);
-        inventoryActor.bind(email);
-        return productCatalog.create(storeId, request, files, subscriptionActive);
+        return imageUploads.withImages(UUID.randomUUID(), files, staged -> {
+            storeService.requireExists(storeId);
+            storeService.lockForUpdate(storeId);
+            boolean subscriptionActive = !request.publishRequested()
+                    || planEntitlements.isSubscriptionActive(storeId);
+            planEntitlements.requireCapacity(storeId, PlanEntitlements.Capacity.PRODUCTS, 1);
+            inventoryActor.bind(email);
+            return productCatalog.create(storeId, request, staged, subscriptionActive);
+        });
     }
 }

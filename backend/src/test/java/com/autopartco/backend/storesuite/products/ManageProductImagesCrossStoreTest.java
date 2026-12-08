@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.access.AccessDeniedException;
 
+import com.autopartco.backend.core.catalog.ProductImageUploads;
 import com.autopartco.backend.core.catalog.ProductImages;
 import com.autopartco.backend.core.catalog.internal.Product;
 import com.autopartco.backend.core.catalog.internal.ProductImageMapper;
@@ -59,12 +60,25 @@ class ManageProductImagesCrossStoreTest {
     private SupabaseStorageService storageService;
 
     private ManageProductImages useCase() {
-        return new ManageProductImages(storeAccess, storeService, new ProductImages(
-                productRepository, productImageRepository, new ProductImageValidator(), imageMapper, storageService));
+        ProductImages images = new ProductImages(
+                productRepository, productImageRepository, new ProductImageValidator(), imageMapper, storageService);
+        return new ManageProductImages(storeAccess, storeService, images, new ProductImageUploads(images,
+                org.mockito.Mockito.mock(org.springframework.transaction.PlatformTransactionManager.class)));
+    }
+
+    /** Upload y replace suben antes de la transacción: si el producto o la imagen no son del almacén, se descarta. */
+    private void assertEveryUploadWasDiscarded(int uploads) {
+        org.mockito.ArgumentCaptor<String> paths = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(storageService, org.mockito.Mockito.times(uploads)).upload(paths.capture(),
+                org.mockito.ArgumentMatchers.any(byte[].class), org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.eq(false));
+        paths.getAllValues().forEach(path -> verify(storageService).delete(path));
     }
 
     private static MockMultipartFile file() {
-        return new MockMultipartFile("file", "a.png", "image/png", new byte[] { 1 });
+        // PNG válido de 1 px: la validación ocurre antes de la transacción, así que el archivo debe pasarla.
+        return new MockMultipartFile("file", "a.png", "image/png", java.util.Base64.getDecoder().decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aN9sAAAAASUVORK5CYII="));
     }
 
     private static void assertNotFound(String code, Executable call) {
@@ -82,7 +96,8 @@ class ManageProductImagesCrossStoreTest {
         assertNotFound("PRODUCT_NOT_FOUND", () -> useCase.replace(STORE_A, PRODUCT_OF_B, IMAGE_OF_B, EMAIL, file()));
         assertNotFound("PRODUCT_NOT_FOUND", () -> useCase.delete(STORE_A, PRODUCT_OF_B, IMAGE_OF_B, EMAIL));
 
-        verifyNoInteractions(productImageRepository, storageService);
+        verifyNoInteractions(productImageRepository);
+        assertEveryUploadWasDiscarded(2);
     }
 
     @Test
@@ -98,7 +113,7 @@ class ManageProductImagesCrossStoreTest {
         assertNotFound("PRODUCT_IMAGE_NOT_FOUND", () -> useCase.delete(STORE_A, PRODUCT_OF_A, IMAGE_OF_B, EMAIL));
 
         verify(productImageRepository, never()).clearMainImage(PRODUCT_OF_A);
-        verifyNoInteractions(storageService);
+        assertEveryUploadWasDiscarded(1);
     }
 
     @Test

@@ -24,6 +24,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -48,6 +49,9 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 @EnableConfigurationProperties(AppProperties.class)
 public class WebSecurityConfig {
+
+        /** Emisor ({@code iss}) de los access tokens; el decodificador rechaza cualquier otro. */
+        public static final String TOKEN_ISSUER = "autopartco";
 
         /** Ruta pública: método HTTP y patrón de ruta. */
         public record PublicRoute(HttpMethod method, String pattern) {
@@ -186,7 +190,10 @@ public class WebSecurityConfig {
 
         @Bean
         public JwtDecoder jwtDecoder(RSAPublicKey pub) {
-                return NimbusJwtDecoder.withPublicKey(pub).build();
+                NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(pub).build();
+                // Además de firma y vigencia, solo se aceptan tokens emitidos por este backend.
+                decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(TOKEN_ISSUER));
+                return decoder;
         }
 
         @Bean
