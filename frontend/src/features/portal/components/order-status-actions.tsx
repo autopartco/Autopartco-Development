@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button'
 import { getOrderService } from '../api/order-service'
 import type { OrderDetail, OrderStatusTarget } from '../api/types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { ORDER_ACTION_LABEL, ORDER_NEXT } from '../lib/labels'
-import { ConfirmDialog } from './confirm-dialog'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 
 /**
  * Acciones de estado del pedido. Solo se ofrecen las transiciones que el servidor acepta

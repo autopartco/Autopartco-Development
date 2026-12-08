@@ -178,15 +178,17 @@ class ProductImagesTest {
                 .build();
         when(productImageRepository.findAllOfProduct(PRODUCT_ID))
                 .thenReturn(List.of(main, next));
-        when(storageService.download(main.getStoragePath()))
-                .thenReturn(new SupabaseStorageService.StoredObject(new byte[] {1}, "image/png"));
-
         service.delete(STORE_ID, PRODUCT_ID, mainId);
 
         assertEquals(true, next.isMain());
         assertEquals(0, next.getDisplayOrder());
         verify(productImageRepository).clearMainImage(PRODUCT_ID);
         verify(productImageRepository).delete(main);
+        // Storage no se toca dentro de la transacción: ni copia de respaldo ni borrado.
+        verify(storageService, never()).download(anyString());
+        verify(storageService, never()).delete(anyString());
+
+        TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
         verify(storageService).delete(main.getStoragePath());
     }
 

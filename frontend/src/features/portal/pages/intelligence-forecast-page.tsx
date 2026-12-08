@@ -7,13 +7,13 @@ import { Progress } from '@/components/ui/progress'
 import { formatCOP, formatNumber } from '@/lib/format'
 import { getAnalyticsService } from '../api/analytics-service'
 import type { DemandForecastItem, DemandForecastReport, Forecast, ForecastProduct } from '../api/analytics-types'
-import { AnalyticsChart, type ChartPoint } from '../components/analytics-chart'
-import { ChartEmpty, ChartSection, ChartSkeleton, LegendItem } from '../components/chart-section'
+import { AnalyticsChart, type ChartPoint } from '@/components/common/analytics-chart'
+import { ChartEmpty, ChartSection, ChartSkeleton, LegendItem } from '@/components/common/chart-section'
 import { AnalyticsBoundary, BranchSelect, IntelligencePage } from '../components/intelligence-shell'
 import { branchParamValue, useActiveBranches, useBranchSearchParam, useStoreQuery } from '../hooks'
 import { monthLabel, periodLabel } from '../lib/analytics'
 import { formatDateTime, humanizeCode } from '../lib/labels'
-import { CHART_COLOR } from '../lib/chart-palette'
+import { CHART_COLOR } from '@/lib/chart-palette'
 
 const compactCOP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', notation: 'compact', maximumFractionDigits: 1 })
 

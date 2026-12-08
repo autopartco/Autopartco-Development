@@ -8,7 +8,7 @@ import { usePortal } from '../context'
 import { alertDetail, alertTarget, deadStockProducts, SEVERITY_LABEL } from '../lib/alerts'
 import { formatDateTime } from '../lib/labels'
 import type { AlertActions } from '../lib/use-alert-actions'
-import { StatusBadge } from './status-badge'
+import { StatusBadge } from '@/components/common/status-badge'
 
 interface AlertCardProps {
   alert: StoreAlert

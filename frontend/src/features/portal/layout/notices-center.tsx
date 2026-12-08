@@ -9,11 +9,11 @@ import { invalidateAsync, useAsync } from '@/lib/use-async'
 import { cn } from '@/lib/utils'
 import { getAlertService } from '../api/alert-service'
 import { AlertCard } from '../components/alert-card'
-import { ListSkeleton } from '../components/list-skeleton'
+import { ListSkeleton } from '@/components/common/list-skeleton'
 import { QueryBoundary } from '../components/query-boundary'
 import { usePortal } from '../context'
 import { useAlertActions } from '../lib/use-alert-actions'
-import { SEGMENT_GROUP_CLASS, segmentClass } from '../components/segmented'
+import { SEGMENT_GROUP_CLASS, segmentClass } from '@/components/common/segmented'
 
 /** Cada cuánto se vuelven a pedir los contadores mientras la pestaña está visible. */
 const REFRESH_MS = 3 * 60_000

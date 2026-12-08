@@ -2,6 +2,7 @@ package com.autopartco.backend.core.organization;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -38,11 +39,10 @@ class StoreAccessTest {
     void returnsPermissionCodesForTheAuthenticatedPersonAndStore() {
         UUID personId = UUID.randomUUID();
         UUID storeId = UUID.randomUUID();
-        when(applicationRepository.existsForStore(storeId)).thenReturn(false);
         AccountRef account = account(personId);
         when(accountLookup.findByEmail("ana@example.com"))
                 .thenReturn(Optional.of(account));
-        when(collaboratorRepository.findPermissionCodes(personId, storeId))
+        when(collaboratorRepository.findPermissionCodesInAccessibleStore(personId, storeId))
                 .thenReturn(List.of("BRANCH_READ", "PRODUCT_READ"));
 
         assertEquals(
@@ -55,11 +55,10 @@ class StoreAccessTest {
     void rejectsActionsWithoutTheRequestedStorePermission() {
         UUID personId = UUID.randomUUID();
         UUID storeId = UUID.randomUUID();
-        when(applicationRepository.existsForStore(storeId)).thenReturn(false);
         AccountRef account = account(personId);
         when(accountLookup.findByEmail("ana@example.com"))
                 .thenReturn(Optional.of(account));
-        when(collaboratorRepository.hasPermission(personId, storeId, "PRODUCT_DELETE"))
+        when(collaboratorRepository.hasPermissionInAccessibleStore(personId, storeId, "PRODUCT_DELETE"))
                 .thenReturn(false);
 
         assertThrows(
@@ -72,11 +71,22 @@ class StoreAccessTest {
     void hasPermissionAnswersWithoutThrowing() {
         UUID personId = UUID.randomUUID();
         UUID storeId = UUID.randomUUID();
-        when(applicationRepository.existsForStore(storeId)).thenReturn(false);
         when(accountLookup.findByEmail("ana@example.com")).thenReturn(Optional.of(account(personId)));
-        when(collaboratorRepository.hasPermission(personId, storeId, "STORE_READ")).thenReturn(false);
+        when(collaboratorRepository.hasPermissionInAccessibleStore(personId, storeId, "STORE_READ")).thenReturn(false);
 
         assertEquals(false, storeAccess.hasPermission("ana@example.com", storeId, "STORE_READ"));
+    }
+
+    @Test
+    void checksPermissionAndApplicationStatusInOneRepositoryCall() {
+        UUID personId = UUID.randomUUID();
+        UUID storeId = UUID.randomUUID();
+        when(accountLookup.findByEmail("ana@example.com")).thenReturn(Optional.of(account(personId)));
+        when(collaboratorRepository.hasPermissionInAccessibleStore(personId, storeId, "STORE_READ")).thenReturn(true);
+
+        storeAccess.requirePermission("ana@example.com", storeId, "STORE_READ");
+
+        verifyNoInteractions(applicationRepository);
     }
 
     @Test

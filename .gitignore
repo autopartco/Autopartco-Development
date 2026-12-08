@@ -13,6 +13,10 @@
 # Graphify generated cache (keep graph.json and manifest.json versioned)
 graphify-out/cache/
 graphify-out/.graphify_analysis.json
+graphify-out/20*/
+
+# Salida de Eclipse/VS Code Java
+backend/bin/
 
 .idea/
 .vscode/

@@ -6,8 +6,8 @@ import { pluralize } from '@/lib/format'
 import { getPortalService } from '../api/portal-service'
 import type { BusinessType, BusinessTypeImpact, StoreProfile } from '../api/types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from '../lib/errors'
-import { ConfirmDialog } from './confirm-dialog'
+import { actionErrorMessage } from '@/lib/errors'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 
 const OPTION_CLASS =
   'flex min-h-14 cursor-pointer items-start gap-3 rounded-md border border-ap-line-strong bg-ap-white p-3 transition-colors hover:bg-ap-paper has-data-checked:border-ap-red has-data-checked:bg-ap-red-tint has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus) has-disabled:cursor-default has-disabled:hover:bg-ap-white'

@@ -18,7 +18,7 @@ import {
   type QuoteErrors,
   type QuoteRequestValues,
 } from '../lib/quote-request'
-import { SelectField, TextAreaField } from './form-controls'
+import { SelectField, TextAreaField } from '@/components/common/form-controls'
 
 /** Correo de ventas público (`VITE_SALES_EMAIL`); sin él no se inventa ningún destino. */
 const SALES_EMAIL = (import.meta.env.VITE_SALES_EMAIL as string | undefined)?.trim()

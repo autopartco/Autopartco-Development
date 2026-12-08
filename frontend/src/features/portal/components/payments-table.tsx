@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/common/states'
 import { formatCOP, formatShortDateTime } from '@/lib/format'
 import type { SubscriptionPayment } from '../api/types'
 import { formatDate, paymentStatus } from '../lib/labels'
-import { StatusBadge } from './status-badge'
+import { StatusBadge } from '@/components/common/status-badge'
 
 const COLUMNS: DataColumn<SubscriptionPayment>[] = [
   {

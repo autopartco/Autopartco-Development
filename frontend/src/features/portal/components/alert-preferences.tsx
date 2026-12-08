@@ -13,7 +13,7 @@ import { getAlertService } from '../api/alert-service'
 import type { AlertPreference, AlertType } from '../api/alert-types'
 import { usePortal } from '../context'
 import { ALERT_TYPE_DESCRIPTION, ALERT_TYPE_LABEL } from '../lib/alerts'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { focusById, parseCount } from '../lib/forms'
 import { QueryBoundary } from './query-boundary'
 

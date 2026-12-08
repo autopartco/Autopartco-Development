@@ -27,10 +27,10 @@ import {
 } from '../api/store-services-service'
 import type { Branch } from '../api/types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { focusById, parseAmount, parseCount } from '../lib/forms'
-import { SelectField, TextAreaField } from './form-controls'
-import { ConfirmDialog } from './confirm-dialog'
+import { SelectField, TextAreaField } from '@/components/common/form-controls'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 
 const FIELDS = ['category', 'name', 'description', 'priceFrom', 'durationMinutes', 'branchIds', 'slotMinutes'] as const
 const fieldId = (field: string) => `servicio-${field}`

@@ -1,5 +1,5 @@
 import type { AdCampaign, AdCampaignStatus, AdPlacementPrice } from '@/features/portal/api/ads-api'
-import { portalRequest } from '@/features/portal/api/http/portal-http'
+import { authRequest } from '@/lib/auth-request'
 
 const enc = encodeURIComponent
 
@@ -10,11 +10,11 @@ export const adminAdsApi = {
     if (status) query.set('status', status)
     if (storeId) query.set('storeId', storeId)
     const text = query.toString()
-    return portalRequest<AdCampaign[]>(`/admin/ads/campaigns${text ? `?${text}` : ''}`)
+    return authRequest<AdCampaign[]>(`/admin/ads/campaigns${text ? `?${text}` : ''}`)
   },
-  reject: (id: string, reason: string) => portalRequest<AdCampaign>(`/admin/ads/campaigns/${enc(id)}/reject`, { method: 'POST', body: { reason } }),
-  pause: (id: string) => portalRequest<AdCampaign>(`/admin/ads/campaigns/${enc(id)}/pause`, { method: 'POST' }),
-  resume: (id: string) => portalRequest<AdCampaign>(`/admin/ads/campaigns/${enc(id)}/resume`, { method: 'POST' }),
-  prices: () => portalRequest<AdPlacementPrice[]>('/admin/ads/prices'),
-  savePrices: (prices: AdPlacementPrice[]) => portalRequest<AdPlacementPrice[]>('/admin/ads/prices', { method: 'PUT', body: { prices } }),
+  reject: (id: string, reason: string) => authRequest<AdCampaign>(`/admin/ads/campaigns/${enc(id)}/reject`, { method: 'POST', body: { reason } }),
+  pause: (id: string) => authRequest<AdCampaign>(`/admin/ads/campaigns/${enc(id)}/pause`, { method: 'POST' }),
+  resume: (id: string) => authRequest<AdCampaign>(`/admin/ads/campaigns/${enc(id)}/resume`, { method: 'POST' }),
+  prices: () => authRequest<AdPlacementPrice[]>('/admin/ads/prices'),
+  savePrices: (prices: AdPlacementPrice[]) => authRequest<AdPlacementPrice[]>('/admin/ads/prices', { method: 'PUT', body: { prices } }),
 }

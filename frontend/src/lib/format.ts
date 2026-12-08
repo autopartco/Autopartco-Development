@@ -52,3 +52,28 @@ export function initials(name: string): string {
     .map((word) => word[0]?.toUpperCase() ?? '')
     .join('')
 }
+
+/** "SUSPENSION_Y_DIRECCION" -> "Suspensión y dirección" aproximado: el API solo trae el código. */
+export function humanizeCode(code: string): string {
+  const words = code.replace(/[_-]+/g, ' ').trim().toLowerCase()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+const dateFormatter = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium' })
+const dateTimeFormatter = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+
+/** Fecha corta es-CO. Los `LocalDateTime` del API no traen zona: se leen como hora local. */
+export function formatDate(value: string | null | undefined): string {
+  if (!value) return '—'
+  return dateFormatter.format(new Date(value))
+}
+
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  return dateTimeFormatter.format(new Date(value))
+}
+
+/** "1 día" / "12 días". */
+export function formatDays(days: number): string {
+  return `${days} ${days === 1 ? 'día' : 'días'}`
+}

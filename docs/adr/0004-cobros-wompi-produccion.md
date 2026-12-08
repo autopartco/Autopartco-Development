@@ -3,7 +3,7 @@
 - Estado: **Propuesto** (pendiente de aprobación del usuario; el recaudo para terceros es un riesgo asumido por el usuario, §6.1)
 - Fecha: 2026-11-04
 - Autor: agente `arquitecto`
-- Relacionado: `docs/architecture/2026-11-04-wompi-produccion-plan.md`, `docs/api/payments-wompi.md`, `docs/architecture/2026-10-14-mvp-checkout-plan.md` (D1), ADR 0001, ADR 0002
+- Relacionado: `docs/architecture/2026-11-04-wompi-produccion-plan.md`, `docs/api/payments-wompi.md`, `docs/architecture/2026-10-14-mvp-checkout-plan.md` (D1), ADR 0001, ADR 0002 (los planes `docs/architecture/2026-*` se retiraron en v3.0.0; están en el historial de git).
 
 ## 1. Contexto
 

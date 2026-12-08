@@ -5,9 +5,9 @@ import { formatCOP, pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { SalesHeatCell } from '../api/types'
 import { usePortal } from '../context'
-import { HEAT_LEVEL_CLASS } from '../lib/chart-palette'
+import { HEAT_LEVEL_CLASS } from '@/lib/chart-palette'
 import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE } from '../lib/labels'
-import { StatusBadge } from './status-badge'
+import { StatusBadge } from '@/components/common/status-badge'
 
 const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)

@@ -1,4 +1,4 @@
-import { portalRequest } from '@/features/portal/api/http/portal-http'
+import { authRequest } from '@/lib/auth-request'
 import type { Page } from '@/features/portal/api/types'
 import type { AdminReview, AdminReviewService } from '../review-types'
 
@@ -11,9 +11,9 @@ export function createHttpAdminReviewService(): AdminReviewService {
       const params = new URLSearchParams({ page: String(query.page), size: '20' })
       if (query.hidden !== undefined) params.set('hidden', String(query.hidden))
       if (query.type) params.set('type', query.type)
-      return portalRequest<Page<AdminReview>>(`/admin/reviews?${params}`)
+      return authRequest<Page<AdminReview>>(`/admin/reviews?${params}`)
     },
-    hide: (type, reviewId, reason) => portalRequest<AdminReview>(`/admin/reviews/${type}/${id(reviewId)}/hide`, { method: 'POST', body: { reason } }),
-    unhide: (type, reviewId) => portalRequest<AdminReview>(`/admin/reviews/${type}/${id(reviewId)}/unhide`, { method: 'POST' }),
+    hide: (type, reviewId, reason) => authRequest<AdminReview>(`/admin/reviews/${type}/${id(reviewId)}/hide`, { method: 'POST', body: { reason } }),
+    unhide: (type, reviewId) => authRequest<AdminReview>(`/admin/reviews/${type}/${id(reviewId)}/unhide`, { method: 'POST' }),
   }
 }

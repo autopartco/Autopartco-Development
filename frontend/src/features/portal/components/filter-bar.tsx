@@ -2,9 +2,9 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ListFilterIcon, XIcon } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
-import { SelectField } from './form-controls'
-import { SearchField } from './search-field'
-import { SEGMENT_GROUP_CLASS, segmentClass } from './segmented'
+import { SelectField } from '@/components/common/form-controls'
+import { SearchField } from '@/components/common/search-field'
+import { SEGMENT_GROUP_CLASS, segmentClass } from '@/components/common/segmented'
 
 export interface FilterOption {
   value: string

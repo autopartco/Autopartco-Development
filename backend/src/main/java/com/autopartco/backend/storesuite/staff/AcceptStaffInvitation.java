@@ -18,7 +18,7 @@ import lombok.AllArgsConstructor;
 
 /**
  * Aceptación pública de una invitación con su token de un solo uso. En una sola transacción: bloquea almacén e
- * invitación, comprueba el cupo, usa la cuenta existente (bloqueada) o crea una nueva con los datos enviados,
+ * invitación, comprueba el cupo, usa la cuenta existente (bloqueada; rechaza bloqueadas y suspendidas) o crea una nueva con los datos enviados,
  * da de alta al colaborador y marca la invitación como aceptada.
  */
 @Service
@@ -48,7 +48,14 @@ public class AcceptStaffInvitation {
                     "La cuenta está bloqueada y no puede aceptar invitaciones."
             );
         }
-        if (!StateCodes.ACTIVE.equals(account.stateCode())) {
+        // Una cuenta suspendida por la plataforma (INACTIVE) no se reactiva con una invitación: solo PENDING se activa.
+        if (StateCodes.INACTIVE.equals(account.stateCode())) {
+            throw new ConflictException(
+                    "SELLER_COLLABORATOR_ACCOUNT_INACTIVE",
+                    "La cuenta está suspendida y no puede aceptar invitaciones."
+            );
+        }
+        if (StateCodes.PENDING.equals(account.stateCode())) {
             accountProvisioning.activate(account.accountId());
         }
         // Un cliente que entra a un equipo pasa a cuenta de almacén (sigue pudiendo comprar); ADMIN y ROOT no cambian.
