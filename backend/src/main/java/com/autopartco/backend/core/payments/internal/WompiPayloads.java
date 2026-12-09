@@ -3,7 +3,7 @@ package com.autopartco.backend.core.payments.internal;
 import java.util.Optional;
 
 import com.autopartco.backend.core.payments.WompiTransaction;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /** Lectura defensiva de la transacción de Wompi (evento o respuesta de la API). */
 public final class WompiPayloads {

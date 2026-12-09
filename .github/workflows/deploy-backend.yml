@@ -6,9 +6,14 @@ name: Desplegar backend (VPS)
 # La imagen se construye aquí, en el runner, y viaja al VPS con docker save | ssh docker load: el VPS
 # (1 vCPU) no compila Maven mientras atiende tráfico.
 #
-# Secrets requeridos del repositorio:
-#   VPS_HOST     IP o hostname del VPS
-#   VPS_SSH_KEY  llave privada dedicada al deploy (su pública va en ~/.ssh/authorized_keys del VPS)
+# Corre en el Environment `production` (en GitHub: revisores requeridos y ramas de despliegue limitadas a
+# develop, la rama por defecto en la que corre workflow_run, y main), así que un workflow de otra rama no
+# puede leer sus secretos. Secretos del Environment:
+#   VPS_HOST         IP o hostname del VPS
+#   VPS_SSH_KEY      llave privada dedicada al deploy (su pública va en ~/.ssh/authorized_keys del usuario)
+#   VPS_KNOWN_HOSTS  línea(s) de known_hosts del VPS, verificadas a mano una vez; si la llave del host
+#                    cambia, el despliegue falla en lugar de confiar en la nueva
+# Variable opcional VPS_USER (def. root): `deploy` tras ejecutar tools/release/vps/setup-deploy-user.sh.
 
 on:
   workflow_run:
@@ -28,6 +33,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: production
     steps:
       # main solo trae lo necesario para deploy (sin tools/): el script se toma de develop
       # y el código que se despliega es origin/main.
@@ -50,17 +56,20 @@ jobs:
 
       - name: Preparar SSH
         env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
+          [ -n "$VPS_KNOWN_HOSTS" ] || { echo "::error::Falta el secreto VPS_KNOWN_HOSTS del Environment production."; exit 1; }
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
 
       - name: Desplegar
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER || 'root' }}
         run: |
-          SSH_KEY="$HOME/.ssh/deploy_key" IMAGE_TAR="$RUNNER_TEMP/image.tar.gz" \
+          SSH_STRICT=yes SSH_KEY="$HOME/.ssh/deploy_key" IMAGE_TAR="$RUNNER_TEMP/image.tar.gz" \
             bash tools/release/deploy-vps.sh origin/main

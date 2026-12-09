@@ -52,8 +52,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import com.autopartco.backend.core.catalog.ListingKey;
 import com.autopartco.backend.core.catalog.ListingQueries;
 import com.autopartco.backend.core.catalog.ProductResponse;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Evaluación repetible de calidad y costo de la búsqueda de productos (QueryParser → SearchCriteria →

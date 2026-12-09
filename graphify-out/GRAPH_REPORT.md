@@ -1,41 +1,41 @@
-# Graph Report - Autopartco-dev  (2026-12-07)
+# Graph Report - Autopartco-dev  (2026-12-09)
 
 ## Corpus Check
-- 2041 files · ~935,459 words
+- 2051 files · ~941,429 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .conf 7, (none) 6, .properties 2)
 
 ## Summary
-- 15432 nodes · 63375 edges · 494 communities (321 shown, 173 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 7100 edges (avg confidence: 0.86)
+- 15498 nodes · 63631 edges · 519 communities (330 shown, 189 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 7134 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2f1dbcbb`
+- Built from commit: `2635cdb2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - route-error.tsx
-- clock
+- ProductResponse
 - package.json
-- 5.2 `auth`
+- ProfileService
 - size
-- react
+- portal-layout.tsx
 - Account
 - SQL Code Review
-- sales-page.tsx
+- formatNumber
 - ProductVehicleRules
-- AdminAccessTest.java
-- QuestionNotificationTest
+- SaasPaymentDbTest.java
+- .find
 - server.cjs
-- org.springframework.transaction.annotation.Transactional
+- org.springframework.web.multipart.MultipartFile
 - bash
 - interface-design/SKILL.md
 - SearchCriteria
 - org.springframework.stereotype.Component
 - verify_demo_seed.py
-- applications-page.tsx
+- org.springframework.web.bind.annotation.RestController
 - generate_demo_seed.py
 - checkout-page.tsx
 - .when
@@ -43,59 +43,58 @@
 - GlobalExceptionHandler
 - portal/api/types.ts
 - ProductCatalogAtomicTest
-- StoreAds
+- AdCampaignView
 - ProductAssociations
-- Migraciones de base de datos de Autopartco (PostgreSQL 16+)
+- 5. Alternativas descartadas
 - GoogleTokenVerifier.java
 - Convenciones de API Backend - Autopartco
 - location/api/types.ts
 - PromotionAudience
 - delegate.mjs
-- .find
+- ProductQuestionServiceTest
 - Visual Companion Guide
-- Button
+- portal/pages/bookings-page.tsx
 - .get
-- WompiClient
-- promotions-manager.tsx
+- .charge
+- mock-promotion-service.ts
 - AUTOPARTCO — Definición integral del producto y plan de desarrollo
 - lazy-pages.tsx
 - Seguridad del Backend
-- StockService
-- finish
+- .execute
+- VehicleCatalogRepository
 - Manejo centralizado de errores de API
 - SettingsSchema
 - SQL Performance Optimization Assistant
 - lombok.Getter
 - PlatformStaff
-- StaffRoles.java
-- questions/hooks.ts
+- .record
 - Sort
 - Quick Reference
 - uuid
 - 15. Skills y herramientas para agentes de IA
-- portal-layout.tsx
+- lucide-react
 - agent-guard.mjs
 - compilerOptions
 - 17. Hoja de ruta y entregables
-- SearchRelevanceEvalTest.java
+- ListingQueries
 - 5. Marketplace para compradores
 - point-picker.tsx
 - org.junit.jupiter.api.Test
-- StockServiceListingsTest
+- BulkProductActionTest
 - BookingService
 - StoreReviewServiceTest
 - 10. Funciones de inteligencia artificial
 - 14. Experiencia de usuario y diseño visual
 - 7. Integraciones con Alegra y Siigo
-- StoreApplications
-- StoreBrowseBusinessTypeTest.java
-- NotificationService
-- ListingQueries
+- PlanResponse
+- BookingServiceTest.java
+- portal/api/analytics-types.ts
+- ListingQueriesTest
 - 6. Rendering Performance
-- StoreReviewService
+- .storeSettings
 - .report
 - .findByEmailIgnoreCase
-- BranchService
+- 5.5 `store`
 - TransferStockTest
 - Spring Boot Best Practices
 - .create
@@ -120,7 +119,7 @@
 - InventoryCsvTest
 - SalesForecastsTest
 - .claude/agents/frontend.md
-- EmptyState
+- Button
 - WebSecurityConfig.java
 - .opencode/agents/frontend.md
 - StaffTwoFactorTest
@@ -173,7 +172,7 @@
 - rerender-dependencies.md
 - rerender-derived-state.md
 - rerender-derived-state-no-effect.md
-- PlaceMarketplaceOrder
+- .execute
 - rerender-lazy-state-init.md
 - rerender-memo.md
 - rerender-memo-with-default-value.md
@@ -187,7 +186,7 @@
 - server-after-nonblocking.md
 - server-auth-actions.md
 - server-cache-lru.md
-- org.springframework.beans.factory.annotation.Autowired
+- org.springframework.http.ResponseEntity
 - server-dedup-props.md
 - server-parallel-fetching.md
 - server-parallel-nested-fetching.md
@@ -196,88 +195,88 @@
 - QueryLearningTest
 - Autopartco — Contexto base para agentes de IA
 - SegmentMembership
-- seller-register-page.tsx
-- ResilientCacheManager
+- lib/api.ts
+- .get
 - EmailVerificationCodeTest
-- ApiError
+- getStore
 - code.md
 - docs.md
 - research.md
-- lib/api.ts
+- http-review-service.ts
 - _common.md
 - text.md
 - redactor.md
 - MarketplaceOrderControllerTest
-- InventoryQueries
+- .execute
 - components.json
-- BuyerContext
+- mock-state.ts
 - .oxlintrc.json
 - FakeStore
 - mock-alert-service.ts
-- AccountsAdmin
-- MasterDataService
+- PageResponse
+- org.springframework.security.access.prepost.PreAuthorize
 - .compute
-- .findTransactionsByReference
+- SlidingWindowRateLimiter
 - ResilientCache
 - tsconfig.json
 - Secure Coding Guide for Web Applications
 - ModularityTests.java
-- .findByEmail
+- .requirePermission
 - dependencies
 - AdCampaigns
-- MlQueries
-- SearchIndexJobs
+- MlScoringJobs
+- .ofProduct
 - OrderInvoiceService
 - QuestionQueries
 - TrafficSource
 - SpellCorrector
-- PublicBranches
+- QueryParser
 - coverage-map.tsx
 - PLAN — Monetización, movimiento de dinero, devoluciones e infraestructura
-- Plan: envío, recogida en almacén y transportadoras
+- 3. Procesos
 - SupabaseStorageService
 - env.d.ts
 - mock-admin-ops-service.ts
-- PublicBranchesTest
+- BookingStatus
 - VibeSec-Skill
 - .assertFalse
 - OrderPaymentStatusTest
 - CacheMetrics
 - Server-Side Bugs
 - AUTOPARTCO — Manual de identidad visual y diseño de interfaces
-- SearchService
+- SearchQuery
 - PLAN — Conectar Autopartco con los ERP de los almacenes
 - 20. Sistema de visualización de datos (Data Visualization)
 - http-service.ts
 - Client-Side Bugs
-- .of
+- StoreApplicationStatus
 - db.py
 - TimestamptzSpikeTest.java
 - Open Redirect
 - Server-Side Request Forgery (SSRF)
 - Access Control Issues
-- AccountSessionRepository
+- .sha256Hex
 - Insecure File Upload
 - Cross-Site Request Forgery (CSRF)
 - XML External Entity (XXE)
 - .record
-- TwoFactorSettingsService
+- .request
 - ProductImageValidator
 - OpeningHoursTest
-- ProductListingsTest
-- SalesForecasts
+- Booking
+- MlQueries
 - PriceCalculator
 - SearchRelevanceEvalTest
 - PlaceMarketplaceOrderTest
 - mock-inventory-service.ts
 - .report
-- ProductRepository
+- ProductSkuTest
 - PlatformStats
 - WebSecurityConfigTest.java
-- OrderPayments
+- .findTransactionsByReference
 - .checkoutUrl
 - 13. Arquitectura técnica
-- admin/api/types.ts
+- mock-admin-service.ts
 - NotFoundException
 - StockTransfers
 - .compute
@@ -285,18 +284,17 @@
 - AdCampaign
 - promote-to-main.sh
 - mock-data.ts
-- WompiEventOutcome
-- ReviewType
-- PlanEntitlementsTest
-- StockLedger
+- tools.jackson.databind.JsonNode
+- ReviewDeskQueries
+- .apply
 - ProductAspect
 - Page
 - WithDatabase
 - SearchServiceTest
 - marketplace/api/types.ts
-- ProductCatalog
-- SaasPaymentDbTest.java
-- StoreReviewsPortalTest
+- .lockOwned
+- SubscriptionResponse
+- ReviewType
 - location-picker.tsx
 - mock
 - StockTransfersTest
@@ -304,73 +302,75 @@
 - mock-admin-insights-service.ts
 - Tareas (secuencia database → backend → frontend → qa-seguridad)
 - PLAN MAESTRO — Autopartco v3 a v7
-- SaleQueries
-- StoreProductUseCasesTest
+- 5.4 `seller`
+- StoreAlertEvaluationTest
 - PLAN — Servicios mecánicos a domicilio y emergencias en vía
 - 5. Re-render Optimization
 - docker-entrypoint.sh
 - aplicar_replica.sh
-- lombok.AllArgsConstructor
-- org.springframework.context.annotation.Bean
-- http-reviews-service.ts
-- formatCOP
+- org.springframework.transaction.annotation.Transactional
+- RsaKeyConfig.java
+- .findTransaction
+- campaign-form-page.tsx
 - vercel.json
 - ADR 0003 — Las operaciones sensibles exigen identidad autenticada
 - location-store.ts
-- ListingCache
+- SearchDictionary
 - Datos de demostración de Autopartco (B4)
-- AdVisitors
-- .of
+- AdOrderAttributionTest
+- BuyerOrderResponse
 - java.sql.ResultSet
 - PromotionService
 - AdPaymentWebhookTest
 - PLAN — Portal del almacén como ERP colombiano
-- PaymentsConfig.java
+- BookingRules
 - .verify
-- AlertResponse
+- StoreAlertQueries
+- createHttpMarketplaceService
 - ServiceSearchQuery
-- Criteria
 - PLAN — Despliegue del backend sin corte (blue/green en el VPS)
 - MutableClock
 - PLAN — Registro de productos 2.0: ficha técnica, precios e impuestos
 - CheckoutSchedulingConfig
 - .pending
 - CheckoutOptions
-- vehicle-rules-picker.tsx
+- PromotionTargets
 - PLAN — Importador flexible (CSV, TXT y Excel dinámicos)
 - social-sdk.ts
-- subscription-service.ts
-- search-results-view.tsx
-- AdTargeting
-- BookingNotifications
+- .hide
+- inventory-transfers-page.tsx
+- AdServerTest
+- .notifyBuyer
 - photon-geocoder.ts
 - SubscriptionWompiHandlerTest
-- product-form-page.tsx
+- react
 - devDependencies
-- GeneratedKeyPair.java
+- StaffRolesTest
+- .view
 - StockServiceTest
 - 8. Componentes y reglas concretas
-- CompatibilityOptionView
+- .findByCode
 - q
-- mock-orders-service.ts
+- Skeleton
 - Prefer Statically Analyzable Paths
 - ProductImages
 - Inteligencia comercial — fases 2 y 3
-- ProductAttributesValidationTest
-- StoreSettings
-- 5.4 `seller`
+- .upload
+- MarketplacePaymentLinks
+- .execute
 - Plan: cobertura progresiva (aviso fuera de zona, "Avísame" y registro de almacenes/talleres)
 - .problems
-- OrderDetail
-- StoreBrowseBusinessTypeTest
+- admin/api/analytics-types.ts
+- .lockPendingByToken
 - Canvas
 - dataset_meta
+- PLAN — Roles de colaborador y enfoque de la tienda
 - Tareas
 - StoreAspect
 - ReviewKind
 - Changelog
-- Delegar a OpenCode
-- StoreAlertEvaluationTest
+- .fetch
+- Type
 - AdTokenSigner
 - 12. Modelo de datos objetivo
 - Diseño: evolución de la base de datos para datos de alto valor predictivo
@@ -378,99 +378,122 @@
 - 3. Server-Side Performance
 - Registro y planes para vendedores
 - BackendApplicationTests
-- PortalService
+- AdCampaignServiceTest
 - 4. Client-Side Data Fetching
 - fixture_build.py
-- StaffService
+- ServiceTerms
 - PromotionResultQueries
 - .post
-- .topProducts
-- CsvCodec
+- SalesForecasts
+- Migraciones de base de datos de Autopartco (PostgreSQL 16+)
 - AuditQueries
 - ImportInventoryCsv
 - LoginAlertRequested
 - EmailService
 - StoreServicesService
-- VisibilityQueriesTest
+- reveal.ts
 - MutableClock
 - com.autopartco:backend
 - 2. Orden de aplicación
-- Patrón «borrador local, un solo envío»
-- RefreshCookie
-- StoreProfileChecklistTest
+- http-admin-question-service.ts
+- location/hooks.ts
+- http.ts
+- StaffDirectoryManageTest
 - Plan: Autopartco multisegmento — autos, motos, camiones y maquinaria pesada
 - .claude/agents/arquitecto.md
-- 18. Ejemplo completo
-- 3. Convenciones de nombres
+- RedisRateLimiterTest
+- 1. Eliminating Waterfalls
 - PLAN: navegación, tablas y formularios del portal
-- simulateLatency
-- 6. Formato estándar de respuestas
-- StoreFileStorage
-- App.tsx
-- NoopTransactionManager
-- 9. Filtros
+- AuthService
+- .execute
+- .review
+- main.tsx
+- RequestSetupLinkTest
+- .handleBadRequest
 - PayloadTooLargeException
-- PaymentRequiredException
+- ServicePromotionTest
 - Plan: modelos predictivos en Autopartco
-- 11. Formato de fechas
-- 16. Autorización
+- SearchSqlTest
+- .expirer
 - 20.4. Tipos de visualización permitidos
-- 4. Métodos HTTP
-- 7. Formato estándar de errores
+- 2. Decisión
+- http-admin-review-service.ts
 - FakeJdbc
-- PersonAddressService
+- 5.2 `auth`
 - .report
 - .opencode/agents/backend.md
-- TreeEnsemble
+- mock-reviews.ts
+- .model
+- AdTargeting
+- .requestSetupLinkForOwner
+- .findOwned
 - React Best Practices
 - 1. Principios no negociables
 - 3. Firma visual de Autopartco
+- ForbiddenHandler.java
 - Plan: identificación de repuestos por foto (Gemini API gratis)
 - 22. Menús, desplegables y elementos interactivos
 - .frontend
-- 2. Bundle Size Optimization
+- StorePromotionUseCasesTest
+- ImageVariant
 - 7. Composición y layouts propios
 - Poisson
+- PromotionServiceAudienceTest
+- PLAN — PWA y apps Android en Google Play
+- PLAN — Fundación técnica v3.0.0
+- 2.1 Backend
 - org.springframework.data.jpa.repository.Query
 - 15. Ejemplo de aplicación: resultados de búsqueda
 - 4. Estructura objetivo y reglas de dependencia
+- Plan: búsqueda de repuestos precisa y barata
 - 20.5. Aplicación por módulo de Autopartco
-- org.springframework.context.annotation.Configuration
+- org.springframework.context.annotation.Bean
 - org.springframework.security.core.Authentication
+- .pay
 - 4. Sistema de color
 - 6. Portal comercial para almacenes
 - StoreServices
 - scripts
 - Modelos de OpenCode para delegar
+- use-near-me.ts
+- .on
 - deploy-vps.sh
-- FacebookTokenVerifier
+- PLAN — Centro de ayuda y documentación pública
+- StoreSearchSql
+- UpdateBranchCrossStoreTest
 - 6. Geometría, espaciado y superficies
 - 2. Problema, mercado y propuesta de valor
 - 16. Calidad, seguridad y operación
 - 9. Pagos de demostración y Wompi sandbox
 - 5. Tipografía y tratamiento de datos
+- server-hoist-static-io.md
+- Severity
 - Registro y verificacion de correo
 - 11. Analítica y predicción: qué medir antes de entrenar
 - 20. Métricas de éxito del producto
 - 4. Tipos de cuenta, organizaciones y permisos
+- Memo
 - 8. Suscripciones, planes y monetización
+- PaymentDecision
+- Tokens
 - slot.sh
 - upstream.sh
+- setup-deploy-user.sh
 - RedisConfig.java
 - .opencode/agents/arquitecto.md
-- AppProperties
+- ReviewReminderJob
 
 ## God Nodes (most connected - your core abstractions)
 1. `Button()` - 378 edges
-2. `react` - 237 edges
-3. `StoreAccess` - 216 edges
+2. `react` - 238 edges
+3. `StoreAccess` - 225 edges
 4. `lucide-react` - 195 edges
-5. `BadRequestException` - 181 edges
+5. `BadRequestException` - 184 edges
 6. `NotFoundException` - 152 edges
-7. `react-router` - 151 edges
-8. `usePortal()` - 150 edges
+7. `usePortal()` - 152 edges
+8. `react-router` - 151 edges
 9. `EmptyState()` - 144 edges
-10. `ApiError` - 141 edges
+10. `ApiError` - 143 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `8.2 Endpoints` --references--> `PlanResponse`  [INFERRED]
@@ -487,59 +510,59 @@
 ## Import Cycles
 - None detected.
 
-## Communities (494 total, 173 thin omitted)
+## Communities (519 total, 189 thin omitted)
 
 ### Community 0 - "route-error.tsx"
-Cohesion: 0.21
-Nodes (10): describe(), ErrorCopy, RouteError(), Compare, canReloadForStaleBuild(), installStaleBuildRecovery(), isStaleBuildError(), reloadOnceForStaleBuild() (+2 more)
+Cohesion: 0.47
+Nodes (7): describe(), ErrorCopy, RouteError(), canReloadForStaleBuild(), installStaleBuildRecovery(), isStaleBuildError(), reloadOnceForStaleBuild()
 
-### Community 1 - "clock"
-Cohesion: 0.04
-Nodes (28): SearchLog, ServiceRef, ServiceCategory, AC, ALIGNMENT_BALANCING, BODY_PAINT, DIAGNOSTICS, ELECTRICAL (+20 more)
+### Community 1 - "ProductResponse"
+Cohesion: 0.03
+Nodes (46): SearchClickLog, SearchLog, ListingCache, CategoryOption, ManufacturerOption, ProductOptionsResponse, ProductResponse, PublicBranch (+38 more)
 
 ### Community 2 - "package.json"
 Cohesion: 0.09
-Nodes (21): name, private, type, version, ENV_DIR, @fontsource/ibm-plex-mono, @fontsource/ibm-plex-sans, @fontsource-variable/geist (+13 more)
+Nodes (20): name, private, type, version, ENV_DIR, @fontsource/ibm-plex-mono, @fontsource/ibm-plex-sans, jsdom (+12 more)
 
-### Community 3 - "5.2 `auth`"
-Cohesion: 0.05
-Nodes (14): AccountMapper, LoginAttemptMapper, ProfileService, PreparedRegistration, RegisterRequest, RegisterResponse, PasswordRecoveryRequest, PasswordRecoveryResponse (+6 more)
+### Community 3 - "ProfileService"
+Cohesion: 0.33
+Nodes (3): ProfileService, ProfileResponse, ProfileServiceTest
 
 ### Community 4 - "size"
 Cohesion: 0.05
-Nodes (15): AddressLocationRequest, PasswordResetRequest, PersonAddressRequest, TwoFactorDisableRequest, TwoFactorSetupRequest, StoreRegistrationRequest, OrderPaymentSyncRequest, StoreReviewRequest (+7 more)
+Nodes (8): ProfileUpdateRequest, TwoFactorChallengeRequest, TwoFactorConfirmRequest, TwoFactorDisableRequest, TwoFactorSetupRequest, StorePublicContactRequest, StoreUpdateRequest, MinStockRequest
 
-### Community 5 - "react"
+### Community 5 - "portal-layout.tsx"
 Cohesion: 0.03
-Nodes (141): Tarea 4: `FilterBar` y su uso en las listas, Figure, LogoProps, PaymentStatusIndicatorProps, VIEW, SEGMENT_GROUP_CLASS, segmentClass(), SmartImageProps (+133 more)
+Nodes (145): Don't Define Components Inside Components, Decisiones, Lo hecho, Tarea 1: Reglas en el sistema de diseño, Tarea 4: `FilterBar` y su uso en las listas, 2.4 Enfoque del negocio, 17. Criterios de aceptación visual, Item (+137 more)
 
 ### Community 6 - "Account"
-Cohesion: 0.04
-Nodes (18): Account, AccountManagementService, DeletionRequest, EmailChangeRequested, LinkedIdentity, AccountToken, AccountTokenRepository, CreatedEmailVerificationToken (+10 more)
+Cohesion: 0.05
+Nodes (18): Account, AccountToken, AccountTokenRepository, CreatedEmailVerificationToken, EmailVerificationTokenService, IssuedVerification, LoginAttemptMapper, LoginAttemptRepository (+10 more)
 
 ### Community 7 - "SQL Code Review"
 Cohesion: 0.06
 Nodes (35): Access Control & Permissions, Aggregate and Window Functions, Code Quality, 🛠️ Code Quality & Maintainability, 📊 Common Anti-Patterns, Data Integrity Checks, Data Protection, 🗄️ Database-Specific Best Practices (+27 more)
 
-### Community 8 - "sales-page.tsx"
-Cohesion: 0.08
-Nodes (37): getSalesService(), SalesService, SalesAnalytics, SalesEvent, SalesEventKind, SalesRange, BentoTile(), BentoTileProps (+29 more)
+### Community 8 - "formatNumber"
+Cohesion: 0.02
+Nodes (201): AnalyticsChart(), move(), onKeyDown(), onPointerMove(), AnalyticsChartProps, ChartPoint, niceMax(), valueOf() (+193 more)
 
 ### Community 9 - "ProductVehicleRules"
 Cohesion: 0.19
-Nodes (5): ProductVehicleRules, RuleError, Ref, VehicleRefs, ProductVehicleRulesTest
+Nodes (5): ProductVehicleRuleRepository, ProductVehicleRules, RuleError, VehicleRuleRequest, ProductVehicleRulesTest
 
-### Community 11 - "QuestionNotificationTest"
-Cohesion: 0.14
-Nodes (8): AccountSettings, Notifications, Preferences, Security, TwoFactor, QuestionNotifier, Author, QuestionNotificationTest
+### Community 11 - ".find"
+Cohesion: 0.12
+Nodes (8): AccountSettings, Notifications, Preferences, Security, TwoFactor, ProductQuestionAsked, Author, QuestionNotificationTest
 
 ### Community 12 - "server.cjs"
 Cohesion: 0.05
 Nodes (57): bootstrapPage(), brandMarkup(), broadcast(), browserLauncherForPlatform(), chmodOwnerOnly(), clients, companionUrl(), computeAcceptKey() (+49 more)
 
-### Community 13 - "org.springframework.transaction.annotation.Transactional"
-Cohesion: 0.03
-Nodes (16): ProductPublicationRequest, SecurityStatus, LowStockView, StoreConfigurations, StorePublicContactRequest, StoreResponse, StoreStatusResponse, StoreUpdateRequest (+8 more)
+### Community 13 - "org.springframework.web.multipart.MultipartFile"
+Cohesion: 0.05
+Nodes (21): ProductCreateRequest, ProductImageOrderRequest, ProductPublicationRequest, ProductUpdateRequest, ApplicationDocumentType, CERTIFICATE_OF_EXISTENCE, IDENTITY_DOCUMENT, LEGAL_REPRESENTATIVE_ID (+13 more)
 
 ### Community 14 - "bash"
 Cohesion: 0.04
@@ -550,120 +573,120 @@ Cohesion: 0.06
 Nodes (35): After Completing a Task, Avoid, Before Writing Each Component, Build flow, Color Lives Somewhere, Commands, Communication, Controls: native → primitive → hand-roll (+27 more)
 
 ### Community 16 - "SearchCriteria"
-Cohesion: 0.04
-Nodes (33): Hints, SearchCriteria, SearchQuery, Organic, SearchResultCache, SearchSort, NAME, NEAREST (+25 more)
+Cohesion: 0.11
+Nodes (12): Hints, SearchCriteria, Coverage, Facet, CATEGORY, CITY, MANUFACTURER, PRICE (+4 more)
 
 ### Community 17 - "org.springframework.stereotype.Component"
-Cohesion: 0.06
-Nodes (17): AdCandidateSource, SearchRetention, AuditLogMapper, BookingExpiryJob, BookingReminderJob, ServiceBookingRepository, EmailVerificationMailListener, EmailVerificationRequested (+9 more)
+Cohesion: 0.02
+Nodes (66): AdCacheInvalidation, AdCandidateSource, AdCheckout, AdEvents, AdOrderAttribution, AdPaymentReconciliation, AdServer, AdVisitors (+58 more)
 
 ### Community 18 - "verify_demo_seed.py"
 Cohesion: 0.14
 Nodes (24): check_references(), check_rules(), require(), unique(), check_structure(), collect_keys(), Column, dec() (+16 more)
 
-### Community 19 - "applications-page.tsx"
-Cohesion: 0.10
-Nodes (45): getAdminApplicationService(), StoreApplication, AdminQueryError(), ApplicationSheet(), submit(), ApplicationSheetProps, DocumentRow(), download() (+37 more)
+### Community 19 - "org.springframework.web.bind.annotation.RestController"
+Cohesion: 0.08
+Nodes (22): TwoFactorSettingsController, WompiSignatureException, WompiWebhookController, ProductQuestionController, PendingReviewsController, ServiceAvailabilityController, AdminPaging, AdminAudit (+14 more)
 
 ### Community 20 - "generate_demo_seed.py"
 Cohesion: 0.05
 Nodes (37): add(), add_event(), add_location(), add_person(), add_promotion(), assertions_block(), best_promotion(), build_sql() (+29 more)
 
 ### Community 21 - "checkout-page.tsx"
-Cohesion: 0.02
-Nodes (175): RadioGroup(), RadioGroupItem(), AddToCart(), handleAdd(), maxFor(), QuantityStepper(), CartPage(), CRUMBS (+167 more)
+Cohesion: 0.03
+Nodes (145): RadioGroup(), RadioGroupItem(), AddToCart(), handleAdd(), maxFor(), QuantityStepper(), CartPage(), CRUMBS (+137 more)
 
 ### Community 22 - ".when"
-Cohesion: 0.07
-Nodes (7): Buyer, BookingChanged, BookingServiceTest, StaffInvitationsTest, PromotionServiceAudienceTest, BuyerBookingControllerTest, StoreBookingControllerTest
+Cohesion: 0.06
+Nodes (10): Availability, Day, Slot, Buyer, BookingChanged, BookingServiceTest, SaleDeliveredEventTest, StaffInvitationsTest (+2 more)
 
 ### Community 23 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowArbitraryExtensions, allowImportingTsExtensions, erasableSyntaxOnly, jsx, lib, module, moduleDetection (+12 more)
 
 ### Community 24 - "GlobalExceptionHandler"
-Cohesion: 0.10
-Nodes (7): ApiError, ErrorResponse, GlobalExceptionHandler, ForbiddenHandler, GlobalExceptionHandlerTest, Método, Método
+Cohesion: 0.17
+Nodes (4): ApiError, ErrorResponse, GlobalExceptionHandler, Método
 
 ### Community 25 - "portal/api/types.ts"
 Cohesion: 0.02
-Nodes (290): Don't Define Components Inside Components, ADR-0002, Decisiones, INPUT_CLASS, HelpHint(), HelpHintProps, helpLabel(), warnLongDescription() (+282 more)
+Nodes (161): ADR-0002, BranchService, find(), notFound(), SHIPMENT_NEXT, activeBranch(), adjustedPrice(), applyBulk() (+153 more)
 
-### Community 26 - "ProductCatalogAtomicTest"
-Cohesion: 0.13
-Nodes (4): Listing, ProductCreateRequest, VehicleRuleRequest, ProductCatalogAtomicTest
+### Community 27 - "AdCampaignView"
+Cohesion: 0.14
+Nodes (6): AdCampaignRequest, AdCampaignView, AdCheckoutResponse, StoreAds, PaymentSyncRequest, StoreAdsController
 
 ### Community 28 - "ProductAssociations"
 Cohesion: 0.07
 Nodes (19): AssociationMetrics, Pair, Association, BasketLine, Link, ProductAssociationQueries, RelatedRow, StoredPair (+11 more)
 
-### Community 29 - "Migraciones de base de datos de Autopartco (PostgreSQL 16+)"
-Cohesion: 0.05
-Nodes (34): BackendApplication, 1. Convenciones, 3.1 Con psql, 3.2 Con Flyway (cuando se apruebe A1), 3. Cómo aplicar, 4. Requieren aprobación (`pending-approval/`), 5. Variables de sesión que usan las migraciones, 6. Impacto en el backend (lo aplica el agente `backend`) (+26 more)
+### Community 29 - "5. Alternativas descartadas"
+Cohesion: 0.15
+Nodes (8): BackendApplication, 1. Contexto, 2. Experimentos, 3. Decisión (Opción A), 4. Configuración exacta, 5. Alternativas descartadas, 6. Consecuencias y riesgos, ADR 0002 — Zona horaria de la JVM y `LocalDateTime` sobre `timestamptz`
 
 ### Community 30 - "GoogleTokenVerifier.java"
-Cohesion: 0.10
-Nodes (5): GoogleTokenVerifier, Facebook, Google, SocialAuthProperties, GoogleTokenVerifierTest
+Cohesion: 0.11
+Nodes (4): GoogleTokenVerifier, Facebook, Google, SocialAuthProperties
 
 ### Community 31 - "Convenciones de API Backend - Autopartco"
-Cohesion: 0.10
-Nodes (19): 10. Ordenamiento, 12. Identificadores, 13. Validación de DTO, 14. Eliminación lógica, 15. Autenticación, 17. Contratos independientes de la implementación, 19. Checklist para nuevos endpoints, 1. Objetivo (+11 more)
+Cohesion: 0.04
+Nodes (47): 10. Ordenamiento, 11.1 Fecha y hora, 11.2 Fecha sin hora, 11. Formato de fechas, 12. Identificadores, 13. Validación de DTO, 14. Eliminación lógica, 15. Autenticación (+39 more)
 
 ### Community 32 - "location/api/types.ts"
 Cohesion: 0.12
-Nodes (23): MapBranchDto, getLocationService(), createMockLocationService(), EXTRA_STORE_IDS, extraBranches(), MOCK_BRANCHES, MOCK_CITIES, MOCK_RECOMMENDED_STORE_IDS (+15 more)
+Nodes (21): MapBranchDto, createMockLocationService(), EXTRA_STORE_IDS, extraBranches(), MOCK_BRANCHES, MOCK_CITIES, MOCK_RECOMMENDED_STORE_IDS, MockBranch (+13 more)
 
 ### Community 33 - "PromotionAudience"
-Cohesion: 0.09
-Nodes (19): PromotionAttributeOperator, CONTAINS, EQUALS, PromotionAudience, ALL, PLATFORM_FREQUENT, STORE_AT_RISK, STORE_DORMANT (+11 more)
+Cohesion: 0.07
+Nodes (24): PriceQuote, PromotionAttributeOperator, CONTAINS, EQUALS, PromotionAudience, ALL, PLATFORM_FREQUENT, STORE_AT_RISK (+16 more)
 
 ### Community 34 - "delegate.mjs"
 Cohesion: 0.08
 Nodes (21): agent, attempts, diffArg, dir, dirtyBefore, docs, headAfter, headBefore (+13 more)
 
-### Community 35 - ".find"
+### Community 35 - "ProductQuestionServiceTest"
 Cohesion: 0.09
-Nodes (6): ProductQuestionAsked, ProductQuestionRequest, Answer, ProductQuestionService, QuestionRules, ProductQuestionServiceTest
+Nodes (5): ProductQuestionRequest, Answer, ProductQuestionResponse, QuestionRules, ProductQuestionServiceTest
 
 ### Community 36 - "Visual Companion Guide"
 Cohesion: 0.07
 Nodes (25): Browser Events Format, Cards (visual designs), Cleaning Up, CSS Classes Available, Design Tips, File Naming, How It Works, Mock elements (wireframe building blocks) (+17 more)
 
-### Community 37 - "Button"
-Cohesion: 0.02
-Nodes (231): ConfirmDialog(), ConfirmDialogProps, DiscardChangesDialog(), PasswordField(), PageIntro(), ErrorState(), AlertDialog(), AlertDialogClose() (+223 more)
+### Community 37 - "portal/pages/bookings-page.tsx"
+Cohesion: 0.04
+Nodes (103): StepperStep, BookingDetail(), acceptProposal(), BookingDetailPage(), Row(), Skeletons(), toStoreBranch(), VehicleRow() (+95 more)
 
 ### Community 38 - ".get"
 Cohesion: 0.03
-Nodes (18): MapFeaturedPick, MapBranchView, VehicleCatalogRepository, VehicleOptionView, VehicleRefView, VehicleCatalogService, VehicleOption, VersionOption (+10 more)
+Nodes (15): Relaxed, NONE, VEHICLE, SearchInterpretation, Organic, SearchResultCache, BranchMapQueriesTest, SearchResultCacheTest (+7 more)
 
-### Community 39 - "WompiClient"
-Cohesion: 0.09
-Nodes (14): AdCheckout, AdPaymentReconciliation, AdPaymentRepository, SubscriptionPaymentReconciler, PaymentProvider, SIMULATED, WOMPI, PaymentSettings (+6 more)
+### Community 39 - ".charge"
+Cohesion: 0.24
+Nodes (3): PaymentAttempt, SimulatedCheckoutPaymentGateway, SimulatedCheckoutPaymentGatewayTest
 
-### Community 40 - "promotions-manager.tsx"
-Cohesion: 0.11
-Nodes (33): Promotion, PromotionAttributeOperator, PromotionAudience, PromotionDiscountType, PromotionResultStatus, PromotionScope, PromotionTargetType, PromotionResultsSheetProps (+25 more)
+### Community 40 - "mock-promotion-service.ts"
+Cohesion: 0.07
+Nodes (43): getAdminPromotionService(), lazyAdminPromotionService, createHttpAdminPromotionService(), base, build(), createMockAdminPromotionService(), notFound(), promotions (+35 more)
 
 ### Community 41 - "AUTOPARTCO — Definición integral del producto y plan de desarrollo"
 Cohesion: 0.11
 Nodes (18): 18. Definición de MVP comercial, 19. Criterios globales de aceptación, 1. Definición ejecutiva, 21. Gobernanza del desarrollo con agentes, 22. Estado conocido del repositorio y límites de la auditoría, 23.1 Decisiones recomendadas por defecto para cerrar el MVP, 23. Decisiones por cerrar antes de comprometer el alcance comercial, 24. Recursos de referencia (+10 more)
 
 ### Community 42 - "lazy-pages.tsx"
-Cohesion: 0.03
-Nodes (109): AboutPage, AccountAddressesPage, AccountOverviewPage, AccountPreferencesPage, AccountPrivacyPage, AccountProfilePage, AccountSecurityPage, AdminAccountsPage (+101 more)
+Cohesion: 0.04
+Nodes (102): AboutPage, AccountAddressesPage, AccountOverviewPage, AccountPreferencesPage, AccountPrivacyPage, AccountProfilePage, AccountSecurityPage, AdminAccountsPage (+94 more)
 
 ### Community 43 - "Seguridad del Backend"
 Cohesion: 0.11
 Nodes (17): Bloqueo por intentos fallidos, Configuracion de correo, Direcciones propias, Endpoints publicos actuales, Operaciones de almacenes, Passwords, Perfil propio, Permisos por almacen (+9 more)
 
-### Community 44 - "StockService"
-Cohesion: 0.08
-Nodes (23): Usage, SubscriptionAccess, SubscriptionStatus, ACTIVE, EXPIRED, PENDING_SETUP, TRIALING, SubscriptionView (+15 more)
+### Community 44 - ".execute"
+Cohesion: 0.09
+Nodes (19): SubscriptionAccess, SubscriptionStatus, ACTIVE, EXPIRED, PENDING_SETUP, TRIALING, SubscriptionView, StockCounts (+11 more)
 
-### Community 46 - "finish"
-Cohesion: 0.50
-Nodes (4): confirmDiscard(), finish(), showError(), submit()
+### Community 46 - "VehicleCatalogRepository"
+Cohesion: 0.07
+Nodes (12): Option, Ref, VehicleCatalogRepository, VehicleOptionView, VehicleRefView, VehicleCatalogService, VehicleOption, Ref (+4 more)
 
 ### Community 47 - "Manejo centralizado de errores de API"
 Cohesion: 0.12
@@ -679,19 +702,15 @@ Nodes (28): Aggregation Optimization, Batch Operations, 🎯 Core Optimization A
 
 ### Community 50 - "lombok.Getter"
 Cohesion: 0.11
-Nodes (35): AdPayment, AdPlacementPrice, AuditLog, Plan, StoreSubscription, SubscriptionEvent, SubscriptionPayment, Category (+27 more)
+Nodes (34): AdPayment, AdPlacementPrice, AuditLog, Plan, StoreSubscription, SubscriptionEvent, SubscriptionPayment, Access (+26 more)
 
 ### Community 51 - "PlatformStaff"
-Cohesion: 0.20
-Nodes (7): StaffAccountDetails, Member, NewMember, Permission, PlatformStaff, Role, RoleInput
+Cohesion: 0.13
+Nodes (12): Actor, AdminActor, Member, NewMember, Permission, PlatformStaff, Role, RoleInput (+4 more)
 
-### Community 52 - "StaffRoles.java"
-Cohesion: 0.06
-Nodes (6): StorePermissionRepository, Definition, StaffRoles, StaffRoleResponse, StaffRolesTest, ManageStaffMemberTest
-
-### Community 53 - "questions/hooks.ts"
-Cohesion: 0.18
-Nodes (10): createMockQuestionsService(), getQuestionsService(), ProductQuestion, QuestionAnswer, QuestionsPage, QuestionsQuery, QuestionsService, QUESTIONS_PAGE_SIZE (+2 more)
+### Community 53 - ".record"
+Cohesion: 0.09
+Nodes (6): AccountManagementService, DeletionRequest, EmailChangeRequested, LinkedIdentity, SecurityNoticeRequested, AccountManagementServiceTest
 
 ### Community 54 - "Sort"
 Cohesion: 0.33
@@ -703,18 +722,18 @@ Nodes (14): 1. Eliminating Waterfalls (CRITICAL), 2. Bundle Size Optimization (C
 
 ### Community 56 - "uuid"
 Cohesion: 0.02
-Nodes (21): AdOrderAttribution, SearchInsights, CANCELLED_BY_STORE, StaffAuthorities, StockDecrement, BuyerOrderSummary, StaffMember, StoreBrand (+13 more)
+Nodes (10): MapFeaturedPick, MapFeaturedStores, TrafficRecorder, StaffAuthorities, TwoFactorResendResponse, MapBranchView, StoreBrand, PromotionRepository (+2 more)
 
 ### Community 57 - "15. Skills y herramientas para agentes de IA"
 Cohesion: 0.15
 Nodes (13): 15.1 Diseño: conjunto recomendado, 15.2 Código, planificación y depuración, 15.3 Backend, datos y calidad, 15.4 IA, evaluaciones e integraciones, 15.5 Política de selección de skills, 15.6 Orquestación de agentes, 15. Skills y herramientas para agentes de IA, A. UI/UX Pro Max — skill principal de inteligencia de diseño (+5 more)
 
-### Community 58 - "portal-layout.tsx"
+### Community 58 - "lucide-react"
 Cohesion: 0.02
-Nodes (194): ADR-0003, RootLayout(), useFocusMainOnNavigate(), useRememberLeftEntries(), BUYER_LINKS, ColumnTitle(), CURRENT_YEAR, LINKS (+186 more)
+Nodes (230): RootLayout(), useFocusMainOnNavigate(), useRememberLeftEntries(), BUYER_LINKS, ColumnTitle(), CURRENT_YEAR, LINKS, SiteFooter() (+222 more)
 
 ### Community 59 - "agent-guard.mjs"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (14): ALWAYS_ALLOW_EXCEPTIONS, ALWAYS_DENY, ask(), BASH_DENY, block(), checkBash(), checkPath(), gitInfo() (+6 more)
 
 ### Community 60 - "compilerOptions"
@@ -725,21 +744,29 @@ Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib
 Cohesion: 0.20
 Nodes (10): 17. Hoja de ruta y entregables, Fase 0 — Descubrimiento y línea base, Fase 1 — Fundación y UX del producto, Fase 2 — Portal comercial, catálogo e inventario, Fase 3 — Integraciones Alegra y Siigo, Fase 4 — Marketplace y ciclo de pedido, Fase 5 — Pagos de demostración y monetización, Fase 6 — Operaciones y soporte (+2 more)
 
+### Community 62 - "ListingQueries"
+Cohesion: 0.05
+Nodes (7): CategoryRepository, ListingQueries, StoreListingsPage, TokenHashing, GetStoreOrderCrossStoreTest, 4. Requieren aprobación (`pending-approval/`), 13. Abierto para el constructor
+
 ### Community 63 - "5. Marketplace para compradores"
 Cohesion: 0.22
 Nodes (9): 5.1 Inicio y descubrimiento, 5.2 Búsqueda, 5.3 Resultados vacíos y errores, 5.4 Página de producto, 5.5 Tienda y sucursal, 5.6 Carrito, pedidos y seguimiento, 5.7 Cuentas, vehículos y fidelización, 5.8 Confianza, reseñas y reportes (+1 more)
 
 ### Community 64 - "point-picker.tsx"
-Cohesion: 0.13
-Nodes (17): MAP_LOCALE, MapInstance, MarkerInstance, PickedPoint, PointPickerProps, COLOMBIA_BOUNDS, loadMapLibre(), MAP_STYLE_URL (+9 more)
+Cohesion: 0.11
+Nodes (19): MAP_LOCALE, MapInstance, MarkerInstance, PickedPoint, PointPicker(), locate(), PointPickerProps, COLOMBIA_BOUNDS (+11 more)
 
 ### Community 65 - "org.junit.jupiter.api.Test"
 Cohesion: 0.02
-Nodes (23): Area, AreaCookie, ProductAssociationQueriesTest, AuditLogTest, SubscriptionPeriodsTest, StockServiceReturnTest, PoissonTest, ReviewInvitationEmailTest (+15 more)
+Nodes (28): AspectStat, AspectSummary, ReviewSummary, Area, AreaCookie, BeanConstructorsTest, ProductAssociationQueriesTest, TrafficRecorderTest (+20 more)
+
+### Community 66 - "BulkProductActionTest"
+Cohesion: 0.07
+Nodes (7): ProductListingRequest, InventoryRepository, BulkProductRequest, BulkProductResult, Skipped, StockServiceListingsTest, BulkProductActionTest
 
 ### Community 67 - "BookingService"
-Cohesion: 0.03
-Nodes (40): Availability, Day, Slot, Booking, BranchRef, PromotionRef, StoreRef, BookingDecision (+32 more)
+Cohesion: 0.13
+Nodes (3): PromotionRef, BookingService, 8. Marcadores por producto (solo `package-info.java`, sin código)
 
 ### Community 68 - "StoreReviewServiceTest"
 Cohesion: 0.14
@@ -757,53 +784,53 @@ Nodes (7): 14.1 Principios de diseño, 14.2 Identidad visual, 14.3 Biblioteca y 
 Cohesion: 0.29
 Nodes (7): 7.1 Objetivo de integración, 7.2 Funciones mínimas, 7.3 Datos a integrar por prioridad, 7.4 Reglas de sincronización, 7.5 Diseño técnico, 7.6 Criterios de aceptación, 7. Integraciones con Alegra y Siigo
 
-### Community 73 - "StoreApplications"
+### Community 73 - "PlanResponse"
+Cohesion: 0.12
+Nodes (3): PlanResponse, PendingSetup, StoreSetupResponse
+
+### Community 74 - "BookingServiceTest.java"
 Cohesion: 0.03
-Nodes (45): PlanRepository, PlanResponse, PlanService, Subscriptions, SessionIssuer, ApplicationDocumentType, CERTIFICATE_OF_EXISTENCE, IDENTITY_DOCUMENT (+37 more)
+Nodes (54): AvailabilityService, BookingNotifications, Context, BookingCatalog, BranchInfo, ServiceInfo, ServiceBookingRepository, NotificationKind (+46 more)
 
-### Community 74 - "StoreBrowseBusinessTypeTest.java"
-Cohesion: 0.08
-Nodes (13): BusinessType, BOTH, PARTS, SERVICES, BranchRepository, PublishedStoreAssets, PublicStoreService, PublicContact (+5 more)
+### Community 75 - "portal/api/analytics-types.ts"
+Cohesion: 0.07
+Nodes (36): AnalyticsService, AbcClass, AssociationPair, AssociationProduct, AssociationReport, AssociationSource, BranchBreakdown, CategoryBreakdown (+28 more)
 
-### Community 75 - "NotificationService"
-Cohesion: 0.08
-Nodes (13): NotificationKind, ACCOUNT_SECURITY, ANSWER, ORDER_STATUS, QUESTION, REVIEW_REPLY, REVIEW_REQUEST, STORE_ALERT (+5 more)
-
-### Community 76 - "ListingQueries"
-Cohesion: 0.11
-Nodes (7): DetailRow, ListingQueries, ListingRow, StoreListingsPage, ProductResponse, VehicleRuleResponse, ListingQueriesTest
+### Community 76 - "ListingQueriesTest"
+Cohesion: 0.07
+Nodes (9): DetailRow, ListingRow, Listing, StoreProductDetail, VehicleFilter, VehicleRuleResponse, Exposure, ListingQueriesTest (+1 more)
 
 ### Community 77 - "6. Rendering Performance"
 Cohesion: 0.17
 Nodes (12): 6.10 Use React DOM Resource Hints, 6.11 Use useTransition Over Manual Loading States, 6.1 Animate SVG Wrapper Instead of SVG Element, 6.2 CSS content-visibility for Long Lists, 6.3 Hoist Static JSX Elements, 6.4 Optimize SVG Precision, 6.5 Prevent Hydration Mismatch Without Flickering, 6.6 Suppress Expected Hydration Mismatches (+4 more)
 
-### Community 78 - "StoreReviewService"
-Cohesion: 0.17
-Nodes (5): PublishedStores, StoreReviewService, StoreBrowseController, PublishedStoresTest, StorePublicProfileTest
+### Community 78 - ".storeSettings"
+Cohesion: 0.06
+Nodes (8): PublicContact, SettingsSchemas, Catalog, Profile, PublishedStoresTest, SettingsServiceTest, PublicBranchesTest, StorePublicProfileTest
 
 ### Community 79 - ".report"
 Cohesion: 0.13
-Nodes (10): ProductClassifier, Stats, Product, ProductAction, LIQUIDATE, MAINTAIN, NO_MOVEMENT, PROTECT_STOCK (+2 more)
+Nodes (11): ProductClassifier, Stats, Product, ProductAction, LIQUIDATE, MAINTAIN, NO_MOVEMENT, PROTECT_STOCK (+3 more)
 
 ### Community 80 - ".findByEmailIgnoreCase"
-Cohesion: 0.16
-Nodes (8): SocialIdentity, SocialProvider, FACEBOOK, GOOGLE, SocialTokenVerifier, Registration, SocialLoginRequest, SocialLoginServiceTest
+Cohesion: 0.08
+Nodes (10): FacebookTokenVerifier, SocialIdentity, SocialProvider, FACEBOOK, GOOGLE, SocialTokenVerifier, StaffAccountDetails, Registration (+2 more)
 
-### Community 81 - "BranchService"
-Cohesion: 0.12
-Nodes (7): BranchCreateRequest, BranchLocationRequest, BranchLocationResponse, BranchResponse, BranchService, BranchUpdateRequest, 5.5 `store`
+### Community 81 - "5.5 `store`"
+Cohesion: 0.11
+Nodes (8): BranchCreateRequest, BranchLocationRequest, BranchLocationResponse, BranchResponse, BranchUpdateRequest, BranchController, 5.5 `store`, 5. Mapeo completo de clases
 
 ### Community 82 - "TransferStockTest"
-Cohesion: 0.22
-Nodes (5): TransferItemView, TransferResult, TransferView, Item, TransferStockTest
+Cohesion: 0.17
+Nodes (9): TransferItemView, TransferResult, TransferView, ListTransfers, Item, Item, TransferResponse, Outcome (+1 more)
 
 ### Community 83 - "Spring Boot Best Practices"
 Cohesion: 0.18
 Nodes (10): Configuration, Data Layer (Repositories), Dependency Injection & Components, Logging, Project Setup & Structure, Security, Service Layer, Spring Boot Best Practices (+2 more)
 
 ### Community 84 - ".create"
-Cohesion: 0.14
-Nodes (6): Existing, ProductReviewQueries, ProductReviewRequest, ProductReviewService, Deleted, ProductReviewServiceTest
+Cohesion: 0.16
+Nodes (7): ProductReviewEligibility, Existing, ProductReviewQueries, ProductReviewRequest, ProductReviewService, Deleted, ProductReviewServiceTest
 
 ### Community 85 - "Brainstorming"
 Cohesion: 0.20
@@ -811,7 +838,7 @@ Nodes (9): Brainstorming, First: What Do You Actually Know?, Play It Back, Red F
 
 ### Community 86 - "RedisGuard"
 Cohesion: 0.09
-Nodes (10): InMemoryAdFrequencyCap, Key, RedisAdFrequencyCap, KeyHmac, RedisGuard, RedisRateLimitStore, Memo, SharedCounters (+2 more)
+Nodes (10): AdFrequencyCap, InMemoryAdFrequencyCap, Key, RedisAdFrequencyCap, KeyHmac, RedisGuard, RedisRateLimitStore, Memo (+2 more)
 
 ### Community 87 - "Sections"
 Cohesion: 0.20
@@ -823,7 +850,7 @@ Nodes (7): connect(), nextReconnectDelay(), reloadAfterRecovery(), sessionKey(),
 
 ### Community 89 - "DateRange"
 Cohesion: 0.09
-Nodes (15): DateRange, DailySales, ProductDailySales, ProductStock, SalesAnalyticsQueries, Totals, WeeklyRevenue, BranchSales (+7 more)
+Nodes (13): DateRange, DailySales, ProductDailySales, ProductStock, SalesAnalyticsQueries, Totals, BranchSales, CategorySales (+5 more)
 
 ### Community 90 - "stop-server.sh"
 Cohesion: 0.52
@@ -834,36 +861,36 @@ Cohesion: 0.29
 Nodes (6): Design principles, Frontend Design, Ground your designs in the subject matter, More on writing in design, Process: plan, review against the brief, build, critique, Restraint and self-critique
 
 ### Community 92 - "AdPlacement"
-Cohesion: 0.08
-Nodes (12): AdCandidateCache, AdFrequencyCap, AdPlacement, CATEGORY_TOP, HOME_FEATURED, MAP_FEATURED, PRODUCT_RELATED, SEARCH_TOP (+4 more)
+Cohesion: 0.10
+Nodes (11): AdCampaignJobs, Result, AdCandidateCache, AdPlacement, CATEGORY_TOP, HOME_FEATURED, MAP_FEATURED, PRODUCT_RELATED (+3 more)
 
 ### Community 93 - "generate_seed.py"
-Cohesion: 0.12
-Nodes (13): 11.1 Tablas y su dueño, 11.2 Brechas, 11. Brechas de base de datos por módulo (para el agente `database`), _glyph(), insert(), lit(), main(), make_png() (+5 more)
+Cohesion: 0.11
+Nodes (14): 11.1 Tablas y su dueño, 11.2 Brechas, 11. Brechas de base de datos por módulo (para el agente `database`), main(), _glyph(), insert(), lit(), main() (+6 more)
 
 ### Community 94 - "React Best Practices"
 Cohesion: 0.33
 Nodes (5): Creating a New Rule, Getting Started, React Best Practices, Rule File Structure, Structure
 
 ### Community 95 - "stockout.py"
-Cohesion: 0.08
-Nodes (18): features_sql(), code_commit(), _columns(), evaluate(), lightgbm_trees(), walk(), sklearn_tree(), tree_outputs() (+10 more)
+Cohesion: 0.09
+Nodes (15): code_commit(), _columns(), evaluate(), lightgbm_trees(), walk(), sklearn_tree(), tree_outputs(), write() (+7 more)
 
 ### Community 96 - ".update"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (3): OwnedReview, ReviewRules, ReviewUpdateRequest
 
 ### Community 97 - "AlertRules"
-Cohesion: 0.13
-Nodes (12): AlertRules, Candidate, CustomerState, DaySales, ProductState, Severity, CRITICAL, INFO (+4 more)
+Cohesion: 0.15
+Nodes (8): AlertRules, Candidate, CustomerState, DaySales, ProductState, Snapshot, Thresholds, AlertRulesTest
 
 ### Community 98 - "bench.mjs"
 Cohesion: 0.08
 Nodes (28): cli, dir, index, jobs, parallel, probes, provider, results (+20 more)
 
 ### Community 99 - "mock-analytics-service.ts"
-Cohesion: 0.04
-Nodes (91): AdminAnalyticsService, AdminCustomer, AdminCustomerQuery, AdminCustomerReport, MunicipalitySearchStat, SearchQueryStat, SearchReport, UnmetQueryStat (+83 more)
+Cohesion: 0.09
+Nodes (46): allCustomers(), createMockAdminAnalyticsService(), invalidRange(), MUNICIPALITIES, QUERIES, UNMET, addDays(), buildCatalog() (+38 more)
 
 ### Community 100 - ".opencode/agents/database.md"
 Cohesion: 0.40
@@ -874,12 +901,12 @@ Cohesion: 0.14
 Nodes (5): MarketplaceHttpCacheFilter, Policy, PRIVATE, PUBLIC, Route
 
 ### Community 102 - ".parse"
-Cohesion: 0.04
-Nodes (16): Correction, ParsedQuery, Index, Match, QueryParser, Tokens, City, Make (+8 more)
+Cohesion: 0.10
+Nodes (3): ParsedQuery, QueryParserServiceIntentTest, QueryParserTest
 
 ### Community 103 - "InventoryCsvTest"
-Cohesion: 0.25
-Nodes (3): ImportCandidate, LockedListing, InventoryCsvTest
+Cohesion: 0.14
+Nodes (5): ExportRow, ImportCandidate, CsvCodec, Record, InventoryCsvTest
 
 ### Community 104 - "SalesForecastsTest"
 Cohesion: 0.18
@@ -889,37 +916,37 @@ Nodes (4): Forecasting, Holt, Model, SalesForecastsTest
 Cohesion: 0.50
 Nodes (3): Alcance de edición (lo aplica un hook), Método, Reglas del stack
 
-### Community 106 - "EmptyState"
+### Community 106 - "Button"
 Cohesion: 0.02
-Nodes (347): Tarea 5: `DataTable` pulida, AnalyticsChart(), move(), onKeyDown(), onPointerMove(), AnalyticsChartProps, ChartPoint, niceMax() (+339 more)
+Nodes (431): Tarea 5: `DataTable` pulida, MobileMenu(), collator, DataColumn, DataTable(), DataTableProps, readHidden(), FigureList() (+423 more)
 
 ### Community 107 - "WebSecurityConfig.java"
-Cohesion: 0.09
-Nodes (9): PublicRoute, WebSecurityConfig, 14. Decisiones del usuario y del orquestador (2026-10-13), 1. Intención y motivo, 2. Objetivos, no-objetivos y anti-objetivos, 3. Restricciones, 6. Mapeo de rutas, Diseño: backend de Autopartco como monolito modular (+1 more)
+Cohesion: 0.07
+Nodes (11): WebSecurityConfig, GeneratedKeyPair, 10. Contratos que no cambian, 12. Decisiones del arquitecto (no tomadas por el usuario), 14. Decisiones del usuario y del orquestador (2026-10-13), 1. Intención y motivo, 2. Objetivos, no-objetivos y anti-objetivos, 3. Restricciones (+3 more)
 
 ### Community 108 - ".opencode/agents/frontend.md"
 Cohesion: 0.50
 Nodes (3): Alcance de edición, Método, Reglas del stack
 
-### Community 111 - "Suggestions"
-Cohesion: 0.05
-Nodes (20): Relaxed, NONE, VEHICLE, SearchInterpretation, Rating, StoreSearchItem, StoreSearchQuery, StoreSearchSql (+12 more)
+### Community 109 - "StaffTwoFactorTest"
+Cohesion: 0.21
+Nodes (3): SecurityStatus, StaffTwoFactorInterceptor, StaffTwoFactorTest
 
-### Community 159 - "PlaceMarketplaceOrder"
-Cohesion: 0.10
-Nodes (15): DeliveryAddress, DeliveryAddress, NewLine, NewOrder, NewSale, OrderPlacement, PlacedOrder, PaymentReferenceOwner (+7 more)
+### Community 111 - "Suggestions"
+Cohesion: 0.11
+Nodes (8): StoreSearchQuery, Result, ServiceSuggestion, StoreSuggestion, Suggestion, Suggestions, StoreSearchServiceTest, SearchControllerStoresTest
+
+### Community 159 - ".execute"
+Cohesion: 0.12
+Nodes (10): DeliveryAddress, DeliveryAddress, NewLine, NewOrder, NewSale, PlacedOrder, PaymentReferenceOwner, PendingPayment (+2 more)
 
 ### Community 164 - "7. JavaScript Performance"
 Cohesion: 0.13
 Nodes (15): 7.10 Hoist RegExp Creation, 7.11 Use flatMap to Map and Filter in One Pass, 7.12 Use Loop for Min/Max Instead of Sort, 7.13 Use Set/Map for O(1) Lookups, 7.14 Use toSorted() Instead of sort() for Immutability, 7.1 Avoid Layout Thrashing, 7.2 Build Index Maps for Repeated Lookups, 7.3 Cache Property Access in Loops (+7 more)
 
-### Community 173 - "org.springframework.beans.factory.annotation.Autowired"
+### Community 173 - "org.springframework.http.ResponseEntity"
 Cohesion: 0.03
-Nodes (44): AdEvents, MapFeaturedStores, Row, SearchClickLog, AvailabilityService, TwoFactorDisableAttempts, LoginResponse, AuthController (+36 more)
-
-### Community 180 - "QueryLearningTest"
-Cohesion: 0.19
-Nodes (3): QueryLearning, QueryLearningJob, QueryLearningTest
+Nodes (24): ManufacturerSearchResult, AuthController, LogoutRequest, RefreshCookie, RefreshTokenRequest, TwoFactorLoginRequest, Item, SearchResponse (+16 more)
 
 ### Community 181 - "Autopartco — Contexto base para agentes de IA"
 Cohesion: 0.15
@@ -929,73 +956,65 @@ Nodes (12): Autopartco — Contexto base para agentes de IA, Definición de term
 Cohesion: 0.11
 Nodes (9): Row, Cached, Memberships, SegmentMembership, Row, SegmentMembershipQueries, FakeQueries, MutableClock (+1 more)
 
-### Community 183 - "seller-register-page.tsx"
-Cohesion: 0.03
-Nodes (136): getAuthService(), CustomerRegistration, LoginInput, RegistrationResult, Session, SessionUser, SocialPrefill, SocialProvider (+128 more)
+### Community 183 - "lib/api.ts"
+Cohesion: 0.02
+Nodes (266): ADR-0003, 2.2 Frontend, LoadingState(), createHttpAdminApplicationService(), createMockAdminReviewService(), ApplicationListQuery, getAuthService(), createHttpAuthService() (+258 more)
 
-### Community 184 - "ResilientCacheManager"
-Cohesion: 0.10
-Nodes (5): RedisAdCandidateCache, AppCaches, ResilientCacheManager, TypedCache, CacheConfigTest
+### Community 184 - ".get"
+Cohesion: 0.16
+Nodes (3): CacheConfigTest, Fase predictiva 1 (diseño §5), 1. Objetivo y principios
 
 ### Community 185 - "EmailVerificationCodeTest"
-Cohesion: 0.17
-Nodes (5): AuthResponseMapper, EmailVerificationService, VerifyEmailCodeRequest, VerifyEmailResponse, EmailVerificationCodeTest
+Cohesion: 0.10
+Nodes (9): AuthResponseMapper, EmailVerificationService, PreparedRegistration, RegisterRequest, RegisterResponse, VerifyEmailCodeRequest, VerifyEmailResponse, SellerSignupResponse (+1 more)
 
-### Community 186 - "ApiError"
-Cohesion: 0.04
-Nodes (107): createMockAlertService(), guard(), createMockBranchService(), notFound(), createMockDashboardService(), createMockInventoryService(), createMockOrderService(), find() (+99 more)
+### Community 186 - "getStore"
+Cohesion: 0.09
+Nodes (40): createMockAlertService(), guard(), createMockBranchService(), notFound(), createMockDashboardService(), createMockInventoryService(), createMockOrderService(), createMockProductService() (+32 more)
 
-### Community 190 - "lib/api.ts"
-Cohesion: 0.04
-Nodes (80): 2.2 Frontend, createHttpAdminPromotionService(), createHttpAdminApplicationService(), getAccessToken(), createHttpAddressService(), ReviewSummary, RatingSummaryProps, createHttpOrdersService() (+72 more)
+### Community 190 - "http-review-service.ts"
+Cohesion: 0.15
+Nodes (10): ReviewSummary, RatingSummaryProps, SummaryDto, PortalProductRating, PortalReview, PortalReviewQuery, PortalReviewReply, PortalReviewSummary (+2 more)
 
 ### Community 194 - "MarketplaceOrderControllerTest"
-Cohesion: 0.10
-Nodes (6): MarketplacePaymentLinks, Payment, WompiCheckoutResponse, WompiCheckoutResult, MarketplaceOrderControllerTest, MarketplacePaymentLinksTest
+Cohesion: 0.19
+Nodes (3): Item, PlaceOrderRequest, MarketplaceOrderControllerTest
 
-### Community 195 - "InventoryQueries"
-Cohesion: 0.11
-Nodes (10): ExportRow, InventoryQueries, ListingRef, MovementFilter, MovementView, ReasonView, AdjustStock, ExportInventoryCsv (+2 more)
+### Community 195 - ".execute"
+Cohesion: 0.16
+Nodes (5): ListingRef, MovementView, ReasonView, StockAdjustmentRequest, AdjustStockTest
 
 ### Community 196 - "components.json"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 197 - "BuyerContext"
+### Community 197 - "mock-state.ts"
 Cohesion: 0.09
-Nodes (6): VehicleFilter, BuyerContext, Exposure, Paging, PriceCalculatorTest, ProductBrowseControllerSearchLogTest
+Nodes (33): BUSINESS_TYPES, createMockPortalService(), requireBusinessType(), MOCK_STAFF_ROLES, ALL_PERMISSIONS, branch(), buildStoreA(), buildStoreB() (+25 more)
 
 ### Community 199 - ".oxlintrc.json"
 Cohesion: 0.29
 Nodes (6): overrides, plugins, rules, react/only-export-components, react/rules-of-hooks, $schema
 
-### Community 201 - "FakeStore"
-Cohesion: 0.10
-Nodes (13): 1.1 Check Cheap Conditions Before Async Flags, 1.2 Defer Await Until Needed, 1.3 Dependency-Based Parallelization, 1.4 Prevent Waterfall Chains in API Routes, 1.5 Promise.all() for Independent Operations, 1.6 Strategic Suspense Boundaries, 1. Eliminating Waterfalls, Check Cheap Conditions Before Async Flags (+5 more)
-
 ### Community 202 - "mock-alert-service.ts"
-Cohesion: 0.17
-Nodes (15): AlertService, ALERT_TYPES, AlertPatch, AlertPreference, AlertSeverity, AlertStatusFilter, AlertSummary, StoreAlert (+7 more)
+Cohesion: 0.15
+Nodes (17): AlertService, ALERT_TYPES, AlertPatch, AlertPreference, AlertSeverity, AlertStatusFilter, AlertSummary, AlertType (+9 more)
 
-### Community 203 - "AccountsAdmin"
-Cohesion: 0.09
-Nodes (22): Assessment, PaymentRiskAdmin, Summary, OrderDetail, OrderLine, OrderRow, OrdersAdmin, PaymentRow (+14 more)
+### Community 203 - "PageResponse"
+Cohesion: 0.05
+Nodes (30): NotificationResponse, BuyerOrderSummary, SaleRef, AnomaliesAdminController, OutcomeRequest, Assessment, PaymentRiskAdmin, Summary (+22 more)
 
-### Community 204 - "MasterDataService"
-Cohesion: 0.17
-Nodes (9): CategoryRequest, CategoryResponse, ManufacturerRequest, ManufacturerResponse, MasterDataService, Listing, StoreProductDetail, CatalogOptionsChanged (+1 more)
+### Community 204 - "org.springframework.security.access.prepost.PreAuthorize"
+Cohesion: 0.05
+Nodes (24): AdPriceUpdate, AdPriceView, PlanRequest, CategoryRequest, CategoryResponse, ManufacturerRequest, ManufacturerResponse, MasterDataService (+16 more)
 
 ### Community 205 - ".compute"
 Cohesion: 0.10
 Nodes (16): AdEventKind, ADD_TO_CART, CLICK, IMPRESSION, ORDER, WHATSAPP_CLICK, AdStats, ByPlacement (+8 more)
 
-### Community 209 - ".findTransactionsByReference"
-Cohesion: 0.15
-Nodes (5): Result, ReconciliationCandidate, AdPaymentReconciliationTest, SubscriptionPaymentReconcilerTest, ReconcilePendingPaymentsTest
-
-### Community 210 - "ResilientCache"
-Cohesion: 0.10
-Nodes (3): Spec, Fetched, ResilientCache
+### Community 209 - "SlidingWindowRateLimiter"
+Cohesion: 0.11
+Nodes (12): AdsResponse, MarketplaceAdsController, ClickRequest, SearchClickController, HomeController, QuestionWriteLimiter, BranchMapController, Response (+4 more)
 
 ### Community 211 - "tsconfig.json"
 Cohesion: 0.33
@@ -1005,77 +1024,81 @@ Nodes (5): compilerOptions, baseUrl, paths, files, references
 Cohesion: 0.17
 Nodes (11): API Security, General Security Principles, GraphQL, JWT Checklist, JWT Security, Mass Assignment, Overview, Secure Coding Guide for Web Applications (+3 more)
 
-### Community 213 - "ModularityTests.java"
-Cohesion: 0.10
-Nodes (3): ModularityTests, 3. Contratos, Definición de terminado (aplica a todas las tareas de v3–v7)
-
-### Community 214 - ".findByEmail"
-Cohesion: 0.07
-Nodes (16): CollaboratorRepository, PortalQuestion, StoreQuestionDesk, QuestionSummary, StoreQuestionsPortal, StoreAccessTest, StoreQuestionsPortalTest, 1. Veredicto (+8 more)
+### Community 214 - ".requirePermission"
+Cohesion: 0.06
+Nodes (16): StoreServiceRequest, StoreServiceView, PortalQuestion, StoreQuestionDesk, QuestionAnswerRequest, QuestionSummary, StoreQuestionsController, StoreQuestionsPortal (+8 more)
 
 ### Community 215 - "dependencies"
-Cohesion: 0.10
-Nodes (20): dependencies, @base-ui/react, class-variance-authority, cn, @fontsource/ibm-plex-mono, @fontsource/ibm-plex-sans, @fontsource-variable/geist, lucide-react (+12 more)
+Cohesion: 0.12
+Nodes (16): dependencies, @base-ui/react, class-variance-authority, cn, @fontsource/ibm-plex-mono, @fontsource/ibm-plex-sans, lucide-react, maplibre-gl (+8 more)
 
 ### Community 217 - "AdCampaigns"
-Cohesion: 0.10
-Nodes (4): AdCampaignRules, AdCampaigns, Validated, AdCampaignServiceTest
+Cohesion: 0.14
+Nodes (3): AdCampaignRules, AdCampaigns, Validated
 
-### Community 219 - "MlQueries"
-Cohesion: 0.08
-Nodes (12): Assessment, DemandRow, LatestRun, MlQueries, Prediction, StockoutRow, MlScoringJobs, Rescore (+4 more)
+### Community 219 - "MlScoringJobs"
+Cohesion: 0.14
+Nodes (4): MlScoringJobs, Rescore, Scorer, MlScoringJobsTest
 
-### Community 220 - "SearchIndexJobs"
-Cohesion: 0.12
-Nodes (4): AdCampaignJobs, Result, SearchIndexJobs, ServicesChanged
+### Community 220 - ".ofProduct"
+Cohesion: 0.06
+Nodes (6): SearchIndexer, SearchIndexJobs, ServiceSearchIndexer, SearchIndexerTest, SearchIndexJobsTest, ServiceSearchIndexerTest
 
 ### Community 222 - "OrderInvoiceService"
-Cohesion: 0.10
-Nodes (8): InvoiceFile, OrderInvoiceService, SaleInvoice, Download, StoredObject, Download, StoreOrderInvoices, OrderInvoiceServiceTest
+Cohesion: 0.17
+Nodes (3): InvoiceFile, OrderInvoiceService, OrderInvoiceServiceTest
 
 ### Community 223 - "QuestionQueries"
-Cohesion: 0.12
-Nodes (7): ProductQuestionAnswered, QuestionModerationService, Filter, QuestionQueries, QuestionRow, StoreQuestionDeskService, StoreQuestionDeskServiceTest
+Cohesion: 0.11
+Nodes (8): QuestionAnswerView, ProductQuestionAnswered, QuestionModerationService, Filter, QuestionQueries, QuestionRow, StoreQuestionDeskService, StoreQuestionDeskServiceTest
 
 ### Community 224 - "TrafficSource"
-Cohesion: 0.11
-Nodes (15): TrafficSource, CHATGPT, COPY_LINK, DIRECT, FACEBOOK, GOOGLE, INSTAGRAM, INTERNAL (+7 more)
+Cohesion: 0.10
+Nodes (16): TrafficSource, CHATGPT, COPY_LINK, DIRECT, FACEBOOK, GOOGLE, INSTAGRAM, INTERNAL (+8 more)
 
-### Community 226 - "PublicBranches"
-Cohesion: 0.14
-Nodes (5): PublicBranch, PublicBranches, ServiceDetail, StorePublicCache, BranchWhatsappFallbackTest
+### Community 226 - "QueryParser"
+Cohesion: 0.13
+Nodes (4): Correction, Match, QueryParser, Tokens
 
 ### Community 228 - "coverage-map.tsx"
 Cohesion: 0.12
-Nodes (27): Cluster, clusterInScreen(), CoverageMap(), createBranchElement(), createClusterElement(), createPopupContent(), createStar(), createUserElement() (+19 more)
+Nodes (28): clusterInScreen(), CoverageMap(), createBranchElement(), createClusterElement(), createPopupContent(), createStar(), createUserElement(), MAP_LOCALE (+20 more)
 
 ### Community 229 - "PLAN — Monetización, movimiento de dinero, devoluciones e infraestructura"
-Cohesion: 0.09
-Nodes (22): 10. Tareas, 11. Riesgos y decisiones abiertas, 1. Objetivo y alcance, 2. Mercado de referencia (verificar cifras antes de publicar precios), 3.1 Principios, 3.2 Planes (propuesta para aprobar: decisión D1), 3.3 Otros ingresos (por orden de llegada), 3.4 Capacidades (catálogo único, sustituye las claves actuales) (+14 more)
+Cohesion: 0.10
+Nodes (19): 11. Riesgos y decisiones abiertas, 1. Objetivo y alcance, 2. Mercado de referencia (verificar cifras antes de publicar precios), 3.1 Principios, 3.2 Planes (propuesta para aprobar: decisión D1), 3.3 Otros ingresos (por orden de llegada), 3.4 Capacidades (catálogo único, sustituye las claves actuales), 3. Modelo de negocio nuevo (+11 more)
 
-### Community 232 - "Plan: envío, recogida en almacén y transportadoras"
-Cohesion: 0.11
-Nodes (18): 1. Objetivo y alcance, 2. Componentes, 3.1 Vendedor: configurar entregas, 3.2 Comprador: producto con envío, 3.3 Comprador: recogida en almacén, 3.4 Vendedor: despachar o entregar, 3.5 (retirado: servicios a domicilio, ver plan propio), 3.6 Registro del envío (replanteado) (+10 more)
+### Community 232 - "3. Procesos"
+Cohesion: 0.22
+Nodes (9): 3.1 Vendedor: configurar entregas, 3.2 Comprador: producto con envío, 3.3 Comprador: recogida en almacén, 3.4 Vendedor: despachar o entregar, 3.5 (retirado: servicios a domicilio, ver plan propio), 3.6 Registro del envío (replanteado), 3.7 Comprador: seguimiento del envío, 3.8 Vendedor: conectar transportadoras (nivel API) (+1 more)
 
 ### Community 233 - "SupabaseStorageService"
-Cohesion: 0.13
-Nodes (7): ProductImageMapper, ImageUrls, ImageVariant, CARD, THUMB, StorageException, SupabaseStorageService
+Cohesion: 0.09
+Nodes (9): StoredFile, StoreFileStorage, DocumentFile, Download, StorageException, StoredObject, SupabaseStorageService, Download (+1 more)
 
 ### Community 253 - "mock-admin-ops-service.ts"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (14): createHttpAdminOpsService(), CATEGORIES, checkPlan(), conflict(), createMockAdminOpsService(), find(), MANUFACTURERS, notFound() (+6 more)
+
+### Community 254 - "BookingStatus"
+Cohesion: 0.08
+Nodes (17): BookingStatus, CANCELLED_BY_BUYER, CANCELLED_BY_STORE, COMPLETED, CONFIRMED, EXPIRED, NO_SHOW, PROPOSED (+9 more)
 
 ### Community 255 - "VibeSec-Skill"
 Cohesion: 0.20
 Nodes (9): 📬 Contact, 🤝 Contribution, 🛡️ Covered Vulnerabilities, Deep Coverage Includes:, 📥 Installation, Introduction, 🚀 Quick Start, 📚 Table of Contents (+1 more)
 
 ### Community 256 - ".assertFalse"
-Cohesion: 0.08
-Nodes (10): ManufacturerRepository, MatchRow, ManufacturerChoice, StoreManufacturerRequest, NewManufacturer, SimilarManufacturer, StoreManufacturers, Suggestion (+2 more)
+Cohesion: 0.07
+Nodes (13): ManufacturerRepository, MatchRow, ManufacturerChoice, StoreManufacturerRequest, StoreManufacturerResponse, NewManufacturer, SimilarManufacturer, StoreManufacturers (+5 more)
 
 ### Community 257 - "OrderPaymentStatusTest"
-Cohesion: 0.14
-Nodes (6): SubscriptionPaymentView, OrderPaymentStatus, OrderPaymentView, SimulatedPaymentResponse, SubscriptionPaymentStatusTest, OrderPaymentStatusTest
+Cohesion: 0.22
+Nodes (5): OrderPaymentController, OrderPaymentStatus, OrderPaymentSyncRequest, OrderPaymentView, OrderPaymentStatusTest
+
+### Community 258 - "CacheMetrics"
+Cohesion: 0.18
+Nodes (3): Spec, CacheConfig, CacheMetrics
 
 ### Community 259 - "Server-Side Bugs"
 Cohesion: 0.22
@@ -1085,33 +1108,33 @@ Nodes (9): Additional Defenses, Injection Points to Watch, Path Traversal, Path 
 Cohesion: 0.12
 Nodes (15): 0. Decisión de diseño, 10. Movimiento e interacción, 11. Responsive y accesibilidad, 12. Estados de interfaz obligatorios, 13. Antipatrones de IA: bloqueados por defecto, 14. Tokens CSS iniciales, 16. Ejemplo React + TypeScript + Tailwind CSS v4, 18. Protocolo obligatorio para agentes de IA (+7 more)
 
-### Community 261 - "SearchService"
-Cohesion: 0.04
-Nodes (32): AdContext, CategoryCount, Entry, HomeFacts, Memo, Stats, CityCount, Facets (+24 more)
+### Community 261 - "SearchQuery"
+Cohesion: 0.03
+Nodes (39): Applied, CategoryCount, Stats, SearchQuery, Hit, Sponsored, SearchSort, NAME (+31 more)
 
 ### Community 262 - "PLAN — Conectar Autopartco con los ERP de los almacenes"
-Cohesion: 0.12
-Nodes (15): API pública v1 (`Authorization: Bearer apc_live_…`), Capacidades (ya declaradas en `PlanService`), Componentes y responsabilidades (backend, `storesuite.integrations`), Contratos, Datos (se aplican en Supabase `autopartco-dev`; en el repo no se escribe SQL), Decisiones abiertas para el usuario, Decisiones clave, Fases (+7 more)
+Cohesion: 0.13
+Nodes (14): API pública v1 (`Authorization: Bearer apc_live_…`), Capacidades (ya declaradas en `PlanService`), Contratos, Datos (se aplican en Supabase `autopartco-dev`; en el repo no se escribe SQL), Decisiones abiertas para el usuario, Decisiones clave, Fases, Importador flexible (+6 more)
 
 ### Community 263 - "20. Sistema de visualización de datos (Data Visualization)"
 Cohesion: 0.12
 Nodes (16): 20.10. Reglas de integridad y precisión, 20.11. Accesibilidad y diseño responsive, 20.12. Tecnologías recomendadas, 20.13. Reglas de implementación, 20.14. Antipatrones prohibidos, 20.15. Criterio de aceptación, 20.16. Instrucción obligatoria para agentes de IA, 20.1. Propósito (+8 more)
 
 ### Community 264 - "http-service.ts"
-Cohesion: 0.05
-Nodes (73): AdsResponseDto, CategoryOptionDto, HomeResponseDto, ManufacturerOptionDto, PageResponseDto, ProductImageResponseDto, ProductOptionsResponseDto, ProductResponseDto (+65 more)
+Cohesion: 0.07
+Nodes (43): AdsResponseDto, CategoryOptionDto, HomeResponseDto, ManufacturerOptionDto, PageResponseDto, ProductImageResponseDto, ProductOptionsResponseDto, ProductResponseDto (+35 more)
 
 ### Community 265 - "Client-Side Bugs"
 Cohesion: 0.25
 Nodes (8): Best Practices, Client-Side Bugs, Cross-Site Scripting (XSS), Input Sources to Protect, Never Expose in Client-Side Code, Protection Strategies, Secret Keys and Sensitive Data Exposure, Where Secrets Hide (Check These!)
 
-### Community 266 - ".of"
-Cohesion: 0.24
-Nodes (4): AspectStat, AspectSummary, ReviewSummary, ReviewSummaryTest
+### Community 266 - "StoreApplicationStatus"
+Cohesion: 0.10
+Nodes (11): SubscriptionPeriods, MyStoreMembership, Submitted, StoreApplicationStatus, ACTIVE, CONFIGURATION_PENDING, PENDING_REVIEW, REJECTED (+3 more)
 
 ### Community 268 - "db.py"
-Cohesion: 0.15
-Nodes (8): connect(), query(), build(), cutoffs(), metrics(), train(), tsb_forecast(), tsb_predictions()
+Cohesion: 0.13
+Nodes (10): connect(), features_sql(), query(), build(), cutoffs(), metrics(), train(), tsb_forecast() (+2 more)
 
 ### Community 269 - "TimestamptzSpikeTest.java"
 Cohesion: 0.08
@@ -1129,9 +1152,9 @@ Nodes (7): Cloud Metadata Protection, DNS Rebinding Prevention, Implementation C
 Cohesion: 0.40
 Nodes (5): Access Control Issues, Authorization Checks Checklist, Common Pitfalls to Avoid, Core Requirements, Implementation Pattern
 
-### Community 273 - "AccountSessionRepository"
-Cohesion: 0.10
-Nodes (4): AccountSessionRepository, TokenPair, LoginAlerts, LoginAlertTest
+### Community 273 - ".sha256Hex"
+Cohesion: 0.07
+Nodes (8): AccountSession, AccountSessionRepository, TokenPair, LoginAlerts, SessionMapper, LoginAlertTest, WompiSignatureVerifierTest, TokenHashingTest
 
 ### Community 274 - "Insecure File Upload"
 Cohesion: 0.40
@@ -1146,71 +1169,67 @@ Cohesion: 0.50
 Nodes (4): Prevention by Language/Parser, Vulnerable Scenarios, XML External Entity (XXE), XXE Prevention Checklist
 
 ### Community 277 - ".record"
-Cohesion: 0.09
-Nodes (13): TrafficRecorder, Kind, DIRECTIONS_CLICK, PRODUCT_VIEW, PROFILE_VIEW, SERVICE_VIEW, SHARE, WHATSAPP_CLICK (+5 more)
-
-### Community 278 - "TwoFactorSettingsService"
 Cohesion: 0.12
-Nodes (4): TwoFactorCodeRequested, TwoFactorSettingsService, TwoFactorStatusResponse, TwoFactorSettingsTest
+Nodes (11): Kind, DIRECTIONS_CLICK, PRODUCT_VIEW, PROFILE_VIEW, SERVICE_VIEW, SHARE, WHATSAPP_CLICK, VisibilityRecorder (+3 more)
+
+### Community 278 - ".request"
+Cohesion: 0.16
+Nodes (3): TwoFactorCodeRequested, TwoFactorStatusResponse, TwoFactorSettingsTest
 
 ### Community 280 - "OpeningHoursTest"
+Cohesion: 0.15
+Nodes (3): OpeningHours, OpeningHoursLegacyTest, OpeningHoursTest
+
+### Community 281 - "Booking"
 Cohesion: 0.17
-Nodes (4): OpeningHours, OpeningHoursLegacyTest, OpeningHoursTest, 5.7 Historial de estados de pedido, venta, envío y pago; cancelaciones tipificadas (corrige H2)
+Nodes (7): Booking, BranchRef, ServiceRef, StoreRef, BookingDecision, BookingVehicle, StoreBookingController
 
-### Community 281 - "ProductListingsTest"
-Cohesion: 0.14
-Nodes (6): ProductListingRequest, BulkProductAction, BulkProductRequest, BulkProductResult, Skipped, ProductListingsTest
-
-### Community 282 - "SalesForecasts"
-Cohesion: 0.09
-Nodes (17): NextMonth, SalesForecast, WeekPoint, SalesForecasts, SalesReports, DemandForecast, DemandItem, MlPredictions (+9 more)
+### Community 282 - "MlQueries"
+Cohesion: 0.15
+Nodes (12): DemandForecast, DemandItem, MlPredictions, StockoutItem, StockoutRisk, Assessment, DemandRow, LatestRun (+4 more)
 
 ### Community 283 - "PriceCalculator"
-Cohesion: 0.14
-Nodes (6): PriceCalculator, PromotionRule, Rules, ServicePricing, Snapshot, PriceCalculatorServiceTest
+Cohesion: 0.09
+Nodes (10): PriceCalculator, PricingSubject, PromotionRule, Rules, Snapshot, PriceCalculatorServiceTest, PriceCalculatorTest, ServiceSearchIndexerPromotionTest (+2 more)
 
 ### Community 284 - "SearchRelevanceEvalTest"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (5): Golden, Metrics, Outcome, Run, SearchRelevanceEvalTest
-
-### Community 285 - "PlaceMarketplaceOrderTest"
-Cohesion: 0.13
-Nodes (8): AddressSnapshot, CheckoutPaymentGateway, PaymentAttempt, PaymentDecision, APPROVED, REJECTED, PersonAddressLookupTest, PlaceMarketplaceOrderTest
 
 ### Community 286 - "mock-inventory-service.ts"
 Cohesion: 0.14
 Nodes (23): activeBranch(), actorOf(), bad(), conflict(), headerKey(), listing(), movementsByStore, movementsOf() (+15 more)
 
 ### Community 287 - ".report"
-Cohesion: 0.23
-Nodes (8): Total, Bookings, BranchRow, DayRow, ProductRow, ServiceRow, SourceRow, VisibilityReport
+Cohesion: 0.13
+Nodes (11): Total, VisibilityQueries, Bookings, BranchRow, DayRow, ProductRow, ServiceRow, SourceRow (+3 more)
 
 ### Community 289 - "PlatformStats"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (11): Granularity, DAY, MONTH, WEEK, Access, Accounts, Commerce, Count (+3 more)
 
-### Community 291 - "OrderPayments"
-Cohesion: 0.13
-Nodes (8): ExpiredCandidate, ExpiredPayment, OrderPayments, ReservedLine, Batch, ExpireAwaitingPaymentsTest, InMemoryPayments, MarketplacePaymentJobsTest
+### Community 291 - ".findTransactionsByReference"
+Cohesion: 0.08
+Nodes (12): Result, ExpiredCandidate, ExpiredPayment, ReconciliationCandidate, ReservedLine, Batch, AdPaymentReconciliationTest, SubscriptionPaymentReconcilerTest (+4 more)
 
 ### Community 292 - ".checkoutUrl"
-Cohesion: 0.14
-Nodes (10): WompiCheckoutRequest, 3. Estado del pago del pedido, 4. Sincronizar al volver de Wompi, 5. Pago de suscripción (portal), 6. Rutas de redirección del frontend, 7. Textos sugeridos por estado (marketplace), 8. Webhook (solo backend, no lo llama el frontend), 8a. Portal del almacén: ventas de pedidos sin pagar (+2 more)
+Cohesion: 0.11
+Nodes (14): WompiCheckoutRequest, 2.1 Proveedor SIMULATED (sin cambios), 2.2 Proveedor WOMPI, 2.3 Errores, 2. Crear el pedido, 3. Estado del pago del pedido, 4. Sincronizar al volver de Wompi, 5. Pago de suscripción (portal) (+6 more)
 
 ### Community 293 - "13. Arquitectura técnica"
 Cohesion: 0.33
 Nodes (6): 13.1 Frontend existente como base, 13.2 Backend existente como base, 13.3 Módulos lógicos propuestos, 13.4 APIs y contratos, 13.5 Configuración y despliegue, 13. Arquitectura técnica
 
-### Community 294 - "admin/api/types.ts"
-Cohesion: 0.11
-Nodes (18): ANDRES, createMockAdminApplicationService(), doc(), LAURA, LEGAL(), NATURAL(), reviewed(), seed() (+10 more)
+### Community 294 - "mock-admin-service.ts"
+Cohesion: 0.14
+Nodes (12): ANDRES, createMockAdminApplicationService(), doc(), LAURA, LEGAL(), NATURAL(), reviewed(), seed() (+4 more)
 
 ### Community 295 - "NotFoundException"
-Cohesion: 0.03
-Nodes (44): AuditService, StoreSubscriptionRepository, AccountAdministration, AccountConfigurations, AccountLookup, AccountProvisioning, AccountRef, AccountRepository (+36 more)
+Cohesion: 0.05
+Nodes (34): AuditService, PlanRepository, AccountAdministration, AccountConfigurations, AccountRef, AccountRepository, AccountSessionService, AccountStatusService (+26 more)
 
 ### Community 296 - "StockTransfers"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (6): Locked, Source, StockTransfers, TransferCommand, TransferSummaryView, TransferSummary
 
 ### Community 297 - ".compute"
@@ -1218,36 +1237,28 @@ Cohesion: 0.23
 Nodes (4): PromotionMetrics, Raw, Baseline, PromotionMetricsTest
 
 ### Community 299 - "AdCampaign"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (14): AdCampaignStatus, ACTIVE, CANCELLED, DRAFT, FINISHED, PAUSED, PENDING_PAYMENT, REJECTED (+6 more)
 
 ### Community 301 - "mock-data.ts"
 Cohesion: 0.06
-Nodes (41): Lookups, availabilityStatus(), BRANCHES, brandById, categoryBySlug, MOCK_BRANDS, MOCK_CATEGORIES, MOCK_PRODUCTS (+33 more)
+Nodes (36): Lookups, availabilityStatus(), BRANCHES, brandById, categoryBySlug, MOCK_BRANDS, MOCK_CATEGORIES, MOCK_PRODUCTS (+28 more)
 
-### Community 302 - "WompiEventOutcome"
-Cohesion: 0.08
-Nodes (11): SubscriptionWompiHandler, Dispatch, WompiPayloads, WompiPayloadWhitelist, WompiEventOutcome, APPLIED, DUPLICATE, IGNORED (+3 more)
-
-### Community 303 - "ReviewType"
-Cohesion: 0.09
-Nodes (12): PortalReview, ProductRating, ReviewType, PRODUCT, STORE, DeskRow, Filter, ReviewDeskQueries (+4 more)
-
-### Community 304 - "PlanEntitlementsTest"
+### Community 302 - "tools.jackson.databind.JsonNode"
 Cohesion: 0.13
-Nodes (6): Access, Capacity, BRANCHES, PRODUCTS, USERS, PlanEntitlementsTest
+Nodes (7): Output, ISOLATION_SCORE, POISSON_SUM_EXP, PROBABILITY_MEAN, TreeEnsemble, WompiPayloads, WompiPayloadWhitelist
 
-### Community 305 - "StockLedger"
-Cohesion: 0.19
-Nodes (4): MovementRow, StockChange, StockLedger, StockLedgerTest
+### Community 303 - "ReviewDeskQueries"
+Cohesion: 0.12
+Nodes (7): PortalReview, ProductRating, ReviewReplyView, Filter, ReviewDeskQueries, StoreReviewDeskService, StoreReviewDeskServiceTest
 
 ### Community 306 - "ProductAspect"
 Cohesion: 0.29
 Nodes (6): ProductAspect, AS_DESCRIBED, FIT, INSTALL, QUALITY, VALUE
 
 ### Community 307 - "Page"
-Cohesion: 0.04
-Nodes (19): getAdminQuestionService(), getAdminReviewService(), AdminConsoleService, createHttpAdminQuestionService(), createHttpAdminReviewService(), createMockAdminQuestionService(), createMockAdminReviewService(), AdminQuestion (+11 more)
+Cohesion: 0.07
+Nodes (3): AdminConsoleService, QuestionPortalService, Page
 
 ### Community 308 - "WithDatabase"
 Cohesion: 0.08
@@ -1255,39 +1266,35 @@ Nodes (6): MarketplaceSearch, SearchText, CatalogTracking, SearchClickLogTest, W
 
 ### Community 309 - "SearchServiceTest"
 Cohesion: 0.05
-Nodes (13): AdPick, ListingKey, SearchIndexer, ServiceSearchIndexer, Call, Rule, SearchFakeJdbc, SearchIndexerTest (+5 more)
+Nodes (10): AdPick, ListingKey, CityCount, Rating, Call, Rule, SearchFakeJdbc, SearchServiceTest (+2 more)
 
 ### Community 310 - "marketplace/api/types.ts"
 Cohesion: 0.01
-Nodes (341): CountUp(), Breadcrumbs(), Container(), PageIntroProps, Reveal(), RevealProps, RowActionItem(), RowActions() (+333 more)
+Nodes (407): CountUp(), Breadcrumbs(), Container(), Crumb, PageIntro(), PageIntroProps, Reveal(), RevealProps (+399 more)
 
-### Community 311 - "ProductCatalog"
-Cohesion: 0.09
-Nodes (3): BulkSkip, ProductCatalog, PublicationIssue
+### Community 312 - "SubscriptionResponse"
+Cohesion: 0.20
+Nodes (7): PaymentMode, NONE, SIMULATED, WOMPI, Quota, SubscriptionResponse, Usage
 
-### Community 312 - "SaasPaymentDbTest.java"
-Cohesion: 0.05
-Nodes (25): BillingSettings, PaymentMode, NONE, SIMULATED, WOMPI, Outcome, APPROVED, REJECTED (+17 more)
-
-### Community 313 - "StoreReviewsPortalTest"
-Cohesion: 0.16
-Nodes (3): StoreReviewDesk, StoreReviewsPortal, StoreReviewsPortalTest
+### Community 313 - "ReviewType"
+Cohesion: 0.08
+Nodes (14): AdminReview, AspectStat, PortalReviewSummary, ReviewModeration, ReviewType, PRODUCT, STORE, StoreReviewDesk (+6 more)
 
 ### Community 314 - "location-picker.tsx"
-Cohesion: 0.16
-Nodes (21): createHttpLocationService(), reverseInColombia(), PlaceSuggestion, getPosition(), KIND_LABEL, LocationPicker(), choose(), handleOpenChange() (+13 more)
+Cohesion: 0.24
+Nodes (13): createHttpLocationService(), reverseInColombia(), PlaceSuggestion, getPosition(), KIND_LABEL, LocationPicker(), choose(), handleOpenChange() (+5 more)
 
 ### Community 315 - "mock"
-Cohesion: 0.04
-Nodes (43): SubscriptionPeriods, CategoryRepository, StoreRoleRepository, StoreApplicationStatus, ACTIVE, CONFIGURATION_PENDING, PENDING_REVIEW, REJECTED (+35 more)
+Cohesion: 0.05
+Nodes (19): ProductRepository, TwoFactorSetupResponse, StoreApplicationDocumentRepository, StoreApplicationRepository, StoreRepository, StoreRoleRepository, StoreProfileResponse, BadRequestException (+11 more)
 
 ### Community 316 - "StockTransfersTest"
 Cohesion: 0.23
 Nodes (3): Use Functional setState Updates, TransferLine, StockTransfersTest
 
 ### Community 317 - ".client"
-Cohesion: 0.11
-Nodes (5): BuyerOrderQueriesTest, OrderPaymentsTest, OrderPlacementTest, RecordingJdbcClient, Statement
+Cohesion: 0.17
+Nodes (3): BuyerOrderQueriesTest, OrderPaymentsTest, OrderPlacementTest
 
 ### Community 318 - "mock-admin-insights-service.ts"
 Cohesion: 0.14
@@ -1301,9 +1308,9 @@ Nodes (15): T10: Contrato para frontend · Sonnet · `arquitecto`, T11: Portal �
 Cohesion: 0.15
 Nodes (12): 1. Reglas que aplican a todas las versiones, 2.1 Por qué este orden, 2.2 Qué puede ir en paralelo (archivos distintos), 2. Mapa de versiones, 3.1 Piezas compartidas: quién las crea y quién las usa, 3.2 Datos existentes que se reutilizan (no duplicar), 3.3 Numeración de ADR (única), 3.4 Capacidades por plan (+4 more)
 
-### Community 321 - "SaleQueries"
-Cohesion: 0.07
-Nodes (27): Event, Shipment, DeliveryAddress, Event, Item, SaleDetailResponse, Shipment, SaleBase (+19 more)
+### Community 321 - "5.4 `seller`"
+Cohesion: 0.05
+Nodes (31): CheckoutRequest, CheckoutResponse, SimulatedPaymentRequest, SubscriptionCheckout, SubscriptionPaymentSyncRequest, SubscriptionPaymentView, Event, Shipment (+23 more)
 
 ### Community 323 - "PLAN — Servicios mecánicos a domicilio y emergencias en vía"
 Cohesion: 0.15
@@ -1313,21 +1320,17 @@ Nodes (12): 1. Objetivo y alcance, 2. Componentes, 3.1 Programado a domicilio (v
 Cohesion: 0.12
 Nodes (16): 5.10 Subscribe to Derived State, 5.11 Use Functional setState Updates, 5.12 Use Lazy State Initialization, 5.13 Use Transitions for Non-Urgent Updates, 5.14 Use useDeferredValue for Expensive Derived Renders, 5.15 Use useRef for Transient Values, 5.1 Calculate Derived State During Rendering, 5.2 Defer State Reads to Usage Point (+8 more)
 
-### Community 327 - "lombok.AllArgsConstructor"
-Cohesion: 0.06
-Nodes (65): ProductPerformance, VisibilityQueries, SubscriptionEvents, PlanEntitlements, SubscriptionPaymentStatus, AccountUnlockService, SessionRefreshService, PersonAddressLookup (+57 more)
+### Community 327 - "org.springframework.transaction.annotation.Transactional"
+Cohesion: 0.02
+Nodes (148): ProductPerformance, PromotionResults, SearchInsights, StoreSnapshots, BillingSettings, StoreSubscriptionRepository, SubscriptionEventRepository, SubscriptionEvents (+140 more)
 
-### Community 328 - "org.springframework.context.annotation.Bean"
-Cohesion: 0.10
+### Community 328 - "RsaKeyConfig.java"
+Cohesion: 0.09
 Nodes (3): RsaKeyConfig, RsaKeyProperties, TestConfig
 
-### Community 329 - "http-reviews-service.ts"
-Cohesion: 0.16
-Nodes (8): Review, createHttpReviewsService(), createMockReviewsService(), PendingProduct, PendingReview, ReviewDraft, ReviewsService, ExistingReview
-
-### Community 330 - "formatCOP"
+### Community 330 - "campaign-form-page.tsx"
 Cohesion: 0.05
-Nodes (102): PaymentIndicatorState, PaymentStatusIndicator(), adminAdsApi, AdminAdsPage(), run(), PricesSheet(), RejectSheet(), safeTransactionId() (+94 more)
+Nodes (79): PaymentIndicatorState, PaymentStatusIndicator(), adminAdsApi, AdCampaign, AdCampaignInput, AdCampaignStatus, AdCheckout, AdPlacement (+71 more)
 
 ### Community 331 - "vercel.json"
 Cohesion: 0.50
@@ -1338,48 +1341,52 @@ Cohesion: 0.33
 Nodes (5): 1. Contexto, 2. Decisión, 3. Alternativas descartadas, 4. Consecuencias, ADR 0003 — Las operaciones sensibles exigen identidad autenticada
 
 ### Community 333 - "location-store.ts"
-Cohesion: 0.21
-Nodes (17): RFC-6265, dropView(), isNum(), listeners, parseZoneArea(), persistZone(), readJson(), readStored() (+9 more)
+Cohesion: 0.20
+Nodes (18): RFC-6265, dropView(), isNum(), listeners, parseZoneArea(), persistZone(), readJson(), readStored() (+10 more)
 
-### Community 335 - "ListingCache"
-Cohesion: 0.12
-Nodes (6): ListingCache, CategoryOption, CompatibilityOption, ManufacturerOption, ProductOptionsResponse, ProductBrowseController
+### Community 335 - "SearchDictionary"
+Cohesion: 0.20
+Nodes (6): Index, City, Make, Model, SearchDictionary, Vocabulary
 
 ### Community 336 - "Datos de demostración de Autopartco (B4)"
 Cohesion: 0.17
 Nodes (11): 1. Generar `demo_seed.sql`, 3. Aplicar (lo ejecuta el usuario), 4. Cuentas, datos personales y `data_origin`, 5. Qué contiene, Archivos, Datos de demostración de Autopartco (B4), En Google Colab, En local (+3 more)
 
-### Community 337 - "AdVisitors"
-Cohesion: 0.24
-Nodes (4): VisitorRow, AdVisitors, AdOrderAttributionTest, Statement
+### Community 337 - "AdOrderAttributionTest"
+Cohesion: 0.26
+Nodes (3): VisitorRow, AdOrderAttributionTest, Statement
+
+### Community 338 - "BuyerOrderResponse"
+Cohesion: 0.14
+Nodes (9): BuyerOrderResponse, Item, Payment, Sale, OrderReceiptRenderer, CheckoutResult, MyOrdersController, OrderReceiptRendererTest (+1 more)
 
 ### Community 339 - "java.sql.ResultSet"
-Cohesion: 0.09
-Nodes (20): BuyerOrderQueries, EventRow, ItemRow, OrderRow, SaleRefRow, SaleRow, ShipmentRow, SummaryRow (+12 more)
+Cohesion: 0.11
+Nodes (10): BuyerOrderQueries, EventRow, ItemRow, OrderRow, SaleRefRow, SaleRow, ShipmentRow, SummaryRow (+2 more)
 
 ### Community 342 - "PromotionService"
-Cohesion: 0.07
-Nodes (15): CatalogPromotionTargets, PromotionScope, PLATFORM, STORE, PromotionService, PromotionTargets, TargetProduct, PromotionUpsertRequest (+7 more)
+Cohesion: 0.12
+Nodes (7): PromotionResponse, PromotionService, PromotionUpsertRequest, DeleteStorePromotion, ListStorePromotions, StorePromotionAccess, UpdateStorePromotion
 
 ### Community 344 - "PLAN — Portal del almacén como ERP colombiano"
 Cohesion: 0.17
 Nodes (11): 1.1 Obligaciones que cubre (validar vigencia con contador: decisión E1), 1.2 Cómo supera a los ERP del mercado, 1. Objetivo y alcance, 2. Componentes, 3.1 Datos (Supabase; no se escribe SQL en el repo), 3.2 Puerto de facturación, 3.3 Endpoints principales, 3. Contratos (+3 more)
 
-### Community 345 - "PaymentsConfig.java"
-Cohesion: 0.16
-Nodes (3): SocialAuthConfig, PaymentsConfig, SupabaseStorageConfig
-
 ### Community 346 - ".verify"
-Cohesion: 0.08
-Nodes (6): StaffDirectoryManageTest, SearchIndexJobsTest, MarketplaceWompiHandlerTest, AdminAuditTest, StoreProductControllerMultipartTest, UploadStoreBrandTest
+Cohesion: 0.07
+Nodes (8): OrderPayment, Recipient, NotificationInboxTest, MarketplaceWompiHandlerTest, ReviewInvitationTest, AdminAuditTest, StoreProductControllerMultipartTest, ManageStoreServicesTest
 
-### Community 348 - "ServiceSearchQuery"
-Cohesion: 0.15
-Nodes (6): ServiceSearchQuery, Sort, NEAREST, PRICE_ASC, RATING, RELEVANCE
+### Community 347 - "StoreAlertQueries"
+Cohesion: 0.19
+Nodes (4): AlertResponse, AlertUpdateRequest, StoreAlertQueries, UpdateAlert
 
-### Community 349 - "Criteria"
+### Community 348 - "createHttpMarketplaceService"
 Cohesion: 0.14
-Nodes (8): Criteria, Facet, CATEGORY, CITY, ServiceSearchSql, Statement, Builder, ServiceSearchSqlTest
+Nodes (22): createHttpMarketplaceService(), bearer(), get(), lookups(), send(), toProduct(), toSearchItem(), toStore() (+14 more)
+
+### Community 349 - "ServiceSearchQuery"
+Cohesion: 0.08
+Nodes (14): ServiceSearchQuery, Sort, NEAREST, PRICE_ASC, RATING, RELEVANCE, Criteria, Facet (+6 more)
 
 ### Community 350 - "PLAN — Despliegue del backend sin corte (blue/green en el VPS)"
 Cohesion: 0.11
@@ -1397,29 +1404,29 @@ Nodes (8): PendingReview, Product, Store, OrderStore, PendingReviewQueries, Prod
 Cohesion: 0.23
 Nodes (6): PaymentMethodOption, CheckoutOptions, CheckoutOptionsResponse, Method, OrderPlacementAwaitingPaymentTest, CheckoutOptionsTest
 
-### Community 356 - "vehicle-rules-picker.tsx"
-Cohesion: 0.22
-Nodes (14): VehicleRule, VehicleRuleInput, LoadError(), sortByName(), VehicleRulesPicker(), add(), pickMake(), remove() (+6 more)
+### Community 356 - "PromotionTargets"
+Cohesion: 0.16
+Nodes (3): CatalogPromotionTargets, PromotionTargets, TargetProduct
 
 ### Community 357 - "PLAN — Importador flexible (CSV, TXT y Excel dinámicos)"
 Cohesion: 0.20
 Nodes (9): 1. Objetivo y alcance, 2. Componentes (`storesuite/catalogsync`), 3.1 BD (Supabase; no se escribe SQL en el repo), 3.2 API (permisos `PRODUCT_UPDATE` + `INVENTORY_ADJUST`), 3. Contratos, 4. Decisiones, 5. Tareas, 6. Riesgos (+1 more)
 
 ### Community 358 - "social-sdk.ts"
-Cohesion: 0.17
-Nodes (13): FACEBOOK_APP_ID, FacebookSdk, GOOGLE_CLIENT_ID, GoogleCredentialResponse, GoogleIdentity, initialize(), loadFacebook(), loadScript() (+5 more)
+Cohesion: 0.18
+Nodes (13): FACEBOOK_APP_ID, facebookAccessToken(), FacebookSdk, GOOGLE_CLIENT_ID, GoogleCredentialResponse, GoogleIdentity, initialize(), loadFacebook() (+5 more)
 
-### Community 359 - "subscription-service.ts"
-Cohesion: 0.20
-Nodes (8): SubscriptionService, CheckoutInput, CheckoutResult, Plan, SimulatedPaymentInput, SimulatedPaymentResult, SubscriptionPayment, CheckoutDialogProps
+### Community 359 - ".hide"
+Cohesion: 0.24
+Nodes (3): DeskRow, ReviewModerationService, ReviewModerationServiceTest
 
-### Community 360 - "search-results-view.tsx"
-Cohesion: 0.02
-Nodes (190): Item, SelectFieldChangeEvent, SelectProps, TextAreaProps, toInner(), COMBOBOX_THRESHOLD, OptionSelect(), OptionSelectProps (+182 more)
+### Community 360 - "inventory-transfers-page.tsx"
+Cohesion: 0.03
+Nodes (137): AccessState(), StockQuantity(), Dialog(), DialogClose(), DialogContent(), DialogDescription(), DialogFooter(), DialogHeader() (+129 more)
 
-### Community 361 - "AdTargeting"
-Cohesion: 0.11
-Nodes (5): AdCandidate, AdServer, AdTargeting, AdText, AdServerTest
+### Community 361 - "AdServerTest"
+Cohesion: 0.10
+Nodes (7): AdCandidate, AdContext, AdText, InMemoryAdCandidateCache, Entry, TtlCache, AdServerTest
 
 ### Community 363 - "photon-geocoder.ts"
 Cohesion: 0.22
@@ -1427,59 +1434,75 @@ Nodes (14): cache, composeLabel(), geocodeAddress(), isFiniteNumber(), Kind, KIN
 
 ### Community 364 - "SubscriptionWompiHandlerTest"
 Cohesion: 0.13
-Nodes (5): CheckoutRequest, SubscriptionPaymentRepository, SubscriptionWompiHandlerTest, SimulatedSubscriptionPaymentsTest, SubscriptionCheckoutTest
+Nodes (7): SubscriptionPaymentRepository, Outcome, APPROVED, REJECTED, SubscriptionWompiHandlerTest, SimulatedSubscriptionPaymentsTest, SubscriptionCheckoutTest
 
-### Community 365 - "product-form-page.tsx"
-Cohesion: 0.01
-Nodes (343): Lo hecho, Objetivo y alcance, Tarea 1: Reglas en el sistema de diseño, Tarea 6: Formularios de ajustes con `split` y `SaveBar`, 17. Criterios de aceptación visual, 7.5 Portal: navegación, filtros y formularios, Piezas, PaletteDialog() (+335 more)
+### Community 365 - "react"
+Cohesion: 0.02
+Nodes (311): Objetivo y alcance, Tarea 6: Formularios de ajustes con `split` y `SaveBar`, 7.5 Portal: navegación, filtros y formularios, Patrón «borrador local, un solo envío», Piezas, Piezas adicionales (T9), Regla, Selector de reglas de vehículo (+303 more)
 
 ### Community 366 - "devDependencies"
-Cohesion: 0.25
-Nodes (8): devDependencies, oxlint, @types/node, @types/react, @types/react-dom, typescript, vite, @vitejs/plugin-react
+Cohesion: 0.18
+Nodes (11): devDependencies, jsdom, oxlint, shadcn, @types/node, @types/react, @types/react-dom, typescript (+3 more)
 
 ### Community 370 - "8. Componentes y reglas concretas"
 Cohesion: 0.29
 Nodes (7): 8.1 Botones, 8.2 Campos, 8.3 Tarjetas, 8.4 Insignias y estados, 8.5 Tablas, 8.6 Iconografía, 8. Componentes y reglas concretas
 
-### Community 372 - "q"
-Cohesion: 0.20
-Nodes (9): q(), Búsqueda de fabricantes (difusa), Cómo funciona, Verificar el uso del índice (con datos reales), Índices recomendados (solo si el EXPLAIN de listados muestra Seq Scan), Autopartco · Frontend (marketplace público), Logo e imágenes, Rutas (+1 more)
+### Community 371 - ".findByCode"
+Cohesion: 0.18
+Nodes (3): ValidatedImage, GalleryPlan, Slot
 
-### Community 373 - "mock-orders-service.ts"
-Cohesion: 0.14
-Nodes (11): ADDRESS, createMockOrdersService(), ORDERS, BuyerOrderDetailDto, BuyerOrderSaleDto, BuyerOrderSummaryDto, OrdersService, PageDto (+3 more)
+### Community 372 - "q"
+Cohesion: 0.18
+Nodes (10): q(), Búsqueda de fabricantes (difusa), Cómo funciona, Verificar el uso del índice (con datos reales), Índices recomendados (solo si el EXPLAIN de listados muestra Seq Scan), Autopartco · Frontend (marketplace público), Logo e imágenes, Origen de datos (+2 more)
+
+### Community 373 - "Skeleton"
+Cohesion: 0.02
+Nodes (164): PasswordField(), ErrorState(), Skeleton(), Switch(), AccountLayout(), AccountSection(), TITLES, AccountSession (+156 more)
 
 ### Community 374 - "Prefer Statically Analyzable Paths"
 Cohesion: 0.50
 Nodes (3): File-System Paths, Import Paths, Prefer Statically Analyzable Paths
 
 ### Community 375 - "ProductImages"
-Cohesion: 0.10
-Nodes (11): ProductImage, ProductImageRepository, ValidatedImage, ProductImageResponse, GalleryPlan, ProductImages, Slot, ManageProductImages (+3 more)
+Cohesion: 0.12
+Nodes (5): ProductImageResponse, ProductImages, ManageProductImages, ProductImagesTest, ManageProductImagesCrossStoreTest
 
 ### Community 376 - "Inteligencia comercial — fases 2 y 3"
-Cohesion: 0.17
-Nodes (11): 1. Alcance, 2. Componentes, 3.1 BD (Supabase), 3.2 Precio por audiencia, 3.3 Endpoints, 3.4 Alertas (tarea nocturna 05:00 America/Bogota y al registrar una venta), 3. Contratos, 4. Decisiones (+3 more)
+Cohesion: 0.18
+Nodes (10): 1. Alcance, 3.1 BD (Supabase), 3.2 Precio por audiencia, 3.3 Endpoints, 3.4 Alertas (tarea nocturna 05:00 America/Bogota y al registrar una venta), 3. Contratos, 4. Decisiones, 6. Riesgos (+2 more)
 
-### Community 378 - "StoreSettings"
+### Community 378 - "MarketplacePaymentLinks"
+Cohesion: 0.18
+Nodes (5): MarketplacePaymentLinks, Payment, WompiCheckoutResponse, WompiCheckoutResult, MarketplacePaymentLinksTest
+
+### Community 379 - ".execute"
 Cohesion: 0.11
-Nodes (7): SettingsSchemas, Catalog, Contact, Notifications, Profile, Security, StoreSettings
-
-### Community 379 - "5.4 `seller`"
-Cohesion: 0.06
-Nodes (23): SubscriptionCheckout, InvitedAccountDetails, Issued, StaffInvitations, StaffInvitationView, PricingSubject, AcceptStaffInvitation, AccountDetails (+15 more)
+Nodes (6): Issued, StaffInvitationView, StaffInvitationResponse, InvitationPreview, Member, StaffResponse
 
 ### Community 380 - "Plan: cobertura progresiva (aviso fuera de zona, "Avísame" y registro de almacenes/talleres)"
-Cohesion: 0.11
-Nodes (19): 1. Objetivo y alcance, 2. Componentes, 3.1 BD (aplicar en Supabase `autopartco-dev`; no se escribe SQL en el repo), 3.2 Backend, 3.3 Frontend, 3. Contratos, 4. Decisiones, 5. Tareas (+11 more)
+Cohesion: 0.13
+Nodes (14): 1. Objetivo y alcance, 3.1 BD (aplicar en Supabase `autopartco-dev`; no se escribe SQL en el repo), 3.3 Frontend, 3. Contratos, 4. Decisiones, 5. Tareas, 6. Riesgos y verificación, 7. Fase 2 (planificada) (+6 more)
 
 ### Community 381 - ".problems"
 Cohesion: 0.07
 Nodes (18): Inputs, WompiConfigurationValidator, WompiConfigurationValidatorTest, 1. Contexto, 2. Decisión, 3. Alternativas descartadas, 4. Consecuencias, 5. Requiere aprobación (+10 more)
 
+### Community 382 - "admin/api/analytics-types.ts"
+Cohesion: 0.18
+Nodes (12): AdminAnalyticsService, AdminCustomer, AdminCustomerQuery, AdminCustomerReport, MunicipalitySearchStat, SearchQueryStat, SearchReport, UnmetQueryStat (+4 more)
+
+### Community 383 - ".lockPendingByToken"
+Cohesion: 0.39
+Nodes (4): AccountDetails, InvitationAcceptRequest, Accepted, AcceptStaffInvitationTest
+
 ### Community 385 - "dataset_meta"
 Cohesion: 0.39
 Nodes (7): cached(), dataset_meta(), producer(), http_json(), socrata_rows(), vehicle_aggregate(), producer()
+
+### Community 386 - "PLAN — Roles de colaborador y enfoque de la tienda"
+Cohesion: 0.12
+Nodes (15): 1. Objetivo y alcance, 3.1 Permisos nuevos (`StorePermissionCodes`), 3.2 Matriz propuesta (solo cambios; ✚ = nuevo), 3. Propuesta de permisos y roles, 5. Contratos, 6. Decisiones clave, 7. Tareas, 8. Riesgos y puntos a verificar (+7 more)
 
 ### Community 387 - "Tareas"
 Cohesion: 0.13
@@ -1490,52 +1513,48 @@ Cohesion: 0.29
 Nodes (6): StoreAspect, ACCURACY, PRICE, QUALITY, SERVICE, SPEED
 
 ### Community 389 - "ReviewKind"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (7): ReviewKind, PRODUCT, STORE, ReviewListQuery, ReviewQueries, ReviewRow, ReviewReply
 
 ### Community 390 - "Changelog"
 Cohesion: 0.06
 Nodes (35): Búsqueda, Calificaciones, Changelog, Correcciones, Correcciones, Correcciones, Correcciones, Correcciones (+27 more)
 
-### Community 391 - "Delegar a OpenCode"
-Cohesion: 0.22
-Nodes (8): 1. ¿Delegar?, 2. Elegir tipo (`--kind`), 3. Escribir la especificación, 4. Ejecutar, 5. Revisar leyendo lo mínimo, 6. Informe al usuario (breve), Delegar a OpenCode, Requisitos y problemas conocidos
+### Community 391 - ".fetch"
+Cohesion: 0.24
+Nodes (6): Facets, IdCount, PriceRange, FacetReader, Page, Row
 
-### Community 392 - "StoreAlertEvaluationTest"
-Cohesion: 0.09
-Nodes (15): Type, CUSTOMER_AT_RISK, DEAD_STOCK, SALES_DROP, STOCKOUT, STOCKOUT_SOON, StoreAlertMailer, AlertPreferenceRequest (+7 more)
+### Community 392 - "Type"
+Cohesion: 0.12
+Nodes (10): Type, CUSTOMER_AT_RISK, DEAD_STOCK, SALES_DROP, STOCKOUT, STOCKOUT_SOON, AlertPreferenceRequest, AlertPreferences (+2 more)
 
 ### Community 393 - "AdTokenSigner"
-Cohesion: 0.13
-Nodes (4): AdTokenSigner, Claims, AdTokenSignerTest, MapFeaturedStoresTest
+Cohesion: 0.12
+Nodes (5): AdTokenSigner, Claims, Row, AdTokenSignerTest, MapFeaturedStoresTest
 
 ### Community 394 - "12. Modelo de datos objetivo"
 Cohesion: 0.22
 Nodes (9): 12.1 Identidad y estructura comercial, 12.2 Catálogo y universo automotriz, 12.3 Inventario y compras, 12.4 Comercio y pagos, 12.5 Integraciones, 12.6 Suscripciones y soporte, 12.7 IA y analítica, 12.8 Reglas de modelado (+1 more)
 
 ### Community 395 - "Diseño: evolución de la base de datos para datos de alto valor predictivo"
-Cohesion: 0.09
-Nodes (22): 10. Plan de migraciones (archivos para el agente `database`), 11. Cambios que requieren aprobación, 14. Abierto para los implementadores, 2. Supuestos y hallazgos que condicionan el diseño, 3. Convenciones, 4. Esquemas, roles y particionamiento, 5.10 Privacidad mínima (ver §8 para el modelo completo), 5.11 Capa analítica mínima (esquema `analytics`) (+14 more)
+Cohesion: 0.06
+Nodes (33): 10. Plan de migraciones (archivos para el agente `database`), 11. Cambios que requieren aprobación, 14. Abierto para los implementadores, 2. Supuestos y hallazgos que condicionan el diseño, 3. Convenciones, 4. Esquemas, roles y particionamiento, 5.10 Privacidad mínima (ver §8 para el modelo completo), 5.11 Capa analítica mínima (esquema `analytics`) (+25 more)
 
 ### Community 396 - "CustomerSegment"
-Cohesion: 0.08
-Nodes (15): Analytics, Activity, Contact, CustomerAnalyticsQueries, CustomerSegment, AT_RISK, DORMANT, FREQUENT (+7 more)
+Cohesion: 0.09
+Nodes (18): Analytics, Activity, Contact, CustomerAnalyticsQueries, Customer, CustomerReport, SegmentSummary, CustomerSegment (+10 more)
 
 ### Community 397 - "3. Server-Side Performance"
-Cohesion: 0.11
-Nodes (14): 3.10 Use after() for Non-Blocking Operations, 3.1 Authenticate Server Actions Like API Routes, 3.2 Avoid Duplicate Serialization in RSC Props, 3.3 Avoid Shared Module State for Request Data, 3.4 Cross-Request LRU Caching, 3.5 Hoist Static I/O to Module Level, 3.6 Minimize Serialization at RSC Boundaries, 3.7 Parallel Data Fetching with Component Composition (+6 more)
+Cohesion: 0.18
+Nodes (10): 3.10 Use after() for Non-Blocking Operations, 3.1 Authenticate Server Actions Like API Routes, 3.2 Avoid Duplicate Serialization in RSC Props, 3.3 Avoid Shared Module State for Request Data, 3.4 Cross-Request LRU Caching, 3.5 Hoist Static I/O to Module Level, 3.6 Minimize Serialization at RSC Boundaries, 3.7 Parallel Data Fetching with Component Composition (+2 more)
 
 ### Community 398 - "Registro y planes para vendedores"
-Cohesion: 0.17
-Nodes (11): Activación y pago, Alcance solicitado, Almacenamiento de archivos, Configuración de integración requerida, Decisiones acordadas, Fases, Implementación de frontend, Planes configurables (+3 more)
+Cohesion: 0.14
+Nodes (13): Activación y pago, Alcance solicitado, Almacenamiento de archivos, Configuración de integración requerida, Contratos disponibles en backend, Dashboard, ventas y pedidos, Decisiones acordadas, Fases (+5 more)
 
 ### Community 399 - "BackendApplicationTests"
 Cohesion: 0.06
-Nodes (23): Agentes especializados (OpenCode y Claude Code), Diseño visual, Flujo de trabajo: diseño con Opus, ejecución por modelo, graphify, Ramas y despliegue, BackendApplicationTests, Alcance de edición (lo aplica un hook), Pruebas y base de datos (importante) (+15 more)
-
-### Community 401 - "PortalService"
-Cohesion: 0.25
-Nodes (3): PortalService, StoreBrandAsset, BrandUploaderProps
+Nodes (25): Agentes especializados (OpenCode y Claude Code), Diseño visual, Flujo de trabajo: diseño con Opus, ejecución por modelo, graphify, Ramas y despliegue, BackendApplicationTests, Alcance de edición (lo aplica un hook), Pruebas y base de datos (importante) (+17 more)
 
 ### Community 402 - "4. Client-Side Data Fetching"
 Cohesion: 0.40
@@ -1546,12 +1565,20 @@ Cohesion: 0.13
 Nodes (14): uid(), add(), build(), gen_version(), make_label(), messy_name(), noacc(), oem_ref() (+6 more)
 
 ### Community 405 - "PromotionResultQueries"
-Cohesion: 0.33
-Nodes (5): Attributed, BaselineTotals, Conversion, PromotionResultQueries, PromotionResults
+Cohesion: 0.39
+Nodes (4): Attributed, BaselineTotals, Conversion, PromotionResultQueries
 
 ### Community 406 - ".post"
-Cohesion: 0.07
-Nodes (6): WompiDispatcherTest, WompiSignatureVerifierTest, WompiWebhookControllerTest, SearchClickControllerTest, TokenHashingTest, AuthRateLimitInterceptorTest
+Cohesion: 0.08
+Nodes (9): Entry, PaymentProviderEventLog, WompiTransactionHandler, PaymentProviderEventLogTest, WompiDispatcherTest, WompiWebhookControllerTest, WompiWebhookMvcTest, SearchClickControllerTest (+1 more)
+
+### Community 407 - "SalesForecasts"
+Cohesion: 0.19
+Nodes (7): WeeklyRevenue, NextMonth, ProductForecast, SalesForecast, WeekPoint, ProductHistory, SalesForecasts
+
+### Community 408 - "Migraciones de base de datos de Autopartco (PostgreSQL 16+)"
+Cohesion: 0.14
+Nodes (13): 1. Convenciones, 3.1 Con psql, 3.2 Con Flyway (cuando se apruebe A1), 3. Cómo aplicar, 6. Impacto en el backend (lo aplica el agente `backend`), 7.1 Después de aplicar, 7.2 EXPLAIN de las consultas clave, 7.3 Funciones de refresco (humo) (+5 more)
 
 ### Community 409 - "AuditQueries"
 Cohesion: 0.32
@@ -1562,88 +1589,92 @@ Cohesion: 0.31
 Nodes (4): Change, ImportInventoryCsv, Result, RowError
 
 ### Community 412 - "EmailService"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (4): BookingMail, EmailService, EmailTemplate, EmailTemplateStyleTest
 
-### Community 418 - "2. Orden de aplicación"
-Cohesion: 0.29
-Nodes (7): 2. Orden de aplicación, Caminos de despliegue de los cobros Wompi, Cobros Wompi en producción (ADR 0004), Fase de optimización e integridad del esquema existente, Fase predictiva 1 (diseño §5), Fase predictiva 2 (diseño §6), Repetibles (después de todas las V)
+### Community 414 - "reveal.ts"
+Cohesion: 0.26
+Nodes (11): currentEntryKey(), Enter, getObserver(), handlers, inViewport(), leftEntries, observeOnce(), prefersReducedMotion() (+3 more)
 
-### Community 420 - "Patrón «borrador local, un solo envío»"
-Cohesion: 0.29
-Nodes (6): Patrón «borrador local, un solo envío», Piezas adicionales (T9), Regla, Selector de reglas de vehículo, Uso, Verificación («cero escrituras antes del submit»)
+### Community 418 - "2. Orden de aplicación"
+Cohesion: 0.33
+Nodes (6): 2. Orden de aplicación, Caminos de despliegue de los cobros Wompi, Cobros Wompi en producción (ADR 0004), Fase de optimización e integridad del esquema existente, Fase predictiva 2 (diseño §6), Repetibles (después de todas las V)
+
+### Community 420 - "http-admin-question-service.ts"
+Cohesion: 0.23
+Nodes (6): getAdminQuestionService(), createHttpAdminQuestionService(), createMockAdminQuestionService(), AdminQuestion, AdminQuestionQuery, AdminQuestionService
+
+### Community 421 - "location/hooks.ts"
+Cohesion: 0.26
+Nodes (10): getLocationService(), LocationService, NO_DISTANCES, useCities(), useLocation(), useLocationService(), useMapArea(), useMapBranches() (+2 more)
+
+### Community 422 - "http.ts"
+Cohesion: 0.21
+Nodes (11): cache, cachedGet(), CachedGetOptions, Entry, hasAdTokens(), HttpResult, inflight, NEVER_CACHE_PATHS (+3 more)
 
 ### Community 424 - "Plan: Autopartco multisegmento — autos, motos, camiones y maquinaria pesada"
-Cohesion: 0.08
-Nodes (28): 6.1 Garaje del cliente y lecturas de kilometraje, 6.2 Evidencia de compatibilidad (requiere el cambio de mapeo H5), 6.3 Carrito persistido y abandono, 6.4 Reservas de stock, 6.5 Proveedores, órdenes de compra y lead time real, 6.6 Devoluciones y garantías con motivo tipificado, 6.7 Riesgo de pago y fraude, 6.8 Esquema `ml`: registro, feature store y predicciones (+20 more)
+Cohesion: 0.11
+Nodes (21): 6.9 Analítica fase 2, 8. Ajustes de coherencia (2026-12-07), 1. Objetivo y reenfoque, 2. Estado actual (lo que condiciona el diseño), 3. Componentes y responsabilidades, 4.1 BD (Supabase, expand/contract, nada destructivo), 4.2 API (todo parámetro nuevo es opcional; sin él, el comportamiento actual), 4.3 Regla de aislamiento (obligatoria en todas las tareas) (+13 more)
 
 ### Community 425 - ".claude/agents/arquitecto.md"
 Cohesion: 0.50
 Nodes (3): Límites, Método, Qué produces
 
-### Community 426 - "18. Ejemplo completo"
-Cohesion: 0.50
-Nodes (4): 18. Ejemplo completo, Request, Response con error, Response exitosa
-
-### Community 427 - "3. Convenciones de nombres"
-Cohesion: 0.50
-Nodes (4): 3.1 URLs, 3.2 Parámetros de ruta, 3.3 JSON, 3. Convenciones de nombres
+### Community 427 - "1. Eliminating Waterfalls"
+Cohesion: 0.20
+Nodes (9): 1.1 Check Cheap Conditions Before Async Flags, 1.2 Defer Await Until Needed, 1.3 Dependency-Based Parallelization, 1.4 Prevent Waterfall Chains in API Routes, 1.5 Promise.all() for Independent Operations, 1.6 Strategic Suspense Boundaries, 1. Eliminating Waterfalls, Check Cheap Conditions Before Async Flags (+1 more)
 
 ### Community 428 - "PLAN: navegación, tablas y formularios del portal"
 Cohesion: 0.17
 Nodes (11): Componentes y responsabilidades, Contratos, Estado tras v2.17.0 y fase 2 (revisión general de menús, 2026-12-07), Hallazgos de la revisión, PLAN: navegación, tablas y formularios del portal, Riesgos, Riesgos y puntos a verificar, Tarea 2: Menú lateral reagrupado y plegable (+3 more)
 
-### Community 429 - "simulateLatency"
-Cohesion: 0.04
-Nodes (51): base, build(), createMockAdminPromotionService(), notFound(), promotions, seeded, validate(), withPhase() (+43 more)
+### Community 432 - "main.tsx"
+Cohesion: 0.16
+Nodes (6): App(), router, TooltipProvider(), Compare, container, react-dom
 
-### Community 430 - "6. Formato estándar de respuestas"
-Cohesion: 0.50
-Nodes (4): 6.1 Recurso individual, 6.2 Creación de un recurso, 6.3 Operación sin contenido, 6. Formato estándar de respuestas
-
-### Community 432 - "App.tsx"
-Cohesion: 0.28
-Nodes (4): App(), router, TooltipProvider(), motion
-
-### Community 434 - "9. Filtros"
-Cohesion: 0.50
-Nodes (4): 9.1 Búsqueda por texto, 9.2 Múltiples filtros, 9.3 Rangos numéricos, 9. Filtros
+### Community 433 - "RequestSetupLinkTest"
+Cohesion: 0.15
+Nodes (4): SetupLinkIssued, NoopTransactionManager, RequestSetupLinkTest, TxConfig
 
 ### Community 438 - "Plan: modelos predictivos en Autopartco"
-Cohesion: 0.22
-Nodes (8): 1. Objetivo y alcance, 3. Contratos, 4. Decisiones, 5. Rendimiento, 6. Datos que debes poblar, 7. Tareas, 8. Riesgos, Plan: modelos predictivos en Autopartco
-
-### Community 439 - "11. Formato de fechas"
-Cohesion: 0.67
-Nodes (3): 11.1 Fecha y hora, 11.2 Fecha sin hora, 11. Formato de fechas
-
-### Community 440 - "16. Autorización"
-Cohesion: 0.67
-Nodes (3): 16. Autorización, Autenticación, Autorización
+Cohesion: 0.20
+Nodes (9): 1. Objetivo y alcance, 2. Componentes, 3. Contratos, 4. Decisiones, 5. Rendimiento, 6. Datos que debes poblar, 7. Tareas, 8. Riesgos (+1 more)
 
 ### Community 441 - "20.4. Tipos de visualización permitidos"
 Cohesion: 0.22
 Nodes (9): 20.4. Tipos de visualización permitidos, A. Visualizaciones temporales, B. Visualizaciones comparativas, C. Mapas de calor (Heatmaps), D. Visualizaciones geográficas, E. Visualizaciones de distribución, F. Visualizaciones de relaciones, G. Visualizaciones de composición y flujo (+1 more)
 
-### Community 442 - "4. Métodos HTTP"
-Cohesion: 0.67
-Nodes (3): 4.1 Acciones de negocio, 4. Métodos HTTP, Ejemplos
+### Community 442 - "2. Decisión"
+Cohesion: 0.17
+Nodes (10): 2.1 Herramienta: Flyway Community (**requiere aprobación**: nueva dependencia), 2.2 Convención de nombres, 2.3 Línea base, 2.4 `ddl-auto: validate`, 2.5 Política de tiempo (**requiere aprobación** para tablas existentes), 2. Decisión, 3. Alternativas consideradas, 4. Consecuencias (+2 more)
 
-### Community 443 - "7. Formato estándar de errores"
-Cohesion: 0.67
-Nodes (3): 7.1 Errores de validación, 7.2 Código del error, 7. Formato estándar de errores
+### Community 443 - "http-admin-review-service.ts"
+Cohesion: 0.29
+Nodes (5): getAdminReviewService(), createHttpAdminReviewService(), AdminReview, AdminReviewQuery, AdminReviewService
+
+### Community 445 - "5.2 `auth`"
+Cohesion: 0.12
+Nodes (12): PersonAddress, PersonAddressRepository, PersonAddressService, AddressLocationRequest, PasswordRecoveryRequest, PasswordRecoveryResponse, PasswordResetRequest, PersonAddressRequest (+4 more)
 
 ### Community 446 - ".report"
 Cohesion: 0.60
 Nodes (5): MunicipalityCount, QueryCount, SearchReport, UnmetQuery, VehicleCount
 
-### Community 450 - "TreeEnsemble"
-Cohesion: 0.12
-Nodes (10): Loaded, ModelRegistry, Output, ISOLATION_SCORE, POISSON_SUM_EXP, PROBABILITY_MEAN, TreeEnsemble, TreeEnsembleParityTest (+2 more)
+### Community 447 - ".opencode/agents/backend.md"
+Cohesion: 0.50
+Nodes (3): Alcance de edición, Método, Requiere autorización
+
+### Community 449 - "mock-reviews.ts"
+Cohesion: 0.26
+Nodes (10): mockProductRating(), mockReviewPage(), mockReviewSummary(), ratingOf(), REVIEWED_PRODUCT_IDS, reviewsOf(), SAMPLE_REVIEWS, createMockMarketplaceService() (+2 more)
+
+### Community 450 - ".model"
+Cohesion: 0.15
+Nodes (5): Loaded, ModelRegistry, TreeEnsembleParityTest, ml/ — entrenamiento de modelos (no se despliega), Reentrenar
 
 ### Community 454 - "React Best Practices"
-Cohesion: 0.20
-Nodes (9): 8.1 Do Not Put Effect Events in Dependency Arrays, 8.2 Initialize App Once, Not Per Mount, 8.3 Store Event Handlers in Refs, 8.4 useEffectEvent for Stable Callback Refs, 8. Advanced Patterns, Abstract, React Best Practices, References (+1 more)
+Cohesion: 0.12
+Nodes (16): 2.1 Avoid Barrel File Imports, 2.2 Conditional Module Loading, 2.3 Defer Non-Critical Third-Party Libraries, 2.4 Dynamic Imports for Heavy Components, 2.5 Prefer Statically Analyzable Paths, 2.6 Preload Based on User Intent, 2. Bundle Size Optimization, 8.1 Do Not Put Effect Events in Dependency Arrays (+8 more)
 
 ### Community 455 - "1. Principios no negociables"
 Cohesion: 0.33
@@ -1662,20 +1693,32 @@ Cohesion: 0.25
 Nodes (8): 22.1 Todo elemento tiene una función, 22.2 Menús de navegación, 22.3 Desplegables de selección y acciones, 22.4 Explicar sin aturdir, 22.5 Respuesta y carga, 22.6 Responsive, 22.7 Atractivo con propósito, 22. Menús, desplegables y elementos interactivos
 
 ### Community 460 - ".frontend"
-Cohesion: 0.07
-Nodes (36): 1. Objetivo y alcance, 2. Decisiones, 3. Contratos, 4. Tareas, 5. Riesgos, Fase A — v3.0.x, Fase B — v7.0, PLAN — PWA y apps Android en Google Play (+28 more)
+Cohesion: 0.08
+Nodes (34): 1. Objetivo y alcance, 4.1 Datos (aplicar en Supabase `autopartco-dev`; no escribir en el repo), 4.2 Backend (`core/fulfillment`), 4. Contratos, 5. Decisiones, 6. Tareas, 7. Riesgos y puntos a verificar, Plan: envío, recogida en almacén y transportadoras (+26 more)
 
-### Community 462 - "2. Bundle Size Optimization"
-Cohesion: 0.29
-Nodes (7): 2.1 Avoid Barrel File Imports, 2.2 Conditional Module Loading, 2.3 Defer Non-Critical Third-Party Libraries, 2.4 Dynamic Imports for Heavy Components, 2.5 Prefer Statically Analyzable Paths, 2.6 Preload Based on User Intent, 2. Bundle Size Optimization
+### Community 462 - "ImageVariant"
+Cohesion: 0.28
+Nodes (3): ImageVariant, CARD, THUMB
 
 ### Community 463 - "7. Composición y layouts propios"
 Cohesion: 0.40
 Nodes (5): 7.1 Sitio público, 7.2 Catálogo y resultados, 7.3 Portal de tiendas, 7.4 Administración, 7. Composición y layouts propios
 
+### Community 467 - "PLAN — PWA y apps Android en Google Play"
+Cohesion: 0.22
+Nodes (8): 1. Objetivo y alcance, 2. Decisiones, 3. Contratos, 4. Tareas, 5. Riesgos, Fase A — v3.0.x, Fase B — v7.0, PLAN — PWA y apps Android en Google Play
+
+### Community 468 - "PLAN — Fundación técnica v3.0.0"
+Cohesion: 0.22
+Nodes (8): 1. Objetivo y alcance, 2. Componentes, 3. Contratos, 4. Decisiones, 5. Tareas, 6. Riesgos, Definición de terminado (aplica a todas las tareas de v3–v7), PLAN — Fundación técnica v3.0.0
+
+### Community 469 - "2.1 Backend"
+Cohesion: 0.22
+Nodes (8): 1. Veredicto, 2.1 Backend, 2.3 Base de datos (Supabase `autopartco-dev`; SQL solo allí, Aut. por ser comandos contra la BD), 2. Hallazgos y tareas, 4. Repositorio (hecho en esta rama), 5. Orden de ejecución, 6. Riesgos, PLAN — Saneamiento v3.0.0 (código, BD, seguridad y repositorio)
+
 ### Community 470 - "org.springframework.data.jpa.repository.Query"
 Cohesion: 0.05
-Nodes (10): AuditLogRepository, SubscriptionEventRepository, ProductVehicleRuleRepository, LoginAttemptRepository, PersonAddressRepository, InventoryRepository, StaffInvitationRepository, StoreApplicationRepository (+2 more)
+Nodes (9): AuditLogRepository, ProductImageRepository, CollaboratorRepository, StaffInvitationRepository, Document, Reviewer, StoreApplicationView, 9.2 Consultas a renombrar (+1 more)
 
 ### Community 471 - "15. Ejemplo de aplicación: resultados de búsqueda"
 Cohesion: 0.40
@@ -1685,17 +1728,21 @@ Nodes (5): 15. Ejemplo de aplicación: resultados de búsqueda, Objetivo, Qué h
 Cohesion: 0.22
 Nodes (6): AutopartcoModuleDetection, 4.1 Disposición interna de cada dominio de `core`, 4.2 Reglas, 4.3 Spring Modulith, 4.5 Eventos, 4. Estructura objetivo y reglas de dependencia
 
+### Community 473 - "Plan: búsqueda de repuestos precisa y barata"
+Cohesion: 0.22
+Nodes (8): 1. Objetivo y alcance, 2. Problemas generales (no de un ejemplo), 3. Costo actual por búsqueda (a reducir), 4. Diseño, 5. Contratos, 6. Tareas, 7. Riesgos, Plan: búsqueda de repuestos precisa y barata
+
 ### Community 474 - "20.5. Aplicación por módulo de Autopartco"
 Cohesion: 0.40
 Nodes (5): 20.5. Aplicación por módulo de Autopartco, Administración de Autopartco, Analítica comercial, Catálogo público, Portal de tiendas
 
-### Community 475 - "org.springframework.context.annotation.Configuration"
-Cohesion: 0.07
-Nodes (13): BillingConfig, BookingAsyncConfig, IdentityAsyncConfig, QuestionAsyncConfig, ReviewMailAsyncConfig, MlModelsAdmin, ModelView, JacksonConfig (+5 more)
+### Community 475 - "org.springframework.context.annotation.Bean"
+Cohesion: 0.09
+Nodes (11): BillingConfig, BookingAsyncConfig, IdentityAsyncConfig, SocialAuthConfig, PaymentsConfig, QuestionAsyncConfig, ReviewMailAsyncConfig, CorsConfig (+3 more)
 
 ### Community 476 - "org.springframework.security.core.Authentication"
 Cohesion: 0.02
-Nodes (109): AdCampaignRequest, AdCampaignView, AdCheckoutResponse, AdPriceUpdate, AdPriceView, Customer, CustomerReport, SegmentSummary (+101 more)
+Nodes (41): PromotionResult, SalesReport, Totals, BookingRequest, AccountManagementController, DeletionRequestBody, EmailChangeConfirmRequest, EmailChangeRequest (+33 more)
 
 ### Community 478 - "4. Sistema de color"
 Cohesion: 0.40
@@ -1706,20 +1753,28 @@ Cohesion: 0.25
 Nodes (8): 6.1 Registro y verificación, 6.2 Panel inicial, 6.3 Catálogo y publicación, 6.4 Inventario por sucursal, 6.5 Pedidos, ventas y promociones, 6.6 Colaboradores, 6.7 Analítica comercial, 6. Portal comercial para almacenes
 
 ### Community 481 - "StoreServices"
-Cohesion: 0.13
-Nodes (5): OfferedServiceRepository, StoreServiceRequest, StoreServices, StoreServiceView, StoreServicesTest
+Cohesion: 0.10
+Nodes (5): OfferedService, OfferedServiceRepository, StoreServices, StoreProfileChecklistTest, StoreServicesTest
 
 ### Community 482 - "scripts"
-Cohesion: 0.40
-Nodes (5): scripts, build, dev, lint, preview
+Cohesion: 0.33
+Nodes (6): scripts, build, dev, lint, preview, test
 
 ### Community 483 - "Modelos de OpenCode para delegar"
 Cohesion: 0.40
 Nodes (4): Cuándo reevaluar, Cómo reevaluar (≈2–3 min, sin coste), Modelos de OpenCode para delegar, Resultado del 2026-10-13 (opencode v2.0.24, 6 en paralelo)
 
+### Community 484 - "use-near-me.ts"
+Cohesion: 0.39
+Nodes (6): canLocate(), getPosition(), locateMe(), LocateResult, MESSAGES, useNearMe()
+
 ### Community 486 - "deploy-vps.sh"
 Cohesion: 0.45
 Nodes (12): abort(), bluegreen_deploy(), legacy_deploy(), load_image(), log(), push(), redacted_logs(), remote() (+4 more)
+
+### Community 487 - "PLAN — Centro de ayuda y documentación pública"
+Cohesion: 0.29
+Nodes (6): 1. Objetivo y alcance, 2. Decisiones, 3. Contratos, 4. Tareas, 5. Riesgos, PLAN — Centro de ayuda y documentación pública
 
 ### Community 493 - "6. Geometría, espaciado y superficies"
 Cohesion: 0.40
@@ -1741,6 +1796,10 @@ Nodes (5): 9.1 Capas, 9.2 Flujo esperado, 9.3 Controles obligatorios, 9.4 Fuera 
 Cohesion: 0.50
 Nodes (4): 5.1 Familias recomendadas, 5.2 Escala, 5.3 Reglas tipográficas, 5. Tipografía y tratamiento de datos
 
+### Community 499 - "Severity"
+Cohesion: 0.50
+Nodes (4): Severity, CRITICAL, INFO, WARNING
+
 ### Community 500 - "Registro y verificacion de correo"
 Cohesion: 0.22
 Nodes (8): Auditoria, Endpoint de registro, Endpoint de verificacion, Flujo, Registro y verificacion de correo, Tokens de cuenta, Variables de entorno, Índice
@@ -1761,37 +1820,37 @@ Nodes (4): 4.1 Roles propuestos, 4.2 Organización y sucursales, 4.3 Seguridad d
 Cohesion: 0.50
 Nodes (4): 8.1 Modelo comercial de referencia, 8.2 Separar cargos, 8.3 Entidades necesarias, 8. Suscripciones, planes y monetización
 
-### Community 517 - "RedisConfig.java"
-Cohesion: 0.11
-Nodes (3): RedisConfig, MutableClock, RedisRateLimiterTest
+### Community 506 - "PaymentDecision"
+Cohesion: 0.50
+Nodes (3): PaymentDecision, APPROVED, REJECTED
 
 ### Community 523 - ".opencode/agents/arquitecto.md"
 Cohesion: 0.50
 Nodes (3): Límites, Método, Qué produces
 
-### Community 524 - "AppProperties"
-Cohesion: 0.08
-Nodes (14): SellerSetupMailer, SettingsQueries, Recipient, ReviewInvitationService, Due, ReviewReminderJob, AppProperties, EmailVerification (+6 more)
+### Community 524 - "ReviewReminderJob"
+Cohesion: 0.35
+Nodes (3): Due, ReviewReminderJob, ReviewReminderJobTest
 
 ## Knowledge Gaps
-- **1965 isolated node(s):** `crypto`, `http`, `fs`, `path`, `OPCODES` (+1960 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3042 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **173 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1973 isolated node(s):** `crypto`, `http`, `fs`, `path`, `OPCODES` (+1968 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3056 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **189 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `4.6 API pública de cada dominio (contrato para el constructor)` connect `5.4 `seller`` to `5.2 `auth``, `Account`, `org.springframework.transaction.annotation.Transactional`, `ProductListingsTest`, `portal/api/types.ts`, `PriceCalculator`, `EmailService`, `NotFoundException`, `StockService`, `PlanEntitlementsTest`, `ProductCatalog`, `SaleQueries`, `StockServiceListingsTest`, `BuyerContext`, `lombok.AllArgsConstructor`, `StoreApplications`, `NotificationService`, `ListingQueries`, `MasterDataService`, `.findByEmail`, `PromotionService`, `4. Estructura objetivo y reglas de dependencia`, `org.springframework.security.core.Authentication`, `ProductImages`?**
-  _High betweenness centrality (0.111) - this node is a cross-community bridge._
+- **Why does `4.6 API pública de cada dominio (contrato para el constructor)` connect `org.springframework.transaction.annotation.Transactional` to `Account`, `portal/api/types.ts`, `PriceCalculator`, `EmailService`, `NotFoundException`, `.execute`, `.requireCapacity`, `EmailVerificationCodeTest`, `ListingQueries`, `5.4 `seller``, `BulkProductActionTest`, `BookingServiceTest.java`, `ListingQueriesTest`, `org.springframework.security.access.prepost.PreAuthorize`, `org.springframework.data.jpa.repository.Query`, `4. Estructura objetivo y reglas de dependencia`, `org.springframework.security.core.Authentication`, `PromotionTargets`, `SupabaseStorageService`, `react`, `ProductImages`, `.execute`, `.lockPendingByToken`?**
+  _High betweenness centrality (0.110) - this node is a cross-community bridge._
 - **What connects `crypto`, `http`, `fs` to the rest of the system?**
-  _1965 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `clock` be split into smaller, more focused modules?**
-  _Cohesion score 0.03945977686435702 - nodes in this community are weakly interconnected._
-- **Why does `storeId()` connect `portal/api/types.ts` to `Button`, `react`, `product-form-page.tsx`, `marketplace/api/types.ts`, `seller-register-page.tsx`, `4. Estructura objetivo y reglas de dependencia`, `portal-layout.tsx`, `5.4 `seller``?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _1973 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `ProductResponse` be split into smaller, more focused modules?**
+  _Cohesion score 0.026245193597424662 - nodes in this community are weakly interconnected._
+- **Why does `storeId()` connect `react` to `PLAN — Roles de colaborador y enfoque de la tienda`, `portal/pages/bookings-page.tsx`, `portal-layout.tsx`, `org.springframework.transaction.annotation.Transactional`, `inventory-transfers-page.tsx`, `Button`, `lib/api.ts`, `4. Estructura objetivo y reglas de dependencia`, `portal/api/types.ts`, `lucide-react`?**
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.08666666666666667 - nodes in this community are weakly interconnected._
-- **Why does `Patrón «borrador local, un solo envío»` connect `Patrón «borrador local, un solo envío»` to `ResilientCacheManager`, `product-form-page.tsx`, `.when`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
-- **Should `5.2 `auth`` be split into smaller, more focused modules?**
-  _Cohesion score 0.05325140809011777 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09057971014492754 - nodes in this community are weakly interconnected._
+- **Why does `Patrón «borrador local, un solo envío»` connect `react` to `ResilientCache`, `.when`?**
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+- **Should `size` be split into smaller, more focused modules?**
+  _Cohesion score 0.05197594501718213 - nodes in this community are weakly interconnected._

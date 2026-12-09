@@ -21,7 +21,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 import com.autopartco.backend.shared.security.TokenHashing;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 class WompiClientTest {
     private static final WompiProperties SANDBOX = new WompiProperties(WompiEnvironment.SANDBOX, "pub_test_abc",

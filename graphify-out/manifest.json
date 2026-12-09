@@ -6,9 +6,9 @@
     "semantic_hash": "a2a96102e44344e62ceb287667ebf497"
   },
   "backend/pom.xml": {
-    "mtime": 1796371127.5751274,
-    "seen": 1796373077.4148083,
-    "ast_hash": "2e0da23b28dbeebcc35e7c100939fd2a",
+    "mtime": 1796811348.841212,
+    "seen": 1796813002.5214708,
+    "ast_hash": "4c2aad4d226ed2bbc00209357defb68f",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/BackendApplication.java": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/resources/application.yaml": {
-    "mtime": 1796687235.007454,
-    "seen": 1796687629.2937853,
-    "ast_hash": "537878bbd40382f485cb52fc78bbfb6d",
+    "mtime": 1796688545.2843838,
+    "seen": 1796813003.7701666,
+    "ast_hash": "f08685d9b509e0e44ba819992b76f832",
     "semantic_hash": ""
   },
   "docs/AUTOPARTCO_AGENT_CONTEXT.md": {
@@ -893,12 +893,6 @@
     "ast_hash": "83031e522228722458dadf63e5daa6b1",
     "semantic_hash": ""
   },
-  "backend/src/main/java/com/autopartco/backend/shared/config/JacksonConfig.java": {
-    "mtime": 1791974617.0153883,
-    "seen": 1794788265.655936,
-    "ast_hash": "7aa3090ccef64bf930f0e64d8be3f7ad",
-    "semantic_hash": ""
-  },
   "backend/src/main/java/com/autopartco/backend/shared/error/ApiError.java": {
     "mtime": 1791974617.0161064,
     "seen": 1794788265.6559372,
@@ -924,8 +918,8 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/error/GlobalExceptionHandler.java": {
-    "mtime": 1794426880.6347547,
-    "seen": 1794788265.6559455,
+    "mtime": 1796810707.3083773,
+    "seen": 1796813003.0123384,
     "ast_hash": "d2779e131c6074a128700335ce1e7d69",
     "semantic_hash": ""
   },
@@ -972,9 +966,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/security/ForbiddenHandler.java": {
-    "mtime": 1791974617.0349631,
-    "seen": 1794788265.6559808,
-    "ast_hash": "b40566b93659999b9c0321ac9114895d",
+    "mtime": 1796811354.1365824,
+    "seen": 1796813003.024578,
+    "ast_hash": "80950a86e415e901130632debe89dcab",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/security/RsaKeyConfig.java": {
@@ -990,14 +984,14 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/security/UnauthorizedEntryPoint.java": {
-    "mtime": 1791974617.041158,
-    "seen": 1794788265.6559868,
-    "ast_hash": "7f6800068c386da57d2fe963d98f1be0",
+    "mtime": 1796811354.3115797,
+    "seen": 1796813003.0268252,
+    "ast_hash": "d5211fcf399446c593d1392789e9672b",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/security/WebSecurityConfig.java": {
-    "mtime": 1796371127.607488,
-    "seen": 1796373077.668309,
+    "mtime": 1796810707.3186042,
+    "seen": 1796813003.026832,
     "ast_hash": "612df8e7a0a9c6410bf22f0c3f09e743",
     "semantic_hash": ""
   },
@@ -1050,8 +1044,8 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/shared/error/GlobalExceptionHandlerTest.java": {
-    "mtime": 1792066159.0622008,
-    "seen": 1794788265.6565912,
+    "mtime": 1796810708.4557314,
+    "seen": 1796813003.273642,
     "ast_hash": "e9b22be71d0e2891edcac5ffa5339133",
     "semantic_hash": ""
   },
@@ -1104,9 +1098,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/AccountLookup.java": {
-    "mtime": 1796687099.9473782,
-    "seen": 1796687628.2308521,
-    "ast_hash": "0f0bb2a09acb504f1b0ac5dcf1f9f4f0",
+    "mtime": 1796688545.2753313,
+    "seen": 1796813002.6432285,
+    "ast_hash": "44d50c367201677a00c6040a1134e783",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/AccountProvisioning.java": {
@@ -1164,9 +1158,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/AccountRepository.java": {
-    "mtime": 1796687111.2468517,
-    "seen": 1796687628.2351432,
-    "ast_hash": "619710bf707a0fdecfc38d5e48cad8f6",
+    "mtime": 1796688545.2783208,
+    "seen": 1796813002.6561944,
+    "ast_hash": "0cb0933f8c3a75e36dfa1a6e4e272ab2",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/AccountSession.java": {
@@ -1230,8 +1224,8 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/AuthTokenService.java": {
-    "mtime": 1794794379.1131573,
-    "seen": 1794917301.077072,
+    "mtime": 1796810706.837226,
+    "seen": 1796813002.663557,
     "ast_hash": "3d3444a9fc81147875b4bdedefdc22f0",
     "semantic_hash": ""
   },
@@ -1260,20 +1254,20 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/LoginAttemptRepository.java": {
-    "mtime": 1791974616.8339846,
-    "seen": 1794788265.6551726,
+    "mtime": 1796810706.9373806,
+    "seen": 1796813002.6706383,
     "ast_hash": "e954eb47833e3ecd75c5cc3ce1ed05b1",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/LoginAttemptService.java": {
-    "mtime": 1794471396.1622012,
-    "seen": 1794788265.6551745,
+    "mtime": 1796810706.965078,
+    "seen": 1796813002.6706445,
     "ast_hash": "5ec26f251f552a02c9dabe6c37482db3",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/LoginService.java": {
-    "mtime": 1794426880.1771746,
-    "seen": 1794788265.655176,
+    "mtime": 1796810707.0326593,
+    "seen": 1796813002.6706493,
     "ast_hash": "b1b6621ef2944b7266904fcad428a486",
     "semantic_hash": ""
   },
@@ -1332,8 +1326,8 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/SessionRefreshService.java": {
-    "mtime": 1791974616.8503723,
-    "seen": 1794788265.6551986,
+    "mtime": 1796810707.0510812,
+    "seen": 1796813002.6796584,
     "ast_hash": "445353542c69591374370f79a9970d3b",
     "semantic_hash": ""
   },
@@ -1458,14 +1452,14 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/identity/internal/LoginAttemptServiceTest.java": {
-    "mtime": 1791901648.0787654,
-    "seen": 1794788265.6563654,
+    "mtime": 1796810708.4305358,
+    "seen": 1796813003.184264,
     "ast_hash": "3f68407a1dd91c6275eec1f969d7e647",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/identity/internal/LoginServiceTest.java": {
-    "mtime": 1794145343.1479092,
-    "seen": 1794788265.6563668,
+    "mtime": 1796810708.4326043,
+    "seen": 1796813003.1842709,
     "ast_hash": "f6b030dc75d417e67109857ed41bfff5",
     "semantic_hash": ""
   },
@@ -1476,14 +1470,14 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/identity/internal/ProfileServiceTest.java": {
-    "mtime": 1791901648.234695,
-    "seen": 1794788265.6563716,
-    "ast_hash": "048c9e4d6f330b112c2e4e679a3052d9",
+    "mtime": 1796812115.60747,
+    "seen": 1796813003.1857617,
+    "ast_hash": "bccde5ee9e757b6a0abf59eb3edcce98",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/identity/internal/SessionRefreshServiceTest.java": {
-    "mtime": 1791928039.5450118,
-    "seen": 1794788265.6563747,
+    "mtime": 1796810708.4341035,
+    "seen": 1796813003.1866052,
     "ast_hash": "2e7b574b6ede57938131f7900c302e32",
     "semantic_hash": ""
   },
@@ -1542,9 +1536,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/organization/StoreAccess.java": {
-    "mtime": 1796687099.943371,
-    "seen": 1796687628.3716066,
-    "ast_hash": "c6cc9310fa43ce803f68de48d0b5f007",
+    "mtime": 1796688545.2803562,
+    "seen": 1796813002.7692842,
+    "ast_hash": "aca60d7fc854bd6943403fb1eb939363",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/organization/StoreApplicationStatus.java": {
@@ -1560,9 +1554,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/organization/StorePermissionCodes.java": {
-    "mtime": 1794724538.610754,
-    "seen": 1794788265.6554127,
-    "ast_hash": "1353e258dd7aef34843387754d966147",
+    "mtime": 1796810707.2323012,
+    "seen": 1796813002.7744334,
+    "ast_hash": "8af00cd487c17732b9248d83faa3aaec",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/organization/StoreRegistrationRequest.java": {
@@ -1614,9 +1608,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/organization/internal/CollaboratorRepository.java": {
-    "mtime": 1796687099.9413662,
-    "seen": 1796687628.3871665,
-    "ast_hash": "5d67b4975f31aee5d0b23e3de24659a1",
+    "mtime": 1796688545.2823832,
+    "seen": 1796813002.7860885,
+    "ast_hash": "d631f69aa8b45ce41e8ede4cf45ca21d",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/organization/internal/PublishedStoreAssets.java": {
@@ -1764,9 +1758,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/store/StoreProfileController.java": {
-    "mtime": 1794426880.7396631,
-    "seen": 1794788265.6562417,
-    "ast_hash": "97fa6468e97da6d3e081a06359587974",
+    "mtime": 1796810708.0126019,
+    "seen": 1796813003.1355264,
+    "ast_hash": "6d55077728e79dabc6062c599f6060f8",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/store/UpdateStoreProfile.java": {
@@ -1776,9 +1770,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/organization/StoreAccessTest.java": {
-    "mtime": 1796687144.7461784,
-    "seen": 1796687628.9270778,
-    "ast_hash": "7cce82aebddf3db38055154f46e338fc",
+    "mtime": 1796688545.2916434,
+    "seen": 1796813003.2127666,
+    "ast_hash": "2e8cdaf5ba1a9e61bc8afcde32dfb67c",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/organization/internal/StoreFileStorageTest.java": {
@@ -1908,9 +1902,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/billing/SubscriptionCheckoutTest.java": {
-    "mtime": 1794145343.1174562,
-    "seen": 1794788265.6563218,
-    "ast_hash": "c591df5b6dea16d555851b1aee4795a3",
+    "mtime": 1796811354.9353106,
+    "seen": 1796813003.168089,
+    "ast_hash": "1a9f2a17f5ab4ab9dad2b693df76a073",
     "semantic_hash": ""
   },
   ".agents/skills/sql-code-review/SKILL.md": {
@@ -1932,9 +1926,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/catalog/ListingQueries.java": {
-    "mtime": 1794426880.1092432,
-    "seen": 1794788265.6550546,
-    "ast_hash": "1209c19c55cac4c2ee9b3961c479fba1",
+    "mtime": 1796811018.142296,
+    "seen": 1796813002.6170497,
+    "ast_hash": "b6a077a1707f63602195579dece6eb95",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/catalog/ManufacturerRequest.java": {
@@ -1956,8 +1950,8 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/catalog/ProductCatalog.java": {
-    "mtime": 1794426880.1153712,
-    "seen": 1794788265.6550627,
+    "mtime": 1796810706.6275742,
+    "seen": 1796813002.62007,
     "ast_hash": "92d5dffb160db119c77291c757370968",
     "semantic_hash": ""
   },
@@ -1980,15 +1974,15 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/catalog/ProductImages.java": {
-    "mtime": 1796687210.3166974,
-    "seen": 1796687628.2118442,
-    "ast_hash": "99586982f5392a85b3ac729fb93c24ef",
+    "mtime": 1796810706.6973839,
+    "seen": 1796813002.6219673,
+    "ast_hash": "d34db628e628557e64626534ac721a86",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/catalog/ProductOptionsResponse.java": {
-    "mtime": 1794145342.3059697,
-    "seen": 1794788265.655072,
-    "ast_hash": "32465102991a6b8d54c4e5441ccc394c",
+    "mtime": 1796811034.8360267,
+    "seen": 1796813002.622619,
+    "ast_hash": "c7d02625e3eeff9d06b4a1457c8454b7",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/catalog/ProductPublicationRequest.java": {
@@ -2177,46 +2171,16 @@
     "ast_hash": "548865abfe02c87e97935bf3b774c589",
     "semantic_hash": ""
   },
-  "backend/src/main/java/com/autopartco/backend/core/vehicle/CompatibilityOption.java": {
-    "mtime": 1791974616.9670773,
-    "seen": 1794788265.6556318,
-    "ast_hash": "79c0d9cc557e301102bf3c5ecea41834",
-    "semantic_hash": ""
-  },
-  "backend/src/main/java/com/autopartco/backend/core/vehicle/CompatibilityService.java": {
-    "mtime": 1791974616.9678428,
-    "seen": 1794788265.6556342,
-    "ast_hash": "914539b93bcdb4118548adcf963d6527",
-    "semantic_hash": ""
-  },
-  "backend/src/main/java/com/autopartco/backend/core/vehicle/internal/Compatibility.java": {
-    "mtime": 1791974616.9686096,
-    "seen": 1794788265.655644,
-    "ast_hash": "1a3ab528c47aee5e7e2b0cba4eb9fac7",
-    "semantic_hash": ""
-  },
-  "backend/src/main/java/com/autopartco/backend/core/vehicle/internal/CompatibilityOptionView.java": {
-    "mtime": 1791974616.9707966,
-    "seen": 1794788265.6556451,
-    "ast_hash": "a31d29d7296a43276535a9be81d20814",
-    "semantic_hash": ""
-  },
-  "backend/src/main/java/com/autopartco/backend/core/vehicle/internal/CompatibilityRepository.java": {
-    "mtime": 1791974616.9723818,
-    "seen": 1794788265.6556473,
-    "ast_hash": "e444013790e1345fe42a3d84ae2b36de",
-    "semantic_hash": ""
-  },
   "backend/src/test/java/com/autopartco/backend/core/catalog/ListingQueriesTest.java": {
-    "mtime": 1794145343.1303184,
-    "seen": 1794788265.656339,
-    "ast_hash": "9db6280c6d5ef696483b24f2b7ab95b5",
+    "mtime": 1796811034.876414,
+    "seen": 1796813003.1747553,
+    "ast_hash": "ce2e2e2e0f09ce64431a573d57347bb9",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/catalog/ProductImagesTest.java": {
-    "mtime": 1796687210.3197205,
-    "seen": 1796687628.896075,
-    "ast_hash": "6cb1ca6f15b242456276e08b6c9d6024",
+    "mtime": 1796810708.4178984,
+    "seen": 1796813003.1754112,
+    "ast_hash": "3d5f25ff03a7a163e4253d05c833a1e1",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/catalog/internal/ProductImageValidatorTest.java": {
@@ -2238,15 +2202,15 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1794426881.0844936,
-    "seen": 1794788265.656683,
-    "ast_hash": "3e3610e6011f3f5b420f6d101888387b",
+    "mtime": 1796812486.188685,
+    "seen": 1796813003.309938,
+    "ast_hash": "d6f73a8386ed53133d05fea98c74a52c",
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1791911551.0548606,
-    "seen": 1794788265.656686,
-    "ast_hash": "280adecf1eb7efd1f7172a953562df57",
+    "mtime": 1796811868.8677938,
+    "seen": 1796813003.310722,
+    "ast_hash": "0fc109d199fc36c364455239e0263554",
     "semantic_hash": ""
   },
   "frontend/src/main.tsx": {
@@ -2274,9 +2238,9 @@
     "semantic_hash": ""
   },
   "frontend/vite.config.ts": {
-    "mtime": 1792089630.5638332,
-    "seen": 1794788265.6575866,
-    "ast_hash": "e2514607a8815bd3af658940912d05d8",
+    "mtime": 1796812486.0122275,
+    "seen": 1796813003.6914089,
+    "ast_hash": "6961cf6ed2a1093460901a6920b873a6",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -2292,9 +2256,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/marketplace/catalog/ProductBrowseController.java": {
-    "mtime": 1796686989.7536588,
-    "seen": 1796687628.5323043,
-    "ast_hash": "a6bf627c8d7adb458a054afd8ba0512c",
+    "mtime": 1796811034.8360267,
+    "seen": 1796813002.9006944,
+    "ast_hash": "2fae016d83a35b350e0fe031e2b7bab7",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/operations/catalogadmin/CatalogAdminController.java": {
@@ -2310,8 +2274,8 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/products/CreateProduct.java": {
-    "mtime": 1794145343.0199866,
-    "seen": 1794788265.6561503,
+    "mtime": 1796810707.490159,
+    "seen": 1796813003.100566,
     "ast_hash": "42cc299f9bce67666d19531a71d5b1c6",
     "semantic_hash": ""
   },
@@ -2328,9 +2292,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/products/ManageProductImages.java": {
-    "mtime": 1791974617.0972064,
-    "seen": 1794788265.6561568,
-    "ast_hash": "2e54f2f2ce07582c833c89d1134b7489",
+    "mtime": 1796810707.534741,
+    "seen": 1796813003.102231,
+    "ast_hash": "8a7b2b6eb5945a8536fe07c8b8610739",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/products/PublishProduct.java": {
@@ -2352,8 +2316,8 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/products/UpdateProduct.java": {
-    "mtime": 1794145343.0376618,
-    "seen": 1794788265.6561675,
+    "mtime": 1796810707.5388873,
+    "seen": 1796813003.105568,
     "ast_hash": "4d734ae4257484fc4aa92a167bb74d3f",
     "semantic_hash": ""
   },
@@ -2394,8 +2358,8 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/storesuite/products/StoreProductUseCasesTest.java": {
-    "mtime": 1794145343.4132977,
-    "seen": 1794788265.6566374,
+    "mtime": 1796810708.4679382,
+    "seen": 1796813003.2929425,
     "ast_hash": "4999029b1d1b5809cc1910d360543346",
     "semantic_hash": ""
   },
@@ -2502,9 +2466,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/ui/sonner.tsx": {
-    "mtime": 1794747769.8853717,
-    "seen": 1794788265.6567552,
-    "ast_hash": "d881ac523cf058af45d3dce9fc7cb6fb",
+    "mtime": 1796811869.6215212,
+    "seen": 1796813003.3538582,
+    "ast_hash": "93941813b4eff40223b1e05ce7d45e32",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/tooltip.tsx": {
@@ -3372,9 +3336,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/shared/security/WebSecurityConfigTest.java": {
-    "mtime": 1796371127.6176333,
-    "seen": 1796373077.822868,
-    "ast_hash": "3f4c3962d6503cd8d07a726578ec41bb",
+    "mtime": 1796811357.1245284,
+    "seen": 1796813003.27424,
+    "ast_hash": "fae06e9767d79368b0e6b9b822a69539",
     "semantic_hash": ""
   },
   "frontend/public/logo.svg": {
@@ -3396,9 +3360,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/storesuite/products/ManageProductImagesCrossStoreTest.java": {
-    "mtime": 1791928984.1193864,
-    "seen": 1794788265.656633,
-    "ast_hash": "48692103279d497591e0ec9efd6c0651",
+    "mtime": 1796810708.4650524,
+    "seen": 1796813003.2918587,
+    "ast_hash": "522b18f89e9e17dd2e1e0fcb4248047e",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/storesuite/promotions/UpdateStorePromotionCrossStoreTest.java": {
@@ -3960,9 +3924,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/http/http-portal-service.ts": {
-    "mtime": 1796686990.122365,
-    "seen": 1796687629.12291,
-    "ast_hash": "aa3cb593a8eb215531deb59fe70fb106",
+    "mtime": 1796810708.5206475,
+    "seen": 1796813003.5220797,
+    "ast_hash": "afd160135ad2911ffc3a52b9ba57ea5e",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/http/http-product-service.ts": {
@@ -4008,9 +3972,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/mock/mock-portal-service.ts": {
-    "mtime": 1794733198.2877715,
-    "seen": 1794788265.6571836,
-    "ast_hash": "505220e966882230081c304dee1ba30f",
+    "mtime": 1796810708.5293448,
+    "seen": 1796813003.5346575,
+    "ast_hash": "afeb14690c2df6601fc6f7924004d7c1",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/mock/mock-product-service.ts": {
@@ -4020,15 +3984,15 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/mock/mock-staff-service.ts": {
-    "mtime": 1794471397.0301614,
-    "seen": 1794788265.6571934,
-    "ast_hash": "fbe1573c96239cd99859351e9e64c8da",
+    "mtime": 1796810708.5371287,
+    "seen": 1796813003.5384238,
+    "ast_hash": "270b16ff37159a01edc8101a79797a00",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/mock/mock-state.ts": {
-    "mtime": 1794790318.2676513,
-    "seen": 1794790613.4841328,
-    "ast_hash": "478fe32f86d32d364ce51be51b7efb76",
+    "mtime": 1796810708.53939,
+    "seen": 1796813003.5384295,
+    "ast_hash": "fcdfa42fd912a0ab39208714098dabea",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/mock/mock-subscription-service.ts": {
@@ -4044,9 +4008,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/portal-service.ts": {
-    "mtime": 1794426881.3185012,
-    "seen": 1794788265.6572044,
-    "ast_hash": "05d356f796f6ff8626093bd0e8694250",
+    "mtime": 1796810708.5531917,
+    "seen": 1796813003.5406802,
+    "ast_hash": "5af8111432e0d703df4fc19bb8359a79",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/product-service.ts": {
@@ -4068,9 +4032,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/types.ts": {
-    "mtime": 1794743722.1710863,
-    "seen": 1794788265.6572266,
-    "ast_hash": "6635f545dc7678ef7d67a58a5d2f9176",
+    "mtime": 1796810708.5816185,
+    "seen": 1796813003.550073,
+    "ast_hash": "af754325c63f02a231d5fefe8b5f0867",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/components/portal-layout.tsx": {
@@ -4104,9 +4068,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/lib/labels.ts": {
-    "mtime": 1796686990.3099284,
-    "seen": 1796687629.1690202,
-    "ast_hash": "e23e0173c628694d4ce1c7f88cd26cba",
+    "mtime": 1796810708.5954075,
+    "seen": 1796813003.5987096,
+    "ast_hash": "22b2b0aa0c579c3f579b6346c18cc7da",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/portal-index-page.tsx": {
@@ -4236,9 +4200,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/lib/sections.ts": {
-    "mtime": 1796639865.135622,
-    "seen": 1796640366.1755023,
-    "ast_hash": "a5311f316e28d8e252fc8dc028433464",
+    "mtime": 1796810708.6038642,
+    "seen": 1796813003.6061745,
+    "ast_hash": "24f9620084050945e90b5483664616cf",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/branches-page.tsx": {
@@ -4272,9 +4236,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/store-profile-page.tsx": {
-    "mtime": 1796686990.4178164,
-    "seen": 1796687629.1781144,
-    "ast_hash": "6cc4b250ec90c07bd99fe34246ed3c3d",
+    "mtime": 1796810708.6476629,
+    "seen": 1796813003.6245716,
+    "ast_hash": "14385ad3d0f41031a9e9c79f497d751a",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/team-page.tsx": {
@@ -4422,9 +4386,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/marketplace/checkout/MarketplaceOrderControllerTest.java": {
-    "mtime": 1794426880.9668553,
-    "seen": 1794788265.6565225,
-    "ast_hash": "d72ec616a1071e7500764b1fac7f6515",
+    "mtime": 1796811566.4446828,
+    "seen": 1796813003.241485,
+    "ast_hash": "60a1d4e187c9ab6b1749a7c2616d0df5",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/marketplace/checkout/PlaceMarketplaceOrderTest.java": {
@@ -4998,9 +4962,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/vehicle/internal/VehicleCatalogRepository.java": {
-    "mtime": 1794145342.6968932,
-    "seen": 1794788265.6556492,
-    "ast_hash": "72a00d6456115f4f2cc2a3f327eab1c1",
+    "mtime": 1796811017.487896,
+    "seen": 1796813002.8895786,
+    "ast_hash": "e615e1d379f7128f8766983351ca4bf6",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/vehicle/internal/VehicleOptionView.java": {
@@ -5082,9 +5046,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/catalog/ProductCatalogAtomicTest.java": {
-    "mtime": 1796687225.1664917,
-    "seen": 1796687628.8960676,
-    "ast_hash": "f3c8f8137058271b0915bf6f39c2636b",
+    "mtime": 1796810708.4178984,
+    "seen": 1796813003.1754057,
+    "ast_hash": "6ab421da32a97f2dd06156b1bf5e18b0",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/catalog/ProductVehicleRulesTest.java": {
@@ -5382,9 +5346,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/WompiClient.java": {
-    "mtime": 1794145342.5691185,
-    "seen": 1794788265.65547,
-    "ast_hash": "ac3cb8a4a88740ba6e16d68ef22e9881",
+    "mtime": 1796811352.965392,
+    "seen": 1796813002.8010783,
+    "ast_hash": "5c63c0999f648d0cd11ab10da7a41f38",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/WompiEnvironment.java": {
@@ -5418,9 +5382,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/WompiTransaction.java": {
-    "mtime": 1794145342.581263,
-    "seen": 1794788265.6554792,
-    "ast_hash": "bbe0c401868f84707174c1c1687f801a",
+    "mtime": 1796811353.1555674,
+    "seen": 1796813002.8040853,
+    "ast_hash": "1d4565bdaf2b0a047a24da09e3eea4e4",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/WompiTransactionHandler.java": {
@@ -5436,9 +5400,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/internal/PaymentProviderEventLog.java": {
-    "mtime": 1794145342.5887873,
-    "seen": 1794788265.6554842,
-    "ast_hash": "54b3bfb824a3a4b9e40ad2c188157e55",
+    "mtime": 1796811351.785543,
+    "seen": 1796813002.8053267,
+    "ast_hash": "901476306b99723f651680802208aee5",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/internal/PaymentsConfig.java": {
@@ -5454,15 +5418,15 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/internal/WompiDispatcher.java": {
-    "mtime": 1794145342.5992117,
-    "seen": 1794788265.6554892,
-    "ast_hash": "d17ea0296fa580969f2967061cad4c97",
+    "mtime": 1796811351.9612358,
+    "seen": 1796813002.8064992,
+    "ast_hash": "e7f06f31793fef596cda0ac4fe15b234",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/internal/WompiPayloads.java": {
-    "mtime": 1794145342.60366,
-    "seen": 1794788265.655493,
-    "ast_hash": "99864acabc977b642c010783f1b79bac",
+    "mtime": 1796811352.1212275,
+    "seen": 1796813002.806512,
+    "ast_hash": "d01a0b14c332086ad89a0709e555c46c",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/internal/WompiSignatureException.java": {
@@ -5472,15 +5436,15 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/internal/WompiSignatureVerifier.java": {
-    "mtime": 1794145342.6115084,
-    "seen": 1794788265.6554961,
-    "ast_hash": "3948a71675108533efe4e767e2d573a0",
+    "mtime": 1796811352.4669497,
+    "seen": 1796813002.80722,
+    "ast_hash": "a6b4e5e81a2a4bcdaafdcb419e6e3536",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/internal/WompiWebhookIngest.java": {
-    "mtime": 1794145342.613248,
-    "seen": 1794788265.6554978,
-    "ast_hash": "0f48cb6b6ce2351ea1c0c9232268ce27",
+    "mtime": 1796811352.6492639,
+    "seen": 1796813002.8072257,
+    "ast_hash": "217ca50db533b56b52a34b384c0ca36f",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/package-info.java": {
@@ -5490,9 +5454,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/web/WompiWebhookController.java": {
-    "mtime": 1794145342.6189344,
-    "seen": 1794788265.6555014,
-    "ast_hash": "4f04b672908cdb3a23d4fcc928797175",
+    "mtime": 1796812126.8437016,
+    "seen": 1796813002.807823,
+    "ast_hash": "e48f882cc2de9015f1e1034bb0420f4e",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/billing/SubscriptionPaymentStatusTest.java": {
@@ -5514,15 +5478,15 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/payments/WompiClientTest.java": {
-    "mtime": 1794145343.2021232,
-    "seen": 1794788265.6564488,
-    "ast_hash": "c9a8d063481a48c31c166005cf42bdd8",
+    "mtime": 1796811356.2365284,
+    "seen": 1796813003.2175162,
+    "ast_hash": "6b05f7cfdbc77e3349f04f8d8d505627",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/payments/internal/PaymentProviderEventLogTest.java": {
-    "mtime": 1794145343.2052355,
-    "seen": 1794788265.6564503,
-    "ast_hash": "09b148743920dfca7a5ceb278757b299",
+    "mtime": 1796811355.4315083,
+    "seen": 1796813003.217523,
+    "ast_hash": "905a92d5a42d2ec7a9b2bbde5fa4ffb4",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/payments/internal/WompiConfigurationValidatorTest.java": {
@@ -5532,21 +5496,21 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/payments/internal/WompiDispatcherTest.java": {
-    "mtime": 1794145343.2335358,
-    "seen": 1794788265.6564543,
-    "ast_hash": "470a5eb378fa5da5732c90c501911f7b",
+    "mtime": 1796811694.636418,
+    "seen": 1796813003.2188632,
+    "ast_hash": "a738e8973955f3a73d1d725a3ed4d62e",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/payments/internal/WompiSignatureVerifierTest.java": {
-    "mtime": 1794145343.236091,
-    "seen": 1794788265.6564562,
-    "ast_hash": "d8970258d0c6f59387328ef5ede69ae9",
+    "mtime": 1796811389.0869658,
+    "seen": 1796813003.21887,
+    "ast_hash": "4c8cceab35f4b3fcde6c7c37c566e232",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/payments/web/WompiWebhookControllerTest.java": {
-    "mtime": 1794145343.2518685,
-    "seen": 1794788265.6564577,
-    "ast_hash": "357e3944d0903e835688e26b2fb143f2",
+    "mtime": 1796811355.8855977,
+    "seen": 1796813003.2188756,
+    "ast_hash": "a91ec3d248bd12c5d5c8cda8db90af76",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/billing/internal/SubscriptionPaymentReconciler.java": {
@@ -5730,9 +5694,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/marketplace/checkout/OrderPaymentStatusTest.java": {
-    "mtime": 1794145343.314579,
-    "seen": 1794788265.6565287,
-    "ast_hash": "68f9f8d7fbf6e70eedb80fa6b0a290cc",
+    "mtime": 1796811356.7722692,
+    "seen": 1796813003.2431254,
+    "ast_hash": "e7a4411de7fe301770fed80728f9a35a",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/marketplace/checkout/PaymentExpirationRaceTest.java": {
@@ -5748,9 +5712,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/marketplace/checkout/StartMarketplaceCheckoutTest.java": {
-    "mtime": 1794145343.3360164,
-    "seen": 1794788265.656537,
-    "ast_hash": "9377112193b632809c8366b41e27ee3e",
+    "mtime": 1796811356.9515648,
+    "seen": 1796813003.247316,
+    "ast_hash": "40681adf3a0bcf25ef52839e130c86b5",
     "semantic_hash": ""
   },
   "docs/api/payments-wompi.md": {
@@ -5766,9 +5730,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/payments/internal/WompiPayloadWhitelist.java": {
-    "mtime": 1794145342.6016486,
-    "seen": 1794788265.6554914,
-    "ast_hash": "4af978a95d307e047123b9daaf2c5be7",
+    "mtime": 1796811352.2913997,
+    "seen": 1796813002.806507,
+    "ast_hash": "c158a21b08906a545ba04cbeefe81e0e",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/marketplace/checkout/MarketplacePaymentJobsTest.java": {
@@ -5784,9 +5748,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/payments/web/WompiWebhookMvcTest.java": {
-    "mtime": 1794145343.2638228,
-    "seen": 1794788265.6564593,
-    "ast_hash": "c919913c403283917a547d72be314913",
+    "mtime": 1796812136.020718,
+    "seen": 1796813003.2188814,
+    "ast_hash": "19a59985e8ff02b2fc9419348eb0b150",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/inventory/InventoryQueries.java": {
@@ -6594,9 +6558,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/automation/StoreAlertQueries.java": {
-    "mtime": 1794145342.9225314,
-    "seen": 1794788265.65606,
-    "ast_hash": "7ebf7a705c4a06873067dd229efa5682",
+    "mtime": 1796811354.7743578,
+    "seen": 1796813003.0594382,
+    "ast_hash": "9f366bf17ae4f5d28bd3900b7e6f4191",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/automation/UpdateAlert.java": {
@@ -6654,9 +6618,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/catalog/ListingCache.java": {
-    "mtime": 1794426880.1072354,
-    "seen": 1794788265.6550512,
-    "ast_hash": "8e334921b2d48ed89cd98621f772bed1",
+    "mtime": 1796811018.1347778,
+    "seen": 1796813002.6159093,
+    "ast_hash": "a05b329c780da31a7ea83344e321051f",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/cache/TtlCache.java": {
@@ -6864,9 +6828,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/audit/AuditQueries.java": {
-    "mtime": 1794145342.2105114,
-    "seen": 1794788265.654934,
-    "ast_hash": "96dee33b07c3ce74948766ffd0c23292",
+    "mtime": 1796811350.297168,
+    "seen": 1796813002.579121,
+    "ast_hash": "46a35fe2f5b2a998491d265a4bc5e5c4",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/social/AccountIdentity.java": {
@@ -6882,9 +6846,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/social/FacebookTokenVerifier.java": {
-    "mtime": 1794145342.3934257,
-    "seen": 1794788265.655212,
-    "ast_hash": "823ecdbbd29daddf51232bc7f2cc8d96",
+    "mtime": 1796811350.766111,
+    "seen": 1796813002.6846066,
+    "ast_hash": "a26f26714c012bf06463fd17a0498486",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/social/GoogleTokenVerifier.java": {
@@ -7476,8 +7440,8 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/TwoFactorLoginService.java": {
-    "mtime": 1794426880.217392,
-    "seen": 1794788265.6552057,
+    "mtime": 1796810707.0689654,
+    "seen": 1796813002.6825516,
     "ast_hash": "1dc7d32d98a5f0213ddd7b418d74f484",
     "semantic_hash": ""
   },
@@ -7626,8 +7590,8 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/identity/internal/TwoFactorLoginTest.java": {
-    "mtime": 1794426880.8469276,
-    "seen": 1794788265.6563764,
+    "mtime": 1796810708.4393766,
+    "seen": 1796813003.1866117,
     "ast_hash": "4ba6c2a4fa79dd45af7072ff264678d4",
     "semantic_hash": ""
   },
@@ -7704,9 +7668,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/services/ManageStoreServices.java": {
-    "mtime": 1794724538.7482271,
-    "seen": 1794788265.6561916,
-    "ast_hash": "4af4b4503240163e0a1222280251b00b",
+    "mtime": 1796810707.6976657,
+    "seen": 1796813003.114646,
+    "ast_hash": "db6bd396fe15a91be3267471de52a689",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/services/StoreServiceController.java": {
@@ -7854,9 +7818,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/marketplace/catalog/SearchResponse.java": {
-    "mtime": 1796686989.7626548,
-    "seen": 1796687628.532988,
-    "ast_hash": "23b9750e421f6940051846c52da503ed",
+    "mtime": 1796811353.4507384,
+    "seen": 1796813002.902656,
+    "ast_hash": "02019268193c657aedd9b390a21016c7",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/marketplace/stores/BranchMapController.java": {
@@ -8034,9 +7998,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/advertising/AdCandidateSource.java": {
-    "mtime": 1794426879.8605876,
-    "seen": 1794788265.6547885,
-    "ast_hash": "1707f4b8d87dfbc4fd4d73f050e9c230",
+    "mtime": 1796811350.1491473,
+    "seen": 1796813002.529523,
+    "ast_hash": "6726beef8b64ba83b0b2d3e6b730436b",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/advertising/AdCheckout.java": {
@@ -8226,9 +8190,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/advertising/StoreAds.java": {
-    "mtime": 1794426880.6997716,
-    "seen": 1794788265.6560209,
-    "ast_hash": "38d39593d39236faf4f13f186fc1a3f0",
+    "mtime": 1796810707.4114966,
+    "seen": 1796813003.0416582,
+    "ast_hash": "1426c0f12937000e12ae821d3b2449de",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/advertising/StoreAdsController.java": {
@@ -8238,9 +8202,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/advertising/AdCampaignServiceTest.java": {
-    "mtime": 1794593235.6629088,
-    "seen": 1794788265.6562738,
-    "ast_hash": "056cc87cffd348d550631c1b8dd4343f",
+    "mtime": 1796810708.4051652,
+    "seen": 1796813003.148167,
+    "ast_hash": "9106b17918492b8f2c43d8c3d7b8cb23",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/advertising/AdPaymentWebhookTest.java": {
@@ -8502,9 +8466,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/ads/campaigns-page.tsx": {
-    "mtime": 1796686990.3261864,
-    "seen": 1796687629.1780038,
-    "ast_hash": "924a71a9ac6394c4dc9c39f6cdb4433f",
+    "mtime": 1796810708.621263,
+    "seen": 1796813003.6085858,
+    "ast_hash": "100b998d7fa02f81e0df38dbf8a4c650",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/ads/payment-result-page.tsx": {
@@ -9012,9 +8976,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/reviews/StoreReviewsPortal.java": {
-    "mtime": 1794471396.543399,
-    "seen": 1794788265.65619,
-    "ast_hash": "bde06ff821f73ee96e2df9e631ed00fe",
+    "mtime": 1796810707.6838,
+    "seen": 1796813003.1146379,
+    "ast_hash": "c6806c2dfab88e1a5d9b100ca301e08f",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/notification/ReviewInvitationEmailTest.java": {
@@ -9054,9 +9018,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/storesuite/reviews/StoreReviewsPortalTest.java": {
-    "mtime": 1794471396.6963613,
-    "seen": 1794788265.6566436,
-    "ast_hash": "e20ec2d3f74cdce447ad42bb7278fbe0",
+    "mtime": 1796810708.4848442,
+    "seen": 1796813003.295434,
+    "ast_hash": "0535dd308708d6e5758bcccd6fcfbeac",
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/api/mock/mock-reviews.ts": {
@@ -9330,9 +9294,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/questions/StoreQuestionsPortal.java": {
-    "mtime": 1794471396.5337105,
-    "seen": 1794788265.6561854,
-    "ast_hash": "937d3ee097276ac8aeddbd142ff77c28",
+    "mtime": 1796810707.5995774,
+    "seen": 1796813003.1131694,
+    "ast_hash": "f684f8ebd3bc8a18303b6f2ad90c7301",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/notification/NotificationLinkTest.java": {
@@ -9366,9 +9330,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/storesuite/questions/StoreQuestionsPortalTest.java": {
-    "mtime": 1794471396.6931698,
-    "seen": 1794788265.656642,
-    "ast_hash": "0e88c47161b9752b72d306d369e74e64",
+    "mtime": 1796810708.4728649,
+    "seen": 1796813003.2954264,
+    "ast_hash": "7bcf4ab4959ba4d26702f8dbfdcc2a38",
     "semantic_hash": ""
   },
   "frontend/src/features/admin/api/admin-review-service.ts": {
@@ -9420,9 +9384,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/review-types.ts": {
-    "mtime": 1794471397.046538,
-    "seen": 1794788265.6572156,
-    "ast_hash": "2b1c41dbc1890719dd878a361bf12266",
+    "mtime": 1796810708.55942,
+    "seen": 1796813003.5453084,
+    "ast_hash": "7d645b8ab4fbdb1a0158ea859469932b",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/components/reviews-card.tsx": {
@@ -9438,9 +9402,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/reviews-page.tsx": {
-    "mtime": 1796686990.4112463,
-    "seen": 1796687629.1781046,
-    "ast_hash": "9ad6e18327256b5355694e6ce7cc90d4",
+    "mtime": 1796810708.6350434,
+    "seen": 1796813003.624046,
+    "ast_hash": "75bf146d1edd8685dfd12b4f140a8ab8",
     "semantic_hash": ""
   },
   "frontend/src/features/reviews/api/http/http-reviews-service.ts": {
@@ -9522,15 +9486,15 @@
     "semantic_hash": ""
   },
   "tools/release/deploy-vps.sh": {
-    "mtime": 1796371127.6183183,
-    "seen": 1796373078.0801406,
-    "ast_hash": "ad8c5d92a0257c2e23ba70284167a2d6",
+    "mtime": 1796811245.6641026,
+    "seen": 1796813003.6993628,
+    "ast_hash": "cd89cf072202573638119bd94c9bf189",
     "semantic_hash": ""
   },
   ".github/workflows/deploy-backend.yml": {
-    "mtime": 1796371127.5731285,
-    "seen": 1796373078.121982,
-    "ast_hash": "cba3b90c0bccc4f2b70fafbcc46b28e7",
+    "mtime": 1796811300.9500024,
+    "seen": 1796813003.7631996,
+    "ast_hash": "f1fd8eab7901df1e47281718ccdc735a",
     "semantic_hash": ""
   },
   "frontend/src/features/admin/api/admin-question-service.ts": {
@@ -9618,9 +9582,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/questions-page.tsx": {
-    "mtime": 1796686990.4036837,
-    "seen": 1796687629.1781015,
-    "ast_hash": "894858718ab0a35349fd87623c1f7316",
+    "mtime": 1796810708.627548,
+    "seen": 1796813003.6240394,
+    "ast_hash": "5dcd64bf7d2807fbec0102b8a93d188e",
     "semantic_hash": ""
   },
   "frontend/src/features/questions/api/http/http-questions-service.ts": {
@@ -9708,9 +9672,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/organization/StaffRoles.java": {
-    "mtime": 1794724538.60873,
-    "seen": 1794788265.6553974,
-    "ast_hash": "8002327e48104dd10a67a7041f388bf2",
+    "mtime": 1796810707.1668127,
+    "seen": 1796813002.7692738,
+    "ast_hash": "0028d8e43e30a52c607d0f3764174573",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/marketplace/reviews/ReviewReminderJob.java": {
@@ -9786,9 +9750,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/organization/StaffRolesTest.java": {
-    "mtime": 1794471396.62085,
-    "seen": 1794788265.6564348,
-    "ast_hash": "7b5f4948232e0d147c924df99e6c981c",
+    "mtime": 1796810708.4482684,
+    "seen": 1796813003.2127597,
+    "ast_hash": "c9eac0be23d64954ea4232a3915db6be",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/marketplace/reviews/ReviewReminderJobTest.java": {
@@ -9900,9 +9864,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/lib/staff-roles.ts": {
-    "mtime": 1794471397.093473,
-    "seen": 1794788265.6573832,
-    "ast_hash": "1b3e7cb7456a86dc189c926511d2f23a",
+    "mtime": 1796810708.6076696,
+    "seen": 1796813003.606181,
+    "ast_hash": "495e63067dae28618e3b08f439b9ae55",
     "semantic_hash": ""
   },
   "frontend/src/features/seller/pages/staff-invitation-page.tsx": {
@@ -9942,9 +9906,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/search/ServiceSearchService.java": {
-    "mtime": 1794724538.6780548,
-    "seen": 1794788265.6555972,
-    "ast_hash": "3634b5b7d2d98c2fa67231d12b9c7ea1",
+    "mtime": 1796811389.0123563,
+    "seen": 1796813002.8740573,
+    "ast_hash": "e0e2ccac988be3a4d52f442e69f9c41b",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/search/ServiceSearchSql.java": {
@@ -9972,9 +9936,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/marketplace/services/ServiceDetail.java": {
-    "mtime": 1794724538.7254639,
-    "seen": 1794788265.655843,
-    "ast_hash": "dcf5ac8e4762e451d2919e65678c80f4",
+    "mtime": 1796811353.6540303,
+    "seen": 1796813002.9644415,
+    "ast_hash": "8295238b0be15d821257e74dcafdf7ed",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/events/ServicesChanged.java": {
@@ -10044,9 +10008,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/booking/Booking.java": {
-    "mtime": 1794733198.2194867,
-    "seen": 1794788265.655017,
-    "ast_hash": "a75cfa8824d34f52c8c21eef6bb9b361",
+    "mtime": 1796811350.4238796,
+    "seen": 1796813002.603498,
+    "ast_hash": "a061df083afcb8353e757190af72a6a6",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/booking/BookingDecision.java": {
@@ -10116,9 +10080,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/booking/internal/BookingCatalog.java": {
-    "mtime": 1794734221.7278447,
-    "seen": 1794788265.6550395,
-    "ast_hash": "a83794c7c440531823ad936832141124",
+    "mtime": 1796811388.9335313,
+    "seen": 1796813002.6104972,
+    "ast_hash": "c3319f62c2d69d88e2abc39a3b350043",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/booking/internal/BookingChanged.java": {
@@ -10368,9 +10332,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/search/SearchRelevanceEvalTest.java": {
-    "mtime": 1794788574.5135863,
-    "seen": 1794790613.3568337,
-    "ast_hash": "f3e4fd86c9bfd59ae6e34aa1f3928372",
+    "mtime": 1796811356.4352734,
+    "seen": 1796813003.2249691,
+    "ast_hash": "7390c95d3270529acaf0ef45991a8b89",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/search/StoreSearchServiceTest.java": {
@@ -10524,9 +10488,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/mock/mock-store-services-service.ts": {
-    "mtime": 1794733198.2877715,
-    "seen": 1794788265.6571982,
-    "ast_hash": "8e306e8bd69f4cadc6678e334bfe306c",
+    "mtime": 1796810708.5460632,
+    "seen": 1796813003.5390582,
+    "ast_hash": "d4bf62f0f8813e36dbd92dc78efed8ef",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/mock/mock-store-settings-service.ts": {
@@ -10542,9 +10506,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/store-services-service.ts": {
-    "mtime": 1794733198.3130317,
-    "seen": 1794788265.6572218,
-    "ast_hash": "4078c0971ab7fd2eab65a73a8c36bb7a",
+    "mtime": 1796810708.570828,
+    "seen": 1796813003.5481443,
+    "ast_hash": "d1d8c47c4cc127d24e02d4a99b089b47",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/store-settings-service.ts": {
@@ -10584,9 +10548,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/services-page.tsx": {
-    "mtime": 1796686990.4157782,
-    "seen": 1796687629.178111,
-    "ast_hash": "a4eb96c026af508295e71072a318599c",
+    "mtime": 1796810708.6398098,
+    "seen": 1796813003.624566,
+    "ast_hash": "c68a1fa6221e376e012347febb46ef25",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/store-settings-page.tsx": {
@@ -10884,27 +10848,27 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/ml/MlPredictions.java": {
-    "mtime": 1794921803.654785,
-    "seen": 1794927683.0376863,
-    "ast_hash": "86df847ca782a59af07f6de77103cc44",
+    "mtime": 1796811350.9212124,
+    "seen": 1796813002.7236922,
+    "ast_hash": "3ee756c6657a4ae3e58f798409033fd9",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/ml/MlQueries.java": {
-    "mtime": 1794921803.6564214,
-    "seen": 1794927683.0376933,
-    "ast_hash": "97122dc2e9d9d1af201c48e77d1868d5",
+    "mtime": 1796811351.0843728,
+    "seen": 1796813002.7236996,
+    "ast_hash": "c114a33b5bfaf844561c8b8803c4f93e",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/ml/MlScoringJobs.java": {
-    "mtime": 1796371127.5849712,
-    "seen": 1796373077.5185614,
-    "ast_hash": "545e28bf7169ca5803616e6352528a63",
+    "mtime": 1796811351.2652276,
+    "seen": 1796813002.7237043,
+    "ast_hash": "c9fa2dae891750910a6e12812c959f40",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/ml/ModelRegistry.java": {
-    "mtime": 1794788576.914687,
-    "seen": 1794790613.0724597,
-    "ast_hash": "d3090d68b43c4617afa2ac150200af26",
+    "mtime": 1796811351.4298882,
+    "seen": 1796813002.723709,
+    "ast_hash": "73d056c9a083ea90965767e98216925b",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/ml/Poisson.java": {
@@ -10914,9 +10878,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/ml/TreeEnsemble.java": {
-    "mtime": 1794921803.6593263,
-    "seen": 1794927683.0385468,
-    "ast_hash": "14ad545061ab5262dc6e8ed5fb78f461",
+    "mtime": 1796811351.6372151,
+    "seen": 1796813002.7244158,
+    "ast_hash": "e06f72bc75a2019d2fa9271093bedc73",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/ml/package-info.java": {
@@ -10962,9 +10926,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/ml/TreeEnsembleParityTest.java": {
-    "mtime": 1794788576.966833,
-    "seen": 1794790613.3414528,
-    "ast_hash": "5447d72331d1a44f668e5d8dff35ac0d",
+    "mtime": 1796811355.2513018,
+    "seen": 1796813003.1958916,
+    "ast_hash": "2c905932217f1ebdfad38d523b1a2d78",
     "semantic_hash": ""
   },
   "backend/src/test/resources/ml/demand_category_28d/parity.json": {
@@ -11106,9 +11070,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/operations/anomalies/MlModelsAdmin.java": {
-    "mtime": 1794794379.1353016,
-    "seen": 1794917301.2205236,
-    "ast_hash": "baca1c341350e69c05f7ea683b59da48",
+    "mtime": 1796811353.8075018,
+    "seen": 1796813002.9728403,
+    "ast_hash": "2b45d555583428c62c7e9771ce1c9b02",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/operations/anomalies/PaymentRiskAdmin.java": {
@@ -11490,9 +11454,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1796687279.5625286,
-    "seen": 1796687629.3011303,
-    "ast_hash": "f6ea954f1b6b94781a477786934d10fd",
+    "mtime": 1796812728.6964715,
+    "seen": 1796813003.7879405,
+    "ast_hash": "1ecd1644d60fbe640b681f46af61223c",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11619,6 +11583,108 @@
     "mtime": 1796686990.47755,
     "seen": 1796687629.2144237,
     "ast_hash": "f66c9620f6e5c68dc49aa254a1c3d6ba",
+    "semantic_hash": ""
+  },
+  "backend/src/main/java/com/autopartco/backend/storesuite/store/BusinessTypeImpact.java": {
+    "mtime": 1796810707.78277,
+    "seen": 1796813003.1302214,
+    "ast_hash": "49c9c5fbedddc89763c888ab37f493d2",
+    "semantic_hash": ""
+  },
+  "backend/src/main/java/com/autopartco/backend/storesuite/store/BusinessTypeImpactQuery.java": {
+    "mtime": 1796810707.7971625,
+    "seen": 1796813003.130228,
+    "ast_hash": "f0378a164d2d62b0ec4458a329115350",
+    "semantic_hash": ""
+  },
+  "backend/src/main/java/com/autopartco/backend/storesuite/store/BusinessTypeRequest.java": {
+    "mtime": 1796810707.8310082,
+    "seen": 1796813003.1302314,
+    "ast_hash": "d75b5cae0267300ac67b6d1f0b0b7ee8",
+    "semantic_hash": ""
+  },
+  "backend/src/main/java/com/autopartco/backend/storesuite/store/BusinessTypes.java": {
+    "mtime": 1796810707.8854377,
+    "seen": 1796813003.1302369,
+    "ast_hash": "7b66b5d680f3d7821a12b4c81f3a7fa4",
+    "semantic_hash": ""
+  },
+  "backend/src/main/java/com/autopartco/backend/storesuite/store/ChangeBusinessType.java": {
+    "mtime": 1796810707.9039247,
+    "seen": 1796813003.130241,
+    "ast_hash": "4ffe171b3a44c02a71d1269f77da17b5",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/storesuite/services/ManageStoreServicesTest.java": {
+    "mtime": 1796810708.4905872,
+    "seen": 1796813003.2954414,
+    "ast_hash": "e1839ae6c9f852af23054c69948577d6",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/storesuite/store/BusinessTypeImpactQueryTest.java": {
+    "mtime": 1796810708.4969747,
+    "seen": 1796813003.2981791,
+    "ast_hash": "7b4c2a00ca4c88165f16b83362dd92a0",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/storesuite/store/ChangeBusinessTypeTest.java": {
+    "mtime": 1796810708.4999764,
+    "seen": 1796813003.2981882,
+    "ast_hash": "9b0fd4c1d2eba9025f0da6b80c8205cf",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/auth/lib/return-path.test.ts": {
+    "mtime": 1796812594.0479965,
+    "seen": 1796813003.4170177,
+    "ast_hash": "5d921fe432b58e237343f84d31c95b55",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/checkout/lib/order-payment.test.ts": {
+    "mtime": 1796812486.768946,
+    "seen": 1796813003.4423583,
+    "ast_hash": "a741ef1bf358295f86982415beb786cb",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/portal/components/business-type-section.tsx": {
+    "mtime": 1796810708.588272,
+    "seen": 1796813003.5564609,
+    "ast_hash": "6a3388087393a796050b2edfadea4be5",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/api.test.ts": {
+    "mtime": 1796812696.4414103,
+    "seen": 1796813003.67319,
+    "ast_hash": "876ef0819d0d7644f6eb26e08d1aec4d",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/http.test.ts": {
+    "mtime": 1796812518.8674302,
+    "seen": 1796813003.6795914,
+    "ast_hash": "464c7510d19d6a5165b739b9cb52da94",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/use-async.test.ts": {
+    "mtime": 1796812518.992965,
+    "seen": 1796813003.6829681,
+    "ast_hash": "dfd2392d388b3fe4476756b391e0edb4",
+    "semantic_hash": ""
+  },
+  "tools/release/vps/setup-deploy-user.sh": {
+    "mtime": 1796811279.0815482,
+    "seen": 1796813003.700465,
+    "ast_hash": "b5f16a81699313916843781654c9e64f",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1796811194.7836366,
+    "seen": 1796813003.7631915,
+    "ast_hash": "6068b36fada94905e5131b691071d152",
+    "semantic_hash": ""
+  },
+  "docs/architecture/PLAN-roles-y-enfoque-tienda.md": {
+    "mtime": 1796810708.5064037,
+    "seen": 1796813003.7879336,
+    "ast_hash": "b6567dc07e9c769ad692ae38d20a1cc1",
     "semantic_hash": ""
   }
 }

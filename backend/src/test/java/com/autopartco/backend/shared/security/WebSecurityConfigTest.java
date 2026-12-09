@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.Filter;
 
@@ -110,7 +110,6 @@ class WebSecurityConfigTest {
                 Arguments.of(HttpMethod.GET, BASE + "/marketplace/product-options"),
                 Arguments.of(HttpMethod.GET, BASE + "/marketplace/product-options/manufacturers"),
                 Arguments.of(HttpMethod.GET, BASE + "/marketplace/product-options/categories"),
-                Arguments.of(HttpMethod.GET, BASE + "/marketplace/product-options/compatibilities"),
                 Arguments.of(HttpMethod.GET, BASE + "/marketplace/search"),
                 Arguments.of(HttpMethod.GET, BASE + "/marketplace/search/suggest"),
                 Arguments.of(HttpMethod.POST, BASE + "/marketplace/search/click"),

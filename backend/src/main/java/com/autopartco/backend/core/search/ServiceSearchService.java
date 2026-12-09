@@ -25,8 +25,8 @@ import com.autopartco.backend.core.organization.ServiceCategory;
 import com.autopartco.backend.core.organization.StoreBrand;
 import com.autopartco.backend.shared.location.ColombiaBounds;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -352,7 +352,7 @@ public class ServiceSearchService {
         }
         try {
             return JSON.readValue(json, HOURS);
-        } catch (com.fasterxml.jackson.core.JacksonException unreadable) {
+        } catch (tools.jackson.core.JacksonException unreadable) {
             return null;
         }
     }
