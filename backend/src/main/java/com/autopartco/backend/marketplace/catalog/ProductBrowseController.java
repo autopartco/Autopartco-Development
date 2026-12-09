@@ -189,11 +189,4 @@ public class ProductBrowseController {
     public List<ProductOptionsResponse.CategoryOption> categories() {
         return listingQueries.categories();
     }
-
-    /** Obsoleto: lista de la tabla {@code compatibilities}; los productos usan reglas de vehículo. */
-    @Deprecated
-    @GetMapping(OPTIONS + "/compatibilities")
-    public List<ProductOptionsResponse.CompatibilityOption> compatibilities() {
-        return listingQueries.compatibilities();
-    }
 }

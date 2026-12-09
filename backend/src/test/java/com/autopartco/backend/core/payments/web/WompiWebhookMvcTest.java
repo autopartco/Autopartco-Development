@@ -32,8 +32,7 @@ import com.autopartco.backend.core.payments.internal.WompiDispatcher;
 import com.autopartco.backend.core.payments.internal.WompiSignatureVerifier;
 import com.autopartco.backend.core.payments.internal.WompiWebhookIngest;
 import com.autopartco.backend.shared.security.TokenHashing;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Webhook por HTTP con los convertidores por defecto de Spring (Jackson 3 en Spring Boot 4). Cubre el fallo de
@@ -56,7 +55,7 @@ class WompiWebhookMvcTest {
         WompiWebhookController controller = new WompiWebhookController(new WompiWebhookIngest(
                 new WompiSignatureVerifier(properties), eventLog, dispatcher, properties), new ObjectMapper());
         // Sin convertidores propios: los mismos que Spring elige por defecto con Jackson 3 en el classpath.
-        mvc = MockMvcBuilders.standaloneSetup(controller, new Jackson2JsonNodeController()).build();
+        mvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
     /** Evento en el formato de la documentación de Wompi, firmado con el secreto de eventos. */
@@ -120,31 +119,4 @@ class WompiWebhookMvcTest {
         verifyNoInteractions(eventLog, handler);
     }
 
-    /** Control: confirma que esta configuración reproduce el fallo con un {@code JsonNode} de Jackson 2. */
-    @Test
-    void defaultConvertersCannotBindJackson2JsonNode() {
-        Throwable failure;
-        try {
-            failure = mvc.perform(post("/test/jackson2").contentType(MediaType.APPLICATION_JSON).content("{}"))
-                    .andReturn().getResolvedException();
-        } catch (Exception exception) {
-            failure = exception;
-        }
-        assertThat(failure).as("binding a Jackson 2 JsonNode must fail as in production").isNotNull();
-        Throwable root = failure;
-        while (root.getCause() != null && root.getCause() != root) {
-            root = root.getCause();
-        }
-        assertThat(failure.toString() + " / " + root)
-                .containsAnyOf("HttpMessageConversionException", "HttpMessageNotReadableException",
-                        "HttpMediaTypeNotSupportedException", "JsonNode");
-    }
-
-    @RestController
-    static class Jackson2JsonNodeController {
-        @PostMapping("/test/jackson2")
-        ResponseEntity<Void> bind(@RequestBody JsonNode body) {
-            return ResponseEntity.ok().build();
-        }
-    }
 }

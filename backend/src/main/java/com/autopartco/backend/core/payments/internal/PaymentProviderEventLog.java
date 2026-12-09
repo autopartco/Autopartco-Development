@@ -9,10 +9,10 @@ import org.springframework.stereotype.Repository;
 import com.autopartco.backend.core.payments.WompiEnvironment;
 import com.autopartco.backend.core.payments.WompiEventOutcome;
 import com.autopartco.backend.core.payments.WompiEventSource;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import lombok.AllArgsConstructor;
 
@@ -105,7 +105,7 @@ public class PaymentProviderEventLog {
             reduced.put("transactionId", truncate(entry.providerTransactionId(), 100));
             reduced.put("status", truncate(entry.providerStatus(), 30));
             return objectMapper.writeValueAsString(reduced);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Could not serialize payment provider event payload.", exception);
         }
     }

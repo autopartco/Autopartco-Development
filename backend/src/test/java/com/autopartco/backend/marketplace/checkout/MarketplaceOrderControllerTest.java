@@ -103,8 +103,9 @@ class MarketplaceOrderControllerTest {
 
     @Test
     void requestReadsTheOptionalAnonymousIdAsUuid() throws Exception {
-        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper()
-                .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        tools.jackson.databind.ObjectMapper mapper = tools.jackson.databind.json.JsonMapper.builder()
+                .enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build();
         String base = "{\"clientRequestId\":\"" + UUID.randomUUID() + "\",\"addressId\":\"" + UUID.randomUUID()
                 + "\",\"paymentMethod\":\"WOMPI\",\"items\":[{\"productId\":\"" + UUID.randomUUID()
                 + "\",\"branchId\":\"" + UUID.randomUUID() + "\",\"quantity\":1}]";
@@ -120,7 +121,7 @@ class MarketplaceOrderControllerTest {
         assertThat(validator.validate(with)).isEmpty();
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> mapper.readValue(
                 base + ",\"anonymousId\":\"not-a-uuid\"}", PlaceOrderRequest.class))
-                .isInstanceOf(com.fasterxml.jackson.databind.exc.InvalidFormatException.class);
+                .isInstanceOf(tools.jackson.databind.exc.InvalidFormatException.class);
     }
 
     @Test

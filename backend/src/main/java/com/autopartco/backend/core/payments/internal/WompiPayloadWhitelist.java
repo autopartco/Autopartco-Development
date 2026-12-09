@@ -2,9 +2,9 @@ package com.autopartco.backend.core.payments.internal;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Lista blanca de lo que se guarda en {@code payment_provider_events.payload} (Ley 1581: minimización). Del evento:

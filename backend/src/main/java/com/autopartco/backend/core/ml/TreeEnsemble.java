@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Modelo exportado por {@code ml/autopartco_ml/export.py}: ensamble de árboles en arreglos paralelos por nodo

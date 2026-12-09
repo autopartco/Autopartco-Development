@@ -44,7 +44,6 @@ import com.autopartco.backend.core.pricing.PromotionScope;
 import com.autopartco.backend.core.pricing.PromotionTargetType;
 import com.autopartco.backend.core.pricing.internal.Promotion;
 import com.autopartco.backend.core.pricing.internal.PromotionRepository;
-import com.autopartco.backend.core.vehicle.CompatibilityService;
 import com.autopartco.backend.shared.error.NotFoundException;
 import com.autopartco.backend.shared.persistence.State;
 
@@ -86,8 +85,6 @@ class ListingQueriesTest {
     @Mock
     private CategoryRepository categoryRepository;
     @Mock
-    private CompatibilityService compatibilityService;
-    @Mock
     private ProductVehicleRules vehicleRules;
     @Mock
     private PromotionRepository promotionRepository;
@@ -97,7 +94,7 @@ class ListingQueriesTest {
     @BeforeEach
     void setUp() {
         queries = new ListingQueries(jdbcTemplate, productRepository, productImageRepository, productImageMapper,
-                manufacturerRepository, categoryRepository, compatibilityService, vehicleRules,
+                manufacturerRepository, categoryRepository, vehicleRules,
                 new PriceCalculator(promotionRepository));
     }
 
@@ -230,7 +227,7 @@ class ListingQueriesTest {
                 .thenReturn(List.of());
 
         assertThat(queries.storeListings(STORE_ID)).isEmpty();
-        verifyNoInteractions(productRepository, productImageRepository, compatibilityService, vehicleRules,
+        verifyNoInteractions(productRepository, productImageRepository, vehicleRules,
                 promotionRepository);
     }
 
@@ -275,7 +272,7 @@ class ListingQueriesTest {
     @Test
     void purchasableListingsWithoutKeysDoNotQuery() {
         assertThat(queries.purchasableListings(List.of())).isEmpty();
-        verifyNoInteractions(jdbcTemplate, productRepository, productImageRepository, compatibilityService, vehicleRules,
+        verifyNoInteractions(jdbcTemplate, productRepository, productImageRepository, vehicleRules,
                 promotionRepository);
     }
 
