@@ -138,6 +138,10 @@ app:
   auth-rate-limit:
     # Por IP y ruta en login, verificación y reenvíos de /auth (shared/web/AuthRateLimitInterceptor).
     per-minute: "${APP_AUTH_RATE_LIMIT_PER_MINUTE:10}"
+  store-application:
+    # Solicitudes de almacén (POST /store-applications) procesándose a la vez; el resto recibe 429 UPLOADS_BUSY
+    # (shared/web/StoreApplicationUploadGate). Cada una lee hasta 4 documentos de 10MB en memoria.
+    max-concurrent-uploads: "${APP_STORE_APPLICATION_MAX_CONCURRENT_UPLOADS:2}"
   email-verification:
     expires-minutes: "${EMAIL_VERIFICATION_EXPIRES_MINUTES:30}"
     from: "${MAIL_FROM:no-reply@autopartco.com}"
