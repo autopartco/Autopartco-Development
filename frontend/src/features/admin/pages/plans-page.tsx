@@ -200,12 +200,9 @@ export default function AdminPlansPage() {
       ),
     },
     { id: 'precio', header: 'Precio mensual', align: 'end', sortValue: (row) => row.monthlyPriceCop, cell: (row) => <span className="ap-price text-ap-ink">{row.monthlyPriceCop === 0 ? 'Gratis' : formatCOP(row.monthlyPriceCop)}</span> },
-    {
-      id: 'limites',
-      header: 'Sucursales · productos · usuarios',
-      className: 'hidden md:table-cell',
-      cell: (row) => <span className="ap-ref text-ap-ink">{`${limit(row.maxBranches)} · ${limit(row.maxProducts)} · ${limit(row.maxUsers)}`}</span>,
-    },
+    { id: 'sucursales', header: 'Sucursales', align: 'end', className: 'hidden md:table-cell', cell: (row) => <span className="ap-num text-ap-ink">{limit(row.maxBranches)}</span> },
+    { id: 'productos', header: 'Productos', align: 'end', className: 'hidden md:table-cell', cell: (row) => <span className="ap-num text-ap-ink">{limit(row.maxProducts)}</span> },
+    { id: 'usuarios', header: 'Usuarios', align: 'end', className: 'hidden md:table-cell', cell: (row) => <span className="ap-num text-ap-ink">{limit(row.maxUsers)}</span> },
     { id: 'funciones', header: 'Funciones', align: 'end', className: 'hidden lg:table-cell', sortValue: (row) => row.capabilities.length, cell: (row) => <span className="ap-num">{row.capabilities.length}</span> },
     {
       id: 'estado',

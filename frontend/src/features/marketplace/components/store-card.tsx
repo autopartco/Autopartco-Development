@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ChevronRightIcon } from 'lucide-react'
-import { Reveal } from '@/components/common/reveal'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatKm } from '@/features/location/lib/geo'
 import { initials, pluralize } from '@/lib/format'
@@ -51,7 +50,7 @@ function StoreAvatar({ store }: { store: { name: string; logoUrl?: string } }) {
  */
 export function StoreRow({ store, distanceKm }: { store: StoreSummary; distanceKm?: number }) {
   return (
-    <Reveal as="article" className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-1 py-4 transition-colors hover:bg-ap-paper sm:grid-cols-[2.75rem_minmax(0,1fr)_9rem_7rem_1.25rem] sm:px-3">
+    <article className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-1 py-4 transition-colors hover:bg-ap-paper sm:grid-cols-[2.75rem_minmax(0,1fr)_9rem_7rem_1.25rem] sm:px-3">
       <StoreAvatar store={store} />
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="text-base leading-snug font-semibold text-ap-ink">
@@ -87,7 +86,7 @@ export function StoreRow({ store, distanceKm }: { store: StoreSummary; distanceK
         )}
       </p>
       <ChevronRightIcon className="ap-nudge size-5 text-ap-steel group-hover:text-ap-red" aria-hidden />
-    </Reveal>
+    </article>
   )
 }
 
@@ -121,7 +120,7 @@ export function StoreResultRow({ store }: { store: StoreSearchItem }) {
   ].filter((item): item is string => item !== null)
   const { average, count } = store.rating
   return (
-    <Reveal as="article" className="group relative grid grid-cols-[2.75rem_minmax(0,1fr)_1.25rem] items-start gap-x-4 px-1 py-4 transition-colors hover:bg-ap-paper sm:px-3">
+    <article className="group relative grid grid-cols-[2.75rem_minmax(0,1fr)_1.25rem] items-start gap-x-4 px-1 py-4 transition-colors hover:bg-ap-paper sm:px-3">
       <StoreAvatar store={store} />
       <div className="flex min-w-0 flex-col gap-1.5">
         <h3 className="text-base leading-snug font-semibold text-ap-ink">
@@ -143,6 +142,6 @@ export function StoreResultRow({ store }: { store: StoreSearchItem }) {
         {store.description ? <p className="line-clamp-2 max-w-prose text-sm text-ap-muted">{store.description}</p> : null}
       </div>
       <ChevronRightIcon className="ap-nudge mt-3 size-5 text-ap-steel group-hover:text-ap-red" aria-hidden />
-    </Reveal>
+    </article>
   )
 }
