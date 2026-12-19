@@ -31,6 +31,7 @@ import com.autopartco.backend.storesuite.inventory.InventoryActor;
 import com.autopartco.backend.core.billing.PlanEntitlements;
 import com.autopartco.backend.core.catalog.ProductCatalog;
 import com.autopartco.backend.core.catalog.ProductCreateRequest;
+import com.autopartco.backend.core.catalog.ProductImageUploads;
 import com.autopartco.backend.core.catalog.ProductImages;
 import com.autopartco.backend.core.catalog.ProductPublicationRequest;
 import com.autopartco.backend.core.catalog.ProductUpdateRequest;
@@ -75,12 +76,17 @@ class StoreProductUseCasesTest {
         return List.of(new MockMultipartFile("images", "a.png", "image/png", new byte[] {1}));
     }
 
+    private ProductImageUploads uploads() {
+        return new ProductImageUploads(productImages,
+                org.mockito.Mockito.mock(org.springframework.transaction.PlatformTransactionManager.class));
+    }
+
     private CreateProduct createProduct() {
-        return new CreateProduct(storeAccess, storeService, planEntitlements, productCatalog, inventoryActor);
+        return new CreateProduct(storeAccess, storeService, planEntitlements, productCatalog, inventoryActor, uploads());
     }
 
     private UpdateProduct updateProduct() {
-        return new UpdateProduct(storeAccess, storeService, planEntitlements, productCatalog, inventoryActor);
+        return new UpdateProduct(storeAccess, storeService, planEntitlements, productCatalog, inventoryActor, uploads());
     }
 
     private void deny(String permission) {
@@ -137,6 +143,8 @@ class StoreProductUseCasesTest {
     void createAndPublishInTheSameRequestPassesTheSubscriptionState() {
         ProductCreateRequest request = createRequest(true);
         List<MultipartFile> images = oneImage();
+        List<ProductImages.StagedImage> staged = List.of(new ProductImages.StagedImage("products/x/a.png", "image/png"));
+        when(productImages.stage(any(), eq(images))).thenReturn(staged);
         when(planEntitlements.isSubscriptionActive(storeId)).thenReturn(false);
 
         createProduct().execute(storeId, EMAIL, request, images);
@@ -144,7 +152,7 @@ class StoreProductUseCasesTest {
         verify(storeAccess).requirePermission(EMAIL, storeId, StorePermissionCodes.PRODUCT_CREATE);
         verify(storeAccess).requirePermission(EMAIL, storeId, StorePermissionCodes.PRODUCT_IMAGE_MANAGE);
         verify(storeAccess).requirePermission(EMAIL, storeId, StorePermissionCodes.PRODUCT_PUBLISH);
-        verify(productCatalog).create(storeId, request, images, false);
+        verify(productCatalog).create(storeId, request, staged, false);
     }
 
     @Test
@@ -156,6 +164,8 @@ class StoreProductUseCasesTest {
                 () -> createProduct().execute(storeId, EMAIL, createRequest(false), oneImage()));
 
         verifyNoInteractions(productCatalog);
+        // Lo subido antes de la transacción se descarta.
+        verify(productImages).discard(any());
     }
 
     @Test
@@ -220,7 +230,7 @@ class StoreProductUseCasesTest {
     @Test
     void imageOperationsRequireImageManagePermission() {
         UUID imageId = UUID.randomUUID();
-        new ManageProductImages(storeAccess, storeService, productImages)
+        new ManageProductImages(storeAccess, storeService, productImages, uploads())
                 .delete(storeId, productId, imageId, EMAIL);
 
         InOrder order = inOrder(storeAccess, storeService, productImages);

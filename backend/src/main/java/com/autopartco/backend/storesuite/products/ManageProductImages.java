@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.autopartco.backend.core.catalog.ProductImageResponse;
+import com.autopartco.backend.core.catalog.ProductImageUploads;
 import com.autopartco.backend.core.catalog.ProductImages;
 import com.autopartco.backend.core.organization.StoreAccess;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
@@ -26,11 +27,16 @@ public class ManageProductImages {
     private final StoreAccess storeAccess;
     private final StoreService storeService;
     private final ProductImages productImages;
+    private final ProductImageUploads imageUploads;
 
-    @Transactional
+    /** Permisos sin transacción; el archivo se sube antes de abrirla y se descarta si la escritura falla. */
     public List<ProductImageResponse> upload(UUID storeId, UUID productId, String email, List<MultipartFile> files) {
         requireImagePermission(storeId, email);
-        return productImages.upload(storeId, productId, files);
+        if (files == null || files.isEmpty()) {
+            return productImages.upload(storeId, productId, List.of());
+        }
+        return imageUploads.withImages(productId, files,
+                staged -> productImages.upload(storeId, productId, staged));
     }
 
     @Transactional
@@ -45,7 +51,7 @@ public class ManageProductImages {
         return productImages.reorder(storeId, productId, imageIds);
     }
 
-    @Transactional
+    /** Como {@link #upload}: la subida ocurre fuera de la transacción. */
     public ProductImageResponse replace(
             UUID storeId,
             UUID productId,
@@ -54,7 +60,8 @@ public class ManageProductImages {
             MultipartFile replacement
     ) {
         requireImagePermission(storeId, email);
-        return productImages.replace(storeId, productId, imageId, replacement);
+        return imageUploads.withImage(productId, replacement,
+                staged -> productImages.replace(storeId, productId, imageId, staged));
     }
 
     @Transactional

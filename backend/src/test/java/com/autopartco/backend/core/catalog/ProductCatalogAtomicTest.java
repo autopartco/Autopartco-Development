@@ -260,7 +260,7 @@ class ProductCatalogAtomicTest {
         verify(stockService).createListing(BRANCH, PRODUCT, 0, new BigDecimal("10.00"));
         verify(vehicleRules).replace(PRODUCT, rules);
 
-        verify(storageService, times(2)).upload(anyString(), any(byte[].class), eq("image/png"), eq(false));
+        verifyNoInteractions(storageService);
         ArgumentCaptor<ProductImage> images = ArgumentCaptor.forClass(ProductImage.class);
         verify(productImageRepository, times(2)).save(images.capture());
         ProductImage second = images.getAllValues().get(1);
@@ -277,23 +277,6 @@ class ProductCatalogAtomicTest {
                 null, true), List.of(png()), true);
 
         verify(stockService).createListing(BRANCH, PRODUCT, 0, new BigDecimal("10.00"));
-    }
-
-    @Test
-    void fallaDeUnaImagenRevierteYLimpiaLasYaSubidas() {
-        // Primera subida bien, segunda falla.
-        doNothing().doThrow(new StorageException("caído"))
-                .when(storageService).upload(anyString(), any(byte[].class), anyString(), eq(false));
-
-        assertThrows(StorageException.class, () -> catalog.create(STORE,
-                create(bosch.getId(), null, null, List.of(), null, false), List.of(png(), png()), true));
-
-        ArgumentCaptor<String> uploaded = ArgumentCaptor.forClass(String.class);
-        verify(storageService, times(2)).upload(uploaded.capture(), any(byte[].class), anyString(), eq(false));
-        rollBack();
-
-        verify(storageService).delete(uploaded.getAllValues().get(0));
-        verify(storageService).delete(uploaded.getAllValues().get(1));
     }
 
     @Test
@@ -324,7 +307,7 @@ class ProductCatalogAtomicTest {
 
     @Test
     void masDeDiezImagenesEs400SinSubir() {
-        List<MultipartFile> eleven = java.util.stream.IntStream.range(0, 11).mapToObj(i -> png()).toList();
+        List<ProductImages.StagedImage> eleven = java.util.stream.IntStream.range(0, 11).mapToObj(i -> png()).toList();
 
         BadRequestException error = assertThrows(BadRequestException.class, () -> catalog.create(STORE,
                 create(bosch.getId(), null, null, List.of(), null, false), eleven, true));
@@ -555,7 +538,9 @@ class ProductCatalogAtomicTest {
         return m;
     }
 
-    private static MultipartFile png() {
-        return new MockMultipartFile("images", "a.png", "image/png", Base64.getDecoder().decode(ONE_PIXEL_PNG));
+    /** Imagen ya subida a Storage por {@link ProductImageUploads} antes de la transacción. */
+    private static ProductImages.StagedImage png() {
+        return new ProductImages.StagedImage("products/" + UUID.randomUUID() + "/" + UUID.randomUUID() + ".png",
+                "image/png");
     }
 }

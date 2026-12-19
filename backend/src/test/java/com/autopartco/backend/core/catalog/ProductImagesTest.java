@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -25,6 +27,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -70,7 +73,8 @@ class ProductImagesTest {
                 storageService
         );
         // Cada operación bloquea el producto acotado por almacén (antes, ProductService#getOwnedProductForUpdate).
-        when(productRepository.lockOwned(STORE_ID, PRODUCT_ID)).thenReturn(Optional.of(product));
+        org.mockito.Mockito.lenient().when(productRepository.lockOwned(STORE_ID, PRODUCT_ID))
+                .thenReturn(Optional.of(product));
     }
 
     @AfterEach
@@ -101,11 +105,10 @@ class ProductImagesTest {
             );
         });
 
-        List<ProductImageResponse> response = service.upload(
-                STORE_ID,
-                PRODUCT_ID,
-                List.of(png("one.png"), png("two.png"))
-        );
+        List<ProductImages.StagedImage> staged = service.stage(PRODUCT_ID, List.of(png("one.png"), png("two.png")));
+        verify(storageService, times(2))
+                .upload(anyString(), any(byte[].class), eq("image/png"), eq(false));
+        List<ProductImageResponse> response = service.upload(STORE_ID, PRODUCT_ID, staged);
 
         ArgumentCaptor<ProductImage> imageCaptor = ArgumentCaptor.forClass(ProductImage.class);
         verify(productImageRepository, times(2)).saveAndFlush(imageCaptor.capture());
@@ -132,28 +135,53 @@ class ProductImagesTest {
                 .thenReturn(existing);
 
         assertThrows(BadRequestException.class, () -> service.upload(
-                STORE_ID, PRODUCT_ID, List.of(png("extra.png"))));
+                STORE_ID, PRODUCT_ID, List.of(new ProductImages.StagedImage("products/x/extra.png", "image/png"))));
 
-        verify(storageService, never()).upload(anyString(), any(byte[].class), anyString(), eq(false));
+        verifyNoInteractions(storageService);
         verify(productImageRepository, never()).saveAndFlush(any(ProductImage.class));
     }
 
     @Test
-    void removesUploadedObjectIfTheDatabaseTransactionRollsBack() {
-        when(productImageRepository.findAllOfProduct(PRODUCT_ID))
-                .thenReturn(List.of());
-        doThrow(new StorageException("storage unavailable"))
+    void stagingRemovesEarlierUploadsWhenALaterOneFails() {
+        doNothing().doThrow(new StorageException("storage unavailable"))
                 .when(storageService).upload(anyString(), any(byte[].class), anyString(), eq(false));
 
-        assertThrows(StorageException.class, () -> service.upload(
-                STORE_ID, PRODUCT_ID, List.of(png("one.png"))));
+        assertThrows(StorageException.class,
+                () -> service.stage(PRODUCT_ID, List.of(png("one.png"), png("two.png"))));
 
-        List<TransactionSynchronization> synchronizations =
-                TransactionSynchronizationManager.getSynchronizations();
-        synchronizations.forEach(sync -> sync.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+        ArgumentCaptor<String> uploaded = ArgumentCaptor.forClass(String.class);
+        verify(storageService, times(2)).upload(uploaded.capture(), any(byte[].class), anyString(), eq(false));
+        verify(storageService).delete(uploaded.getAllValues().get(0));
+        verify(storageService, never()).delete(uploaded.getAllValues().get(1));
+    }
 
-        verify(storageService).delete(anyString());
-        verify(productImageRepository, never()).saveAndFlush(any(ProductImage.class));
+    @Test
+    void uploadsHappenBeforeTheTransactionAndAreDiscardedIfTheWriteFails() {
+        PlatformTransactionManager transactionManager = org.mockito.Mockito.mock(PlatformTransactionManager.class);
+        ProductImageUploads uploads = new ProductImageUploads(service, transactionManager);
+        List<ProductImages.StagedImage> seen = new ArrayList<>();
+
+        assertThrows(IllegalStateException.class, () -> uploads.withImages(PRODUCT_ID, List.of(png("one.png")),
+                staged -> {
+                    // La subida ya ocurrió y la transacción se abre después.
+                    verify(storageService).upload(anyString(), any(byte[].class), anyString(), eq(false));
+                    verify(transactionManager).getTransaction(any());
+                    seen.addAll(staged);
+                    throw new IllegalStateException("write failed");
+                }));
+
+        verify(storageService).delete(seen.getFirst().storagePath());
+    }
+
+    @Test
+    void successfulWriteKeepsTheStagedImages() {
+        ProductImageUploads uploads = new ProductImageUploads(service,
+                org.mockito.Mockito.mock(PlatformTransactionManager.class));
+
+        int count = uploads.withImages(PRODUCT_ID, List.of(png("one.png"), png("two.png")), List::size);
+
+        assertEquals(2, count);
+        verify(storageService, never()).delete(anyString());
     }
 
     @Test

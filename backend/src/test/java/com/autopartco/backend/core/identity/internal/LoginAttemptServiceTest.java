@@ -27,33 +27,41 @@ class LoginAttemptServiceTest {
     private LoginAttemptService loginAttemptService;
 
     @Test
-    void reportsExceededAfterThreeConsecutiveFailuresFromTheSameIp() {
+    void throttlesAfterFiveConsecutiveFailuresFromTheSameIp() {
         UUID accountId = UUID.randomUUID();
-        when(repository.findByAccountId(any(), any()))
-                .thenReturn(List.of(attempt(false, "192.0.2.10"),
-                        attempt(false, "192.0.2.10"),
-                        attempt(false, "192.0.2.10")));
+        when(repository.findByAccountIdAndAttemptedAtAfter(any(), any(), any()))
+                .thenReturn(List.of(attempt(false, A), attempt(false, A), attempt(false, A),
+                        attempt(false, A), attempt(false, A)));
 
-        assertTrue(loginAttemptService.hasExceededFailedAttempts(accountId));
+        assertTrue(loginAttemptService.isThrottled(accountId, A));
     }
 
     @Test
-    void doesNotReportExceededBeforeThreeFailuresOrAfterASuccessOrIpChange() {
+    void sixFailuresFromOneIpDoNotThrottleAnotherIp() {
         UUID accountId = UUID.randomUUID();
-        when(repository.findByAccountId(any(), any()))
-                .thenReturn(List.of(attempt(false, "192.0.2.10"),
-                        attempt(false, "192.0.2.10")))
-                .thenReturn(List.of(attempt(false, "192.0.2.10"),
-                        attempt(true, "192.0.2.10"),
-                        attempt(false, "192.0.2.10")))
-                .thenReturn(List.of(attempt(false, "192.0.2.10"),
-                        attempt(false, "192.0.2.10"),
-                        attempt(false, "192.0.2.11")));
+        when(repository.findByAccountIdAndAttemptedAtAfter(any(), any(), any()))
+                .thenReturn(List.of(attempt(false, A), attempt(false, A), attempt(false, A),
+                        attempt(false, A), attempt(false, A), attempt(false, A)));
 
-        assertFalse(loginAttemptService.hasExceededFailedAttempts(accountId));
-        assertFalse(loginAttemptService.hasExceededFailedAttempts(accountId));
-        assertFalse(loginAttemptService.hasExceededFailedAttempts(accountId));
+        assertTrue(loginAttemptService.isThrottled(accountId, A));
+        assertFalse(loginAttemptService.isThrottled(accountId, B));
     }
+
+    @Test
+    void aSuccessFromTheSameIpResetsTheCountAndOtherIpsAreSkipped() {
+        UUID accountId = UUID.randomUUID();
+        when(repository.findByAccountIdAndAttemptedAtAfter(any(), any(), any()))
+                .thenReturn(List.of(attempt(false, A), attempt(false, B), attempt(false, A),
+                        attempt(true, A), attempt(false, A), attempt(false, A), attempt(false, A)))
+                .thenReturn(List.of(attempt(false, A), attempt(false, B), attempt(false, A),
+                        attempt(false, B), attempt(false, A), attempt(false, A), attempt(false, A)));
+
+        assertFalse(loginAttemptService.isThrottled(accountId, A));
+        assertTrue(loginAttemptService.isThrottled(accountId, A));
+    }
+
+    private static final String A = "192.0.2.10";
+    private static final String B = "198.51.100.7";
 
     private LoginAttempt attempt(boolean successful, String ipAddress) {
         LoginAttempt attempt = new LoginAttempt();
