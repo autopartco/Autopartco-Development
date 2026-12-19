@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1796812486.188685,
-    "seen": 1796813003.309938,
-    "ast_hash": "d6f73a8386ed53133d05fea98c74a52c",
+    "mtime": 1797653462.9904454,
+    "seen": 1797653771.3678107,
+    "ast_hash": "65f99f47d7644b88aadbb6e9b9c509f2",
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
@@ -2652,9 +2652,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/components/product-card.tsx": {
-    "mtime": 1796686990.0273833,
-    "seen": 1796687629.0794485,
-    "ast_hash": "07a5679b57ad4ff68a4d4ec1f47ac5fc",
+    "mtime": 1797653303.0151777,
+    "seen": 1797653771.4317718,
+    "ast_hash": "cddc6da8510b88ca20e463f360ca23f1",
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/components/product-meta.tsx": {
@@ -2676,9 +2676,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/components/store-card.tsx": {
-    "mtime": 1794749232.3400662,
-    "seen": 1794788265.6570475,
-    "ast_hash": "c18c65559bf2b538482892c2c5e4894e",
+    "mtime": 1797653303.5256674,
+    "seen": 1797653771.4393911,
+    "ast_hash": "6702005c8e54db3c37f26d6dab73265c",
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/components/vehicle-picker.tsx": {
@@ -2706,9 +2706,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/pages/categories-page.tsx": {
-    "mtime": 1794749232.3589978,
-    "seen": 1794788265.6570897,
-    "ast_hash": "82e46b0d9f2c79c58768e8f2fe9b24b9",
+    "mtime": 1797653326.3905241,
+    "seen": 1797653771.4460356,
+    "ast_hash": "9400dc9fc3be039e1d59e5399b0e926c",
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/pages/category-page.tsx": {
@@ -3864,9 +3864,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/ui/progress.tsx": {
-    "mtime": 1794747769.8702643,
-    "seen": 1794788265.6567438,
-    "ast_hash": "1290aa3aaf0aa444b689920da028cd31",
+    "mtime": 1797653407.4925764,
+    "seen": 1797653771.38542,
+    "ast_hash": "cba78a020673fcc72a18f170a67c12b5",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/switch.tsx": {
@@ -4938,9 +4938,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/components/manufacturer-combobox.tsx": {
-    "mtime": 1796639865.1177082,
-    "seen": 1796640366.153706,
-    "ast_hash": "9abac8d32690024ad3d94fb66a5615f8",
+    "mtime": 1797653679.489748,
+    "seen": 1797653771.4752076,
+    "ast_hash": "c9d9c380bb834a2579f4103028bce344",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/vehicle/VehicleCatalogService.java": {
@@ -6018,9 +6018,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/inventory-transfers-page.tsx": {
-    "mtime": 1796686990.3714795,
-    "seen": 1796687629.1780705,
-    "ast_hash": "39294372c7c9d4c9a9a20c2c3a8371f5",
+    "mtime": 1797653428.4836657,
+    "seen": 1797653771.500611,
+    "ast_hash": "83f470a1d642f6cb5a999a487331aaae",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/analytics/Analytics.java": {
@@ -6258,9 +6258,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/intelligence-forecast-page.tsx": {
-    "mtime": 1796686990.3492503,
-    "seen": 1796687629.178042,
-    "ast_hash": "efdc783122967a5790ac8105b8800941",
+    "mtime": 1797653428.4784687,
+    "seen": 1797653771.4981346,
+    "ast_hash": "543832c870d321024d530c993b1a1852",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/pages/intelligence-products-page.tsx": {
@@ -7032,9 +7032,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/admin/pages/plans-page.tsx": {
-    "mtime": 1796686989.958447,
-    "seen": 1796687629.0374942,
-    "ast_hash": "3359bbf2f772e0f7b51948fe1cf7b2de",
+    "mtime": 1797653428.4872084,
+    "seen": 1797653771.407104,
+    "ast_hash": "70ab1817aee8f8021fa596d9f1227561",
     "semantic_hash": ""
   },
   "frontend/src/features/admin/pages/stats-page.tsx": {
@@ -7074,9 +7074,9 @@
     "semantic_hash": ""
   },
   "docs/design/AUTOPARTCO_DESIGN_SYSTEM.md": {
-    "mtime": 1796639865.09474,
-    "seen": 1796640366.2889202,
-    "ast_hash": "55e6fe2cde186964ed55a6487f543ad5",
+    "mtime": 1797652863.002718,
+    "seen": 1797653771.5884755,
+    "ast_hash": "a95713404db8b4e3d3d656edafa7494f",
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/home/home-hero.tsx": {
@@ -10397,12 +10397,6 @@
     "ast_hash": "b45aadbf3456164bb635ac427e19eb7c",
     "semantic_hash": ""
   },
-  "frontend/src/components/common/count-up.tsx": {
-    "mtime": 1794749232.2289314,
-    "seen": 1794788265.6567025,
-    "ast_hash": "c8ab08bdb975f91d6f85ab1ba346e637",
-    "semantic_hash": ""
-  },
   "frontend/src/components/common/reveal.tsx": {
     "mtime": 1794749232.232363,
     "seen": 1794788265.6567156,
@@ -10668,9 +10662,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/services/components/service-card.tsx": {
-    "mtime": 1796366492.2142975,
-    "seen": 1796368598.5365322,
-    "ast_hash": "acedabd1b60f0cec42b3415676f54413",
+    "mtime": 1797653330.9863741,
+    "seen": 1797653771.5184145,
+    "ast_hash": "aaabcc5b68960662a81182b588db14a7",
     "semantic_hash": ""
   },
   "frontend/src/features/services/components/service-categories.tsx": {
@@ -11238,9 +11232,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/pages/about-page.tsx": {
-    "mtime": 1796366492.114259,
-    "seen": 1796368598.4158802,
-    "ast_hash": "9e332657f6459bcacc89ad2bfafbd010",
+    "mtime": 1797653383.4606428,
+    "seen": 1797653771.446032,
+    "ast_hash": "6ac63bcef66a40865b7d96aca6022700",
     "semantic_hash": ""
   },
   "frontend/src/components/common/help-hint.tsx": {
@@ -11454,9 +11448,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1796812728.6964715,
-    "seen": 1796813003.7879405,
-    "ast_hash": "1ecd1644d60fbe640b681f46af61223c",
+    "mtime": 1797653705.5506725,
+    "seen": 1797653771.584732,
+    "ast_hash": "2adcac34934aa490154107a886bf9f7f",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11676,15 +11670,249 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796811194.7836366,
-    "seen": 1796813003.7631915,
-    "ast_hash": "6068b36fada94905e5131b691071d152",
+    "mtime": 1796813051.6654363,
+    "seen": 1797653771.5653167,
+    "ast_hash": "e47ec7a5eb0408604f8005815d4f9505",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-roles-y-enfoque-tienda.md": {
     "mtime": 1796810708.5064037,
     "seen": 1796813003.7879336,
     "ast_hash": "b6567dc07e9c769ad692ae38d20a1cc1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/scripts/detect.js": {
+    "mtime": 1797652835.8768134,
+    "seen": 1797653770.9506903,
+    "ast_hash": "60f29be6a7c53be1b422275c509fdcf5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/scripts/dom-probe.js": {
+    "mtime": 1797652835.9100523,
+    "seen": 1797653770.9506993,
+    "ast_hash": "c93ea98a8ad74924bdcc828e6012c366",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/scripts/hook.js": {
+    "mtime": 1797652835.8845687,
+    "seen": 1797653770.9507039,
+    "ast_hash": "2b6753d074b4bf316e1d929357c509e2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/scripts/package.json": {
+    "mtime": 1797652835.9012709,
+    "seen": 1797653770.950707,
+    "ast_hash": "56368b3e2b84dac2c9ed38b5c4329ec2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/scripts/record.js": {
+    "mtime": 1797652835.9181833,
+    "seen": 1797653770.9507103,
+    "ast_hash": "a0d4d13a7e9b6fc34eaa1f738d99cc2a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/scripts/snapshot.mjs": {
+    "mtime": 1797652835.6493104,
+    "seen": 1797653770.9507132,
+    "ast_hash": "9cee771a77c5bcc5528cb144e1969db4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/scripts/story-path.mjs": {
+    "mtime": 1797652835.643832,
+    "seen": 1797653770.950716,
+    "ast_hash": "1b7b23d94388d777af4fb79a42f055f8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/scripts/story.mjs": {
+    "mtime": 1797652835.6325586,
+    "seen": 1797653770.9507203,
+    "ast_hash": "e6681434f25c3d394a2e9aae5ba365e6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/SKILL.md": {
+    "mtime": 1797652903.1165411,
+    "seen": 1797653771.565234,
+    "ast_hash": "0e49111373e6a9dd67f421f5e83f8e86",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/android.md": {
+    "mtime": 1797652836.0093832,
+    "seen": 1797653771.565239,
+    "ast_hash": "a5da76f234303292589c83c40fe7f1bd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/chart.md": {
+    "mtime": 1797652836.0788095,
+    "seen": 1797653771.5652416,
+    "ast_hash": "da9f4080306406e9cda4f48f7ef5c067",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/ios.md": {
+    "mtime": 1797652835.9909458,
+    "seen": 1797653771.5652452,
+    "ast_hash": "3813ea18fbc9f004f09027b166659b93",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/performance.md": {
+    "mtime": 1797652835.9606535,
+    "seen": 1797653771.5652483,
+    "ast_hash": "1e6fec08b3b3189539d2bd9f85956dce",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/profiles.md": {
+    "mtime": 1797652835.9351075,
+    "seen": 1797653771.5652533,
+    "ast_hash": "38410b8eea51a8f9c5cc612223344e7a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/report.md": {
+    "mtime": 1797652836.019735,
+    "seen": 1797653771.5652583,
+    "ast_hash": "739c625f83aae04e682fe648aaa9021c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/rtl.md": {
+    "mtime": 1797652836.0990255,
+    "seen": 1797653771.565264,
+    "ast_hash": "210b7886529b699e253523aa5cbc29e7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/stacks.md": {
+    "mtime": 1797652835.946417,
+    "seen": 1797653771.565267,
+    "ast_hash": "8ea2c401b95c970d356fbafcbfcf14f3",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/styles.md": {
+    "mtime": 1797652836.0033162,
+    "seen": 1797653771.5652704,
+    "ast_hash": "442978f2284eac3f649723bfb050e861",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/styles/editorial.md": {
+    "mtime": 1797652836.0687141,
+    "seen": 1797653771.5652728,
+    "ast_hash": "784ca9c292221bc88e620b49532cf245",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/styles/ios-native.md": {
+    "mtime": 1797652836.056795,
+    "seen": 1797653771.5652752,
+    "ast_hash": "76dc4ab20952b01b2084c6f8d2c5f8d1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/styles/material-you.md": {
+    "mtime": 1797652836.0316634,
+    "seen": 1797653771.5652788,
+    "ast_hash": "d058fce48085dec6dbdbc1458121b6dd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/styles/monochrome.md": {
+    "mtime": 1797652836.0382524,
+    "seen": 1797653771.5652833,
+    "ast_hash": "235959b83e980d767b1635f89c47746c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/tells.md": {
+    "mtime": 1797652836.1053371,
+    "seen": 1797653771.565286,
+    "ast_hash": "468620d4e002fd2bea7cd3a5ca4917ac",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/treatment.md": {
+    "mtime": 1797652836.0849137,
+    "seen": 1797653771.5652878,
+    "ast_hash": "be54d5a89005cdb7db41b623310f3ec7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop-anything/reference/web.md": {
+    "mtime": 1797652835.9751446,
+    "seen": 1797653771.5652897,
+    "ast_hash": "1b4bafbf6814509da5622325aeea19eb",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/SKILL.md": {
+    "mtime": 1797652901.6246438,
+    "seen": 1797653771.5652921,
+    "ast_hash": "f5ed32cf78b5fb96780b5484557b48f1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/cjk.md": {
+    "mtime": 1797652835.5520098,
+    "seen": 1797653771.5652952,
+    "ast_hash": "ce8f3a8c9797dde8e2334ac4c3abbaf6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/effects.md": {
+    "mtime": 1797652835.5238829,
+    "seen": 1797653771.5652974,
+    "ast_hash": "3f0bd89286cb81f09ccb42c9b649bf2f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs.md": {
+    "mtime": 1797652835.6215138,
+    "seen": 1797653771.565299,
+    "ast_hash": "eb4ad2f0cd3df89eb56a723802d74744",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/rtl.md": {
+    "mtime": 1797652835.5327778,
+    "seen": 1797653771.5653024,
+    "ast_hash": "b3f493a114c4b7a920ad576ce2a9e82f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/signs.md": {
+    "mtime": 1797652835.5181973,
+    "seen": 1797653771.5653057,
+    "ast_hash": "f0defd78b70bf0038940a89f6b394881",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/tokens.md": {
+    "mtime": 1797652835.5459304,
+    "seen": 1797653771.5653074,
+    "ast_hash": "53eacd443788d29a08d9d27d04ac2571",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/visuals.md": {
+    "mtime": 1797652835.5560486,
+    "seen": 1797653771.565311,
+    "ast_hash": "5f5e034bb8cfc2d3aa7aab8b13e62bc5",
+    "semantic_hash": ""
+  },
+  ".unslop-anything/chart.md": {
+    "mtime": 1797652887.4415631,
+    "seen": 1797653771.5748346,
+    "ast_hash": "7d419da1df5730e4db7755258230db83",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/beacon-engraving.webp": {
+    "mtime": 1797652835.5733151,
+    "seen": 1797653771.5901568,
+    "ast_hash": "ac6688bae1e993ff49ddaa889b59f973",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/meadow-3d.webp": {
+    "mtime": 1797652835.5929244,
+    "seen": 1797653771.5901601,
+    "ast_hash": "c61db8a0d26de70ad03bc508979fd381",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/story-dashboard-frames.webp": {
+    "mtime": 1797652835.601733,
+    "seen": 1797653771.5901623,
+    "ast_hash": "f85a4421e03df9ecdb96acd5f54c509b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/unslop-dashboard-after.webp": {
+    "mtime": 1797652835.6113772,
+    "seen": 1797653771.590165,
+    "ast_hash": "7d6a37ef7c3d47ab0146921153e104d7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/unslop-hero-after.webp": {
+    "mtime": 1797652835.5826645,
+    "seen": 1797653771.5901673,
+    "ast_hash": "455f26af08824bfb90641eeda7b7a0ce",
     "semantic_hash": ""
   }
 }
