@@ -2,7 +2,7 @@
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 /** Único `.env` del proyecto, en la raíz del repo (lo comparte con el backend). */
 const ENV_DIR = path.resolve(import.meta.dirname, '..')
@@ -23,6 +23,43 @@ function assertBuildEnv(env: Record<string, string>) {
   }
 }
 
+/**
+ * Escribe `dist/.vite/initial-load.json`: archivos y módulos que el navegador descarga al abrir cualquier URL (la
+ * entrada y sus importaciones estáticas). Lo comprueba `scripts/check-bundle.mjs` (F6).
+ */
+function initialLoadReport(): Plugin {
+  return {
+    name: 'autopartco-initial-load',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const chunks = Object.values(bundle).filter((item) => item.type === 'chunk')
+      const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]))
+      const files = new Set<string>()
+      const visit = (fileName: string) => {
+        if (files.has(fileName)) return
+        files.add(fileName)
+        byFile.get(fileName)?.imports.forEach(visit)
+      }
+      chunks.filter((chunk) => chunk.isEntry).forEach((chunk) => visit(chunk.fileName))
+      const modules = [...files].flatMap((fileName) => byFile.get(fileName)?.moduleIds ?? [])
+      const root = import.meta.dirname.replaceAll('\\', '/')
+      this.emitFile({
+        type: 'asset',
+        fileName: '.vite/initial-load.json',
+        source: JSON.stringify(
+          {
+            entry: chunks.find((chunk) => chunk.isEntry)?.fileName,
+            files: [...files],
+            modules: modules.map((id) => id.replaceAll('\\', '/').replace(`${root}/`, '')),
+          },
+          null,
+          2,
+        ),
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode, command }) => {
   if (command === 'build') {
@@ -30,7 +67,7 @@ export default defineConfig(({ mode, command }) => {
   }
   return {
     envDir: ENV_DIR,
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), initialLoadReport()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, './src'),

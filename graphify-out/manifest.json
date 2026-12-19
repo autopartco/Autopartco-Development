@@ -2196,15 +2196,15 @@
     "semantic_hash": ""
   },
   "frontend/.oxlintrc.json": {
-    "mtime": 1796686989.8153179,
-    "seen": 1797655430.9184618,
-    "ast_hash": "ab25b61c3a579a408e02c9b42144635f",
+    "mtime": 1797662108.8156538,
+    "seen": 1797662660.120892,
+    "ast_hash": "9cfe90928c7b3529021bd79028995bce",
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1797654227.7287555,
-    "seen": 1797655430.9184651,
-    "ast_hash": "65f99f47d7644b88aadbb6e9b9c509f2",
+    "mtime": 1797662144.5112216,
+    "seen": 1797662660.1211514,
+    "ast_hash": "1777b7a2a3132602be0f7fcfc8ca3b01",
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "frontend/vite.config.ts": {
-    "mtime": 1797654227.8162234,
-    "seen": 1797655430.919467,
-    "ast_hash": "6961cf6ed2a1093460901a6920b873a6",
+    "mtime": 1797662144.1648152,
+    "seen": 1797662660.715685,
+    "ast_hash": "5b99432538630528ede41ae485d4cfdb",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -2538,8 +2538,8 @@
     "semantic_hash": ""
   },
   "frontend/src/app/router.tsx": {
-    "mtime": 1797661253.1035907,
-    "seen": 1797661841.9549892,
+    "mtime": 1797662308.4607618,
+    "seen": 1797662660.1219497,
     "ast_hash": "323ba39b3f5bc4db33a50f4637621ad6",
     "semantic_hash": ""
   },
@@ -11370,9 +11370,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1797661657.4211824,
-    "seen": 1797661842.5765233,
-    "ast_hash": "027c8257e1a0ddb7c762e40818efd254",
+    "mtime": 1797662483.6077785,
+    "seen": 1797662660.779087,
+    "ast_hash": "d7e723c83273aacdb94ffa148cd19830",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11592,9 +11592,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1797654227.5498784,
-    "seen": 1797655430.9197166,
-    "ast_hash": "e47ec7a5eb0408604f8005815d4f9505",
+    "mtime": 1797662381.1731079,
+    "seen": 1797662660.762922,
+    "ast_hash": "e361f9528192b53f748b765def8712fd",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-roles-y-enfoque-tienda.md": {
@@ -11979,6 +11979,12 @@
     "mtime": 1797661534.0633464,
     "seen": 1797661841.958474,
     "ast_hash": "0fc383e33088c384045337bbda1631e1",
+    "semantic_hash": ""
+  },
+  "frontend/scripts/check-bundle.mjs": {
+    "mtime": 1797662144.3559692,
+    "seen": 1797662660.1214347,
+    "ast_hash": "c4da7c534524262684fea6888916fb0e",
     "semantic_hash": ""
   }
 }
