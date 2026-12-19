@@ -1,5 +1,7 @@
 package com.autopartco.backend.core.identity.internal;
 
+import com.autopartco.backend.shared.config.AsyncConfig;
+
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -17,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 class EmailVerificationMailListener {
     private final EmailService emailService;
 
-    @Async(IdentityAsyncConfig.VERIFICATION_MAIL_EXECUTOR)
+    @Async(AsyncConfig.SECURITY_MAIL_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void on(EmailVerificationRequested event) {
         try {

@@ -1,5 +1,11 @@
 package com.autopartco.backend.storesuite.onboarding;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.autopartco.backend.shared.config.NotificationFailedException;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -106,11 +112,23 @@ class RequestSetupLinkTest {
     }
 
     @Test
-    void mailFailuresAfterCommitAreSwallowed() {
+    void mailFailuresLeaveThePublicationPendingWithoutTheRecipient() {
         SellerSetupMailer mailer = Mockito.mock(SellerSetupMailer.class);
         doThrow(new IllegalStateException("smtp ana@example.com")).when(mailer).send(any(), any());
 
-        assertDoesNotThrow(() -> new SetupLinkMailListener(mailer).on(new SetupLinkIssued("ana@example.com", "Ana")));
+        assertThatThrownBy(() -> new SetupLinkMailListener(mailer).on(new SetupLinkIssued("ana@example.com", "Ana")))
+                .isInstanceOf(NotificationFailedException.class)
+                .hasNoCause()
+                .message().doesNotContain("ana@example.com");
+    }
+
+    @Test
+    void setupLinkEventSurvivesTheEventPublicationRoundTrip() {
+        // B5: el evento se guarda como JSON en event_publication y se reconstruye al reenviarlo.
+        tools.jackson.databind.json.JsonMapper json = tools.jackson.databind.json.JsonMapper.builder().build();
+        SetupLinkIssued event = new SetupLinkIssued("ana@example.com", "Ana");
+
+        assertThat(json.readValue(json.writeValueAsString(event), SetupLinkIssued.class)).isEqualTo(event);
     }
 
     @Configuration

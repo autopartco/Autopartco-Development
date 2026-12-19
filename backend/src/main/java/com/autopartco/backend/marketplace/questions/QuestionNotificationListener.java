@@ -1,9 +1,9 @@
 package com.autopartco.backend.marketplace.questions;
 
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.modulith.events.ApplicationModuleListener;
+import com.autopartco.backend.shared.config.NotificationFailedException;
+
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,23 +15,23 @@ import lombok.extern.slf4j.Slf4j;
 class QuestionNotificationListener {
     private final QuestionNotifier notifier;
 
-    @Async(QuestionAsyncConfig.QUESTION_NOTIFICATION_EXECUTOR)
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @ApplicationModuleListener
     void on(ProductQuestionAsked event) {
         try {
             notifier.asked(event.questionId());
         } catch (RuntimeException exception) {
-            log.error("Could not notify new product question ({})", exception.getClass().getSimpleName());
+            // La publicación queda pendiente y se reenvía (shared.config.EventPublicationJobs).
+            throw new NotificationFailedException("Could not notify new product question", exception);
         }
     }
 
-    @Async(QuestionAsyncConfig.QUESTION_NOTIFICATION_EXECUTOR)
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @ApplicationModuleListener
     void on(ProductQuestionAnswered event) {
         try {
             notifier.answered(event.questionId());
         } catch (RuntimeException exception) {
-            log.error("Could not notify product question answer ({})", exception.getClass().getSimpleName());
+            // La publicación queda pendiente y se reenvía (shared.config.EventPublicationJobs).
+            throw new NotificationFailedException("Could not notify product question answer", exception);
         }
     }
 }
