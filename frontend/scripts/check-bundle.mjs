@@ -18,14 +18,19 @@ const FORBIDDEN = [
   'node_modules/maplibre-gl/',
 ]
 
-/** Topes en kB gzip, con margen sobre lo medido al cerrar F6 (entrada 70,4; total 157,3). */
+/** Topes en kB gzip, con margen sobre lo medido al cerrar F6 (entrada 69; JS inicial 155; CSS 23). */
 const MAX_ENTRY_KB = 85
 const MAX_INITIAL_KB = 175
+const MAX_CSS_KB = 30
+/** Lo que añade cada app al entrar, aparte de la entrada (medido: marketplace 71, portal 92, admin 55). */
+const MAX_APP_KB = { marketplace: 90, portal: 115, admin: 75 }
 
 const report = JSON.parse(readFileSync(new URL('.vite/initial-load.json', DIST), 'utf8'))
 const gzipKb = (file) => gzipSync(readFileSync(new URL(file, DIST))).length / 1024
 const entryKb = gzipKb(report.entry)
-const initialKb = report.files.reduce((sum, file) => sum + gzipKb(file), 0)
+const sumKb = (files) => files.reduce((sum, file) => sum + gzipKb(file), 0)
+const initialKb = sumKb(report.files)
+const cssKb = sumKb(report.css)
 
 const problems = []
 for (const pattern of FORBIDDEN) {
@@ -34,8 +39,21 @@ for (const pattern of FORBIDDEN) {
 }
 if (entryKb > MAX_ENTRY_KB) problems.push(`La entrada pesa ${entryKb.toFixed(1)} kB gzip (máximo ${MAX_ENTRY_KB}).`)
 if (initialKb > MAX_INITIAL_KB) problems.push(`La descarga inicial pesa ${initialKb.toFixed(1)} kB gzip (máximo ${MAX_INITIAL_KB}).`)
+if (cssKb > MAX_CSS_KB) problems.push(`El CSS inicial pesa ${cssKb.toFixed(1)} kB gzip (máximo ${MAX_CSS_KB}).`)
+const appLines = []
+for (const [app, max] of Object.entries(MAX_APP_KB)) {
+  const files = report.apps[app]
+  if (!files) {
+    problems.push(`No se encontró el chunk de la app ${app} (src/apps/${app}/routes.tsx).`)
+    continue
+  }
+  const appKb = sumKb([...files.files, ...files.css])
+  appLines.push(`${app} ${appKb.toFixed(1)}`)
+  if (appKb > max) problems.push(`La app ${app} añade ${appKb.toFixed(1)} kB gzip al entrar (máximo ${max}).`)
+}
 
-console.log(`Entrada ${entryKb.toFixed(1)} kB gzip · descarga inicial ${initialKb.toFixed(1)} kB gzip en ${report.files.length} archivos.`)
+console.log(`Entrada ${entryKb.toFixed(1)} kB gzip · JS inicial ${initialKb.toFixed(1)} kB en ${report.files.length} archivos · CSS ${cssKb.toFixed(1)} kB.`)
+console.log(`Al entrar en cada app (kB gzip): ${appLines.join(' · ')}.`)
 if (problems.length > 0) {
   console.error(problems.map((problem) => `✗ ${problem}`).join('\n'))
   process.exit(1)

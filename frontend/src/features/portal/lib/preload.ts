@@ -107,13 +107,12 @@ async function warmPortalData(storeId: string, section: string): Promise<void> {
 }
 
 /**
- * Al montar `/portal/*`: descarga ya la carcasa y la pantalla de la URL, y en cuanto hay access token (antes de que
+ * Al montar `/portal/*`: descarga ya la pantalla de la URL (la carcasa llega con la app del portal), y en cuanto hay access token (antes de que
  * llegue el perfil) pide los datos de la carcasa y de la pantalla en paralelo.
  */
 export function prefetchPortalLanding(pathname: string): void {
   const target = parsePortalPath(pathname)
   if (!target) return
-  ignore(import('../components/portal-layout'))
   preloadPortalSection(target.section)
   if (DATA_SOURCE !== 'http') return
   if (getSession()) {

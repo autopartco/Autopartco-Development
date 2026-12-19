@@ -1,5 +1,4 @@
 import { createBrowserRouter } from 'react-router'
-import { PageFallback } from './shared/page-fallback'
 import { RouteError } from './shared/route-error'
 import { APP_ROOT_ID, patchAppRoutes } from './apps'
 
@@ -10,7 +9,6 @@ export const router = createBrowserRouter(
       // descarga de una app, se muestra la página de error de Autopartco.
       id: APP_ROOT_ID,
       errorElement: <RouteError />,
-      hydrateFallbackElement: <PageFallback />,
       children: [],
     },
   ],

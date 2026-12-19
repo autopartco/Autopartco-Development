@@ -1,11 +1,19 @@
+import { useSyncExternalStore } from 'react'
 import { RouterProvider } from 'react-router'
-import { TooltipProvider } from '@/components/ui/tooltip'
 import { router } from '@/app/router'
+import { PageFallback } from '@/app/shared/page-fallback'
+
+const subscribe = (listener: () => void) => router.subscribe(listener)
+const isReady = () => router.state.initialized
 
 export default function App() {
+  // Al arrancar no hay ninguna ruta hasta que baja la app de la URL (`app/apps.ts`): mientras tanto, el esqueleto de
+  // carga en lugar de una página en blanco.
+  const ready = useSyncExternalStore(subscribe, isReady, isReady)
   return (
-    <TooltipProvider delay={300}>
+    <>
+      {!ready && <PageFallback />}
       <RouterProvider router={router} />
-    </TooltipProvider>
+    </>
   )
 }

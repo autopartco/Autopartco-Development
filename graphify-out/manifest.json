@@ -2208,9 +2208,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1797661533.7804818,
-    "seen": 1797661841.9549763,
-    "ast_hash": "6c502820cbb228d3792fa934a0557f11",
+    "mtime": 1797663317.203192,
+    "seen": 1797663898.531305,
+    "ast_hash": "b7f9915764163160190917897a141232",
     "semantic_hash": ""
   },
   "frontend/src/main.tsx": {
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "frontend/vite.config.ts": {
-    "mtime": 1797662144.1648152,
-    "seen": 1797662660.715685,
-    "ast_hash": "5b99432538630528ede41ae485d4cfdb",
+    "mtime": 1797663415.876978,
+    "seen": 1797663898.8184755,
+    "ast_hash": "385aa0dea964cdbda969838bfd7e1c8b",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -2538,9 +2538,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/router.tsx": {
-    "mtime": 1797662308.4607618,
-    "seen": 1797662660.1219497,
-    "ast_hash": "323ba39b3f5bc4db33a50f4637621ad6",
+    "mtime": 1797663317.6012082,
+    "seen": 1797663898.531314,
+    "ast_hash": "e6f615eb00e658ea8efe662a7634a14e",
     "semantic_hash": ""
   },
   "frontend/src/components/common/logo.tsx": {
@@ -11316,9 +11316,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/lib/preload.ts": {
-    "mtime": 1797660359.9182508,
-    "seen": 1797660893.796996,
-    "ast_hash": "ada906402d671f11adc97271985eab90",
+    "mtime": 1797663257.9466035,
+    "seen": 1797663898.7542436,
+    "ast_hash": "b92fcaeb7d334273a35c60fa6bdd9a27",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-MAESTRO-v3-v7.md": {
@@ -11370,9 +11370,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1797662483.6077785,
-    "seen": 1797662660.779087,
-    "ast_hash": "d7e723c83273aacdb94ffa148cd19830",
+    "mtime": 1797663698.986767,
+    "seen": 1797663898.9014409,
+    "ast_hash": "fd594a2d1e3fe688694bd9c791fc31ff",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11886,9 +11886,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/apps.ts": {
-    "mtime": 1797661253.1064825,
-    "seen": 1797661841.9549842,
-    "ast_hash": "2099055567ad1da5c26c85cdc48dd102",
+    "mtime": 1797663254.3185327,
+    "seen": 1797663898.5313108,
+    "ast_hash": "cb1d9cf2c8e89b458b8bfa4641459586",
     "semantic_hash": ""
   },
   "frontend/src/app/shared/legacy-redirect.tsx": {
@@ -11982,9 +11982,15 @@
     "semantic_hash": ""
   },
   "frontend/scripts/check-bundle.mjs": {
-    "mtime": 1797662144.3559692,
-    "seen": 1797662660.1214347,
-    "ast_hash": "c4da7c534524262684fea6888916fb0e",
+    "mtime": 1797663577.4583108,
+    "seen": 1797663898.5313,
+    "ast_hash": "abf739416105feb5e0168877903942bf",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/apps.test.ts": {
+    "mtime": 1797663256.548818,
+    "seen": 1797663898.5313077,
+    "ast_hash": "b36ed8b529281c0cc30f2227806d9ceb",
     "semantic_hash": ""
   }
 }

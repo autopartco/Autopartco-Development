@@ -24,8 +24,9 @@ function assertBuildEnv(env: Record<string, string>) {
 }
 
 /**
- * Escribe `dist/.vite/initial-load.json`: archivos y módulos que el navegador descarga al abrir cualquier URL (la
- * entrada y sus importaciones estáticas). Lo comprueba `scripts/check-bundle.mjs` (F6).
+ * Escribe `dist/.vite/initial-load.json`: archivos, CSS y módulos que el navegador descarga al abrir cualquier URL (la
+ * entrada y sus importaciones estáticas) y lo que añade cada app de `src/apps/*` al entrar en ella. Lo comprueba
+ * `scripts/check-bundle.mjs` (F6).
  */
 function initialLoadReport(): Plugin {
   return {
@@ -34,24 +35,40 @@ function initialLoadReport(): Plugin {
     generateBundle(_options, bundle) {
       const chunks = Object.values(bundle).filter((item) => item.type === 'chunk')
       const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]))
-      const files = new Set<string>()
-      const visit = (fileName: string) => {
-        if (files.has(fileName)) return
-        files.add(fileName)
-        byFile.get(fileName)?.imports.forEach(visit)
-      }
-      chunks.filter((chunk) => chunk.isEntry).forEach((chunk) => visit(chunk.fileName))
-      const modules = [...files].flatMap((fileName) => byFile.get(fileName)?.moduleIds ?? [])
       const root = import.meta.dirname.replaceAll('\\', '/')
+      const relative = (id: string) => id.replaceAll('\\', '/').replace(`${root}/`, '')
+      /** Archivos JS que se descargan al cargar `start` (sus importaciones estáticas), sin los de `skip`. */
+      const closure = (start: string, skip = new Set<string>()) => {
+        const files = new Set<string>()
+        const visit = (fileName: string) => {
+          if (files.has(fileName) || skip.has(fileName)) return
+          files.add(fileName)
+          byFile.get(fileName)?.imports.forEach(visit)
+        }
+        visit(start)
+        return files
+      }
+      const css = (files: Set<string>) => [...new Set([...files].flatMap((file) => [...(byFile.get(file)?.viteMetadata?.importedCss ?? [])]))]
+      const modules = (files: Set<string>) => [...files].flatMap((file) => byFile.get(file)?.moduleIds ?? []).map(relative)
+
+      const entry = chunks.find((chunk) => chunk.isEntry)
+      if (!entry) return
+      const initial = closure(entry.fileName)
+      // Lo que añade cada app al entrar en ella (su módulo de rutas y lo que importa), aparte de la entrada.
+      const apps = Object.fromEntries(
+        chunks
+          .filter((chunk) => /src\/apps\/\w+\/routes\.tsx$/.test(relative(chunk.facadeModuleId ?? '')))
+          .map((chunk) => {
+            const name = relative(chunk.facadeModuleId ?? '').split('/')[2]
+            const files = closure(chunk.fileName, initial)
+            return [name, { files: [...files], css: css(files) }]
+          }),
+      )
       this.emitFile({
         type: 'asset',
         fileName: '.vite/initial-load.json',
         source: JSON.stringify(
-          {
-            entry: chunks.find((chunk) => chunk.isEntry)?.fileName,
-            files: [...files],
-            modules: modules.map((id) => id.replaceAll('\\', '/').replace(`${root}/`, '')),
-          },
+          { entry: entry.fileName, files: [...initial], css: css(initial), modules: modules(initial), apps },
           null,
           2,
         ),
