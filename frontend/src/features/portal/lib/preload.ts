@@ -14,7 +14,7 @@ import { hasStoredBranchPreference } from './active-branch'
  * pantalla haría de todos modos; el servidor sigue autorizando cada una.
  */
 
-/** Código de cada sección (mismos módulos que `app/lazy-pages.tsx`: el navegador los descarga una sola vez). */
+/** Código de cada sección (mismos módulos que `apps/portal/pages.ts`: el navegador los descarga una sola vez). */
 const SECTION_CHUNKS: Record<string, () => Promise<unknown>> = {
   inicio: () => import('../pages/portal-overview-page'),
   pedidos: () => import('../pages/orders-page'),

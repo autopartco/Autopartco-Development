@@ -1,14 +1,19 @@
 import type { RouteObject } from 'react-router'
 
-type AppName = 'admin'
+type AppName = 'admin' | 'portal'
 
 /** Módulo de rutas de cada app. Cada uno es un chunk aparte: solo se descarga al entrar en su app. */
 const APPS: Record<AppName, () => Promise<{ routes: RouteObject[] }>> = {
   admin: () => import('@/apps/admin/routes'),
+  portal: () => import('@/apps/portal/routes'),
 }
 
+const inApp = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`)
+
 function appOf(path: string): AppName | undefined {
-  return path === '/admin' || path.startsWith('/admin/') ? 'admin' : undefined
+  if (inApp(path, '/admin')) return 'admin'
+  if (inApp(path, '/portal')) return 'portal'
+  return undefined
 }
 
 const patched = new Set<AppName>()

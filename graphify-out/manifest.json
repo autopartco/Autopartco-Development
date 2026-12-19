@@ -2538,9 +2538,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/lazy-pages.tsx": {
-    "mtime": 1797659531.5549085,
-    "seen": 1797660216.8949943,
-    "ast_hash": "272dc2358858d64755b2effd3337df58",
+    "mtime": 1797660359.8987472,
+    "seen": 1797660893.6348488,
+    "ast_hash": "52e7f15e108b8a71b1458be42b5ab682",
     "semantic_hash": ""
   },
   "frontend/src/app/root-layout.tsx": {
@@ -2550,9 +2550,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/router.tsx": {
-    "mtime": 1797659531.558903,
-    "seen": 1797660216.895001,
-    "ast_hash": "551129018d8dc0e21696dda7f7dc9b68",
+    "mtime": 1797660425.3236606,
+    "seen": 1797660893.635348,
+    "ast_hash": "673e3ec900a23b91441c514510559f7e",
     "semantic_hash": ""
   },
   "frontend/src/app/site-footer.tsx": {
@@ -11340,9 +11340,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/lib/preload.ts": {
-    "mtime": 1796686990.312282,
-    "seen": 1797655430.9192145,
-    "ast_hash": "03ca4ab56082943bd6536e19c92b2509",
+    "mtime": 1797660359.9182508,
+    "seen": 1797660893.796996,
+    "ast_hash": "ada906402d671f11adc97271985eab90",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-MAESTRO-v3-v7.md": {
@@ -11910,9 +11910,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/apps.ts": {
-    "mtime": 1797659531.779973,
-    "seen": 1797660216.894987,
-    "ast_hash": "e8daa7ba50c03e6416ebf527c4b367d8",
+    "mtime": 1797660359.9121332,
+    "seen": 1797660893.6348412,
+    "ast_hash": "bfb43ae6192d2a1c80506fafe99f0ee6",
     "semantic_hash": ""
   },
   "frontend/src/app/shared/legacy-redirect.tsx": {
@@ -11955,6 +11955,24 @@
     "mtime": 1797659409.3801622,
     "seen": 1797660217.2282302,
     "ast_hash": "f597670b63608167f3ea3e917ae97f9a",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/portal/pages.ts": {
+    "mtime": 1797660359.9031513,
+    "seen": 1797660893.63924,
+    "ast_hash": "5bf8d25bb2d634f6091a4fc26b64938d",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/portal/portal-home-redirect.tsx": {
+    "mtime": 1797660494.6061497,
+    "seen": 1797660893.6392453,
+    "ast_hash": "b8f991fa3765467da67801b5348bbbf4",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/portal/routes.tsx": {
+    "mtime": 1797660494.6042097,
+    "seen": 1797660893.6392496,
+    "ast_hash": "b01ed911ca14a535a045d611bde3aa2e",
     "semantic_hash": ""
   }
 }
