@@ -1,5 +1,13 @@
 package com.autopartco.backend.marketplace.questions;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.autopartco.backend.shared.config.NotificationFailedException;
+
+import org.springframework.core.annotation.AnnotatedElementUtils;
+
+import org.springframework.modulith.events.ApplicationModuleListener;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -202,21 +210,23 @@ class QuestionNotificationTest {
     void listenersRunAfterCommitInTheBackground() throws NoSuchMethodException {
         for (Class<?> event : List.of(ProductQuestionAsked.class, ProductQuestionAnswered.class)) {
             Method method = QuestionNotificationListener.class.getDeclaredMethod("on", event);
-            assertThat(method.getAnnotation(TransactionalEventListener.class).phase())
+            assertThat(method.getAnnotation(ApplicationModuleListener.class)).isNotNull();
+            assertThat(AnnotatedElementUtils.findMergedAnnotation(method, TransactionalEventListener.class).phase())
                     .isEqualTo(TransactionPhase.AFTER_COMMIT);
-            assertThat(method.getAnnotation(Async.class).value())
-                    .isEqualTo(QuestionAsyncConfig.QUESTION_NOTIFICATION_EXECUTOR);
+            assertThat(AnnotatedElementUtils.hasAnnotation(method, Async.class)).isTrue();
         }
     }
 
     @Test
-    void listenerSwallowsNotifierFailures() {
+    void listenerFailureLeavesThePublicationPendingWithoutTransportDetails() {
         QuestionNotifier failing = mock(QuestionNotifier.class);
-        doThrow(new IllegalStateException("boom")).when(failing).asked(questionId);
+        doThrow(new IllegalStateException("smtp ana@correo.co")).when(failing).asked(questionId);
         QuestionNotificationListener listener = new QuestionNotificationListener(failing);
 
-        listener.on(new ProductQuestionAsked(questionId));
-
+        assertThatThrownBy(() -> listener.on(new ProductQuestionAsked(questionId)))
+                .isInstanceOf(NotificationFailedException.class)
+                .hasNoCause()
+                .message().doesNotContain("ana@correo.co");
         verify(failing).asked(questionId);
     }
 }

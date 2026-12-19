@@ -58,6 +58,24 @@ spring:
       # Alta/edición atómica de producto: parte data + hasta 10 imágenes de 5MB.
       max-request-size: 55MB
 
+  modulith:
+    events:
+      # B5: solo los @ApplicationModuleListener (avisos de negocio) se guardan en event_publication; los listeners con
+      # secretos (códigos 2FA, enlaces de verificación) y los de caché siguen en memoria.
+      registry-trigger-annotation: org.springframework.modulith.events.ApplicationModuleListener
+      republish-outstanding-events-on-restart: true
+      completion-mode: delete
+      # Publicaciones que se quedaron a medias (p. ej. el proceso murió procesándolas) pasan a fallidas y las
+      # reenvía shared.config.EventPublicationJobs.
+      staleness:
+        published: 15m
+        processing: 15m
+        resubmitted: 15m
+      jdbc:
+        # La tabla vive en Supabase (creada aparte); nunca se crea esquema al arrancar.
+        schema-initialization:
+          enabled: false
+
   jpa:
     hibernate:
       ddl-auto: update

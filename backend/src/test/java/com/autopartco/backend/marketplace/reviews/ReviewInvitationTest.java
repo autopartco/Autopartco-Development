@@ -1,5 +1,13 @@
 package com.autopartco.backend.marketplace.reviews;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.autopartco.backend.shared.config.NotificationFailedException;
+
+import org.springframework.core.annotation.AnnotatedElementUtils;
+
+import org.springframework.modulith.events.ApplicationModuleListener;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -101,15 +109,19 @@ class ReviewInvitationTest {
     }
 
     @Test
-    void listenerRunsAsyncAfterCommitAndSwallowsFailures() throws NoSuchMethodException {
+    void listenerIsDurableAndFailuresLeaveThePublicationPending() throws NoSuchMethodException {
         Method on = ReviewInvitationListener.class.getDeclaredMethod("on", SaleDelivered.class);
-        assertThat(on.getAnnotation(Async.class)).isNotNull();
-        assertThat(on.getAnnotation(TransactionalEventListener.class).phase())
+        assertThat(on.getAnnotation(ApplicationModuleListener.class)).isNotNull();
+        assertThat(AnnotatedElementUtils.hasAnnotation(on, Async.class)).isTrue();
+        assertThat(AnnotatedElementUtils.findMergedAnnotation(on, TransactionalEventListener.class).phase())
                 .isEqualTo(TransactionPhase.AFTER_COMMIT);
 
         ReviewInvitationService invitations = mock(ReviewInvitationService.class);
         when(invitations.invite(orderId)).thenThrow(new IllegalStateException("smtp ana@correo.co"));
-        new ReviewInvitationListener(invitations).on(new SaleDelivered(UUID.randomUUID(), orderId));
+        assertThatThrownBy(() -> new ReviewInvitationListener(invitations).on(new SaleDelivered(UUID.randomUUID(), orderId)))
+                .isInstanceOf(NotificationFailedException.class)
+                .hasNoCause()
+                .message().doesNotContain("ana@correo.co");
 
         verify(invitations).invite(orderId);
     }

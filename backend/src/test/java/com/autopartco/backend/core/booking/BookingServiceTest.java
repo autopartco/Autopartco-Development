@@ -1,5 +1,9 @@
 package com.autopartco.backend.core.booking;
 
+import org.springframework.core.annotation.AnnotatedElementUtils;
+
+import org.springframework.modulith.events.ApplicationModuleListener;
+
 import static com.autopartco.backend.core.booking.BookingFixtures.BOOKING;
 import static com.autopartco.backend.core.booking.BookingFixtures.BRANCH;
 import static com.autopartco.backend.core.booking.BookingFixtures.BUYER;
@@ -44,7 +48,6 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import com.autopartco.backend.core.audit.AuditService;
-import com.autopartco.backend.core.booking.internal.BookingAsyncConfig;
 import com.autopartco.backend.core.booking.internal.BookingCatalog;
 import com.autopartco.backend.core.booking.internal.BookingChanged;
 import com.autopartco.backend.core.booking.internal.ServiceBooking;
@@ -455,11 +458,11 @@ class BookingServiceTest {
     void notificationsListenAfterCommitAndInTheBackground() throws Exception {
         Method listener = BookingNotifications.class.getDeclaredMethod("on", BookingChanged.class);
 
-        TransactionalEventListener annotation = listener.getAnnotation(TransactionalEventListener.class);
-        assertThat(annotation).isNotNull();
-        assertThat(annotation.phase()).isEqualTo(TransactionPhase.AFTER_COMMIT);
-        assertThat(listener.getAnnotation(Async.class).value())
-                .isEqualTo(BookingAsyncConfig.BOOKING_NOTIFICATION_EXECUTOR);
+        // Aviso de negocio duradero (B5): se guarda en event_publication y corre tras el commit, en segundo plano.
+        assertThat(listener.getAnnotation(ApplicationModuleListener.class)).isNotNull();
+        assertThat(AnnotatedElementUtils.findMergedAnnotation(listener, TransactionalEventListener.class).phase())
+                .isEqualTo(TransactionPhase.AFTER_COMMIT);
+        assertThat(AnnotatedElementUtils.hasAnnotation(listener, Async.class)).isTrue();
     }
 
     @Test

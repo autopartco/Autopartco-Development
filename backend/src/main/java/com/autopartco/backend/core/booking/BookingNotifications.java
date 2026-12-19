@@ -1,5 +1,8 @@
 package com.autopartco.backend.core.booking;
 
+import org.springframework.modulith.events.ApplicationModuleListener;
+import com.autopartco.backend.shared.config.NotificationFailedException;
+
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
@@ -11,11 +14,8 @@ import java.util.UUID;
 
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import com.autopartco.backend.core.booking.internal.BookingAsyncConfig;
 import com.autopartco.backend.core.booking.internal.BookingCatalog;
 import com.autopartco.backend.core.booking.internal.BookingCatalog.BranchInfo;
 import com.autopartco.backend.core.booking.internal.BookingCatalog.ServiceInfo;
@@ -74,13 +74,13 @@ public class BookingNotifications {
         return "/mis-citas/" + bookingId;
     }
 
-    @Async(BookingAsyncConfig.BOOKING_NOTIFICATION_EXECUTOR)
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @ApplicationModuleListener
     void on(BookingChanged event) {
         try {
             changed(event);
         } catch (RuntimeException failure) {
-            log.error("Could not notify booking change ({})", failure.getClass().getSimpleName());
+            // La publicación queda pendiente y se reenvía (shared.config.EventPublicationJobs).
+            throw new NotificationFailedException("Could not notify booking change", failure);
         }
     }
 
@@ -91,6 +91,10 @@ public class BookingNotifications {
             return;
         }
         Context context = found.get();
+        // Reenvío tardío (B5): si la cita ya cambió de estado, este aviso quedó desactualizado y no se envía.
+        if (context.booking().getStatus() != event.status()) {
+            return;
+        }
         switch (event.status()) {
             case REQUESTED -> notifyStore(context, "Nueva solicitud de cita: " + context.service().name(),
                     "Piden " + context.service().name() + " para el " + when(context.booking().getStartsAt()) + ".",
