@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1797654227.7287555,
-    "seen": 1797655430.918468,
+    "mtime": 1797661533.7804818,
+    "seen": 1797661841.9549763,
     "ast_hash": "6c502820cbb228d3792fa934a0557f11",
     "semantic_hash": ""
   },
@@ -2537,34 +2537,10 @@
     "ast_hash": "73778766317494e4dbfffeb0226a2418",
     "semantic_hash": ""
   },
-  "frontend/src/app/lazy-pages.tsx": {
-    "mtime": 1797660359.8987472,
-    "seen": 1797660893.6348488,
-    "ast_hash": "52e7f15e108b8a71b1458be42b5ab682",
-    "semantic_hash": ""
-  },
-  "frontend/src/app/root-layout.tsx": {
-    "mtime": 1797659531.535666,
-    "seen": 1797660216.894998,
-    "ast_hash": "b0826dac6a5f1bb40ea3802af7852c47",
-    "semantic_hash": ""
-  },
   "frontend/src/app/router.tsx": {
-    "mtime": 1797660425.3236606,
-    "seen": 1797660893.635348,
-    "ast_hash": "673e3ec900a23b91441c514510559f7e",
-    "semantic_hash": ""
-  },
-  "frontend/src/app/site-footer.tsx": {
-    "mtime": 1794928069.3224616,
-    "seen": 1797655430.918482,
-    "ast_hash": "f4821b161978d9cb4dff003d1ab1f7c8",
-    "semantic_hash": ""
-  },
-  "frontend/src/app/site-header.tsx": {
-    "mtime": 1797659531.5437868,
-    "seen": 1797660216.8962228,
-    "ast_hash": "00b30ac3683a68bddab76b30c7119181",
+    "mtime": 1797661253.1035907,
+    "seen": 1797661841.9549892,
+    "ast_hash": "323ba39b3f5bc4db33a50f4637621ad6",
     "semantic_hash": ""
   },
   "frontend/src/components/common/logo.tsx": {
@@ -2712,9 +2688,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/pages/not-found-page.tsx": {
-    "mtime": 1794747006.556265,
-    "seen": 1797655430.9189472,
-    "ast_hash": "f0a77a3d55f96605bf6729a31b8397cf",
+    "mtime": 1797661392.2720847,
+    "seen": 1797661842.2048628,
+    "ast_hash": "980825aea5b7a328c353e335b9829aa4",
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/pages/product-page.tsx": {
@@ -11394,9 +11370,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1797659892.4818063,
-    "seen": 1797660217.2327006,
-    "ast_hash": "5c566efce5212b03d46102594ea9ed7e",
+    "mtime": 1797661657.4211824,
+    "seen": 1797661842.5765233,
+    "ast_hash": "027c8257e1a0ddb7c762e40818efd254",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11910,9 +11886,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/apps.ts": {
-    "mtime": 1797660359.9121332,
-    "seen": 1797660893.6348412,
-    "ast_hash": "bfb43ae6192d2a1c80506fafe99f0ee6",
+    "mtime": 1797661253.1064825,
+    "seen": 1797661841.9549842,
+    "ast_hash": "2099055567ad1da5c26c85cdc48dd102",
     "semantic_hash": ""
   },
   "frontend/src/app/shared/legacy-redirect.tsx": {
@@ -11946,8 +11922,8 @@
     "semantic_hash": ""
   },
   "frontend/src/apps/admin/routes.tsx": {
-    "mtime": 1797659722.839754,
-    "seen": 1797660216.8962414,
+    "mtime": 1797661534.061348,
+    "seen": 1797661841.9584541,
     "ast_hash": "b70d52717de3ee730ba075fa2cf41354",
     "semantic_hash": ""
   },
@@ -11970,9 +11946,39 @@
     "semantic_hash": ""
   },
   "frontend/src/apps/portal/routes.tsx": {
-    "mtime": 1797660494.6042097,
-    "seen": 1797660893.6392496,
+    "mtime": 1797661534.0583487,
+    "seen": 1797661841.9598193,
     "ast_hash": "b01ed911ca14a535a045d611bde3aa2e",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/marketplace/layout/root-layout.tsx": {
+    "mtime": 1797661253.0797758,
+    "seen": 1797661841.95846,
+    "ast_hash": "8bc8f0d020c1bb88aed5de2ed7cca046",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/marketplace/layout/site-footer.tsx": {
+    "mtime": 1794928069.3224616,
+    "seen": 1797661841.9584653,
+    "ast_hash": "f4821b161978d9cb4dff003d1ab1f7c8",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/marketplace/layout/site-header.tsx": {
+    "mtime": 1797661253.0835185,
+    "seen": 1797661841.9584692,
+    "ast_hash": "492fcfc24a5189a643310bbe2b7052fb",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/marketplace/pages.ts": {
+    "mtime": 1797661253.0932212,
+    "seen": 1797661841.9584715,
+    "ast_hash": "b6d5e846cddc92f63feb8a484859373a",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/marketplace/routes.tsx": {
+    "mtime": 1797661534.0633464,
+    "seen": 1797661841.958474,
+    "ast_hash": "0fc383e33088c384045337bbda1631e1",
     "semantic_hash": ""
   }
 }
