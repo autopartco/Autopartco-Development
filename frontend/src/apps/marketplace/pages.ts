@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 
-// Cada pantalla se descarga solo cuando se visita.
+// Pantallas del marketplace, la cuenta y el checkout: cada una se descarga solo cuando se visita.
 export const HomePage = lazy(() => import('@/features/marketplace/pages/home-page'))
 export const SearchPage = lazy(() => import('@/features/marketplace/pages/search-page'))
 export const CategoriesPage = lazy(() => import('@/features/marketplace/pages/categories-page'))
