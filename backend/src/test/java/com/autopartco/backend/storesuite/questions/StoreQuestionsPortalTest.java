@@ -3,7 +3,10 @@ package com.autopartco.backend.storesuite.questions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -62,6 +65,8 @@ class StoreQuestionsPortalTest {
     @Test
     void withoutPermissionOrBranchesEverythingIsForbidden() {
         when(storeAccess.assignedBranches(EMAIL, storeId)).thenReturn(List.of());
+        doThrow(new AccessDeniedException("forbidden")).when(storeAccess)
+                .requirePermission(EMAIL, storeId, StorePermissionCodes.QUESTION_ANSWER);
 
         assertThatThrownBy(() -> portal.list(storeId, EMAIL, null, null, null, null))
                 .isInstanceOf(AccessDeniedException.class);
@@ -74,28 +79,30 @@ class StoreQuestionsPortalTest {
     }
 
     @Test
-    void storeUpdateAnswersAnyQuestionOfTheStore() {
-        when(storeAccess.hasPermission(EMAIL, storeId, StorePermissionCodes.STORE_UPDATE)).thenReturn(true);
-
+    void questionAnswerAnswersAnyQuestionOfTheStore() {
         portal.answer(storeId, EMAIL, questionId, "Sí, sirve.");
         portal.removeAnswer(storeId, EMAIL, questionId);
 
+        verify(storeAccess, times(2)).requirePermission(EMAIL, storeId, StorePermissionCodes.QUESTION_ANSWER);
         verify(desk).answer(storeId, questionId, null, EMAIL, "Sí, sirve.");
         verify(desk).removeAnswer(storeId, questionId, null);
     }
 
     @Test
-    void branchCollaboratorAnswersWithinTheirBranches() {
+    void assignedBranchWithoutQuestionAnswerCannotAnswer() {
         when(storeAccess.assignedBranches(EMAIL, storeId)).thenReturn(List.of(branchA));
+        doThrow(new AccessDeniedException("forbidden")).when(storeAccess)
+                .requirePermission(EMAIL, storeId, StorePermissionCodes.QUESTION_ANSWER);
 
-        portal.answer(storeId, EMAIL, questionId, "Sí, sirve.");
-
-        verify(desk).answer(storeId, questionId, List.of(branchA), EMAIL, "Sí, sirve.");
+        assertThatThrownBy(() -> portal.answer(storeId, EMAIL, questionId, "Sí, sirve."))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> portal.removeAnswer(storeId, EMAIL, questionId))
+                .isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(desk);
     }
 
     @Test
     void questionOfAnotherStoreIsNotFound() {
-        when(storeAccess.hasPermission(EMAIL, storeId, StorePermissionCodes.STORE_UPDATE)).thenReturn(true);
         when(desk.answer(storeId, questionId, null, EMAIL, "Sí"))
                 .thenThrow(new NotFoundException("QUESTION_NOT_FOUND", "No se encontró la pregunta."));
 
@@ -113,13 +120,14 @@ class StoreQuestionsPortalTest {
     }
 
     @Test
-    void readPermissionDoesNotAllowAnsweringOutsideTheBranches() {
-        when(storeAccess.hasPermission(EMAIL, storeId, StorePermissionCodes.STORE_READ)).thenReturn(true);
-        when(storeAccess.assignedBranches(EMAIL, storeId)).thenReturn(List.of());
+    void storeUpdateAloneNoLongerAnswers() {
+        when(storeAccess.hasPermission(EMAIL, storeId, StorePermissionCodes.STORE_UPDATE)).thenReturn(true);
+        doThrow(new AccessDeniedException("forbidden")).when(storeAccess)
+                .requirePermission(EMAIL, storeId, StorePermissionCodes.QUESTION_ANSWER);
 
         assertThatThrownBy(() -> portal.answer(storeId, EMAIL, questionId, "Sí"))
                 .isInstanceOf(AccessDeniedException.class);
-        verify(desk, org.mockito.Mockito.never()).answer(any(), any(), any(), any(), any());
+        verify(desk, never()).answer(any(), any(), any(), any(), any());
     }
 
     @Test

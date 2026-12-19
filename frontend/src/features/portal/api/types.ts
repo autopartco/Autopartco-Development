@@ -44,6 +44,22 @@ export interface StoreProfile {
 /** `core.organization.BusinessType`. */
 export type BusinessType = 'PARTS' | 'SERVICES' | 'BOTH'
 
+/**
+ * `GET /stores/{id}/business-type/impact?to=` (`BusinessTypeImpact`). Solo informa: cambiar el enfoque no toca
+ * productos, servicios ni citas.
+ */
+export interface BusinessTypeImpact {
+  from: BusinessType
+  to: BusinessType
+  publishedProducts: number
+  activeServices: number
+  upcomingBookings: number
+  /** El nuevo enfoque exige productos y no hay ninguno publicado. */
+  profileIncomplete: boolean
+  /** Hay productos y servicios activos y se elige un enfoque único. */
+  recommendBoth: boolean
+}
+
 /** Contacto público (`StorePublicContactRequest`). Redes como usuario, sin @ ni URL. */
 export interface StoreContact {
   whatsapp?: string | null
@@ -95,6 +111,10 @@ export type StorePermission =
   | 'COLLABORATOR_MANAGE'
   | 'BOOKING_READ'
   | 'BOOKING_MANAGE'
+  | 'QUESTION_ANSWER'
+  | 'REVIEW_REPLY'
+  | 'SERVICE_MANAGE'
+  | 'AD_MANAGE'
 
 // ------------------------------------------------------------ suscripción
 
@@ -577,7 +597,7 @@ export interface BranchInput {
 // ----------------------------------------------------------------- equipo
 
 /** Roles predefinidos (`core/organization/StaffRoles`). `OWNER` no se puede asignar. */
-export type StaffRoleCode = 'OWNER' | 'ADMIN' | 'SALES' | 'INVENTORY' | 'VIEWER'
+export type StaffRoleCode = 'OWNER' | 'ADMIN' | 'SALES' | 'INVENTORY' | 'SUPPORT' | 'MARKETING' | 'WORKSHOP' | 'VIEWER'
 
 export interface StaffMember {
   id: string

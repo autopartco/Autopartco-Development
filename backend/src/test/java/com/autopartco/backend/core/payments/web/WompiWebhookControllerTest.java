@@ -37,8 +37,8 @@ import com.autopartco.backend.core.payments.internal.WompiDispatcher;
 import com.autopartco.backend.core.payments.internal.WompiSignatureVerifier;
 import com.autopartco.backend.core.payments.internal.WompiWebhookIngest;
 import com.autopartco.backend.shared.security.TokenHashing;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Política de respuesta del webhook (ADR 0004 §2.7) con firma, ingesta y despacho reales; el registro de eventos y el

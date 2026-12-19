@@ -1,7 +1,6 @@
 import { memo, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowRightIcon, ClockIcon, StarIcon } from 'lucide-react'
-import { Reveal } from '@/components/common/reveal'
 import { SmartImage } from '@/components/common/smart-image'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -151,8 +150,7 @@ export const ServiceCard = memo(function ServiceCard({ service, layout = 'card',
 
   if (layout === 'row') {
     return (
-      <Reveal
-        as="article"
+      <article
         data-branch-id={service.branch?.id}
         className={cn(
           'group relative grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 px-3 py-5 transition-colors sm:grid-cols-[7rem_minmax(0,1fr)_11.5rem] sm:gap-x-5',
@@ -180,12 +178,12 @@ export const ServiceCard = memo(function ServiceCard({ service, layout = 'card',
             Ver servicio
           </Link>
         </div>
-      </Reveal>
+      </article>
     )
   }
 
   return (
-    <Reveal as="article" className={cn('group relative flex h-full flex-col overflow-hidden rounded-lg border border-ap-line bg-ap-white transition-colors ap-dur-panel hover:border-ap-graphite', className)}>
+    <article className={cn('group relative flex h-full flex-col overflow-hidden rounded-lg border border-ap-line bg-ap-white transition-colors ap-dur-panel hover:border-ap-graphite', className)}>
       <Link to={href} tabIndex={-1} aria-hidden>
         <ServiceThumb service={service} eager={eager} className="aspect-[16/10] w-full border-0 border-b" />
       </Link>
@@ -208,7 +206,7 @@ export const ServiceCard = memo(function ServiceCard({ service, layout = 'card',
           </Link>
         </div>
       </div>
-    </Reveal>
+    </article>
   )
 })
 

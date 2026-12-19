@@ -7,6 +7,9 @@
 #
 # Variables:
 #   VPS_HOST (def. 179.66.141.169), VPS_USER (def. root), SSH_KEY (ruta opcional a la llave)
+#   SSH_STRICT  StrictHostKeyChecking (def. accept-new; el workflow usa yes con known_hosts fijo)
+#   Con VPS_USER distinto de root (usuario deploy de tools/release/vps/setup-deploy-user.sh), nginx se toca solo
+#   con `sudo -n /usr/local/sbin/autopartco-upstream`, instalado por root y fuera del alcance de ese usuario.
 #   IMAGE_TAR   ruta a la imagen ya construida (docker save | gzip). Sin ella se construye en el VPS.
 #   DRY_RUN=1   imprime los comandos remotos sin ejecutarlos
 #   OBSERVE_SECONDS (def. 60)  duración de la fase gradual
@@ -34,7 +37,12 @@ OBSERVE_SECONDS="${OBSERVE_SECONDS:-60}"
 BASE=/opt/autopartco
 BIN="$BASE/bin"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=15)
+SSH_OPTS=(-o BatchMode=yes -o "StrictHostKeyChecking=${SSH_STRICT:-accept-new}" -o ServerAliveInterval=15)
+if [ "$VPS_USER" = "root" ]; then
+  UPSTREAM="$BIN/upstream.sh"
+else
+  UPSTREAM="sudo -n /usr/local/sbin/autopartco-upstream"
+fi
 [ -n "${SSH_KEY:-}" ] && SSH_OPTS+=(-i "$SSH_KEY")
 
 log() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*"; }
@@ -121,7 +129,7 @@ abort() {
   echo "ERROR: $reason. Revirtiendo; la ranura $OLD_SLOT sigue sirviendo." >&2
   [ -n "$NEW_SLOT" ] && redacted_logs "autopartco-backend-$NEW_SLOT"
   if [ "$UPSTREAM_TOUCHED" = "1" ]; then
-    remote "$BIN/upstream.sh $OLD_PORT" || echo "No se pudo restaurar el upstream: revisar a mano $BIN/upstream.sh $OLD_PORT" >&2
+    remote "$UPSTREAM $OLD_PORT" || echo "No se pudo restaurar el upstream: revisar a mano $UPSTREAM $OLD_PORT" >&2
   fi
   [ -n "$NEW_SLOT" ] && remote "$BIN/slot.sh stop $NEW_SLOT 5" || true
   exit 1
@@ -155,8 +163,11 @@ bluegreen_deploy() {
   log "Instalando scripts de ranura en $BIN"
   remote "mkdir -p $BIN"
   push "$HERE/vps/slot.sh" "$BIN/slot.sh"
-  push "$HERE/vps/upstream.sh" "$BIN/upstream.sh"
-  remote "chmod 755 $BIN/slot.sh $BIN/upstream.sh"
+  remote "chmod 755 $BIN/slot.sh"
+  if [ "$VPS_USER" = "root" ]; then
+    push "$HERE/vps/upstream.sh" "$BIN/upstream.sh"
+    remote "chmod 755 $BIN/upstream.sh"
+  fi
 
   OLD_SLOT="$(DRY_VALUE=blue remote_q "cat $BASE/active-slot")"
   case "$OLD_SLOT" in blue) NEW_SLOT=green ;; green) NEW_SLOT=blue ;; *) echo "active-slot inválido: '$OLD_SLOT'" >&2; exit 1 ;; esac
@@ -179,7 +190,7 @@ bluegreen_deploy() {
 
   log "4/7 Tráfico gradual 3:1 durante ${OBSERVE_SECONDS}s"
   UPSTREAM_TOUCHED=1
-  remote "$BIN/upstream.sh $NEW_PORT $OLD_PORT" || abort "nginx rechazó el upstream gradual"
+  remote "$UPSTREAM $NEW_PORT $OLD_PORT" || abort "nginx rechazó el upstream gradual"
   local waited=0
   while [ "$waited" -lt "$OBSERVE_SECONDS" ]; do
     [ "${DRY_RUN:-}" = "1" ] && break
@@ -188,7 +199,7 @@ bluegreen_deploy() {
   done
 
   log "5/7 Todo el tráfico a $NEW_SLOT"
-  remote "$BIN/upstream.sh $NEW_PORT" || abort "nginx rechazó el upstream final"
+  remote "$UPSTREAM $NEW_PORT" || abort "nginx rechazó el upstream final"
   remote "curl -fsS -m 10 -o /dev/null --resolve api.autopartco.co:443:127.0.0.1 https://api.autopartco.co/actuator/health" \
     || abort "la API no responde por nginx tras el cambio"
 

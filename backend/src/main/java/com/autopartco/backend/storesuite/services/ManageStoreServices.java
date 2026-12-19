@@ -17,7 +17,7 @@ import com.autopartco.backend.shared.events.StoreProfileChanged;
 import lombok.AllArgsConstructor;
 
 /**
- * Servicios del almacén. Leer exige {@code STORE_READ}; crear, reemplazar y desactivar, {@code STORE_UPDATE}. Las
+ * Servicios del almacén. Leer exige {@code STORE_READ}; crear, reemplazar y desactivar, {@code SERVICE_MANAGE}. Las
  * escrituras invalidan el perfil y las sucursales públicas cacheadas ({@link StoreProfileChanged}).
  */
 @Service
@@ -41,7 +41,7 @@ public class ManageStoreServices {
 
     @Transactional
     public StoreServiceView create(UUID storeId, String email, StoreServiceRequest request) {
-        storeAccess.requirePermission(email, storeId, StorePermissionCodes.STORE_UPDATE);
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.SERVICE_MANAGE);
         StoreServiceView created = storeServices.create(storeId, request);
         events.publishEvent(new StoreProfileChanged(storeId));
         return created;
@@ -49,16 +49,16 @@ public class ManageStoreServices {
 
     @Transactional
     public StoreServiceView update(UUID storeId, UUID serviceId, String email, StoreServiceRequest request) {
-        storeAccess.requirePermission(email, storeId, StorePermissionCodes.STORE_UPDATE);
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.SERVICE_MANAGE);
         StoreServiceView updated = storeServices.update(storeId, serviceId, request);
         events.publishEvent(new StoreProfileChanged(storeId));
         return updated;
     }
 
-    /** Sube ({@code file} no nulo) o quita la imagen del servicio. Requiere {@code STORE_UPDATE}. */
+    /** Sube ({@code file} no nulo) o quita la imagen del servicio. Requiere {@code SERVICE_MANAGE}. */
     public StoreServiceView replaceImage(UUID storeId, UUID serviceId, String email,
             org.springframework.web.multipart.MultipartFile file) {
-        storeAccess.requirePermission(email, storeId, StorePermissionCodes.STORE_UPDATE);
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.SERVICE_MANAGE);
         StoreServiceView updated = storeServices.replaceImage(storeId, serviceId, file);
         events.publishEvent(new StoreProfileChanged(storeId));
         return updated;
@@ -66,7 +66,7 @@ public class ManageStoreServices {
 
     @Transactional
     public void deactivate(UUID storeId, UUID serviceId, String email) {
-        storeAccess.requirePermission(email, storeId, StorePermissionCodes.STORE_UPDATE);
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.SERVICE_MANAGE);
         storeServices.deactivate(storeId, serviceId);
         events.publishEvent(new StoreProfileChanged(storeId));
     }

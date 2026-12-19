@@ -1,15 +1,13 @@
 import { createElement } from 'react'
 import { Link } from 'react-router'
 import { ArrowRightIcon, ChevronRightIcon } from 'lucide-react'
-import { CountUp } from '@/components/common/count-up'
-import { Reveal } from '@/components/common/reveal'
 import { Container, PageIntro } from '@/components/common/page-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ServiceCategories } from '@/features/services/components/service-categories'
 import { useServiceCategories } from '@/features/services/hooks'
 import { SERVICES_PATH } from '@/features/services/lib/paths'
-import { pluralize } from '@/lib/format'
+import { formatNumber, pluralize } from '@/lib/format'
 import type { HomeCategory } from '../api/types'
 import { SearchBox } from '../components/search/search-box'
 import { categoryIcon } from '../home/category-icons'
@@ -28,7 +26,7 @@ const linkFocus = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus
 
 function Featured({ category }: { category: HomeCategory }) {
   return (
-    <Reveal as="li" className="border-t-2 border-ap-graphite">
+    <li className="border-t-2 border-ap-graphite">
       <Link
         to={categoryPath(category.code.toLowerCase())}
         className={`group flex h-full min-h-36 flex-col justify-between gap-6 p-3 transition-colors hover:bg-ap-paper sm:p-4 ${linkFocus}`}
@@ -40,18 +38,18 @@ function Featured({ category }: { category: HomeCategory }) {
         <span className="flex flex-col gap-1">
           <span className="text-lg leading-snug font-semibold text-ap-ink underline-offset-4 group-hover:text-ap-red group-hover:underline">{humanizeCode(category.code)}</span>
           <span className="text-sm text-ap-muted tabular-nums">
-            <strong className="font-semibold text-ap-ink"><CountUp value={category.productCount} /></strong>{' '}
+            <strong className="font-semibold text-ap-ink">{formatNumber(category.productCount)}</strong>{' '}
             {category.productCount === 1 ? 'repuesto' : 'repuestos'}
           </span>
         </span>
       </Link>
-    </Reveal>
+    </li>
   )
 }
 
 function Compact({ category }: { category: HomeCategory }) {
   return (
-    <Reveal as="li" className="border-t border-ap-line">
+    <li className="border-t border-ap-line">
       <Link
         to={categoryPath(category.code.toLowerCase())}
         className={`group flex min-h-14 items-center gap-3 px-1 py-3 transition-colors hover:bg-ap-paper sm:px-2 ${linkFocus}`}
@@ -62,7 +60,7 @@ function Compact({ category }: { category: HomeCategory }) {
           <span className="text-sm text-ap-muted tabular-nums">
             {category.productCount > 0 ? (
               <>
-                <CountUp value={category.productCount} /> {category.productCount === 1 ? 'repuesto' : 'repuestos'}
+                {formatNumber(category.productCount)} {category.productCount === 1 ? 'repuesto' : 'repuestos'}
               </>
             ) : (
               'Sin repuestos publicados'
@@ -71,7 +69,7 @@ function Compact({ category }: { category: HomeCategory }) {
         </span>
         <ChevronRightIcon className="ap-nudge size-4 shrink-0 text-ap-steel group-hover:text-ap-red" aria-hidden />
       </Link>
-    </Reveal>
+    </li>
   )
 }
 

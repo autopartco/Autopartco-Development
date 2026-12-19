@@ -19,8 +19,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autopartco.backend.core.identity.web.ProfileResponse;
 import com.autopartco.backend.core.identity.web.ProfileUpdateRequest;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 @ExtendWith(MockitoExtension.class)
 class ProfileServiceTest {
@@ -73,7 +73,11 @@ class ProfileServiceTest {
 
     @Test
     void rejectsFieldsOutsideTheProfileUpdateContract() {
-        ObjectMapper objectMapper = new ObjectMapper();
+        // Jackson 3 ya no falla por defecto ante campos desconocidos: se activa para comprobar que el contrato
+        // no declara `password` (la API, con la configuración de Boot, simplemente lo ignora).
+        ObjectMapper objectMapper = tools.jackson.databind.json.JsonMapper.builder()
+                .enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build();
 
         assertThrows(UnrecognizedPropertyException.class, () -> objectMapper.readValue(
                 "{\"name\":\"Luis Antonio\",\"surname\":\"Torres Perez\","

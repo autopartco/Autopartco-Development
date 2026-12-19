@@ -389,7 +389,7 @@ class AdCampaignServiceTest {
                 List.of(AdPlacement.SEARCH_TOP), TODAY, TODAY)))
                 .isInstanceOf(ConflictException.class)
                 .extracting("code").isEqualTo("SUBSCRIPTION_INACTIVE");
-        verify(storeAccess).requirePermission("owner@example.com", STORE, "STORE_UPDATE");
+        verify(storeAccess).requirePermission("owner@example.com", STORE, "AD_MANAGE");
         verify(accountLookup, never()).requireByEmail(anyString());
     }
 }

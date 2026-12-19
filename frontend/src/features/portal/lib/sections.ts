@@ -63,7 +63,7 @@ const S = {
   ventas: { to: 'ventas', label: 'Ventas', icon: LineChartIcon, permission: 'ORDER_READ', keywords: 'ingresos analitica metricas' },
   inteligencia: { to: 'inteligencia', label: 'Inteligencia', icon: BrainCircuitIcon, permission: 'ANALYTICS_READ', keywords: 'reportes clientes segmentos proyeccion abc analitica' },
   promociones: { to: 'promociones', label: 'Promociones', icon: TagIcon, permission: 'PROMOTION_READ', keywords: 'descuentos ofertas audiencia resultados' },
-  publicidad: { to: 'publicidad', label: 'Publicidad', icon: MegaphoneIcon, permission: ['STORE_UPDATE', 'ANALYTICS_READ'], keywords: 'anuncios campanas patrocinado destacados' },
+  publicidad: { to: 'publicidad', label: 'Publicidad', icon: MegaphoneIcon, permission: ['AD_MANAGE', 'ANALYTICS_READ'], keywords: 'anuncios campanas patrocinado destacados' },
   tienda: { to: 'tienda', label: 'Tienda', icon: Building2Icon, permission: 'STORE_READ', keywords: 'perfil almacen' },
   sucursales: { to: 'sucursales', label: 'Sucursales', icon: MapPinIcon, permission: 'BRANCH_READ', keywords: 'sedes bodegas' },
   equipo: { to: 'equipo', label: 'Equipo', icon: UsersIcon, permission: 'COLLABORATOR_READ', keywords: 'empleados colaboradores' },

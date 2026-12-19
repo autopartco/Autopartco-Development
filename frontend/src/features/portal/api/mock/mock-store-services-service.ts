@@ -16,6 +16,9 @@ function find(storeId: string, serviceId: string): StoreServiceItem {
   return found
 }
 
+/** Servicios activos del almacén (vista previa del cambio de enfoque). */
+export const activeServiceCount = (storeId: string): number => rows(storeId).filter((row) => row.active).length
+
 /** Servicios simulados en memoria (sin imagen real: la vista previa usa el archivo elegido). */
 export function createMockStoreServicesService(): StoreServicesService {
   return {
@@ -26,7 +29,7 @@ export function createMockStoreServicesService(): StoreServicesService {
     },
     async create(storeId, input) {
       await simulateNetwork(600)
-      requirePermission(getStore(storeId), 'STORE_UPDATE')
+      requirePermission(getStore(storeId), 'SERVICE_MANAGE')
       const item: StoreServiceItem = {
         id: newId('service'),
         category: input.category,
@@ -47,7 +50,7 @@ export function createMockStoreServicesService(): StoreServicesService {
     },
     async update(storeId, serviceId, input) {
       await simulateNetwork(600)
-      requirePermission(getStore(storeId), 'STORE_UPDATE')
+      requirePermission(getStore(storeId), 'SERVICE_MANAGE')
       const item = find(storeId, serviceId)
       if (input.version !== undefined && input.version !== item.version) {
         throw new ApiError('Este servicio cambió mientras lo editabas.', { status: 409, code: 'SERVICE_VERSION_CONFLICT' })
@@ -68,14 +71,14 @@ export function createMockStoreServicesService(): StoreServicesService {
     },
     async deactivate(storeId, serviceId) {
       await simulateNetwork()
-      requirePermission(getStore(storeId), 'STORE_UPDATE')
+      requirePermission(getStore(storeId), 'SERVICE_MANAGE')
       const item = find(storeId, serviceId)
       item.active = false
       item.version += 1
     },
     async uploadImage(storeId, serviceId, file) {
       await simulateNetwork(700)
-      requirePermission(getStore(storeId), 'STORE_UPDATE')
+      requirePermission(getStore(storeId), 'SERVICE_MANAGE')
       const item = find(storeId, serviceId)
       if (!SERVICE_IMAGE_TYPES.includes(file.type) || file.size > SERVICE_IMAGE_MAX_BYTES) {
         throw new ApiError('La imagen debe ser PNG, JPEG o WebP de hasta 5 MB.', { status: 400, code: 'INVALID_IMAGE' })
@@ -85,7 +88,7 @@ export function createMockStoreServicesService(): StoreServicesService {
     },
     async removeImage(storeId, serviceId) {
       await simulateNetwork()
-      requirePermission(getStore(storeId), 'STORE_UPDATE')
+      requirePermission(getStore(storeId), 'SERVICE_MANAGE')
       const item = find(storeId, serviceId)
       item.imageUrl = null
       return structuredClone(item)

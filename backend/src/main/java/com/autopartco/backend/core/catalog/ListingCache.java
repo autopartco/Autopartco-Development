@@ -96,11 +96,6 @@ public class ListingCache {
         }
     }
 
-    @SuppressWarnings({"unchecked", "deprecation"})
-    public List<ProductOptionsResponse.CompatibilityOption> compatibilities() {
-        return (List<ProductOptionsResponse.CompatibilityOption>) options.get("compatibilities", queries::compatibilities);
-    }
-
     @SuppressWarnings("unchecked")
     private <T> T cast(String key, java.util.function.Supplier<T> loader) {
         return (T) options.get(key, loader::get);

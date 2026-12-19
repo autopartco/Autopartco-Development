@@ -73,9 +73,9 @@ class StoreReviewsPortalTest {
     }
 
     @Test
-    void replyingRequiresStoreUpdate() {
+    void replyingRequiresReviewReply() {
         doThrow(new AccessDeniedException("forbidden")).when(storeAccess)
-                .requirePermission(EMAIL, storeId, StorePermissionCodes.STORE_UPDATE);
+                .requirePermission(EMAIL, storeId, StorePermissionCodes.REVIEW_REPLY);
 
         assertThatThrownBy(() -> portal.reply(storeId, EMAIL, "store", reviewId, "Gracias"))
                 .isInstanceOf(AccessDeniedException.class);
@@ -88,7 +88,7 @@ class StoreReviewsPortalTest {
     void replyDelegatesWithTheAccountAndType() {
         portal.reply(storeId, EMAIL, "product", reviewId, "Gracias por tu compra");
 
-        verify(storeAccess).requirePermission(EMAIL, storeId, StorePermissionCodes.STORE_UPDATE);
+        verify(storeAccess).requirePermission(EMAIL, storeId, StorePermissionCodes.REVIEW_REPLY);
         verify(desk).reply(storeId, ReviewType.PRODUCT, reviewId, EMAIL, "Gracias por tu compra");
     }
 
@@ -103,10 +103,10 @@ class StoreReviewsPortalTest {
     }
 
     @Test
-    void removingTheReplyRequiresStoreUpdateAndDelegates() {
+    void removingTheReplyRequiresReviewReplyAndDelegates() {
         portal.removeReply(storeId, EMAIL, "store", reviewId);
 
-        verify(storeAccess).requirePermission(EMAIL, storeId, StorePermissionCodes.STORE_UPDATE);
+        verify(storeAccess).requirePermission(EMAIL, storeId, StorePermissionCodes.REVIEW_REPLY);
         verify(desk).removeReply(storeId, ReviewType.STORE, reviewId);
     }
 

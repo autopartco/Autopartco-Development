@@ -39,7 +39,7 @@ export interface StoreServiceInput {
   slotMinutes: number
 }
 
-/** Servicios del almacén (`storesuite/services/StoreServiceController`). Escribir exige `STORE_UPDATE`. */
+/** Servicios del almacén (`storesuite/services/StoreServiceController`). Escribir exige `SERVICE_MANAGE`. */
 export interface StoreServicesService {
   /** `GET /stores/{id}/services?includeInactive=true`. */
   list(storeId: string): Promise<StoreServiceItem[]>

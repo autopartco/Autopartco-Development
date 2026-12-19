@@ -16,8 +16,4 @@ public record ProductOptionsResponse(
 
     public record CategoryOption(UUID id, String code) {
     }
-
-    /** Solo para el endpoint obsoleto {@code /product-options/compatibilities} (tabla {@code compatibilities}). */
-    public record CompatibilityOption(UUID id, String make, String model, String version) {
-    }
 }

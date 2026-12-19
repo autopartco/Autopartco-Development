@@ -1,58 +1,126 @@
 package com.autopartco.backend.core.vehicle.internal;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.Repository;
-import org.springframework.data.repository.query.Param;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
 
 /** Lecturas del catálogo maestro make/model/versions (sin entidades propias; solo registros vigentes). */
-public interface VehicleCatalogRepository extends Repository<Compatibility, UUID> {
+@Repository
+public class VehicleCatalogRepository {
+    private final JdbcClient jdbc;
 
-    @Query(value = "select id as id, name as name from make where deleted_at is null order by name, id",
-            nativeQuery = true)
-    List<VehicleOptionView> findMakes();
+    public VehicleCatalogRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
 
-    @Query(value = """
-            select id as id, name as name from model
-            where make_id = :makeId and deleted_at is null
-            order by name, id
-            """, nativeQuery = true)
-    List<VehicleOptionView> findModels(@Param("makeId") UUID makeId);
+    public List<VehicleOptionView> findMakes() {
+        return jdbc.sql("select id, name from make where deleted_at is null order by name, id")
+                .query(VehicleCatalogRepository::option)
+                .list();
+    }
 
-    @Query(value = """
-            select id as id, version as name from versions
-            where model_id = :modelId and deleted_at is null
-            order by version, id
-            """, nativeQuery = true)
-    List<VehicleOptionView> findVersions(@Param("modelId") UUID modelId);
+    public List<VehicleOptionView> findModels(UUID makeId) {
+        return jdbc.sql("""
+                        select id, name from model
+                        where make_id = :makeId and deleted_at is null
+                        order by name, id
+                        """)
+                .param("makeId", makeId)
+                .query(VehicleCatalogRepository::option)
+                .list();
+    }
 
-    @Query(value = "select exists(select 1 from make where id = :makeId and deleted_at is null)",
-            nativeQuery = true)
-    boolean makeExists(@Param("makeId") UUID makeId);
+    public List<VehicleOptionView> findVersions(UUID modelId) {
+        return jdbc.sql("""
+                        select id, version as name from versions
+                        where model_id = :modelId and deleted_at is null
+                        order by version, id
+                        """)
+                .param("modelId", modelId)
+                .query(VehicleCatalogRepository::option)
+                .list();
+    }
 
-    @Query(value = "select exists(select 1 from model where id = :modelId and deleted_at is null)",
-            nativeQuery = true)
-    boolean modelExists(@Param("modelId") UUID modelId);
+    public boolean makeExists(UUID makeId) {
+        return jdbc.sql("select exists(select 1 from make where id = :makeId and deleted_at is null)")
+                .param("makeId", makeId)
+                .query(Boolean.class)
+                .single();
+    }
+
+    public boolean modelExists(UUID modelId) {
+        return jdbc.sql("select exists(select 1 from model where id = :modelId and deleted_at is null)")
+                .param("modelId", modelId)
+                .query(Boolean.class)
+                .single();
+    }
 
     /** Marcas vigentes entre {@code ids} (no llamar con colección vacía). */
-    @Query(value = "select id as id, name as name from make where id in (:ids) and deleted_at is null",
-            nativeQuery = true)
-    List<VehicleOptionView> findMakesByIds(@Param("ids") Collection<UUID> ids);
+    public List<VehicleOptionView> findMakesByIds(Collection<UUID> ids) {
+        return jdbc.sql("select id, name from make where id in (:ids) and deleted_at is null")
+                .param("ids", ids)
+                .query(VehicleCatalogRepository::option)
+                .list();
+    }
 
     /** Modelos vigentes entre {@code ids} con su marca (no llamar con colección vacía). */
-    @Query(value = """
-            select id as id, make_id as "parentId", name as name from model
-            where id in (:ids) and deleted_at is null
-            """, nativeQuery = true)
-    List<VehicleRefView> findModelsByIds(@Param("ids") Collection<UUID> ids);
+    public List<VehicleRefView> findModelsByIds(Collection<UUID> ids) {
+        return jdbc.sql("select id, make_id as parent_id, name from model where id in (:ids) and deleted_at is null")
+                .param("ids", ids)
+                .query(VehicleCatalogRepository::ref)
+                .list();
+    }
 
     /** Versiones vigentes entre {@code ids} con su modelo (no llamar con colección vacía). */
-    @Query(value = """
-            select id as id, model_id as "parentId", version as name from versions
-            where id in (:ids) and deleted_at is null
-            """, nativeQuery = true)
-    List<VehicleRefView> findVersionsByIds(@Param("ids") Collection<UUID> ids);
+    public List<VehicleRefView> findVersionsByIds(Collection<UUID> ids) {
+        return jdbc.sql("""
+                        select id, model_id as parent_id, version as name from versions
+                        where id in (:ids) and deleted_at is null
+                        """)
+                .param("ids", ids)
+                .query(VehicleCatalogRepository::ref)
+                .list();
+    }
+
+    private static VehicleOptionView option(ResultSet rs, int row) throws SQLException {
+        return new Option(rs.getObject("id", UUID.class), rs.getString("name"));
+    }
+
+    private static VehicleRefView ref(ResultSet rs, int row) throws SQLException {
+        return new Ref(rs.getObject("id", UUID.class), rs.getObject("parent_id", UUID.class), rs.getString("name"));
+    }
+
+    private record Option(UUID id, String name) implements VehicleOptionView {
+        @Override
+        public UUID getId() {
+            return id;
+        }
+
+        @Override
+        public String getName() {
+            return name;
+        }
+    }
+
+    private record Ref(UUID id, UUID parentId, String name) implements VehicleRefView {
+        @Override
+        public UUID getId() {
+            return id;
+        }
+
+        @Override
+        public UUID getParentId() {
+            return parentId;
+        }
+
+        @Override
+        public String getName() {
+            return name;
+        }
+    }
 }

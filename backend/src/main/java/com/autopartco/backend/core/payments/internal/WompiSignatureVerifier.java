@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.autopartco.backend.core.payments.WompiProperties;
 import com.autopartco.backend.shared.security.TokenHashing;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import lombok.AllArgsConstructor;
 

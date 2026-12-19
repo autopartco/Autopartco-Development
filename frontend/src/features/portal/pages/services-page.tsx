@@ -19,7 +19,7 @@ import { focusMain, useActiveBranches, useStoreQuery } from '../hooks'
 function ServicesView({ services, onCreate }: { services: StoreServiceItem[]; onCreate: () => void }) {
   const { storeId, can, invalidateStore } = usePortal()
   const { branches, known } = useActiveBranches()
-  const editable = can('STORE_UPDATE')
+  const editable = can('SERVICE_MANAGE')
   const [editingId, setEditingId] = useState<string>()
   const [toDeactivate, setToDeactivate] = useState<StoreServiceItem>()
   const editing = services.find((service) => service.id === editingId)
@@ -131,7 +131,7 @@ export default function PortalServicesPage() {
       <PageHeader
         title="Servicios"
         actions={
-          can('STORE_UPDATE') ? (
+          can('SERVICE_MANAGE') ? (
             <Button className="h-11 px-4" onClick={() => setCreating(true)}>
               <PlusIcon aria-hidden />
               Agregar servicio

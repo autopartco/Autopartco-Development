@@ -102,7 +102,7 @@ class WompiDispatcherTest {
 
     @Test
     void apiTransactionPayloadKeepsOnlyWhitelistedFields() throws Exception {
-        com.fasterxml.jackson.databind.JsonNode raw = new com.fasterxml.jackson.databind.ObjectMapper()
+        tools.jackson.databind.JsonNode raw = new tools.jackson.databind.ObjectMapper()
                 .readTree(FULL_TRANSACTION);
         WompiTransaction transaction = new WompiTransaction("tx-1", "APM-1", "APPROVED", 23_000_000L, "COP", raw);
         when(marketplace.supports("APM-1")).thenReturn(true);
@@ -113,7 +113,7 @@ class WompiDispatcherTest {
 
         ArgumentCaptor<PaymentProviderEventLog.Entry> entry = ArgumentCaptor.forClass(PaymentProviderEventLog.Entry.class);
         verify(eventLog).insert(entry.capture());
-        com.fasterxml.jackson.databind.JsonNode stored = entry.getValue().payload().path("transaction");
+        tools.jackson.databind.JsonNode stored = entry.getValue().payload().path("transaction");
         assertEquals(java.util.Set.of("id", "reference", "status", "status_message", "amount_in_cents", "currency",
                 "payment_method_type", "created_at", "finalized_at"), fieldNames(stored));
         String json = entry.getValue().payload().toString();
@@ -122,14 +122,14 @@ class WompiDispatcherTest {
 
     @Test
     void webhookPayloadKeepsOnlyWhitelistedFields() throws Exception {
-        com.fasterxml.jackson.databind.JsonNode event = new com.fasterxml.jackson.databind.ObjectMapper().readTree("""
+        tools.jackson.databind.JsonNode event = new tools.jackson.databind.ObjectMapper().readTree("""
                 {"event": "transaction.updated", "environment": "prod", "timestamp": 1530291411,
                  "sent_at": "2018-07-20T16:45:05.000Z",
                  "signature": {"properties": ["transaction.id"], "checksum": "abc", "other": "x"},
                  "data": {"transaction": %s, "extra_root": {"customer_email": "ana@example.com"}}}
                 """.formatted(FULL_TRANSACTION));
 
-        com.fasterxml.jackson.databind.JsonNode stored = WompiDispatcher.safePayload(new WompiDispatcher.Dispatch(
+        tools.jackson.databind.JsonNode stored = WompiDispatcher.safePayload(new WompiDispatcher.Dispatch(
                 null, WompiEventSource.WEBHOOK, "abc", "transaction.updated", event, true));
 
         assertEquals(java.util.Set.of("event", "environment", "timestamp", "signature", "data"), fieldNames(stored));
@@ -158,9 +158,9 @@ class WompiDispatcherTest {
         verify(eventLog).insert(any());
     }
 
-    private static java.util.Set<String> fieldNames(com.fasterxml.jackson.databind.JsonNode node) {
+    private static java.util.Set<String> fieldNames(tools.jackson.databind.JsonNode node) {
         java.util.Set<String> names = new java.util.HashSet<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.properties().forEach(entry -> names.add(entry.getKey()));
         return names;
     }
 

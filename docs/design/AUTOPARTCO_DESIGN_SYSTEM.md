@@ -974,6 +974,42 @@ Antes de modificar una interfaz:
 
 > Implementa la pantalla solicitada siguiendo `docs/design/AUTOPARTCO_DESIGN_SYSTEM.md`. Primero inspecciona el repositorio, los componentes existentes y los tokens actuales. No empieces desde una plantilla genérica. Diseña según la tarea real y los datos del dominio de autopartes. Aplica la composición editorial de catálogo, el tratamiento técnico de referencias y la paleta de Autopartco solo donde corresponda. Evita gradientes decorativos, tarjetas innecesarias, sombras generalizadas, radios exagerados, iconos decorativos y dashboards con KPIs automáticos. Reutiliza la arquitectura actual de React, TypeScript, Tailwind CSS v4 y Base UI/shadcn. No inventes datos. Implementa responsive, accesibilidad y estados de interfaz. Al finalizar, revisa escritorio y móvil y explica las decisiones tomadas.
 
+### 18.1 Skills unslop y unslop-anything
+
+Ambas skills están en `.claude/skills/`. Se complementan con este documento; ninguna lo sustituye.
+
+**Precedencia:** este documento > `unslop-anything` > `unslop`. Ante un conflicto de valores, identidad o composición gana este documento; las skills aportan método, no estética.
+
+| Pieza | Responde a | Se usa para | No decide |
+|---|---|---|---|
+| Este documento | Qué es correcto en Autopartco | Tokens, paleta, tipografía, radios, componentes, composición, estados, §17 y §20.15 | — |
+| `unslop-anything` | Qué falla y por qué | `review`, `scan` (detector), `follow-up`; diagnóstico UX, accesibilidad, estados, rendimiento; registro de cableado (`record.js`) antes de editar y su `--check` después | Estética ni valores visuales; nunca `style` |
+| `unslop` | Cómo se arregla el oficio visual | Las nueve pasadas en orden (espaciado → color → iconos → copy → tipo → layout → detalles → visuales → movimiento) y su checklist | Dirección, paleta, familia tipográfica ni imágenes |
+
+**Flujo:** `unslop-anything review|scan` diagnostica → `record.js` registra el cableado → `unslop` corrige en pasadas con los valores de este documento → `record.js --check`, detector y §17/§20.15 verifican. Un pedido de solo auditoría termina en el diagnóstico. El `treat` de `unslop-anything` no se usa: su fase de corrección la cubre `unslop`.
+
+**Dirección fija de `unslop`** (no se inventa por pantalla):
+
+- Producto: marketplace y SaaS de autopartes en Colombia para compradores, tiendas y almacenes.
+- Carácter: técnico, comercial, confiable.
+- Mundo: taller, catálogo de repuestos, referencias y fichas técnicas.
+- Momentos: dato del producto (referencia, precio, disponibilidad, foto real) o un gráfico de §20.
+- Firma: rojo de acción + índices de sección (§3) + Plex Mono en datos.
+
+**Conflictos resueltos a favor de este documento:**
+
+| `unslop` dice | Autopartco aplica |
+|---|---|
+| Pesos 400–500, máx. 600 | §5.2: títulos 600–650, titular público y precio hasta 700 |
+| Sin etiquetas en mayúsculas | §3.4: índices `CATÁLOGO / 02` permitidos con función; prohibido el tracking exagerado |
+| Radios 8–10 controles, 12–16 tarjetas | §6.2: 6 px campo/botón, 8 px panel, 8–10 diálogo |
+| Elegir familia y tinte del neutro | §5.1 y §4.1: IBM Plex Sans/Mono y rampa grafito; no se cambian |
+| Hero con escena generada | §9: fotografía real; sin imágenes generadas que aparenten una pieza. Generar solo con aprobación y para contexto no comercial |
+| Duraciones y curva propias | §10: 120–180 ms color/opacidad, 150–220 ms menús |
+| Copy y vídeo story en inglés | Español de Colombia; vídeo story solo si se pide |
+
+Las excepciones aceptadas para el detector de `unslop-anything` están en `.unslop-anything/chart.md`; mantenerlas alineadas con esta sección.
+
 ---
 
 ## 19. Gobernanza y evolución

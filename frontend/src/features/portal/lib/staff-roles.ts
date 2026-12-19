@@ -10,7 +10,9 @@ export const STAFF_AREAS = [
     codes: ['PRODUCT_READ', 'PRODUCT_CREATE', 'PRODUCT_UPDATE', 'PRODUCT_PUBLISH', 'PRODUCT_DELETE', 'PRODUCT_IMAGE_MANAGE', 'INVENTORY_ADJUST', 'INVENTORY_TRANSFER'],
   },
   { id: 'orders', label: 'Pedidos y envíos', codes: ['ORDER_READ', 'ORDER_UPDATE', 'SHIPMENT_UPDATE'] },
-  { id: 'promotions', label: 'Promociones', codes: ['PROMOTION_READ', 'PROMOTION_CREATE', 'PROMOTION_UPDATE', 'PROMOTION_DELETE'] },
+  { id: 'services', label: 'Servicios y citas', codes: ['SERVICE_MANAGE', 'BOOKING_READ', 'BOOKING_MANAGE'] },
+  { id: 'customers', label: 'Preguntas y reseñas', codes: ['QUESTION_ANSWER', 'REVIEW_REPLY'] },
+  { id: 'promotions', label: 'Promociones y publicidad', codes: ['PROMOTION_READ', 'PROMOTION_CREATE', 'PROMOTION_UPDATE', 'PROMOTION_DELETE', 'AD_MANAGE'] },
   { id: 'reports', label: 'Reportes y alertas', codes: ['ANALYTICS_READ', 'ALERT_MANAGE'] },
   { id: 'team', label: 'Equipo', codes: ['COLLABORATOR_READ', 'COLLABORATOR_MANAGE'] },
 ] as const
@@ -38,7 +40,7 @@ export function permissionLabel(code: string): string {
 }
 
 const EXTRA_LABEL: Record<string, string> = {
-  STORE_UPDATE: 'Editar el almacén y la publicidad',
+  STORE_UPDATE: 'Editar el almacén',
   BRANCH_CREATE: 'Crear sucursales',
   BRANCH_UPDATE: 'Editar sucursales',
   BRANCH_DELETE: 'Desactivar sucursales',

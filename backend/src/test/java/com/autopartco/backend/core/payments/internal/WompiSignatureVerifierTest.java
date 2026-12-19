@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import com.autopartco.backend.core.payments.WompiEnvironment;
 import com.autopartco.backend.core.payments.WompiProperties;
 import com.autopartco.backend.shared.security.TokenHashing;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 class WompiSignatureVerifierTest {
     static final String EVENTS_SECRET = "test-events-secret";
@@ -117,7 +117,7 @@ class WompiSignatureVerifierTest {
     @Test
     void rejectsTamperedSignedField() throws Exception {
         JsonNode event = signedEvent("APC-1", "DECLINED", 10000, "test", EVENTS_SECRET);
-        ((com.fasterxml.jackson.databind.node.ObjectNode) event.path("data").path("transaction"))
+        ((tools.jackson.databind.node.ObjectNode) event.path("data").path("transaction"))
                 .put("status", "APPROVED");
 
         assertThrows(WompiSignatureException.class, () -> verifier.verify(event));

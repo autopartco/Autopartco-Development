@@ -19,7 +19,9 @@ import type {
   SubscriptionPayment,
   SubscriptionStatus,
   UsageItem,
+  StaffRole,
 } from '../types'
+import { MOCK_STAFF_ROLES } from './mock-staff-service'
 
 /**
  * Base de datos en memoria de los servicios simulados del portal. Imita las reglas del
@@ -213,6 +215,10 @@ const ALL_PERMISSIONS: StorePermission[] = [
   'COLLABORATOR_MANAGE',
   'BOOKING_READ',
   'BOOKING_MANAGE',
+  'QUESTION_ANSWER',
+  'REVIEW_REPLY',
+  'SERVICE_MANAGE',
+  'AD_MANAGE',
 ]
 
 const BRANCH_A = 'b1000000-0000-4000-8000-00000000000a'
@@ -532,26 +538,27 @@ export async function simulateNetwork(ms = 450): Promise<void> {
 
 /** Tienda por id; un id desconocido o sin sesión se comporta como el servidor (403). */
 /** Roles predefinidos del backend (`StaffRoles`), para simular colaboradores con permisos reales. */
-const MOCK_ROLES: Record<'SALES' | 'INVENTORY', { name: string; permissions: StorePermission[] }> = {
-  SALES: {
-    name: 'Ventas y pedidos',
-    permissions: ['STORE_READ', 'BRANCH_READ', 'PRODUCT_READ', 'PROMOTION_READ', 'ORDER_READ', 'ORDER_UPDATE', 'SHIPMENT_UPDATE'],
-  },
-  INVENTORY: {
-    name: 'Inventario y productos',
-    permissions: ['STORE_READ', 'BRANCH_READ', 'PRODUCT_READ', 'PRODUCT_CREATE', 'PRODUCT_UPDATE', 'PRODUCT_PUBLISH', 'PRODUCT_DELETE', 'PRODUCT_IMAGE_MANAGE', 'INVENTORY_ADJUST', 'INVENTORY_TRANSFER'],
-  },
+/** Roles de colaborador simulados: los permisos salen de `MOCK_STAFF_ROLES` (copia de `StaffRoles.DEFINITIONS`). */
+type MockRoleCode = 'SALES' | 'INVENTORY' | 'SUPPORT' | 'MARKETING' | 'WORKSHOP'
+
+function mockRole(code: MockRoleCode): { name: string; permissions: StorePermission[] } {
+  const role = MOCK_STAFF_ROLES.find((candidate) => candidate.code === code) as StaffRole
+  return { name: role.name, permissions: role.permissionCodes as StorePermission[] }
 }
 
 /**
  * Rol de la sesión en un almacén cuando el correo simula un colaborador (sin rol: los permisos del almacén):
  * - `colaborador...`: Ventas y pedidos en el almacén A, Inventario y productos en el B.
  * - `equipo...`: Ventas y pedidos en los dos (el menú de cuenta muestra el rol una sola vez).
+ * - `atencion...`, `marketing...`, `taller...`: Atención al cliente, Marketing y promociones, y Taller y servicios.
  */
-function sessionRole(storeId: string): (typeof MOCK_ROLES)[keyof typeof MOCK_ROLES] | undefined {
+function sessionRole(storeId: string): { name: string; permissions: StorePermission[] } | undefined {
   const email = getSession()?.user.email ?? ''
-  if (email.startsWith('colaborador')) return MOCK_ROLES[storeId === STORE_A ? 'SALES' : 'INVENTORY']
-  if (email.startsWith('equipo')) return MOCK_ROLES.SALES
+  if (email.startsWith('colaborador')) return mockRole(storeId === STORE_A ? 'SALES' : 'INVENTORY')
+  if (email.startsWith('equipo')) return mockRole('SALES')
+  if (email.startsWith('atencion')) return mockRole('SUPPORT')
+  if (email.startsWith('marketing')) return mockRole('MARKETING')
+  if (email.startsWith('taller')) return mockRole('WORKSHOP')
   return undefined
 }
 

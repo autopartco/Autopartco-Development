@@ -9,8 +9,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import com.autopartco.backend.core.payments.WompiEnvironment;
 import com.autopartco.backend.core.payments.WompiEventOutcome;
 import com.autopartco.backend.core.payments.WompiEventSource;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 class PaymentProviderEventLogTest {
     private final ObjectMapper mapper = new ObjectMapper();
