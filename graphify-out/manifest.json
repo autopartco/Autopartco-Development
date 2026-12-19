@@ -11370,9 +11370,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1797663698.986767,
-    "seen": 1797663898.9014409,
-    "ast_hash": "fd594a2d1e3fe688694bd9c791fc31ff",
+    "mtime": 1797666749.9099112,
+    "seen": 1797666970.969455,
+    "ast_hash": "b91ce8c83499da6a36e13e1e13908a5c",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11991,6 +11991,36 @@
     "mtime": 1797663256.548818,
     "seen": 1797663898.5313077,
     "ast_hash": "b36ed8b529281c0cc30f2227806d9ceb",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/core/catalog/ListingQueriesSqlTest.java": {
+    "mtime": 1797666463.7509148,
+    "seen": 1797666970.2768843,
+    "ast_hash": "01726bab525d7cfcd83658823cfac391",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/core/inventory/StockServiceSqlTest.java": {
+    "mtime": 1797666473.767705,
+    "seen": 1797666970.307896,
+    "ast_hash": "fdc01c7288db55e74bebeaa3e07ef45d",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/core/order/OrderSqlTest.java": {
+    "mtime": 1797666502.2011557,
+    "seen": 1797666970.3240247,
+    "ast_hash": "aa1a205d91c8f133edf89f577c324593",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/core/organization/StoreAccessSqlTest.java": {
+    "mtime": 1797666413.9882622,
+    "seen": 1797666970.3389218,
+    "ast_hash": "63664d68b5ae0fcbe432c7aee2ad55db",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/support/CoreSchema.java": {
+    "mtime": 1797665242.9507627,
+    "seen": 1797666970.4886894,
+    "ast_hash": "3c14be7bdde13d205f113af77362bd2f",
     "semantic_hash": ""
   }
 }
