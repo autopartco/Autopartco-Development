@@ -2538,33 +2538,21 @@
     "semantic_hash": ""
   },
   "frontend/src/app/lazy-pages.tsx": {
-    "mtime": 1794928069.3164115,
-    "seen": 1797655430.9184697,
-    "ast_hash": "5dcf17d1d93878ce6b942fa0f944aa7a",
-    "semantic_hash": ""
-  },
-  "frontend/src/app/page-fallback.tsx": {
-    "mtime": 1796686989.8183196,
-    "seen": 1797655430.9184732,
-    "ast_hash": "93f2272b418a8bb8fa1948ced5c19cce",
+    "mtime": 1797659531.5549085,
+    "seen": 1797660216.8949943,
+    "ast_hash": "272dc2358858d64755b2effd3337df58",
     "semantic_hash": ""
   },
   "frontend/src/app/root-layout.tsx": {
-    "mtime": 1794749232.2214262,
-    "seen": 1797655430.9184747,
-    "ast_hash": "d51e1033a2b4de4407e9de99d95c0ff7",
-    "semantic_hash": ""
-  },
-  "frontend/src/app/route-error.tsx": {
-    "mtime": 1794426881.1006744,
-    "seen": 1797655430.9184763,
-    "ast_hash": "8f12a20edcf9683a2b99f73710b84c20",
+    "mtime": 1797659531.535666,
+    "seen": 1797660216.894998,
+    "ast_hash": "b0826dac6a5f1bb40ea3802af7852c47",
     "semantic_hash": ""
   },
   "frontend/src/app/router.tsx": {
-    "mtime": 1794928069.320447,
-    "seen": 1797655430.9184804,
-    "ast_hash": "2910591b05eb582f4174ac028ac96ab0",
+    "mtime": 1797659531.558903,
+    "seen": 1797660216.895001,
+    "ast_hash": "551129018d8dc0e21696dda7f7dc9b68",
     "semantic_hash": ""
   },
   "frontend/src/app/site-footer.tsx": {
@@ -2574,9 +2562,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/site-header.tsx": {
-    "mtime": 1796686989.8233268,
-    "seen": 1797655430.918484,
-    "ast_hash": "047d8bb17eb30542fe05bd12957d1968",
+    "mtime": 1797659531.5437868,
+    "seen": 1797660216.8962228,
+    "ast_hash": "00b30ac3683a68bddab76b30c7119181",
     "semantic_hash": ""
   },
   "frontend/src/components/common/logo.tsx": {
@@ -2742,9 +2730,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/pages/search-results-view.tsx": {
-    "mtime": 1796686990.064871,
-    "seen": 1797655430.9189534,
-    "ast_hash": "7130cbe097ebcdee7a14042d502980f1",
+    "mtime": 1797659531.5515656,
+    "seen": 1797660217.0278702,
+    "ast_hash": "0c392a76af554dee0abe7a1b3cfbb17c",
     "semantic_hash": ""
   },
   "frontend/src/features/marketplace/pages/stores-page.tsx": {
@@ -2766,8 +2754,8 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/use-async.ts": {
-    "mtime": 1797658909.7833989,
-    "seen": 1797659110.9275913,
+    "mtime": 1797659875.4788382,
+    "seen": 1797660217.148355,
     "ast_hash": "2e836c3c6a909e9edd7ed629a88a3f3f",
     "semantic_hash": ""
   },
@@ -4623,12 +4611,6 @@
     "mtime": 1792089630.0776093,
     "seen": 1797655430.9184566,
     "ast_hash": "d53ec5246c9a4f6010a10fc39454939f",
-    "semantic_hash": ""
-  },
-  "frontend/src/app/legacy-redirect.tsx": {
-    "mtime": 1792089630.1378036,
-    "seen": 1797655430.9184713,
-    "ast_hash": "ac0643f2822b1db1adc6164c5a1348be",
     "semantic_hash": ""
   },
   "frontend/src/features/admin/api/admin-service.ts": {
@@ -10361,12 +10343,6 @@
     "ast_hash": "9605808a2d2d6352df078f3b27aac7c5",
     "semantic_hash": ""
   },
-  "frontend/src/app/route-progress.tsx": {
-    "mtime": 1794749232.222873,
-    "seen": 1797655430.918478,
-    "ast_hash": "b45aadbf3456164bb635ac427e19eb7c",
-    "semantic_hash": ""
-  },
   "frontend/src/components/common/reveal.tsx": {
     "mtime": 1794749232.232363,
     "seen": 1797655430.9185176,
@@ -11418,9 +11394,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1797658923.5466177,
-    "seen": 1797659111.0408971,
-    "ast_hash": "867d8945fc4a83d1fddd9f48425951ec",
+    "mtime": 1797659892.4818063,
+    "seen": 1797660217.2327006,
+    "ast_hash": "5c566efce5212b03d46102594ea9ed7e",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11628,8 +11604,8 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/use-async.test.ts": {
-    "mtime": 1797658909.7778416,
-    "seen": 1797659110.9275827,
+    "mtime": 1797659875.4720619,
+    "seen": 1797660217.148349,
     "ast_hash": "1c0d53936f55e8d1181f3bc34ca68c31",
     "semantic_hash": ""
   },
@@ -11931,6 +11907,54 @@
     "mtime": 1797657780.7775798,
     "seen": 1797658122.9207575,
     "ast_hash": "f97a3af40fe4b2d7d74000af2a9b3042",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/apps.ts": {
+    "mtime": 1797659531.779973,
+    "seen": 1797660216.894987,
+    "ast_hash": "e8daa7ba50c03e6416ebf527c4b367d8",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/shared/legacy-redirect.tsx": {
+    "mtime": 1792089630.1378036,
+    "seen": 1797660216.8950052,
+    "ast_hash": "ac0643f2822b1db1adc6164c5a1348be",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/shared/page-fallback.tsx": {
+    "mtime": 1796686989.8183196,
+    "seen": 1797660216.8950086,
+    "ast_hash": "93f2272b418a8bb8fa1948ced5c19cce",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/shared/route-error.tsx": {
+    "mtime": 1794426881.1006744,
+    "seen": 1797660216.8950114,
+    "ast_hash": "8f12a20edcf9683a2b99f73710b84c20",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/shared/route-progress.tsx": {
+    "mtime": 1794749232.222873,
+    "seen": 1797660216.895014,
+    "ast_hash": "b45aadbf3456164bb635ac427e19eb7c",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/admin/pages.ts": {
+    "mtime": 1797659531.556874,
+    "seen": 1797660216.8962336,
+    "ast_hash": "1fc98de870301a193758d15d7bb5d8a3",
+    "semantic_hash": ""
+  },
+  "frontend/src/apps/admin/routes.tsx": {
+    "mtime": 1797659722.839754,
+    "seen": 1797660216.8962414,
+    "ast_hash": "b70d52717de3ee730ba075fa2cf41354",
+    "semantic_hash": ""
+  },
+  "docs/architecture/PLAN-f6-apps-frontend.md": {
+    "mtime": 1797659409.3801622,
+    "seen": 1797660217.2282302,
+    "ast_hash": "f597670b63608167f3ea3e917ae97f9a",
     "semantic_hash": ""
   }
 }
