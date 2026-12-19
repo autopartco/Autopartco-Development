@@ -49,16 +49,7 @@ export const RatePage = lazy(() => import('@/features/reviews/pages/rate-page'))
 
 // Reseñas en el portal del almacén y en la moderación del admin.
 export const PortalReviewsPage = lazy(() => import('@/features/portal/pages/reviews-page'))
-export const AdminReviewsPage = lazy(() => import('@/features/admin/pages/reviews-page'))
 export const PortalQuestionsPage = lazy(() => import('@/features/portal/pages/questions-page'))
-export const AdminQuestionsPage = lazy(() => import('@/features/admin/pages/questions-page'))
-export const AdminPaymentRiskPage = lazy(() => import('@/features/admin/pages/payment-risk-page'))
-export const AdminModelsPage = lazy(() => import('@/features/admin/pages/models-page'))
-export const AdminStoresPage = lazy(() => import('@/features/admin/pages/stores-page'))
-export const AdminAccountsPage = lazy(() => import('@/features/admin/pages/accounts-page'))
-export const AdminOrdersPage = lazy(() => import('@/features/admin/pages/orders-page'))
-export const AdminPaymentsPage = lazy(() => import('@/features/admin/pages/payments-page'))
-export const AdminStaffPage = lazy(() => import('@/features/admin/pages/staff-page'))
 
 // Portal del almacén (SaaS vendedores): cada pantalla se descarga al visitarla.
 export const PortalRoot = lazy(() => import('@/features/portal/layout/portal-root').then((module) => ({ default: module.PortalRoot })))
@@ -97,16 +88,4 @@ export const PortalBookingsPage = lazy(() => import('@/features/portal/pages/boo
 export const PortalSettingsPage = lazy(() => import('@/features/portal/pages/store-settings-page'))
 export const PortalStorePage =lazy(() => import('@/features/portal/pages/store-profile-page'))
 
-// Administración (ROOT): resumen, solicitudes, planes, promociones, catálogo e inteligencia.
-export const AdminRoot = lazy(() => import('@/features/admin/layout/admin-root').then((module) => ({ default: module.AdminRoot })))
-export const AdminApplicationsPage = lazy(() => import('@/features/admin/pages/applications-page'))
-export const AdminCustomersPage = lazy(() => import('@/features/admin/pages/customers-page'))
-export const AdminAdsPage = lazy(() => import('@/features/admin/pages/ads-page'))
-export const AdminPromotionsPage = lazy(() => import('@/features/admin/pages/promotions-page'))
-export const AdminSearchesPage = lazy(() => import('@/features/admin/pages/searches-page'))
-export const AdminOverviewPage = lazy(() => import('@/features/admin/pages/overview-page'))
-export const AdminPlansPage = lazy(() => import('@/features/admin/pages/plans-page'))
-export const AdminCatalogPage = lazy(() => import('@/features/admin/pages/catalog-page'))
-export const AdminAuditPage = lazy(() => import('@/features/admin/pages/audit-page'))
-export const AdminStatsPage = lazy(() => import('@/features/admin/pages/stats-page'))
 export const PortalApplicationPage = lazy(() => import('@/features/portal/pages/application-page'))

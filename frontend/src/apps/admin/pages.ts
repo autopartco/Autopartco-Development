@@ -1,0 +1,22 @@
+import { lazy } from 'react'
+
+// Pantallas de la administración: cada una se descarga al visitarla, dentro de la app admin.
+export const AdminReviewsPage = lazy(() => import('@/features/admin/pages/reviews-page'))
+export const AdminQuestionsPage = lazy(() => import('@/features/admin/pages/questions-page'))
+export const AdminPaymentRiskPage = lazy(() => import('@/features/admin/pages/payment-risk-page'))
+export const AdminModelsPage = lazy(() => import('@/features/admin/pages/models-page'))
+export const AdminStoresPage = lazy(() => import('@/features/admin/pages/stores-page'))
+export const AdminAccountsPage = lazy(() => import('@/features/admin/pages/accounts-page'))
+export const AdminOrdersPage = lazy(() => import('@/features/admin/pages/orders-page'))
+export const AdminPaymentsPage = lazy(() => import('@/features/admin/pages/payments-page'))
+export const AdminStaffPage = lazy(() => import('@/features/admin/pages/staff-page'))
+export const AdminApplicationsPage = lazy(() => import('@/features/admin/pages/applications-page'))
+export const AdminCustomersPage = lazy(() => import('@/features/admin/pages/customers-page'))
+export const AdminAdsPage = lazy(() => import('@/features/admin/pages/ads-page'))
+export const AdminPromotionsPage = lazy(() => import('@/features/admin/pages/promotions-page'))
+export const AdminSearchesPage = lazy(() => import('@/features/admin/pages/searches-page'))
+export const AdminOverviewPage = lazy(() => import('@/features/admin/pages/overview-page'))
+export const AdminPlansPage = lazy(() => import('@/features/admin/pages/plans-page'))
+export const AdminCatalogPage = lazy(() => import('@/features/admin/pages/catalog-page'))
+export const AdminAuditPage = lazy(() => import('@/features/admin/pages/audit-page'))
+export const AdminStatsPage = lazy(() => import('@/features/admin/pages/stats-page'))

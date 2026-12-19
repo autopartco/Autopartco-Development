@@ -2,26 +2,6 @@ import { Suspense } from 'react'
 import { createBrowserRouter, Navigate, useParams } from 'react-router'
 import NotFoundPage from '@/features/marketplace/pages/not-found-page'
 import {
-  AdminAdsPage,
-  AdminApplicationsPage,
-  AdminAuditPage,
-  AdminCatalogPage,
-  AdminCustomersPage,
-  AdminOverviewPage,
-  AdminPlansPage,
-  AdminPromotionsPage,
-  AdminSearchesPage,
-  AdminStatsPage,
-  AdminQuestionsPage,
-  AdminPaymentRiskPage,
-  AdminModelsPage,
-  AdminStoresPage,
-  AdminAccountsPage,
-  AdminOrdersPage,
-  AdminPaymentsPage,
-  AdminStaffPage,
-  AdminReviewsPage,
-  AdminRoot,
   AboutPage,
   BenefitsPage,
   BookingDetailPage,
@@ -99,10 +79,11 @@ import { RequireSession } from '@/features/auth/components/require-session'
 import { AccountLayout } from '@/features/account/account-layout'
 import { GuestOnly } from '@/features/auth/components/guest-only'
 import { RequirePermission } from '@/features/portal/components/require-permission'
-import { LegacyRedirect } from './legacy-redirect'
-import { PageFallback } from './page-fallback'
+import { LegacyRedirect } from './shared/legacy-redirect'
+import { PageFallback } from './shared/page-fallback'
 import { RootLayout } from './root-layout'
-import { RouteError } from './route-error'
+import { RouteError } from './shared/route-error'
+import { patchAppRoutes } from './apps'
 
 /** Ruta desconocida del portal: a Inicio con ruta absoluta (una relativa se anidaría en bucle). */
 function PortalHomeRedirect() {
@@ -110,7 +91,8 @@ function PortalHomeRedirect() {
   return <Navigate to={`/portal/${encodeURIComponent(storeId)}/inicio`} replace />
 }
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(
+  [
   {
     element: <RootLayout />,
     // Red de seguridad: si falla la propia carcasa (cabecera o pie), se muestra la página
@@ -245,41 +227,11 @@ export const router = createBrowserRouter([
         ],
       },
     ],
-  },
-  {
-    // Administración: ROLE_ROOT y el equipo (ROLE_STAFF) según sus permisos PLATFORM_* (la interfaz oculta; el servidor decide).
-    path: 'admin',
-    element: (
-      <Suspense fallback={<PageFallback />}>
-        <AdminRoot />
-      </Suspense>
-    ),
-    errorElement: <RouteError />,
-    children: [
-      { index: true, element: <Navigate to="resumen" replace /> },
-      { path: 'resumen', element: <AdminOverviewPage /> },
-      { path: 'solicitudes', element: <AdminApplicationsPage /> },
-      { path: 'auditoria', element: <AdminAuditPage /> },
-      { path: 'estadisticas', element: <AdminStatsPage /> },
-      { path: 'planes', element: <AdminPlansPage /> },
-      { path: 'promociones', element: <AdminPromotionsPage /> },
-      { path: 'publicidad', element: <AdminAdsPage /> },
-      { path: 'catalogo', element: <AdminCatalogPage /> },
-      { path: 'clientes', element: <AdminCustomersPage /> },
-      { path: 'busquedas', element: <AdminSearchesPage /> },
-      { path: 'resenas', element: <AdminReviewsPage /> },
-      { path: 'preguntas', element: <AdminQuestionsPage /> },
-      { path: 'pagos-atipicos', element: <AdminPaymentRiskPage /> },
-      { path: 'modelos', element: <AdminModelsPage /> },
-      { path: 'almacenes', element: <AdminStoresPage /> },
-      { path: 'cuentas', element: <AdminAccountsPage /> },
-      { path: 'pedidos', element: <AdminOrdersPage /> },
-      { path: 'pagos', element: <AdminPaymentsPage /> },
-      { path: 'equipo', element: <AdminStaffPage /> },
-      { path: '*', element: <Navigate to="resumen" replace /> },
-    ],
-  },
-])
+  }
+  ],
+  // Rutas de cada app (`src/apps/*`): se descargan y se añaden la primera vez que se navega a ellas.
+  { patchRoutesOnNavigation: patchAppRoutes },
+)
 
 /**
  * Transición entre páginas: fundido cruzado con la View Transitions API (index.css) solo cuando cambia la ruta,
