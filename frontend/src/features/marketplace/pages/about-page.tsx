@@ -15,13 +15,13 @@ import {
   WrenchIcon,
   type LucideIcon,
 } from 'lucide-react'
-import { CountUp } from '@/components/common/count-up'
 import { Container } from '@/components/common/page-header'
 import { SectionHeader } from '@/components/common/section-header'
 import { Reveal } from '@/components/common/reveal'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSellerCta } from '@/features/seller/hooks'
+import { formatNumber } from '@/lib/format'
 import { useHome } from '../hooks'
 import { categoryIcon } from '../home/category-icons'
 import { categoryPath } from '../lib/paths'
@@ -112,7 +112,7 @@ function LiveStats() {
         ? figures.map((figure) => (
             <div key={figure.label} className="flex flex-col gap-1 border-b border-ap-line-on-dark py-4 pr-3 lg:py-5">
               <dd className="order-1 ap-price text-3xl tabular-nums text-ap-white sm:text-4xl lg:text-5xl">
-                <CountUp value={figure.value} />
+                {formatNumber(figure.value)}
               </dd>
               <dt className="order-2 text-xs text-ap-on-dark-muted sm:text-sm">{figure.label}</dt>
             </div>
@@ -242,7 +242,6 @@ export default function AboutPage() {
             <div className="mt-2 flex flex-wrap gap-3">
               <Button size="lg" nativeButton={false} render={<Link to="/buscar" />}>
                 Buscar repuestos y servicios
-                <ArrowRightIcon data-icon="inline-end" aria-hidden />
               </Button>
             </div>
           </div>
@@ -322,7 +321,6 @@ export default function AboutPage() {
             <div>
               <Button size="lg" nativeButton={false} render={<Link to={sellerCta.to} />}>
                 {sellerCta.label}
-                <ArrowRightIcon data-icon="inline-end" aria-hidden />
               </Button>
             </div>
           </div>

@@ -77,8 +77,9 @@ function DemandSection({ report, multiBranch }: { report: DemandForecastReport; 
           ¿Qué categorías venderás en las próximas {weeks} semanas?
         </h2>
         {report.generatedAt ? (
-          <p className="ap-ref text-ap-muted">
-            Estimación · actualizada {formatDateTime(report.generatedAt)} · se recalcula cada noche
+          <p className="text-sm text-ap-muted">
+            Estimación actualizada <span className="ap-ref">{formatDateTime(report.generatedAt)}</span>
+            <span className="block text-xs">Se recalcula cada noche</span>
           </p>
         ) : null}
       </div>
