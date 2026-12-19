@@ -2766,9 +2766,9 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/use-async.ts": {
-    "mtime": 1796686990.4765575,
-    "seen": 1797655430.9194415,
-    "ast_hash": "376954ec45496c815a8009e170b390c1",
+    "mtime": 1797658909.7833989,
+    "seen": 1797659110.9275913,
+    "ast_hash": "2e836c3c6a909e9edd7ed629a88a3f3f",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/order/SaleStatusService.java": {
@@ -11418,9 +11418,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1797657937.6454527,
-    "seen": 1797658123.3968458,
-    "ast_hash": "ae12b74438e0b12b4031bf0dec2af4a9",
+    "mtime": 1797658923.5466177,
+    "seen": 1797659111.0408971,
+    "ast_hash": "867d8945fc4a83d1fddd9f48425951ec",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11628,9 +11628,9 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/use-async.test.ts": {
-    "mtime": 1797654227.8162234,
-    "seen": 1797655430.9194398,
-    "ast_hash": "976fff761112712d560c9a55bbe52277",
+    "mtime": 1797658909.7778416,
+    "seen": 1797659110.9275827,
+    "ast_hash": "1c0d53936f55e8d1181f3bc34ca68c31",
     "semantic_hash": ""
   },
   "tools/release/vps/setup-deploy-user.sh": {

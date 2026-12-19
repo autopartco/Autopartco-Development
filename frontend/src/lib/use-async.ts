@@ -1,10 +1,26 @@
 import { useCallback, useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react'
 import { forgetSharedGets } from './api'
 
-/** Resultados ya resueltos por clave, para no repetir peticiones al volver a una pantalla. */
-const resolved = new Map<string, unknown>()
+/** Tiempo que un resultado se sirve sin volver al servidor; pasado, se muestra mientras se recarga en segundo plano. */
+export const ASYNC_TTL_MS = 5 * 60_000
+/** Claves guardadas como máximo; al pasarse se descartan las usadas hace más tiempo. */
+export const ASYNC_MAX_ENTRIES = 150
+
+/** Carga que recibe la señal para cancelar la petición cuando ya nadie la espera. */
+export type AsyncFetcher<T> = (signal: AbortSignal) => Promise<T>
+
+/** Resultados ya resueltos por clave, en orden de uso (el primero es el menos reciente). */
+const resolved = new Map<string, { data: unknown; storedAt: number }>()
+
+interface Inflight {
+  promise: Promise<unknown>
+  controller: AbortController
+  /** Pantallas montadas que esperan esta carga; una precarga no cuenta. */
+  waiting: number
+}
+
 /** Peticiones en curso por clave, para deduplicar llamadas simultáneas. */
-const inflight = new Map<string, Promise<unknown>>()
+const inflight = new Map<string, Inflight>()
 
 /**
  * Claves cuyos datos llevan tokens de anuncio de un solo uso (inicio y anuncios): nunca se reutilizan
@@ -19,32 +35,66 @@ function isVolatile(key: string, data: unknown): boolean {
   return Array.isArray(sponsored) && sponsored.length > 0
 }
 
+function remember(key: string, data: unknown): void {
+  resolved.delete(key)
+  resolved.set(key, { data, storedAt: Date.now() })
+  while (resolved.size > ASYNC_MAX_ENTRIES) {
+    const oldest = resolved.keys().next().value
+    if (oldest === undefined) break
+    resolved.delete(oldest)
+  }
+}
+
+/** Entrada guardada (fresca o caducada); al leerla pasa a ser la más reciente para el límite. */
+function cached(key: string): { data: unknown; fresh: boolean } | undefined {
+  const entry = resolved.get(key)
+  if (!entry) return undefined
+  resolved.delete(key)
+  resolved.set(key, entry)
+  return { data: entry.data, fresh: Date.now() - entry.storedAt < ASYNC_TTL_MS }
+}
+
 /** Invalidaciones por clave: una respuesta que llega después de invalidar su clave no se guarda. */
 const generation = new Map<string, number>()
 
-function load<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+function load<T>(key: string, fetcher: AsyncFetcher<T>): Inflight {
   const pending = inflight.get(key)
-  if (pending) return pending as Promise<T>
+  if (pending) return pending
   const startedAt = generation.get(key) ?? 0
-  const promise = fetcher()
+  const controller = new AbortController()
+  const promise = fetcher(controller.signal)
     .then((data) => {
-      if ((generation.get(key) ?? 0) === startedAt && !isVolatile(key, data)) resolved.set(key, data)
+      if ((generation.get(key) ?? 0) === startedAt && !isVolatile(key, data)) remember(key, data)
       return data
     })
     .finally(() => {
-      if (inflight.get(key) === promise) inflight.delete(key)
+      if (inflight.get(key)?.promise === promise) inflight.delete(key)
     })
-  inflight.set(key, promise)
-  return promise
+  const entry: Inflight = { promise, controller, waiting: 0 }
+  inflight.set(key, entry)
+  return entry
+}
+
+/**
+ * Una pantalla deja de esperar la carga. Si era la última, se cancela en la siguiente vuelta del bucle de eventos:
+ * así un remontaje inmediato (StrictMode, volver a la misma clave) la reutiliza en vez de cancelarla.
+ */
+function release(key: string, entry: Inflight): void {
+  entry.waiting -= 1
+  setTimeout(() => {
+    if (entry.waiting > 0 || inflight.get(key) !== entry) return
+    inflight.delete(key)
+    entry.controller.abort()
+  }, 0)
 }
 
 /**
  * Adelanta la carga de una clave (p. ej. al pasar el cursor por un ítem del menú) sin montar nada: la pantalla que
  * la use después la encuentra resuelta o en curso. Los errores se ignoran aquí; la pantalla los muestra al reintentar.
  */
-export function preloadAsync<T>(key: string, fetcher: () => Promise<T>): void {
-  if (resolved.has(key)) return
-  load(key, fetcher).catch(() => undefined)
+export function preloadAsync<T>(key: string, fetcher: AsyncFetcher<T>): void {
+  if (resolved.get(key) && Date.now() - resolved.get(key)!.storedAt < ASYNC_TTL_MS) return
+  load(key, fetcher).promise.catch(() => undefined)
 }
 
 /** Contador de invalidaciones: los hooks montados vuelven a pedir sus datos cuando cambia. */
@@ -68,11 +118,12 @@ export function invalidateAsync(prefix: string): void {
   for (const key of [...resolved.keys()]) {
     if (key.startsWith(prefix)) resolved.delete(key)
   }
-  // Peticiones en curso (p. ej. de la sesión anterior): no se reutilizan ni se guardan al llegar.
-  for (const key of [...inflight.keys()]) {
+  // Peticiones en curso (p. ej. de la sesión anterior): se cancelan, no se reutilizan ni se guardan si ya llegaban.
+  for (const [key, entry] of [...inflight]) {
     if (key.startsWith(prefix)) {
       inflight.delete(key)
       generation.set(key, (generation.get(key) ?? 0) + 1)
+      entry.controller.abort()
     }
   }
   invalidations += 1
@@ -95,10 +146,13 @@ export interface AsyncResult<T> {
 }
 
 /**
- * Carga datos por clave con caché en memoria, deduplicación y reintento.
- * Conserva los últimos datos mientras llega la nueva respuesta para evitar parpadeos.
+ * Carga datos por clave con caché en memoria (caducidad {@link ASYNC_TTL_MS}, máximo {@link ASYNC_MAX_ENTRIES}
+ * claves), deduplicación, cancelación y reintento. La petición se cancela cuando ninguna pantalla la espera ya
+ * (desmontaje o cambio de clave) o al invalidar su clave; para que la cancelación llegue a la red, el `fetcher` pasa
+ * la señal a la API. Conserva los últimos datos mientras llega la nueva respuesta para evitar parpadeos, y sirve un
+ * resultado caducado mientras lo recarga en segundo plano.
  */
-export function useAsync<T>(key: string, fetcher: () => Promise<T>): AsyncResult<T> {
+export function useAsync<T>(key: string, fetcher: AsyncFetcher<T>): AsyncResult<T> {
   const [settled, setSettled] = useState<Settled<T>>({ key, status: 'loading' })
   const [lastData, setLastData] = useState<T | undefined>(undefined)
   const [attempt, setAttempt] = useState(0)
@@ -110,20 +164,25 @@ export function useAsync<T>(key: string, fetcher: () => Promise<T>): AsyncResult
   )
 
   useEffect(() => {
-    if (resolved.has(key)) return
+    if (cached(key)?.fresh) return
     let active = true
-    runFetcher().then(
+    const entry = runFetcher()
+    entry.waiting += 1
+    ;(entry.promise as Promise<T>).then(
       (data) => {
         if (!active) return
         setSettled({ key, status: 'success', data })
         setLastData(data)
       },
       (error: unknown) => {
-        if (active) setSettled({ key, status: 'error', error })
+        // Una carga cancelada (otra pantalla la soltó o se invalidó) no es un error para quien sigue montado: la
+        // invalidación ya provoca una recarga.
+        if (active && !entry.controller.signal.aborted) setSettled({ key, status: 'error', error })
       },
     )
     return () => {
       active = false
+      release(key, entry)
     }
   }, [key, attempt, invalidation])
 
@@ -133,9 +192,10 @@ export function useAsync<T>(key: string, fetcher: () => Promise<T>): AsyncResult
     setAttempt((value) => value + 1)
   }, [key])
 
-  // Caché resuelta: se usa directamente, sin esperar al efecto.
-  if (resolved.has(key) && !(settled.key === key && settled.status === 'error')) {
-    return { status: 'success', data: resolved.get(key) as T, error: undefined, isStale: false, retry }
+  // Caché (fresca, o caducada mientras se recarga): se usa directamente, sin esperar al efecto.
+  const hit = resolved.get(key)
+  if (hit && !(settled.key === key && settled.status === 'error')) {
+    return { status: 'success', data: hit.data as T, error: undefined, isStale: false, retry }
   }
   if (settled.key === key && settled.status !== 'loading') {
     return settled.status === 'success'
