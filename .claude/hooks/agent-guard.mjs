@@ -174,15 +174,14 @@ function checkBash(input) {
       block(`Bloqueado (${label}). Pide autorización al usuario y que lo ejecute él o la sesión principal.`);
     }
   }
-  // V-02: BackendApplicationTests es @SpringBootTest con ddl-auto=update y usa la BD de .env.
-  // Hasta aislar las pruebas de integración, solo se permiten pruebas Maven con -Dtest explícito.
+  // V-02: solo pruebas Maven con -Dtest explícito y sin comodines. BackendApplicationTests ya está aislada
+  // (perfil test: BD inexistente en 127.0.0.1:1 y ddl-auto none), así que se permite nombrarla.
   const runsMavenTests = /\b(mvnw(\.cmd)?|mvn)\b[^|;&]*\b(test|verify|install|package)\b/i.test(command);
   if (runsMavenTests) {
     const explicitTests = /-Dtest=\S+/.test(command);
-    if (!explicitTests || /BackendApplicationTests/.test(command) || /-Dtest=\S*\*/.test(command)) {
+    if (!explicitTests || /-Dtest=\S*\*/.test(command)) {
       block(
-        "Las pruebas Maven sin -Dtest explícito arrancan BackendApplicationTests, que modifica la BD de .env " +
-        "(ddl-auto: update). Usa -Dtest=<ClaseTest>[,<OtraTest>] sin comodines ni BackendApplicationTests."
+        "Las pruebas Maven van con -Dtest explícito. Usa -Dtest=<ClaseTest>[,<OtraTest>] sin comodines."
       );
     }
   }

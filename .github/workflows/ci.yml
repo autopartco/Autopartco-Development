@@ -36,8 +36,8 @@ jobs:
       - name: Pruebas
         run: |
           sed -i 's/\r$//' mvnw && chmod +x mvnw
-          # BackendApplicationTests levanta el contexto completo contra la BD del .env: no corre en CI.
-          ./mvnw -B -ntp test -Dtest='!BackendApplicationTests' -Dsurefire.failIfNoSpecifiedTests=false
+          # Todas las pruebas: BackendApplicationTests usa una BD inexistente y las SQL, Testcontainers.
+          ./mvnw -B -ntp test
 
       - name: Reportes de pruebas
         if: failure()

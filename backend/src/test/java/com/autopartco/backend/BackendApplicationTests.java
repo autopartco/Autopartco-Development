@@ -6,25 +6,46 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.env.Environment;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import jakarta.validation.Validator;
 
 import com.autopartco.backend.core.identity.web.LoginRequest;
+import com.autopartco.backend.support.CoreSchema;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Contexto completo contra un Postgres desechable (Testcontainers): nunca contra la BD del {@code .env}.
+ * Las propiedades dinámicas tienen precedencia sobre el {@code .env} y las variables de entorno. La tabla
+ * {@code event_publication} la crea Spring Modulith en el contenedor; Hibernate no emite DDL.
+ */
+@Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(properties = {
-		// Garantia explicita (precedencia maxima) de que .env no redirige la BD ni habilita DDL.
-		"spring.datasource.url=jdbc:postgresql://127.0.0.1:1/autopartco_test_isolated",
-		"spring.datasource.username=test",
-		"spring.datasource.password=test",
-		"spring.jpa.hibernate.ddl-auto=none"
+		"spring.jpa.hibernate.ddl-auto=none",
+		"spring.modulith.events.jdbc.schema-initialization.enabled=true"
 })
 @ActiveProfiles("test")
 class BackendApplicationTests {
+
+	private static final String DATABASE = "autopartco_context_test";
+
+	@Container
+	static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(CoreSchema.IMAGE).withDatabaseName(DATABASE);
+
+	@DynamicPropertySource
+	static void datasource(DynamicPropertyRegistry registry) {
+		registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+		registry.add("spring.datasource.username", POSTGRES::getUsername);
+		registry.add("spring.datasource.password", POSTGRES::getPassword);
+	}
 
 	@Autowired
 	private Environment environment;
@@ -35,7 +56,8 @@ class BackendApplicationTests {
 	@Test
 	void usesIsolatedDatabaseAndNeverRunsDdl() {
 		assertEquals("none", environment.getProperty("spring.jpa.hibernate.ddl-auto"));
-		assertTrue(environment.getProperty("spring.datasource.url").contains("autopartco_test_isolated"));
+		assertEquals(POSTGRES.getJdbcUrl(), environment.getProperty("spring.datasource.url"));
+		assertTrue(environment.getProperty("spring.datasource.url").contains("/" + DATABASE));
 	}
 
 	@Autowired

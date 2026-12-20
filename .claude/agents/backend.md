@@ -29,7 +29,7 @@ Eres el especialista backend de Autopartco. Código en `backend/src/main/java/co
 
 ## Pruebas y base de datos (importante)
 
-`BackendApplicationTests` es `@SpringBootTest` y, con `ddl-auto: update`, modifica la base de datos configurada en `backend/.env`. Hasta que se aísle (ADR-0001 / Fase 0 del plan de remediación), un hook bloquea `mvnw test`/`verify` sin `-Dtest` explícito, con comodines o que incluya esa clase. No intentes rodearlo.
+Un hook bloquea `mvnw test`/`verify` sin `-Dtest` explícito o con comodines. No intentes rodearlo. `BackendApplicationTests` está aislada (perfil `test`: BD inexistente y `ddl-auto: none`) y las pruebas SQL usan Testcontainers (`support/CoreSchema`).
 
 ## Alcance de edición (lo aplica un hook)
 

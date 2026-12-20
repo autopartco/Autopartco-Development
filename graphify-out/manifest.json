@@ -24,9 +24,9 @@
     "semantic_hash": "aba5ba556acb4a4b62a52d43755b0e63"
   },
   "backend/src/test/java/com/autopartco/backend/BackendApplicationTests.java": {
-    "mtime": 1792089806.83974,
-    "seen": 1797655430.9180114,
-    "ast_hash": "f11ba2a15f8e4602115e227ad31cb806",
+    "mtime": 1797749476.009385,
+    "seen": 1797749844.742052,
+    "ast_hash": "872600b83c3d9f522bec16cd3f19f1f3",
     "semantic_hash": ""
   },
   "backend/src/main/resources/application-dev.yaml": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   ".claude/hooks/agent-guard.mjs": {
-    "mtime": 1794145342.0606992,
-    "seen": 1797655430.9163423,
-    "ast_hash": "ce5d0d4515b4d902268f709d52e9b625",
+    "mtime": 1797748947.882172,
+    "seen": 1797749844.0087543,
+    "ast_hash": "ff68178984bc83534892ed9c00b4d3f6",
     "semantic_hash": ""
   },
   ".claude/skills/opencode-delegate/scripts/delegate.mjs": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   ".opencode/opencode.json": {
-    "mtime": 1791881137.760291,
-    "seen": 1797655430.9163835,
-    "ast_hash": "90efde0d27065c2457f022a18cdd53b5",
+    "mtime": 1797748947.9203274,
+    "seen": 1797749844.0128624,
+    "ast_hash": "e7ee8a8f63967ad69e0c255e0bdbc34c",
     "semantic_hash": ""
   },
   "skills-lock.json": {
@@ -654,9 +654,9 @@
     "semantic_hash": ""
   },
   ".claude/agents/backend.md": {
-    "mtime": 1791890121.3051994,
-    "seen": 1797655430.919652,
-    "ast_hash": "db4b39dd9dee4e6f434daa85f8e94bf4",
+    "mtime": 1797748975.2817478,
+    "seen": 1797749845.1728127,
+    "ast_hash": "03bb9cc437d5c2013b5f09fa6115d15c",
     "semantic_hash": ""
   },
   ".claude/agents/database.md": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   ".claude/agents/qa-seguridad.md": {
-    "mtime": 1791880966.068668,
-    "seen": 1797655430.9196572,
-    "ast_hash": "512cb175ed753b3818c8851e4951becb",
+    "mtime": 1797748975.2817478,
+    "seen": 1797749845.1733265,
+    "ast_hash": "4a155c7c2362df3c03f79b23b387524d",
     "semantic_hash": ""
   },
   ".claude/skills/opencode-delegate/SKILL.md": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   ".opencode/agents/backend.md": {
-    "mtime": 1791890121.3085263,
-    "seen": 1797655430.9197242,
-    "ast_hash": "d81e017d4f9fee7bc3cad51da23b4e1e",
+    "mtime": 1797748975.2817478,
+    "seen": 1797749845.183393,
+    "ast_hash": "e5c2cd9bee23531dfbe290f4413eef73",
     "semantic_hash": ""
   },
   ".opencode/agents/database.md": {
@@ -714,15 +714,15 @@
     "semantic_hash": ""
   },
   ".opencode/agents/qa-seguridad.md": {
-    "mtime": 1791881131.4254203,
-    "seen": 1797655430.9197307,
-    "ast_hash": "f991379c77de2712e6e9d8f4c316f485",
+    "mtime": 1797748947.9158425,
+    "seen": 1797749845.1844828,
+    "ast_hash": "2c8c02fa0d35ee285cec6bc3d5802f0a",
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1794145342.0808003,
-    "seen": 1797655430.919736,
-    "ast_hash": "9c7383c86f9bd6c491232da265769576",
+    "mtime": 1797748947.9706357,
+    "seen": 1797749845.185773,
+    "ast_hash": "38dc9034f914d2694982e7477551c838",
     "semantic_hash": ""
   },
   "docs/AUTOPARTCO_IDEA.md": {
@@ -3504,9 +3504,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/resources/application-test.yaml": {
-    "mtime": 1791973481.8435473,
-    "seen": 1797655430.9197445,
-    "ast_hash": "ffb5956fe78d4cb1ed71fa5dd14ca0c9",
+    "mtime": 1797749616.9247537,
+    "seen": 1797749845.1871815,
+    "ast_hash": "3d9710de82dc03d7c5a9951a471b150b",
     "semantic_hash": ""
   },
   "database/migrations/README.md": {
@@ -11346,9 +11346,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-fundacion-v3.md": {
-    "mtime": 1796686989.7938673,
-    "seen": 1797655430.9197922,
-    "ast_hash": "a5b2cd442f7b7cc673a752561c19081d",
+    "mtime": 1797749616.954874,
+    "seen": 1797749845.196663,
+    "ast_hash": "c2a8ffacfb14d6436a94ab5855dbf0c8",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-importador-flexible.md": {
@@ -11592,9 +11592,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1797662381.1731079,
-    "seen": 1797662660.762922,
-    "ast_hash": "e361f9528192b53f748b765def8712fd",
+    "mtime": 1797748947.9756353,
+    "seen": 1797749845.1823924,
+    "ast_hash": "5d4341c97e560b5e659a7d83581efc6c",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-roles-y-enfoque-tienda.md": {
