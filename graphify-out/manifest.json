@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/resources/application.yaml": {
-    "mtime": 1797750671.0433693,
-    "seen": 1797752175.8967931,
-    "ast_hash": "76497b513e46ac4e0c647313218707e9",
+    "mtime": 1797753323.715127,
+    "seen": 1797753756.9496593,
+    "ast_hash": "412807364af91a9f7c070b8c77f3df6c",
     "semantic_hash": ""
   },
   "docs/AUTOPARTCO_AGENT_CONTEXT.md": {
@@ -3522,9 +3522,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/promote-to-main.yml": {
-    "mtime": 1791979591.3145247,
-    "seen": 1797655430.9197206,
-    "ast_hash": "08819a4ac48f771a3feb388651df8d06",
+    "mtime": 1797753323.6618354,
+    "seen": 1797753756.9459074,
+    "ast_hash": "be6d1a9037e88938fbd0a4db25b08057",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/core/catalog/ProductSkuTest.java": {
@@ -5082,9 +5082,9 @@
     "semantic_hash": ""
   },
   "docker-compose.openinary.yml": {
-    "mtime": 1794145343.451653,
-    "seen": 1797655430.91975,
-    "ast_hash": "a76d3d4dbc344c93b9a516dd5312505d",
+    "mtime": 1797753323.683246,
+    "seen": 1797753756.9513967,
+    "ast_hash": "97047fa4a46e43f8475bc7620020bca1",
     "semantic_hash": ""
   },
   "docs/backend/manufacturer-search.md": {
@@ -5244,9 +5244,9 @@
     "semantic_hash": ""
   },
   "frontend/vercel.json": {
-    "mtime": 1794426881.3855422,
-    "seen": 1797655430.9194653,
-    "ast_hash": "2a7f1f3f15170c1ec9406da2eec264c9",
+    "mtime": 1797753401.075481,
+    "seen": 1797753756.865514,
+    "ast_hash": "97e73389fe99fccc55367ea9bd1d275c",
     "semantic_hash": ""
   },
   "docs/adr/0004-cobros-wompi-produccion.md": {
@@ -9426,9 +9426,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy-backend.yml": {
-    "mtime": 1797654227.5498784,
-    "seen": 1797655430.9197187,
-    "ast_hash": "c5e5217dccf3deed012721a8bad91595",
+    "mtime": 1797753323.6241596,
+    "seen": 1797753756.945904,
+    "ast_hash": "f2d1a9a2298b7d2c03939013a5542e29",
     "semantic_hash": ""
   },
   "frontend/src/features/admin/api/admin-question-service.ts": {
@@ -11370,9 +11370,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1797666749.9099112,
-    "seen": 1797666970.969455,
-    "ast_hash": "b91ce8c83499da6a36e13e1e13908a5c",
+    "mtime": 1797753485.719666,
+    "seen": 1797753756.9655616,
+    "ast_hash": "46a10ac7cb98b16373c03e1ae940f4ac",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11592,9 +11592,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1797751930.8541405,
-    "seen": 1797752175.8929348,
-    "ast_hash": "d2c071c8cafa128fc4f008610d85220e",
+    "mtime": 1797753323.5995262,
+    "seen": 1797753756.9458995,
+    "ast_hash": "d17e8047548c15c2e82bc9bd2e646e41",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-roles-y-enfoque-tienda.md": {
@@ -12147,6 +12147,12 @@
     "mtime": 1797751031.4974666,
     "seen": 1797752175.561874,
     "ast_hash": "0d76b6d798bb59f345acffef468f99a8",
+    "semantic_hash": ""
+  },
+  ".github/dependabot.yml": {
+    "mtime": 1797753323.8481915,
+    "seen": 1797753756.9458942,
+    "ast_hash": "72afb9fb30ea3ede76a17909f86fc343",
     "semantic_hash": ""
   }
 }

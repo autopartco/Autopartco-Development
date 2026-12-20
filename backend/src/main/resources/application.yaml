@@ -78,7 +78,8 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      # El esquema vive en Supabase: Hibernate nunca lo cambia salvo en el perfil dev (B15).
+      ddl-auto: none
     show-sql: false
     open-in-view: false
     properties:

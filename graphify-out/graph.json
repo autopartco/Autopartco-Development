@@ -202404,7 +202404,7 @@
       "file_type": "code",
       "norm_label": "headers",
       "source_file": "frontend/vercel.json",
-      "source_location": "L4"
+      "source_location": "L9"
     },
     {
       "id": "frontend_vercel_rewrites",
@@ -234961,6 +234961,18 @@
       "type": "external"
     },
     {
+      "id": "gcmparameterspec",
+      "label": "gcmparameterspec",
+      "_origin": "semantic",
+      "community": 0,
+      "community_name": "org.springframework.stereotype.Component",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "gcmparameterspec",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "generalsecurityexception",
       "label": "generalsecurityexception",
       "_origin": "semantic",
@@ -234969,6 +234981,18 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "generalsecurityexception",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "hkdfparameterspec",
+      "label": "hkdfparameterspec",
+      "_origin": "semantic",
+      "community": 0,
+      "community_name": "org.springframework.stereotype.Component",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "hkdfparameterspec",
       "source_file": "",
       "type": "external"
     },
@@ -235017,6 +235041,18 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "jdkclienthttprequestfactory",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "kdf",
+      "label": "kdf",
+      "_origin": "semantic",
+      "community": 0,
+      "community_name": "org.springframework.stereotype.Component",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "kdf",
       "source_file": "",
       "type": "external"
     },
@@ -236377,6 +236413,18 @@
       "type": "external"
     },
     {
+      "id": "evaluationresult",
+      "label": "evaluationresult",
+      "_origin": "semantic",
+      "community": 213,
+      "community_name": "ModularityTests.java",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "evaluationresult",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "importoption",
       "label": "importoption",
       "_origin": "semantic",
@@ -236421,6 +236469,18 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "javamethodcall",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "methods",
+      "label": "methods",
+      "_origin": "semantic",
+      "community": 213,
+      "community_name": "ModularityTests.java",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "methods",
       "source_file": "",
       "type": "external"
     },
@@ -240289,6 +240349,18 @@
       "type": "external"
     },
     {
+      "id": "crc32",
+      "label": "crc32",
+      "_origin": "semantic",
+      "community": 56,
+      "community_name": "uuid",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "crc32",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "dataaccessutils",
       "label": "dataaccessutils",
       "_origin": "semantic",
@@ -240865,6 +240937,18 @@
       "type": "external"
     },
     {
+      "id": "illegaltransactionstateexception",
+      "label": "illegaltransactionstateexception",
+      "_origin": "semantic",
+      "community": 64,
+      "community_name": "SearchRelevanceEvalTest.java",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "illegaltransactionstateexception",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "invocationhandler",
       "label": "invocationhandler",
       "_origin": "semantic",
@@ -241185,83 +241269,6 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_os",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "gcmparameterspec",
-      "label": "gcmparameterspec",
-      "community": 0,
-      "community_name": "org.springframework.stereotype.Component",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "gcmparameterspec",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "hkdfparameterspec",
-      "label": "hkdfparameterspec",
-      "community": 0,
-      "community_name": "org.springframework.stereotype.Component",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "hkdfparameterspec",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "kdf",
-      "label": "kdf",
-      "community": 0,
-      "community_name": "org.springframework.stereotype.Component",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "kdf",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "evaluationresult",
-      "label": "evaluationresult",
-      "community": 213,
-      "community_name": "ModularityTests.java",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "evaluationresult",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "methods",
-      "label": "methods",
-      "community": 213,
-      "community_name": "ModularityTests.java",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "methods",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "crc32",
-      "label": "crc32",
-      "community": 56,
-      "community_name": "uuid",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "crc32",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "illegaltransactionstateexception",
-      "label": "illegaltransactionstateexception",
-      "community": 64,
-      "community_name": "SearchRelevanceEvalTest.java",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "illegaltransactionstateexception",
       "source_file": "",
       "type": "external"
     }
@@ -847764,7 +847771,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "frontend/vercel.json",
-      "source_location": "L4",
+      "source_location": "L9",
       "weight": 1.0
     },
     {
@@ -1015973,6 +1015980,18 @@
       "weight": 1.0
     },
     {
+      "source": "docs_architecture_plan_saneamiento_v3_2_1_backend",
+      "target": "backend_src_test_java_com_autopartco_backend_core_payments_internal_wompiconfigurationvalidatortest_wompiconfigurationvalidatortest_dev",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "context": "dev",
+      "source_file": "docs/architecture/PLAN-saneamiento-v3.md",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
       "source": "docs_deploy_environments_1_arranque_local",
       "target": "backend_src_test_java_com_autopartco_backend_core_payments_internal_wompiconfigurationvalidatortest_wompiconfigurationvalidatortest_dev",
       "relation": "references",
@@ -1019358,5 +1019377,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "23df7dcba3ce65068b3aa88b0b5163193fa6083c"
+  "built_at_commit": "db567964b08d764472070b7f7db5f8a74157943d"
 }

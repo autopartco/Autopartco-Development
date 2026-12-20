@@ -1,0 +1,16 @@
+# S10: las Actions van fijadas por SHA y las imágenes por digest; Dependabot propone las actualizaciones a develop.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /backend
+    target-branch: develop
+    schedule:
+      interval: weekly
