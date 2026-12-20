@@ -120,6 +120,11 @@ wompi:
 
 app:
   public-base-url: "${APP_PUBLIC_BASE_URL:http://localhost:8081}"
+  # SecretBox (shared.crypto): <versión>:<base64 de 32 bytes>. PREVIOUS solo abre lo cerrado antes de rotar.
+  # Vacías: el backend arranca y SecretBox falla al usarse.
+  crypto:
+    master-key: "${APP_MASTER_KEY:}"
+    previous-master-key: "${APP_MASTER_KEY_PREVIOUS:}"
   # Ingreso social. Vacío: el proveedor queda deshabilitado (POST /auth/social/{provider} responde 404).
   social:
     google:

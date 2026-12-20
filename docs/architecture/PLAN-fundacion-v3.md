@@ -85,7 +85,7 @@ Aceptación: desde cero, `docker compose up` + `dump-schema.sh` + semilla deja e
 Archivos: `backend/src/test/.../support/PostgresContainerSupport.java`, `BackendApplicationTests` migrado al contenedor, `pom.xml` (Testcontainers; requiere autorización).
 Aceptación: `mvn test -Dtest=BackendApplicationTests` no abre conexión a la BD del `.env` (verificado con la BD del `.env` apagada).
 
-**T3 — `SecretBox`, `Outbox`, `FeatureFlags` y regla de ShedLock** · Opus · `backend`
+**T3 — `SecretBox`, `Outbox`, `FeatureFlags` y regla de ShedLock** · Opus · `backend` · **hecho** (`shared/crypto`, `shared/outbox`, `shared/flags`, `ScheduledLockRuleTest`; `outbox_events` y `feature_flags` creadas en Supabase con RLS cerrado; falta que el usuario ponga `APP_MASTER_KEY` en el `.env` y en el VPS antes del primer uso)
 Archivos: `shared/crypto/**`, `shared/outbox/**`, `shared/flags/**`, prueba ArchUnit/Modulith «todo `@Scheduled` tiene `@SchedulerLock`». `APP_MASTER_KEY` en el `.env` raíz (requiere autorización).
 Aceptación: `-Dtest=SecretBoxTest,OutboxDispatcherTest,FeatureFlagsTest,ScheduledLockRuleTest`: AAD distinta → falla; rotación lee la versión anterior; evento con fallo reintenta con backoff y pasa a `DEAD` tras N intentos; un `@Scheduled` sin `@SchedulerLock` rompe la prueba.
 
