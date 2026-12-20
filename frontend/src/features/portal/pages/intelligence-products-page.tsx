@@ -13,7 +13,7 @@ import type { ProductAction, ProductInsight, ProductReport } from '../api/analyt
 import { SelectField } from '@/components/common/form-controls'
 import { AnalyticsBoundary, BranchSelect, IntelligencePage } from '../components/intelligence-shell'
 import { usePortal } from '../context'
-import { branchParamValue, useActiveBranches, useBranchSearchParam, useStoreQuery } from '../hooks'
+import { branchParamValue, useActiveBranches, useStoreQuery, useReportBranchParam } from '../hooks'
 import { ABC_INFO, ACTION_INFO, ACTION_ORDER, XYZ_INFO } from '../lib/analytics'
 import { inventoryErrorMessage } from '../lib/inventory'
 
@@ -227,7 +227,7 @@ export default function IntelligenceProductsPage() {
   const [needBranch, setNeedBranch] = useState(false)
 
   const filters = { abc: params.get('abc') ?? '', xyz: params.get('xyz') ?? '', action: params.get('accion') ?? '' }
-  const branchId = useBranchSearchParam()
+  const branchId = useReportBranchParam()
   // Con una sola sucursal activa no hay nada que elegir: es esa.
   const targetBranch = branchId || (known && branches.length === 1 ? (branches[0]?.id ?? '') : '')
 

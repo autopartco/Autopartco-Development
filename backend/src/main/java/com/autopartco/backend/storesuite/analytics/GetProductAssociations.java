@@ -21,7 +21,7 @@ public class GetProductAssociations {
 
     @Transactional(readOnly = true)
     public ProductAssociations.StoreReport execute(UUID storeId, String email) {
-        access.require(storeId, email);
+        access.requireStoreWide(storeId, email);
         return productAssociations.storeReport(storeId);
     }
 }

@@ -78,7 +78,12 @@ export function createMockStaffService(): StaffService {
       await simulateNetwork()
       const store = getStore(storeId)
       requirePermission(store, 'COLLABORATOR_READ')
-      return { storeId, members: structuredClone(store.members), invitations: structuredClone(store.invitations) }
+      const members = structuredClone(store.members).map((member) => ({
+        ...member,
+        branchIds: member.branchIds ?? [],
+        storeWide: member.storeWide ?? (member.owner || member.roleCode === 'ADMIN'),
+      }))
+      return { storeId, members, invitations: structuredClone(store.invitations) }
     },
 
     async roles(storeId) {
@@ -139,6 +144,18 @@ export function createMockStaffService(): StaffService {
       requirePermission(store, 'COLLABORATOR_MANAGE')
       if (!store.invitations.some((candidate) => candidate.id === invitationId)) throw notFound()
       store.invitations = store.invitations.filter((candidate) => candidate.id !== invitationId)
+    },
+
+    async assignBranches(storeId, memberId, branchIds) {
+      await simulateNetwork(400)
+      const store = getStore(storeId)
+      requirePermission(store, 'COLLABORATOR_MANAGE')
+      const member = store.members.find((candidate) => candidate.id === memberId)
+      if (!member) throw new ApiError('No se encontró el colaborador en este almacén.', { status: 404, code: 'SELLER_COLLABORATOR_NOT_FOUND' })
+      if (branchIds.some((id) => !store.branches.some((branch) => branch.id === id))) {
+        throw new ApiError('Alguna sucursal no pertenece a este almacén.', { status: 400, code: 'BRANCH_NOT_IN_STORE' })
+      }
+      member.branchIds = [...new Set(branchIds)]
     },
 
     async changeRole(storeId, memberId, roleCode) {

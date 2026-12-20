@@ -20,7 +20,7 @@ public class GetCustomerSegments {
 
     @Transactional(readOnly = true)
     public CustomerReport execute(UUID storeId, String email, String segment) {
-        access.require(storeId, email);
+        access.requireStoreWide(storeId, email);
         return customerSegments.storeCustomers(storeId, CustomerSegment.parse(segment));
     }
 }

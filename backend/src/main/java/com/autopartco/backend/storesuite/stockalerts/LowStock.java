@@ -10,6 +10,7 @@ import com.autopartco.backend.core.identity.AccountLookup;
 import com.autopartco.backend.core.inventory.InventoryQueries;
 import com.autopartco.backend.core.inventory.ReorderPolicies;
 import com.autopartco.backend.core.organization.StoreAccess;
+import com.autopartco.backend.shared.persistence.BranchFilter;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
 import com.autopartco.backend.core.organization.StoreService;
 import com.autopartco.backend.shared.error.NotFoundException;
@@ -33,7 +34,8 @@ public class LowStock {
     @Transactional(readOnly = true)
     public List<LowStockResponse> list(UUID storeId, String email, UUID branchId) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_READ);
-        return inventoryQueries.lowStock(storeId, branchId).stream()
+        BranchFilter branches = storeAccess.branchScope(email, storeId).filter(branchId);
+        return inventoryQueries.lowStock(storeId, branches).stream()
                 .map(item -> new LowStockResponse(item.productId(), item.productName(), item.sku(), item.branchId(),
                         item.branchName(), item.stock(), item.minStock()))
                 .toList();
@@ -47,6 +49,7 @@ public class LowStock {
     public void setMinStock(UUID storeId, UUID branchId, UUID productId, String email, Integer minStock) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_UPDATE);
         storeService.requireExists(storeId);
+        storeAccess.branchScope(email, storeId).filter(branchId);
         UUID inventoryId = inventoryQueries.listing(storeId, branchId, productId)
                 .orElseThrow(() -> new NotFoundException(
                         "LISTING_NOT_FOUND", "El producto no está listado en esa sucursal."))

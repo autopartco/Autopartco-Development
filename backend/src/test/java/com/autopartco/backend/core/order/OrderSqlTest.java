@@ -47,6 +47,7 @@ class OrderSqlTest {
     static TransactionTemplate tx;
     static OrderPlacement placement;
     static OrderPayments payments;
+    static UUID store;
     static UUID branch;
     static UUID otherBranch;
     static UUID product;
@@ -62,7 +63,7 @@ class OrderSqlTest {
         tx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
         placement = new OrderPlacement(JdbcClient.create(dataSource));
         payments = new OrderPayments(JdbcClient.create(dataSource));
-        UUID store = db.store("Autopartes Sur", "ACTIVE");
+        store = db.store("Autopartes Sur", "ACTIVE");
         branch = db.branch(store, "Sede principal", "ACTIVE");
         otherBranch = db.branch(store, "Sede norte", "ACTIVE");
         UUID manufacturer = db.manufacturer("Valeo");
@@ -70,6 +71,28 @@ class OrderSqlTest {
         product = db.product(store, "Kit de embrague", manufacturer, category, "ACTIVE", false);
         listing = db.inventory(branch, product, 10, "250000");
         otherListing = db.inventory(otherBranch, product, 10, "260000");
+    }
+
+    @Test
+    void monthlySummaryAndBranchOfRespectTheBranchScope() {
+        UUID person = UUID.randomUUID();
+        UUID first = placement.placeApproved(new NewOrder(person, address(), "SIMULATED_CARD",
+                "SIM-" + UUID.randomUUID(), List.of(sale(branch, listing, 1, "250000", "0")), null));
+        placement.placeApproved(new NewOrder(person, address(), "SIMULATED_CARD", "SIM-" + UUID.randomUUID(),
+                List.of(sale(otherBranch, otherListing, 1, "260000", "0")), null));
+        SaleQueries queries = new SaleQueries(jdbc);
+        UUID firstSale = jdbc.queryForObject("select id from sales where order_id = ?", UUID.class, first);
+
+        long all = queries.monthlySummary(store).ordersThisMonth();
+        long onlyBranch = queries.monthlySummary(store,
+                com.autopartco.backend.shared.persistence.BranchFilter.only(branch)).ordersThisMonth();
+        long both = queries.monthlySummary(store, new com.autopartco.backend.shared.persistence.BranchFilter(false,
+                List.of(branch, otherBranch))).ordersThisMonth();
+
+        assertThat(both).isEqualTo(all);
+        assertThat(onlyBranch).isPositive().isLessThan(all);
+        assertThat(queries.branchOf(store, firstSale)).contains(branch);
+        assertThat(queries.branchOf(UUID.randomUUID(), firstSale)).isEmpty();
     }
 
     @Test

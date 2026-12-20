@@ -24,6 +24,9 @@ export function createHttpStaffService(): StaffService {
     async changeRole(storeId, memberId, roleCode) {
       await authRequest(member(storeId, memberId, '/role'), { method: 'PATCH', body: { roleCode } })
     },
+    async assignBranches(storeId, memberId, branchIds) {
+      await authRequest(member(storeId, memberId, '/branches'), { method: 'PUT', body: { branchIds } })
+    },
     async setActive(storeId, memberId, active) {
       await authRequest(member(storeId, memberId, active ? '/reactivate' : '/deactivate'), { method: 'PATCH' })
     },

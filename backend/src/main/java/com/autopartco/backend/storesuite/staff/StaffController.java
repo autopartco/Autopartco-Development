@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -59,6 +60,20 @@ public class StaffController {
         audit(authentication, "STAFF_ROLE_CHANGED", "COLLABORATOR", memberId, Map.of(
                 "storeId", storeId.toString(),
                 "role", request.roleCode()));
+    }
+
+    @PutMapping("/members/{memberId}/branches")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void assignBranches(
+            @PathVariable UUID storeId,
+            @PathVariable UUID memberId,
+            @Valid @RequestBody StaffBranchesRequest request,
+            Authentication authentication
+    ) {
+        manageStaffMember.assignBranches(storeId, memberId, authentication.getName(), request.branchIds());
+        audit(authentication, "STAFF_BRANCHES_CHANGED", "COLLABORATOR", memberId, Map.of(
+                "storeId", storeId.toString(),
+                "branchIds", request.branchIds().stream().map(UUID::toString).sorted().toList()));
     }
 
     @PatchMapping("/members/{memberId}/deactivate")

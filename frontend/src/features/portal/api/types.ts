@@ -21,6 +21,8 @@ export interface MyStore {
   applicationStatus: StoreApplicationStatus
   isOwner: boolean
   roleNames: string[]
+  /** S7: Dueño o Administrador, ve todas las sucursales; si no, solo las asignadas. Sin el dato (mock), todas. */
+  storeWide?: boolean
   subscription: { status: SubscriptionStatus; planCode: string; planName: string; validThrough: string | null } | null
 }
 
@@ -611,6 +613,10 @@ export interface StaffMember {
   /** Rol predefinido; `null` si tiene un rol heredado a medida. */
   roleCode: StaffRoleCode | null
   owner: boolean
+  /** S7: sucursales asignadas (solo cuentan si no es `storeWide`). */
+  branchIds?: string[]
+  /** S7: Dueño o Administrador, ve todas las sucursales. */
+  storeWide?: boolean
 }
 
 export interface StaffInvitation {

@@ -17,11 +17,13 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class GetStoreOrder {
     private final StoreAccess storeAccess;
+    private final StoreOrderScope storeOrderScope;
     private final SaleQueries saleQueries;
 
     @Transactional(readOnly = true)
     public SaleDetailResponse execute(UUID storeId, UUID saleId, String email) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.ORDER_READ);
+        storeOrderScope.requireInScope(storeId, saleId, email);
         return saleQueries.detail(storeId, saleId);
     }
 }

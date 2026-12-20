@@ -14,18 +14,21 @@ import com.autopartco.backend.core.billing.Subscriptions;
 import com.autopartco.backend.core.inventory.StockService;
 import com.autopartco.backend.core.order.SaleQueries;
 import com.autopartco.backend.core.order.SalesSummary;
+import com.autopartco.backend.core.organization.BranchScope;
 import com.autopartco.backend.core.organization.BranchService;
 import com.autopartco.backend.core.organization.StoreAccess;
 import com.autopartco.backend.core.organization.StoreApplicationSummary;
 import com.autopartco.backend.core.organization.StoreApplications;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
 
+import com.autopartco.backend.shared.persistence.BranchFilter;
+
 import lombok.AllArgsConstructor;
 
 /**
  * Panel del almacén: plan, uso y resumen de ventas. Requiere {@code STORE_READ}. Con {@code branchId}, ventas del mes
  * e inventario son de esa sucursal (si no es del almacén, 404 {@code BRANCH_NOT_FOUND}); plan, uso y suscripción
- * siguen siendo del almacén.
+ * siguen siendo del almacén. S7: quien no es Dueño ni Administrador ve ventas e inventario solo de sus sucursales.
  */
 @Service
 @AllArgsConstructor
@@ -52,13 +55,17 @@ public class StoreDashboardQuery {
         SubscriptionAccess access = entitlements.requireAccess(storeId);
         StoreApplicationSummary application = storeApplications.summaryOf(storeId);
         Usage usage = entitlements.usage(storeId);
-        SalesSummary sales = branchId == null
-                ? saleQueries.monthlySummary(storeId)
-                : saleQueries.monthlySummary(storeId, branchId);
+        // S7: ventas e inventario de las sucursales de la cuenta; sin ninguna asignada, en cero (el resto del panel sí).
+        BranchScope scope = storeAccess.branchScope(email, storeId);
+        boolean noBranches = scope instanceof BranchScope.Branches assigned && assigned.ids().isEmpty();
+        BranchFilter branches = noBranches ? null : scope.filter(branchId);
+        SalesSummary sales = noBranches
+                ? new SalesSummary(0, java.math.BigDecimal.ZERO, 0, 0)
+                : branches.all() ? saleQueries.monthlySummary(storeId) : saleQueries.monthlySummary(storeId, branches);
         SubscriptionView subscription = subscriptions.view(storeId, LocalDateTime.now());
-        StockService.StockSummary stock = branchId == null
-                ? stockService.summaryForStore(storeId)
-                : stockService.summaryForStore(storeId, branchId);
+        StockService.StockSummary stock = noBranches
+                ? new StockService.StockSummary(0, 0, 0)
+                : branches.all() ? stockService.summaryForStore(storeId) : stockService.summaryForStore(storeId, branches);
 
         return new DashboardResponse(
                 storeId,

@@ -23,6 +23,7 @@ public class RemoveProductListing {
     @Transactional
     public void execute(UUID storeId, UUID productId, UUID branchId, String email) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_UPDATE);
+        storeAccess.branchScope(email, storeId).filter(branchId);
         storeService.requireExists(storeId);
         productCatalog.removeListing(storeId, productId, branchId);
     }

@@ -64,6 +64,13 @@ class StoreDashboardQueryTest {
     @InjectMocks
     private StoreDashboardQuery storeDashboardQuery;
 
+    @org.junit.jupiter.api.BeforeEach
+    void storeWideBranchScope() {
+        org.mockito.Mockito.lenient()
+                .when(storeAccess.branchScope(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+    }
+
     @Test
     void checksStorePermissionBeforeLoadingDashboardData() {
         UUID storeId = UUID.randomUUID();
@@ -104,6 +111,27 @@ class StoreDashboardQueryTest {
     }
 
     @Test
+    void collaboratorWithoutBranchesSeesZeroSalesAndStockButThePlan() {
+        UUID storeId = UUID.randomUUID();
+        PlanResponse plan = new PlanResponse(UUID.randomUUID(), "TRY", "Prueba", null, 0, "COP", List.of(), false,
+                true, 1, 100, 2, List.of());
+        when(storeAccess.branchScope("ventas@example.com", storeId))
+                .thenReturn(new com.autopartco.backend.core.organization.BranchScope.Branches(java.util.Set.of()));
+        when(entitlements.requireAccess(storeId)).thenReturn(new SubscriptionAccess(
+                storeId, plan, null, false, null, null, null));
+        when(entitlements.usage(storeId)).thenReturn(new PlanEntitlements.Usage(1, 40, 1));
+        when(storeApplications.summaryOf(storeId)).thenReturn(new StoreApplicationSummary("Repuestos", "ACTIVE", false));
+        when(subscriptions.view(eq(storeId), any())).thenReturn(new SubscriptionView(
+                storeId, SubscriptionStatus.TRIALING, plan, null, null, null, null, null, 21L));
+
+        DashboardResponse response = storeDashboardQuery.execute(storeId, "ventas@example.com");
+
+        assertEquals(new DashboardResponse.Inventory(0, 0, 0), response.inventory());
+        assertEquals(0, response.sales().ordersThisMonth());
+        verifyNoInteractions(saleQueries, stockService);
+    }
+
+    @Test
     void branchOfAnotherStoreIsNotFound() {
         UUID storeId = UUID.randomUUID();
         UUID foreignBranch = UUID.randomUUID();
@@ -130,10 +158,10 @@ class StoreDashboardQueryTest {
         when(entitlements.usage(storeId)).thenReturn(new PlanEntitlements.Usage(2, 40, 1));
         when(storeApplications.summaryOf(storeId)).thenReturn(new StoreApplicationSummary("Repuestos", "ACTIVE", false));
         SalesSummary branchSales = new SalesSummary(3, new BigDecimal("150000.00"), 1, 0);
-        when(saleQueries.monthlySummary(storeId, branchId)).thenReturn(branchSales);
+        when(saleQueries.monthlySummary(storeId, com.autopartco.backend.shared.persistence.BranchFilter.only(branchId))).thenReturn(branchSales);
         when(subscriptions.view(eq(storeId), any())).thenReturn(new SubscriptionView(
                 storeId, SubscriptionStatus.ACTIVE, plan, null, null, null, null, null, 10L));
-        when(stockService.summaryForStore(storeId, branchId)).thenReturn(new StockService.StockSummary(30, 1, 2));
+        when(stockService.summaryForStore(storeId, com.autopartco.backend.shared.persistence.BranchFilter.only(branchId))).thenReturn(new StockService.StockSummary(30, 1, 2));
 
         DashboardResponse response = storeDashboardQuery.execute(storeId, "user@example.com", branchId);
 

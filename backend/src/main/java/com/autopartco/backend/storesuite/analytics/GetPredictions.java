@@ -16,12 +16,11 @@ public class GetPredictions {
     private final MlPredictions predictions;
 
     public MlPredictions.DemandForecast demand(UUID storeId, String email, UUID branchId) {
-        access.require(storeId, email);
-        return predictions.demand(storeId, branchId);
+        return predictions.demand(storeId, access.branch(storeId, email, branchId));
     }
 
     public MlPredictions.StockoutRisk stockout(UUID storeId, String email) {
-        access.require(storeId, email);
+        access.requireStoreWide(storeId, email);
         return predictions.stockout(storeId);
     }
 }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { MailPlusIcon,RefreshCwIcon, SearchXIcon, ShieldCheckIcon, UserRoundCheckIcon, UserRoundXIcon, UsersIcon } from 'lucide-react'
+import { MailPlusIcon, MapPinIcon, RefreshCwIcon, SearchXIcon, ShieldCheckIcon, UserRoundCheckIcon, UserRoundXIcon, UsersIcon } from 'lucide-react'
 import { ResultCount, SearchField } from '@/components/common/search-field'
 import { normalizeText } from '@/lib/fuzzy'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
@@ -9,6 +9,7 @@ import { RowActions } from '@/components/common/row-actions'
 import { Button } from '@/components/ui/button'
 import { getStaffService } from '../api/staff-service'
 import type { Staff, StaffInvitation, StaffMember, StaffRole } from '../api/types'
+import { BranchAccessDialog } from '../components/branch-access-dialog'
 import { ChangeRoleDialog } from '../components/change-role-dialog'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { InviteDialog } from '../components/invite-dialog'
@@ -17,7 +18,7 @@ import { QueryBoundary } from '../components/query-boundary'
 import { StatusBadge } from '@/components/common/status-badge'
 import { UsageMeter } from '../components/usage-meter'
 import { usePortal } from '../context'
-import { useStoreQuery } from '../hooks'
+import { useActiveBranches, useStoreQuery } from '../hooks'
 import { actionErrorMessage } from '@/lib/errors'
 import { formatDate } from '../lib/labels'
 import { roleName } from '../lib/staff-roles'
@@ -29,6 +30,14 @@ function memberRole(member: StaffMember, roles: readonly StaffRole[] | undefined
   return roleName(roles, member.roleCode, fallback)
 }
 
+/** S7: «Todas» para propietario y administradores; si no, las sucursales asignadas o «Ninguna». */
+function memberBranches(member: StaffMember, names: ReadonlyMap<string, string>) {
+  if (member.storeWide ?? member.owner) return <span>Todas</span>
+  const ids = member.branchIds ?? []
+  if (ids.length === 0) return <StatusBadge tone="warning">Ninguna</StatusBadge>
+  return <span>{ids.map((id) => names.get(id) ?? 'Sucursal inactiva').join(', ')}</span>
+}
+
 function TeamView({ staff, roles }: { staff: Staff; roles: StaffRole[] | undefined }) {
   const { storeId, can, subscription, invalidateStore, promptUpgrade } = usePortal()
   const manage = can('COLLABORATOR_MANAGE')
@@ -37,6 +46,9 @@ function TeamView({ staff, roles }: { staff: Staff; roles: StaffRole[] | undefin
   const [toRevoke, setToRevoke] = useState<StaffInvitation>()
   const [toChangeRole, setToChangeRole] = useState<StaffMember>()
   const [toDeactivate, setToDeactivate] = useState<StaffMember>()
+  const [toAssign, setToAssign] = useState<StaffMember>()
+  const { branches, known: branchesKnown } = useActiveBranches()
+  const branchNames = useMemo(() => new Map(branches.map((branch) => [branch.id, branch.name])), [branches])
   const [busyId, setBusyId] = useState<string>()
   const usage = subscription?.usage.users
   const [memberQuery, setMemberQuery] = useState('')
@@ -88,6 +100,7 @@ function TeamView({ staff, roles }: { staff: Staff; roles: StaffRole[] | undefin
     },
     { id: 'correo', header: 'Correo', sortValue: (row) => row.email, cell: (row) => row.email },
     { id: 'roles', header: 'Rol', sortValue: (row) => memberRole(row, roles), cell: (row) => memberRole(row, roles) },
+    { id: 'sucursales', header: 'Sucursales', cell: (row) => memberBranches(row, branchNames) },
     {
       id: 'estado',
       header: 'Estado',
@@ -106,6 +119,9 @@ function TeamView({ staff, roles }: { staff: Staff; roles: StaffRole[] | undefin
                   label={`Acciones para ${row.name} ${row.surname}`.trim()}
                   actions={[
                     { label: 'Cambiar rol', icon: <ShieldCheckIcon aria-hidden />, disabled: roles === undefined, onSelect: () => setToChangeRole(row) },
+                    ...(row.storeWide
+                      ? []
+                      : [{ label: 'Asignar sucursales', icon: <MapPinIcon aria-hidden />, disabled: !branchesKnown, onSelect: () => setToAssign(row) }]),
                     row.status === 'ACTIVE'
                       ? { label: 'Desactivar acceso', icon: <UserRoundXIcon aria-hidden />, destructive: true, onSelect: () => setToDeactivate(row) }
                       : { label: 'Reactivar acceso', icon: <UserRoundCheckIcon aria-hidden />, disabled: busyId === row.id, onSelect: () => void reactivate(row) },
@@ -201,6 +217,7 @@ function TeamView({ staff, roles }: { staff: Staff; roles: StaffRole[] | undefin
 
       <InviteDialog open={inviting} onOpenChange={setInviting} />
       {roles ? <ChangeRoleDialog member={toChangeRole} roles={roles} onClose={() => setToChangeRole(undefined)} /> : null}
+      <BranchAccessDialog member={toAssign} branches={branches} onClose={() => setToAssign(undefined)} />
       <ConfirmDialog
         open={toDeactivate !== undefined}
         onOpenChange={(open) => !open && setToDeactivate(undefined)}
@@ -245,7 +262,7 @@ export default function PortalTeamPage() {
       <title>Equipo | Autopartco</title>
       <PageHeader
         title="Equipo"
-        help="Cada persona tiene un rol que define qué puede ver y hacer."
+        help="Cada persona tiene un rol que define qué puede hacer y sucursales que definen qué ve. El propietario y los administradores ven todas."
         actions={
           can('COLLABORATOR_MANAGE') ? (
             <Button className="h-11 px-4" onClick={() => setInviting(true)}>

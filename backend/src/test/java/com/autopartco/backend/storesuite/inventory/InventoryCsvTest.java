@@ -67,7 +67,7 @@ class InventoryCsvTest {
     }
 
     private void catalog() {
-        when(inventoryQueries.importCandidates(eq(storeId), any())).thenReturn(List.of(
+        when(inventoryQueries.importCandidates(eq(storeId), any(), any())).thenReturn(List.of(
                 candidate(inv1, "SKU-1", "REF-1", "Centro", 10, "1000.00", null),
                 candidate(inv2, null, "REF-2", "Centro", 5, "2000.00", 4)));
     }
@@ -77,6 +77,13 @@ class InventoryCsvTest {
     }
 
     // --- exportación ---
+
+    @org.junit.jupiter.api.BeforeEach
+    void storeWideBranchScope() {
+        org.mockito.Mockito.lenient()
+                .when(storeAccess.branchScope(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+    }
 
     @Test
     void exportHasBomSemicolonsAndNeutralizesFormulas() {
@@ -210,7 +217,7 @@ class InventoryCsvTest {
 
     @Test
     void referenceMatchesWhenThereIsNoSkuAndNeutralizedApostropheIsStripped() {
-        when(inventoryQueries.importCandidates(eq(storeId), any())).thenReturn(List.of(
+        when(inventoryQueries.importCandidates(eq(storeId), any(), any())).thenReturn(List.of(
                 candidate(inv2, null, "-REF", "Centro", 5, "2000.00", 4)));
         String csv = HEADER + ";'-REF;Aceite;Centro;9;;;\n";
 
@@ -238,7 +245,7 @@ class InventoryCsvTest {
 
     @Test
     void exactlyMaxRowsIsAccepted() {
-        when(inventoryQueries.importCandidates(eq(storeId), any())).thenReturn(List.of());
+        when(inventoryQueries.importCandidates(eq(storeId), any(), any())).thenReturn(List.of());
         StringBuilder rows = new StringBuilder(HEADER);
         for (int i = 0; i < ImportInventoryCsv.MAX_ROWS; i++) {
             rows.append("SKU-").append(i).append(";;;Centro;1;;;\n");
@@ -252,7 +259,7 @@ class InventoryCsvTest {
 
     @Test
     void windows1252FilesAreReadWhenNotUtf8() {
-        when(inventoryQueries.importCandidates(eq(storeId), any())).thenReturn(List.of(
+        when(inventoryQueries.importCandidates(eq(storeId), any(), any())).thenReturn(List.of(
                 candidate(inv1, "SKU-1", null, "Bogotá", 1, "10", null)));
         byte[] bytes = (HEADER + "SKU-1;;;Bogotá;5;;;\n").getBytes(java.nio.charset.Charset.forName("windows-1252"));
 
@@ -276,7 +283,7 @@ class InventoryCsvTest {
     @Test
     void saleBetweenExportAndImportIsNotUndone() {
         // exportado con 10; se vendieron 2 (actual 8); el usuario solo cambió el precio
-        when(inventoryQueries.importCandidates(eq(storeId), any())).thenReturn(List.of(
+        when(inventoryQueries.importCandidates(eq(storeId), any(), any())).thenReturn(List.of(
                 candidate(inv1, "SKU-1", null, "Centro", 8, "1000.00", null)));
         lockedStock(inv1, 8);
         when(inventoryActor.bind(EMAIL)).thenReturn(actor);
@@ -293,7 +300,7 @@ class InventoryCsvTest {
 
     @Test
     void positiveAndNegativeDeltasApplyOverLockedStock() {
-        when(inventoryQueries.importCandidates(eq(storeId), any())).thenReturn(List.of(
+        when(inventoryQueries.importCandidates(eq(storeId), any(), any())).thenReturn(List.of(
                 candidate(inv1, "SKU-1", null, "Centro", 8, "1000.00", null),
                 candidate(inv2, "SKU-2", null, "Centro", 8, "1000.00", null)));
         when(stockLedger.lock(any())).thenReturn(List.of(
@@ -313,7 +320,7 @@ class InventoryCsvTest {
 
     @Test
     void deltaThatWouldGoNegativeIsStockChanged() {
-        when(inventoryQueries.importCandidates(eq(storeId), any())).thenReturn(List.of(
+        when(inventoryQueries.importCandidates(eq(storeId), any(), any())).thenReturn(List.of(
                 candidate(inv1, "SKU-1", null, "Centro", 2, "1000.00", null)));
 
         ImportInventoryCsv.Result result = importer().execute(storeId, EMAIL,
@@ -327,7 +334,7 @@ class InventoryCsvTest {
     @Test
     void stockChangedAfterLockingAppliesNothing() {
         // lectura sin bloqueo da 12, pero al bloquear ya quedan 1: 1 + (0 - 5) < 0
-        when(inventoryQueries.importCandidates(eq(storeId), any())).thenReturn(List.of(
+        when(inventoryQueries.importCandidates(eq(storeId), any(), any())).thenReturn(List.of(
                 candidate(inv1, "SKU-1", null, "Centro", 12, "1000.00", null)));
         lockedStock(inv1, 1);
         when(inventoryActor.bind(EMAIL)).thenReturn(actor);

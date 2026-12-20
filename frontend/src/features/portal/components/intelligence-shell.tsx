@@ -18,18 +18,20 @@ export const ANALYTICS_CAPABILITY = 'ADVANCED_REPORTS'
 
 /** Subsecciones de Inteligencia. */
 export function IntelligenceTabs() {
-  const { storeId } = usePortal()
+  const { storeId, storeWide } = usePortal()
   const base = `/portal/${encodeURIComponent(storeId)}/inteligencia`
-  const tabs = [
+  const allTabs = [
     { to: base, label: 'Reportes', end: true },
     // Visibilidad está en todos los planes (no exige ADVANCED_REPORTS).
-    { to: `${base}/visibilidad`, label: 'Visibilidad', end: false },
-    { to: `${base}/clientes`, label: 'Clientes', end: false },
+    { to: `${base}/visibilidad`, label: 'Visibilidad', end: false, storeWideOnly: true },
+    { to: `${base}/clientes`, label: 'Clientes', end: false, storeWideOnly: true },
     { to: `${base}/productos`, label: 'Productos', end: false },
-    { to: `${base}/se-compran-juntos`, label: 'Se compran juntos', end: false },
+    { to: `${base}/se-compran-juntos`, label: 'Se compran juntos', end: false, storeWideOnly: true },
     { to: `${base}/proyeccion`, label: 'Proyección', end: false },
-    { to: `${base}/riesgo-agotamiento`, label: 'Riesgo de agotamiento', end: false },
+    { to: `${base}/riesgo-agotamiento`, label: 'Riesgo de agotamiento', end: false, storeWideOnly: true },
   ]
+  // S7: los reportes de todo el almacén solo los ven el propietario y los administradores.
+  const tabs = allTabs.filter((tab) => storeWide || !('storeWideOnly' in tab))
   return (
     // Pestañas subrayadas en una fila; en móvil la fila se desplaza en horizontal (sin píldoras). La activa lleva
     // la línea de acento roja (§3.5).
@@ -149,6 +151,7 @@ interface BranchSelectProps {
  */
 export function BranchSelect({ value, onChange, id = 'inteligencia-sucursal' }: BranchSelectProps) {
   const { branches, known } = useActiveBranches()
+  const { storeWide } = usePortal()
   if (!known || branches.length < 2) return null
   return (
     <SelectField
@@ -156,7 +159,8 @@ export function BranchSelect({ value, onChange, id = 'inteligencia-sucursal' }: 
       label="Sucursal"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      placeholder="Todas las sucursales"
+      // S7: quien no ve todo el almacén consulta una sucursal a la vez.
+      placeholder={storeWide ? 'Todas las sucursales' : undefined}
       options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
       containerClassName="w-full sm:w-56"
     />

@@ -14,7 +14,7 @@ import { Delta } from '../components/bento'
 import { ChartEmpty, ChartSection, ChartSkeleton } from '@/components/common/chart-section'
 import { SelectField } from '@/components/common/form-controls'
 import { AnalyticsBoundary, BranchSelect, IntelligencePage } from '../components/intelligence-shell'
-import { branchParamValue, useBranchSearchParam, useStoreQuery } from '../hooks'
+import { branchParamValue, useStoreQuery, useReportBranchParam } from '../hooks'
 import { CHART_BG } from '@/lib/chart-palette'
 import {
   GRANULARITY_OPTIONS,
@@ -345,7 +345,7 @@ export default function IntelligenceReportsPage() {
   const preset: RangePreset = isRangePreset(params.get('rango')) ? (params.get('rango') as RangePreset) : '30'
   const customFrom = params.get('desde') ?? ''
   const customTo = params.get('hasta') ?? ''
-  const branchId = useBranchSearchParam()
+  const branchId = useReportBranchParam()
 
   const range = resolveRange(preset, { from: customFrom || undefined, to: customTo || undefined })
   const days = rangeLength(range.from, range.to)
