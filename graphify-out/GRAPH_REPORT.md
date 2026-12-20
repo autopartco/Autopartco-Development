@@ -1,17 +1,17 @@
 # Graph Report - Autopartco-dev  (2026-12-20)
 
 ## Corpus Check
-- 2124 files · ~1,122,684 words
+- 2124 files · ~1,122,984 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: (none) 9, .conf 7, .properties 2)
 
 ## Summary
-- 16421 nodes · 66052 edges · 534 communities (340 shown, 194 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 7525 edges (avg confidence: 0.86)
+- 16421 nodes · 66053 edges · 534 communities (340 shown, 194 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 7526 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `23df7dcb`
+- Built from commit: `db567964`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

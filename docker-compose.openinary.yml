@@ -7,10 +7,11 @@
 # (hoy products/{id}/{uuid}.ext, sin el nombre del bucket).
 services:
   openinary:
-    image: openinary/openinary:latest
+    image: openinary/openinary:v0.12.3@sha256:6205a9f42db57e4b47a0439cf823964bc095e4fa59cedd8a2967f5b7c9f9888d
     platform: linux/amd64
     ports:
-      - "3000:3000"
+      # Solo en esta máquina: sin el 127.0.0.1, Docker publica el puerto en todas las interfaces y salta el firewall.
+      - "127.0.0.1:3000:3000"
     volumes:
       - openinary-db:/app/data
     environment:

@@ -37,7 +37,7 @@ jobs:
     steps:
       # main solo trae lo necesario para deploy (sin tools/): el script se toma de develop
       # y el código que se despliega es origin/main.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: develop
           fetch-depth: 0
