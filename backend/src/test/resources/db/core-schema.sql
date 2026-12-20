@@ -659,3 +659,28 @@ insert into payment_statuses (code) values ('PENDING'), ('APPROVED'), ('DECLINED
 insert into payment_methods (code, name) values ('CARD', 'Tarjeta'), ('NEQUI', 'Nequi'), ('PSE', 'PSE'),
     ('TRANSFER', 'Transferencia'), ('WOMPI', 'Wompi'), ('SIMULATED_CARD', 'Tarjeta simulada'),
     ('SIMULATED_CASH', 'Efectivo simulado'), ('SIMULATED_TRANSFER', 'Transferencia simulada');
+
+-- Fundación T3 (copia de producción, 2026-12-20).
+create table public.outbox_events (
+  id uuid primary key,
+  type text not null check (length(type) between 1 and 100),
+  aggregate_id text not null check (length(aggregate_id) between 1 and 200),
+  payload jsonb not null,
+  attempts integer not null default 0 check (attempts >= 0),
+  next_attempt_at timestamptz not null default now(),
+  status text not null default 'PENDING' check (status in ('PENDING','DONE','DEAD')),
+  last_error text check (last_error is null or length(last_error) <= 2000),
+  created_at timestamptz not null default now(),
+  processed_at timestamptz
+);
+create index ix_outbox_events__pending on public.outbox_events (next_attempt_at) where status = 'PENDING';
+create index ix_outbox_events__aggregate on public.outbox_events (type, aggregate_id);
+
+create table public.feature_flags (
+  key text primary key check (key ~ '^[a-z0-9]+([._-][a-z0-9]+)*$' and length(key) <= 100),
+  enabled boolean not null default false,
+  audience jsonb not null default '{}'::jsonb check (jsonb_typeof(audience) = 'object'),
+  description text check (description is null or length(description) <= 500),
+  updated_by uuid,
+  updated_at timestamptz not null default now()
+);
