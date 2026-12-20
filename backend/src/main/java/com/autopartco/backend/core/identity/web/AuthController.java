@@ -113,8 +113,15 @@ public class AuthController {
         return withRefreshCookie(sessionRefreshService.refresh(token));
     }
 
+    @PostMapping("/verify-email")
+    public VerifyEmailResponse verifyEmail(@Valid @RequestBody LinkTokenRequest request) {
+        return emailVerificationService.verify(request.token());
+    }
+
+    /** Enlaces enviados antes de S11 (token en la consulta). Retirar cuando venzan: 2027-01. */
+    @Deprecated(forRemoval = true)
     @GetMapping("/verify-email")
-    public VerifyEmailResponse verifyEmail(@RequestParam String token) {
+    public VerifyEmailResponse verifyEmailLegacy(@RequestParam String token) {
         return emailVerificationService.verify(token);
     }
 
@@ -134,8 +141,15 @@ public class AuthController {
         return accountUnlockService.requestUnlock(request);
     }
 
+    @PostMapping("/unlock")
+    public UnlockAccountResponse unlock(@Valid @RequestBody LinkTokenRequest request) {
+        return accountUnlockService.unlock(request.token());
+    }
+
+    /** Enlaces enviados antes de S11 (apuntaban directo a la API). Retirar cuando venzan: 2027-01. */
+    @Deprecated(forRemoval = true)
     @GetMapping("/unlock")
-    public UnlockAccountResponse unlock(@RequestParam String token) {
+    public UnlockAccountResponse unlockLegacy(@RequestParam String token) {
         return accountUnlockService.unlock(token);
     }
 

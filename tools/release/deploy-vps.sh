@@ -6,7 +6,7 @@
 #   bash tools/release/deploy-vps.sh rollback     vuelve a la imagen anterior (:prev) con la misma secuencia
 #
 # Variables:
-#   VPS_HOST (def. 179.66.141.169), VPS_USER (def. root), SSH_KEY (ruta opcional a la llave)
+#   VPS_HOST (obligatoria; en CI sale del secreto VPS_HOST), VPS_USER (def. root), SSH_KEY (ruta opcional a la llave)
 #   SSH_STRICT  StrictHostKeyChecking (def. accept-new; el workflow usa yes con known_hosts fijo)
 #   Con VPS_USER distinto de root (usuario deploy de tools/release/vps/setup-deploy-user.sh), nginx se toca solo
 #   con `sudo -n /usr/local/sbin/autopartco-upstream`, instalado por root y fuera del alcance de ese usuario.
@@ -31,7 +31,7 @@ case "${1:-}" in
   *) REF="$1" ;;
 esac
 
-VPS_HOST="${VPS_HOST:-179.66.141.169}"
+VPS_HOST="${VPS_HOST:?define VPS_HOST (IP o hostname del VPS)}"
 VPS_USER="${VPS_USER:-root}"
 OBSERVE_SECONDS="${OBSERVE_SECONDS:-60}"
 BASE=/opt/autopartco

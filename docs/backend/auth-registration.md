@@ -19,8 +19,8 @@ El registro de usuarios no activa la cuenta inmediatamente.
 4. Se crea `accounts` con `CUSTOMER`, estado `PENDING` y password BCrypt.
 5. Se genera un token de proposito `EMAIL_VERIFICATION`.
 6. Se guarda en `account_tokens` el hash SHA-256 del token, su expiracion y `used = false`.
-7. Se envia un correo con un link al frontend: `GET {APP_FRONTEND_BASE_URL}/verify-email?token=...`.
-8. El frontend consume `GET /api/v1/auth/verify-email?token=...`; el backend valida el token y cambia la cuenta a `ACTIVE`.
+7. Se envia un correo con un link al frontend: `{APP_FRONTEND_BASE_URL}/verify-email#token=...` (el token va en el fragmento, que el navegador no envía al servidor; ADR 0012).
+8. El frontend quita el token de la barra y llama a `POST /api/v1/auth/verify-email` con `{"token": "..."}`; el backend valida el token y cambia la cuenta a `ACTIVE`. `GET ?token=` sigue solo para enlaces enviados antes y se retira en 2027-01.
 
 El inicio de sesión ocurre en `POST /api/v1/auth/login` después de activar la
 cuenta. El cliente recibe un access token JWT y un refresh token. El manejo de
@@ -64,7 +64,10 @@ La respuesta nunca incluye la contrasena, el hash de la contrasena, el token ni 
 ## Endpoint de verificacion
 
 ```http
-GET /api/v1/auth/verify-email?token=TOKEN_DEL_CORREO
+POST /api/v1/auth/verify-email
+Content-Type: application/json
+
+{ "token": "TOKEN_DEL_CORREO" }
 ```
 
 Respuesta exitosa:

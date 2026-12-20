@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
+import { useLinkToken } from '@/lib/use-link-token'
 import { CheckCircle2Icon } from 'lucide-react'
 import { FormAlert } from '@/components/common/form-fields'
 import { UnsavedChangesDialog } from '@/components/common/unsaved-changes-dialog'
@@ -30,13 +31,12 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 /**
- * `/seller/invitation?token=`: enlace del correo de invitación al equipo de un almacén (`StaffInvitationMailer`).
+ * `/seller/invitation#token=` (y `?token=` de enlaces viejos): enlace del correo de invitación al equipo de un almacén (`StaffInvitationMailer`).
  * Muestra la vista previa y acepta con `POST /staff-invitations/accept`; si el correo no tiene cuenta, la crea con
  * los datos del formulario.
  */
 export default function StaffInvitationPage() {
-  const [searchParams] = useSearchParams()
-  const token = searchParams.get('token') ?? ''
+  const token = useLinkToken()
   const session = useSession()
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [accepted, setAccepted] = useState<StaffInvitationAccepted>()

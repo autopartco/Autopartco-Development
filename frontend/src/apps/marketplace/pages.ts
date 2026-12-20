@@ -20,6 +20,7 @@ export const RegisterPage = lazy(() => import('@/features/auth/pages/register-pa
 export const CustomerRegisterPage = lazy(() => import('@/features/auth/pages/customer-register-page'))
 export const PasswordRecoveryPage = lazy(() => import('@/features/auth/pages/password-recovery-page'))
 export const VerifyEmailPage = lazy(() => import('@/features/auth/pages/verify-email-page'))
+export const UnlockAccountPage = lazy(() => import('@/features/auth/pages/unlock-account-page'))
 export const SellerRegisterPage = lazy(() => import('@/features/seller/pages/seller-register-page'))
 export const SellerSetupPage = lazy(() => import('@/features/seller/pages/seller-setup-page'))
 export const StaffInvitationPage = lazy(() => import('@/features/seller/pages/staff-invitation-page'))

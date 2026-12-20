@@ -42,7 +42,7 @@ Las rutas publicas se declaran de forma explicita (tabla siguiente). `/api/v1/ad
 | `POST` | `/api/v1/auth/refresh` | Renueva el access token y rota el refresh token. |
 | `GET` | `/api/v1/auth/verify-email` | Permite verificar correo mediante token. |
 | `POST` | `/api/v1/auth/unlock/request` | Solicita un enlace para desbloquear una cuenta. |
-| `GET` | `/api/v1/auth/unlock?token=TOKEN` | Desbloquea una cuenta mediante token. |
+| `POST` | `/api/v1/auth/unlock` | Desbloquea una cuenta con `{"token"}`; el correo enlaza a `{APP_FRONTEND_BASE_URL}/desbloquear-cuenta#token=`. `GET ?token=` sigue solo para enlaces viejos (se retira en 2027-01). |
 | `POST` | `/api/v1/auth/password-recovery/request` | Solicita recuperación de contraseña. |
 | `POST` | `/api/v1/auth/password-recovery/reset` | Restablece la contraseña con token. |
 | `POST` | `/api/v1/webhooks/wompi` | Webhook firmado de Wompi. |

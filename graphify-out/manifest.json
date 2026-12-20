@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "docs/backend/auth-registration.md": {
-    "mtime": 1791350240.4257445,
-    "seen": 1797655430.9198177,
-    "ast_hash": "2963735f72a26aaaf55cef686ae1985f",
+    "mtime": 1797755267.0855906,
+    "seen": 1797756459.1346548,
+    "ast_hash": "92d5c74c2dee6678a08dedc09e181d95",
     "semantic_hash": ""
   },
   "docs/backend/product-images.md": {
@@ -78,15 +78,15 @@
     "semantic_hash": ""
   },
   "docs/backend/security.md": {
-    "mtime": 1791925915.3821702,
-    "seen": 1797655430.9198253,
-    "ast_hash": "fa419eec3adebca410cfb42f5076baa5",
+    "mtime": 1797755267.096084,
+    "seen": 1797756459.135175,
+    "ast_hash": "5a004f1d13790278d48ec3ab02f314e6",
     "semantic_hash": ""
   },
   "docs/backend/seller-onboarding-and-plans.md": {
-    "mtime": 1792089630.0893886,
-    "seen": 1797655430.919828,
-    "ast_hash": "3fa1e8962e8b254533c9d5ddf9479826",
+    "mtime": 1797755267.1006157,
+    "seen": 1797756459.1351774,
+    "ast_hash": "af4707e972bce5ec0abbb7e1c5c2ead6",
     "semantic_hash": ""
   },
   ".agents/skills/brainstorming/scripts/helper.js": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/security/WebSecurityConfig.java": {
-    "mtime": 1797654994.7386625,
-    "seen": 1797655430.9176948,
-    "ast_hash": "2f8c3fe57dface24c33b460114874456",
+    "mtime": 1797754229.3873658,
+    "seen": 1797756458.4476159,
+    "ast_hash": "705ed9f58ec46683cb4b152ca5e56b29",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/storage/StorageException.java": {
@@ -1212,9 +1212,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/AccountUnlockService.java": {
-    "mtime": 1791974616.8267508,
-    "seen": 1797655430.9167948,
-    "ast_hash": "591ec7167915f298daf7164d2723dfb1",
+    "mtime": 1797754241.2196088,
+    "seen": 1797756458.2113185,
+    "ast_hash": "700a990352bc564dfbf46208f6be7daf",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/AuthResponseMapper.java": {
@@ -1236,9 +1236,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/EmailVerificationTokenService.java": {
-    "mtime": 1794471396.1589217,
-    "seen": 1797655430.916806,
-    "ast_hash": "34807a85d4b52ddd4b167b3e25905b12",
+    "mtime": 1797754229.3745813,
+    "seen": 1797756458.2134402,
+    "ast_hash": "879a87e7a96737fa3b061f50d1831911",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/internal/LoginAttempt.java": {
@@ -1350,9 +1350,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/web/AuthController.java": {
-    "mtime": 1794426880.2271616,
-    "seen": 1797655430.9168828,
-    "ast_hash": "eb82a68bb96ec4317fc36ec8257d953f",
+    "mtime": 1797754229.3680134,
+    "seen": 1797756458.2343826,
+    "ast_hash": "3475e951e35b2b79556a378496d073a4",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/core/identity/web/LoginRequest.java": {
@@ -3006,15 +3006,15 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/staff/StaffInvitationMailer.java": {
-    "mtime": 1791974617.2236636,
-    "seen": 1797655430.9179316,
-    "ast_hash": "22849b933835295acb5f1d90621367d2",
+    "mtime": 1797754229.3833504,
+    "seen": 1797756458.5094066,
+    "ast_hash": "8a1ab4c28cc6c2b79cc9457f1262ac88",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/staff/StaffInvitationPublicController.java": {
-    "mtime": 1791974617.2250493,
-    "seen": 1797655430.9179332,
-    "ast_hash": "620fc4afbd43b29ea9eb7bfb971b1aaa",
+    "mtime": 1797754229.3705506,
+    "seen": 1797756458.5094109,
+    "ast_hash": "22a3b5d8fd1e5f0db8301e487acf578c",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/storesuite/staff/StaffInvitationResponse.java": {
@@ -3300,9 +3300,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/shared/security/WebSecurityConfigTest.java": {
-    "mtime": 1797654994.785066,
-    "seen": 1797655430.918363,
-    "ast_hash": "2a44a0da942814691e9cf6f5ff3f94ee",
+    "mtime": 1797754241.415916,
+    "seen": 1797756458.6363485,
+    "ast_hash": "a2f8ce9a7acbd42469653d138ad72498",
     "semantic_hash": ""
   },
   "frontend/public/logo.svg": {
@@ -3360,21 +3360,21 @@
     "semantic_hash": ""
   },
   "frontend/src/features/auth/api/http/http-auth-service.ts": {
-    "mtime": 1796686989.9804204,
-    "seen": 1797655430.9187145,
-    "ast_hash": "2cc99b6d50ef4e4258cd4e7c063da548",
+    "mtime": 1797755947.0822659,
+    "seen": 1797756458.7354424,
+    "ast_hash": "12a240aebafc51f7198e3162b79b8dfa",
     "semantic_hash": ""
   },
   "frontend/src/features/auth/api/mock/mock-auth-service.ts": {
-    "mtime": 1794794379.268141,
-    "seen": 1797655430.9187162,
-    "ast_hash": "f7abf8178f02aec25b651a143d64da8a",
+    "mtime": 1797754619.266438,
+    "seen": 1797756458.7354455,
+    "ast_hash": "61154b1e2787d17ccd1c8139667b0f71",
     "semantic_hash": ""
   },
   "frontend/src/features/auth/api/types.ts": {
-    "mtime": 1794558924.1729798,
-    "seen": 1797655430.9187179,
-    "ast_hash": "f8a5ec83946076efee397f11d923efc0",
+    "mtime": 1797754619.2644413,
+    "seen": 1797756458.7354486,
+    "ast_hash": "fd17bd7fc886d4b4cf1e0523d4fc12f9",
     "semantic_hash": ""
   },
   "frontend/src/features/auth/components/account-fields.tsx": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/auth/pages/password-recovery-page.tsx": {
-    "mtime": 1794749232.2724411,
-    "seen": 1797655430.9187515,
-    "ast_hash": "3f3a885fbf8b1f2323e6109e08212cb5",
+    "mtime": 1797754626.7122712,
+    "seen": 1797756458.7428086,
+    "ast_hash": "d654af9b4fcdfa92fdfc8abe06ed096e",
     "semantic_hash": ""
   },
   "frontend/src/features/auth/pages/register-page.tsx": {
@@ -3444,9 +3444,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/auth/pages/verify-email-page.tsx": {
-    "mtime": 1794558909.315472,
-    "seen": 1797655430.9187548,
-    "ast_hash": "bfd48880f251ddf445b98cf5b0468bb1",
+    "mtime": 1797754619.2689598,
+    "seen": 1797756458.7430813,
+    "ast_hash": "73cbb514e3882f6222438b85ba94750b",
     "semantic_hash": ""
   },
   "frontend/src/features/auth/session-store.ts": {
@@ -3900,9 +3900,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/http/http-staff-service.ts": {
-    "mtime": 1796686990.1366353,
-    "seen": 1797655430.9190161,
-    "ast_hash": "1a0570c33c8e50a6b39eca12f85588c0",
+    "mtime": 1797755977.170627,
+    "seen": 1797756458.848179,
+    "ast_hash": "517f32c83415539e1100a669fe64b6ce",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/http/http-subscription-service.ts": {
@@ -3984,9 +3984,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/staff-service.ts": {
-    "mtime": 1794471397.0482707,
-    "seen": 1797655430.919078,
-    "ast_hash": "bc385631232db4052d6b251c27c54c08",
+    "mtime": 1797754640.2764952,
+    "seen": 1797756458.8698382,
+    "ast_hash": "2feed5a3c57374ac91cba6d310dfde1d",
     "semantic_hash": ""
   },
   "frontend/src/features/portal/api/subscription-service.ts": {
@@ -8538,9 +8538,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/web/AuthRateLimitInterceptor.java": {
-    "mtime": 1796686989.7666564,
-    "seen": 1797655430.9177098,
-    "ast_hash": "852bbd6c1bcfc981faabe476798ded2c",
+    "mtime": 1797754229.3924296,
+    "seen": 1797756458.4512353,
+    "ast_hash": "598239fafca606df71e5dca16909c30e",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/web/MarketplaceHttpCacheFilter.java": {
@@ -8592,9 +8592,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/shared/web/AuthRateLimitInterceptorTest.java": {
-    "mtime": 1796686989.7795346,
-    "seen": 1797655430.918368,
-    "ast_hash": "514041809084e3cb50af6634bb6106b5",
+    "mtime": 1797754241.4261873,
+    "seen": 1797756458.6388478,
+    "ast_hash": "2d62e010f5df0c3b4fc0a453d7969eba",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/shared/web/EtagFilterTest.java": {
@@ -9420,9 +9420,9 @@
     "semantic_hash": ""
   },
   "tools/release/deploy-vps.sh": {
-    "mtime": 1797654228.1035154,
-    "seen": 1797655430.9194982,
-    "ast_hash": "cd89cf072202573638119bd94c9bf189",
+    "mtime": 1797755180.6082828,
+    "seen": 1797756459.053739,
+    "ast_hash": "3dc27f9f864bcec1079bde9a68ecb8e2",
     "semantic_hash": ""
   },
   ".github/workflows/deploy-backend.yml": {
@@ -9804,9 +9804,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/seller/pages/staff-invitation-page.tsx": {
-    "mtime": 1796686990.4477346,
-    "seen": 1797655430.9193478,
-    "ast_hash": "5cafe4130f48e0176bc6be60e75d8d3d",
+    "mtime": 1797754626.577256,
+    "seen": 1797756459.0000348,
+    "ast_hash": "6c881b04d248ceae6865340a1f98c725",
     "semantic_hash": ""
   },
   "frontend/src/lib/download.ts": {
@@ -11226,9 +11226,9 @@
     "semantic_hash": ""
   },
   "tools/release/vps/slot.sh": {
-    "mtime": 1796371127.6183183,
-    "seen": 1797655430.9195037,
-    "ast_hash": "c175eee93774cffc6b4f03af181e6d62",
+    "mtime": 1797755947.0723903,
+    "seen": 1797756459.0553901,
+    "ast_hash": "d38b79c33e3f16af7354cbe4be27977f",
     "semantic_hash": ""
   },
   "tools/release/vps/upstream.sh": {
@@ -11370,9 +11370,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-saneamiento-v3.md": {
-    "mtime": 1797753485.719666,
-    "seen": 1797753756.9655616,
-    "ast_hash": "46a10ac7cb98b16373c03e1ae940f4ac",
+    "mtime": 1797755253.4571953,
+    "seen": 1797756459.1343706,
+    "ast_hash": "ba3a7d6f091f7b03528699fa8dc9fa8f",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-servicios-domicilio-emergencia.md": {
@@ -11970,15 +11970,15 @@
     "semantic_hash": ""
   },
   "frontend/src/apps/marketplace/pages.ts": {
-    "mtime": 1797661253.0932212,
-    "seen": 1797661841.9584715,
-    "ast_hash": "b6d5e846cddc92f63feb8a484859373a",
+    "mtime": 1797754655.3336606,
+    "seen": 1797756458.6890292,
+    "ast_hash": "f1691cd3a15d9f4afc450ce63b2e7678",
     "semantic_hash": ""
   },
   "frontend/src/apps/marketplace/routes.tsx": {
-    "mtime": 1797661534.0633464,
-    "seen": 1797661841.958474,
-    "ast_hash": "0fc383e33088c384045337bbda1631e1",
+    "mtime": 1797754655.3405323,
+    "seen": 1797756458.6890335,
+    "ast_hash": "c0ce7ba21035f3bd4c76c8956d36d5a0",
     "semantic_hash": ""
   },
   "frontend/scripts/check-bundle.mjs": {
@@ -12153,6 +12153,60 @@
     "mtime": 1797753323.8481915,
     "seen": 1797753756.9458942,
     "ast_hash": "72afb9fb30ea3ede76a17909f86fc343",
+    "semantic_hash": ""
+  },
+  "backend/src/main/java/com/autopartco/backend/core/identity/web/LinkTokenRequest.java": {
+    "mtime": 1797754228.9664001,
+    "seen": 1797756458.2343888,
+    "ast_hash": "394c5bf61ffb556069aa6c6c5f82fd46",
+    "semantic_hash": ""
+  },
+  "backend/src/main/java/com/autopartco/backend/storesuite/staff/InvitationPreviewRequest.java": {
+    "mtime": 1797754229.0591147,
+    "seen": 1797756458.5069892,
+    "ast_hash": "48b5c0e302a10699cdb422e2667a3c6a",
+    "semantic_hash": ""
+  },
+  "backend/src/test/java/com/autopartco/backend/core/identity/internal/EmailLinkTokenTest.java": {
+    "mtime": 1797754489.4861283,
+    "seen": 1797756458.5465977,
+    "ast_hash": "d2c0482229a2728cd77df66c836e9dd3",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/auth/pages/unlock-account-page.tsx": {
+    "mtime": 1797754640.5631857,
+    "seen": 1797756458.7430782,
+    "ast_hash": "3d1748f8b7d24666f6430e02dc2034b0",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/legacy-token-route.test.ts": {
+    "mtime": 1797755977.5548978,
+    "seen": 1797756459.0319874,
+    "ast_hash": "10a735f926a69c8062836664aae900e0",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/legacy-token-route.ts": {
+    "mtime": 1797755977.417627,
+    "seen": 1797756459.031993,
+    "ast_hash": "3389b8fd484783461bec45312cb9c60c",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/use-link-token.test.ts": {
+    "mtime": 1797755059.9899487,
+    "seen": 1797756459.040466,
+    "ast_hash": "85127adadcd82190ca7670436c5d2bcb",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/use-link-token.ts": {
+    "mtime": 1797755947.075456,
+    "seen": 1797756459.0404756,
+    "ast_hash": "53ab27aa894711151696e9e1c421f69c",
+    "semantic_hash": ""
+  },
+  "docs/adr/0012-seguridad-y-endurecimiento.md": {
+    "mtime": 1797756154.6106365,
+    "seen": 1797756459.1291704,
+    "ast_hash": "f382a13c0dcb67611450fce56c230940",
     "semantic_hash": ""
   }
 }

@@ -37,6 +37,7 @@ import {
   StorePage,
   StoresPage,
   VerifyEmailPage,
+  UnlockAccountPage,
 } from './pages'
 import { RequireSession } from '@/features/auth/components/require-session'
 import { AccountLayout } from '@/features/account/account-layout'
@@ -104,7 +105,7 @@ export const routes: RouteObject[] = [
           { path: 'vender/registro', element: <SellerRegisterPage /> },
           // Enlace del correo de aprobación (sin token): la página exige sesión y redirige a /ingresar si no hay.
           { path: 'seller/setup', element: <SellerSetupPage /> },
-          // Enlace del correo de invitación al equipo (StaffInvitationMailer): público, con `?token=`.
+          // Enlace del correo de invitación al equipo (StaffInvitationMailer): público, con `#token=`.
           { path: 'seller/invitation', element: <StaffInvitationPage /> },
           // Cuentas (core/identity/web/AuthController).
           { path: 'ingresar', element: <LoginPage /> },
@@ -112,9 +113,11 @@ export const routes: RouteObject[] = [
           { path: 'registro', element: <GuestOnly><RegisterPage /></GuestOnly> },
           { path: 'registro/cliente', element: <GuestOnly><CustomerRegisterPage /></GuestOnly> },
           { path: 'recuperar-contrasena', element: <GuestOnly><PasswordRecoveryPage /></GuestOnly> },
-          // El correo de verificación del backend enlaza a `{APP_FRONTEND_BASE_URL}/verify-email?token=`.
+          // El correo de verificación del backend enlaza a `{APP_FRONTEND_BASE_URL}/verify-email#token=`.
           { path: 'verify-email', element: <VerifyEmailPage /> },
-          // Alias antiguo: conserva el `?token=` del enlace.
+          // Correo de desbloqueo tras intentos fallidos (AccountUnlockService): `#token=`.
+          { path: 'desbloquear-cuenta', element: <UnlockAccountPage /> },
+          // Alias antiguo: conserva el token del enlace (`?token=` o `#token=`).
           { path: 'verificar-correo', element: <LegacyRedirect to="/verify-email" /> },
           { path: '*', element: <NotFoundPage /> },
         ],

@@ -180,7 +180,8 @@ es un alcance de frontend separado del flujo de vendedores.
   invalida una invitación no aceptada. Ambas operaciones requieren
   `COLLABORATOR_MANAGE`; la capacidad `CUSTOM_ROLES` y los cupos `USERS` del
   plan aplican al crear y reenviar invitaciones.
-- `GET /api/v1/staff-invitations/preview?token=...` expone solo los
+- `POST /api/v1/staff-invitations/preview` con `{"token"}` (el correo enlaza a
+  `/seller/invitation#token=`; `GET ?token=` solo para enlaces viejos) expone solo los
   datos necesarios para mostrar la invitación y decidir si se debe crear una
   cuenta. `POST /api/v1/staff-invitations/accept` acepta el token;
   si no existe una cuenta para el correo, recibe además `account` con nombre,

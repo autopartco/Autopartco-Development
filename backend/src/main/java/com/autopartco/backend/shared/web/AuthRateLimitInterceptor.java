@@ -38,6 +38,9 @@ public class AuthRateLimitInterceptor implements HandlerInterceptor, WebMvcConfi
             Map.entry(AUTH + "/verify-email/code", "verify"),
             Map.entry(AUTH + "/verify-email/resend", "verify-resend"),
             Map.entry(AUTH + "/unlock/request", "unlock"),
+            Map.entry(AUTH + "/verify-email", "verify-link"),
+            Map.entry(AUTH + "/unlock", "unlock-link"),
+            Map.entry(ApiPaths.BASE + "/staff-invitations/preview", "staff-preview"),
             Map.entry(AUTH + "/password-recovery/request", "recovery"),
             Map.entry(AUTH + "/password-recovery/reset", "recovery-reset"),
             Map.entry(TWO_FACTOR_DISABLE, "2fa-disable"),
@@ -48,6 +51,7 @@ public class AuthRateLimitInterceptor implements HandlerInterceptor, WebMvcConfi
     /** Altas públicas: crean cuentas, suben documentos o envían correos. Límite por hora además del de minuto. */
     static final String STORE_APPLICATIONS = ApiPaths.BASE + "/store-applications";
     static final String STAFF_ACCEPT = ApiPaths.BASE + "/staff-invitations/accept";
+    static final String STAFF_PREVIEW = ApiPaths.BASE + "/staff-invitations/preview";
     static final Map<String, String> SIGNUP_ROUTES = Map.of(
             AUTH + "/register", "register",
             STORE_APPLICATIONS, "store-application",
@@ -69,7 +73,7 @@ public class AuthRateLimitInterceptor implements HandlerInterceptor, WebMvcConfi
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(this).addPathPatterns(AUTH + "/**", TWO_FACTOR_DISABLE, ME + "/password", ME + "/email",
-                ME + "/email/confirm", ME + "/deletion-request", ME + "/identities/*/unlink", STORE_APPLICATIONS, STAFF_ACCEPT);
+                ME + "/email/confirm", ME + "/deletion-request", ME + "/identities/*/unlink", STORE_APPLICATIONS, STAFF_ACCEPT, STAFF_PREVIEW);
     }
 
     @Override
@@ -98,6 +102,9 @@ public class AuthRateLimitInterceptor implements HandlerInterceptor, WebMvcConfi
                 return "unlink";
             }
             return path.startsWith(SOCIAL_PREFIX) ? "social" : null;
+        }
+        if ("GET".equals(method) && STAFF_PREVIEW.equals(path)) {
+            return "staff-preview";
         }
         if ("GET".equals(method) && VERIFY_LINK.equals(path)) {
             return "verify-link";
