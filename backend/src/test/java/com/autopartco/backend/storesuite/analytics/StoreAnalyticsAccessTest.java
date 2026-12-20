@@ -37,6 +37,13 @@ class StoreAnalyticsAccessTest {
     private final ProductPerformance productPerformance = mock(ProductPerformance.class);
     private final SalesForecasts salesForecasts = mock(SalesForecasts.class);
 
+    @org.junit.jupiter.api.BeforeEach
+    void storeWideBranchScope() {
+        org.mockito.Mockito.lenient()
+                .when(storeAccess.branchScope(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+    }
+
     @Test
     void checksPermissionBeforeCapability() {
         new GetSalesForecast(access, salesForecasts).execute(storeId, EMAIL, null);

@@ -27,6 +27,7 @@ public class GetStoreVisibility {
     @Transactional(readOnly = true)
     public VisibilityReport execute(UUID storeId, String email, String from, String to) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.ANALYTICS_READ);
+        storeAccess.branchScope(email, storeId).requireStoreWide();
         return visibilityQueries.report(storeId, DateRange.resolve(from, to, Analytics.today()));
     }
 }

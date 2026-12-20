@@ -49,6 +49,14 @@ public class CreateProduct {
         if (request.publishRequested()) {
             storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_PUBLISH);
         }
+        // S7: existencias iniciales solo en sucursales del alcance de la cuenta.
+        var scope = storeAccess.branchScope(email, storeId);
+        if (request.branchId() != null) {
+            scope.filter(request.branchId());
+        }
+        if (request.listings() != null) {
+            request.listings().forEach(listing -> scope.filter(listing.branchId()));
+        }
         return imageUploads.withImages(UUID.randomUUID(), files, staged -> {
             storeService.requireExists(storeId);
             storeService.lockForUpdate(storeId);

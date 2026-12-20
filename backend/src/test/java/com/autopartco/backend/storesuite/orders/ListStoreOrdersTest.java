@@ -15,10 +15,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 
 import com.autopartco.backend.core.order.SaleQueries;
+import com.autopartco.backend.core.organization.BranchScope;
 import com.autopartco.backend.core.organization.BranchService;
 import com.autopartco.backend.core.organization.StoreAccess;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
+import com.autopartco.backend.shared.error.ForbiddenException;
 import com.autopartco.backend.shared.error.NotFoundException;
+import com.autopartco.backend.shared.persistence.BranchFilter;
 
 @ExtendWith(MockitoExtension.class)
 class ListStoreOrdersTest {
@@ -71,10 +74,26 @@ class ListStoreOrdersTest {
     void filtersByBranchWhenGiven() {
         UUID storeId = UUID.randomUUID();
         UUID branchId = UUID.randomUUID();
+        org.mockito.Mockito.when(storeAccess.branchScope("user@example.com", storeId)).thenReturn(BranchScope.STORE_WIDE);
 
         listStoreOrders.execute(storeId, "user@example.com", "PENDING", branchId, 1, 20);
 
         verify(branchService).requireInStore(storeId, branchId);
-        verify(saleQueries).list(storeId, "PENDING", branchId, 1, 20);
+        verify(saleQueries).list(storeId, "PENDING", BranchFilter.only(branchId), 1, 20);
+    }
+
+    @Test
+    void branchCollaboratorOnlyListsTheirBranches() {
+        UUID storeId = UUID.randomUUID();
+        UUID mine = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        org.mockito.Mockito.when(storeAccess.branchScope("ventas@example.com", storeId))
+                .thenReturn(new BranchScope.Branches(java.util.Set.of(mine)));
+
+        listStoreOrders.execute(storeId, "ventas@example.com", null, null, 0, 20);
+        verify(saleQueries).list(storeId, null, new BranchFilter(false, java.util.List.of(mine)), 0, 20);
+
+        assertThrows(ForbiddenException.class,
+                () -> listStoreOrders.execute(storeId, "ventas@example.com", null, other, 0, 20));
     }
 }

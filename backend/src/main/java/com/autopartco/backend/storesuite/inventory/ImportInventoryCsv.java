@@ -30,6 +30,7 @@ import com.autopartco.backend.core.inventory.StockLedger.LockedListing;
 import com.autopartco.backend.core.inventory.StockLedger.StockChange;
 import com.autopartco.backend.core.inventory.StockService;
 import com.autopartco.backend.core.organization.StoreAccess;
+import com.autopartco.backend.shared.persistence.BranchFilter;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
 import com.autopartco.backend.core.organization.StoreService;
 import com.autopartco.backend.shared.error.BadRequestException;
@@ -89,10 +90,16 @@ public class ImportInventoryCsv {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_UPDATE);
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.INVENTORY_ADJUST);
         storeService.requireExists(storeId);
-        return process(storeId, email, read(file), dryRun);
+        BranchFilter branches = storeAccess.branchScope(email, storeId).filter(null);
+        return process(storeId, email, read(file), dryRun, branches);
     }
 
     Result process(UUID storeId, String email, String text, boolean dryRun) {
+        return process(storeId, email, text, dryRun, BranchFilter.ALL);
+    }
+
+    /** {@code branches}: solo se tocan filas de esas sucursales (S7); las demás no se encuentran. */
+    Result process(UUID storeId, String email, String text, boolean dryRun, BranchFilter branches) {
         List<CsvCodec.Record> records = CsvCodec.parse(text, MAX_ROWS + 1);
         if (records.isEmpty()) {
             throw new BadRequestException("EMPTY_FILE", "El archivo no tiene datos.");
@@ -108,7 +115,7 @@ public class ImportInventoryCsv {
             }
         }
         Map<String, List<ImportCandidate>> index = new HashMap<>();
-        for (ImportCandidate candidate : inventoryQueries.importCandidates(storeId, keys)) {
+        for (ImportCandidate candidate : inventoryQueries.importCandidates(storeId, keys, branches)) {
             String branch = lower(candidate.branchName());
             if (candidate.sku() != null && !candidate.sku().isBlank()) {
                 index.computeIfAbsent("s:" + lower(candidate.sku()) + "|" + branch, k -> new ArrayList<>())

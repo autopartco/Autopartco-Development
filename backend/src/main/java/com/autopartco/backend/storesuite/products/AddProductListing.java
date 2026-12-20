@@ -29,6 +29,7 @@ public class AddProductListing {
     @Transactional
     public StoreProductDetail execute(UUID storeId, UUID productId, String email, ProductListingRequest request) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_UPDATE);
+        storeAccess.branchScope(email, storeId).filter(request.branchId());
         storeService.requireExists(storeId);
         planEntitlements.requireSubscriptionActive(storeId);
         inventoryActor.bind(email);

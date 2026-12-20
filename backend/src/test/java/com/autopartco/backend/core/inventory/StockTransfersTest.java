@@ -321,13 +321,13 @@ class StockTransfersTest {
         jdbc.returns(StockTransfers.COUNT_BY_BRANCH_SQL, Map.of("total", 21L))
                 .returns(StockTransfers.PAGE_BY_BRANCH_SQL, header(id, "ALL", 9, 3));
 
-        var page = transfers.list(STORE, FROM, 2, 20);
+        var page = transfers.list(STORE, com.autopartco.backend.shared.persistence.BranchFilter.only(FROM), 2, 20);
 
         assertThat(page.total()).isEqualTo(21);
         assertThat(page.totalPages()).isEqualTo(2);
         assertThat(page.items()).singleElement().satisfies(row -> assertThat(row.id()).isEqualTo(id));
         assertThat(jdbc.callsTo(StockTransfers.PAGE_BY_BRANCH_SQL).getFirst().params())
-                .containsEntry("storeId", STORE).containsEntry("branchId", FROM)
+                .containsEntry("storeId", STORE).containsEntry("branchIds", java.util.List.of(FROM))
                 .containsEntry("limit", 20).containsEntry("offset", 20L);
         assertThat(StockTransfers.PAGE_BY_BRANCH_SQL).contains("t.store_id = :storeId");
     }

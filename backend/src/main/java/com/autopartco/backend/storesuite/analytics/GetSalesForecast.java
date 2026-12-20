@@ -19,7 +19,6 @@ public class GetSalesForecast {
 
     @Transactional(readOnly = true)
     public SalesForecast execute(UUID storeId, String email, UUID branchId) {
-        access.require(storeId, email);
-        return salesForecasts.forecast(storeId, branchId);
+        return salesForecasts.forecast(storeId, access.branch(storeId, email, branchId));
     }
 }

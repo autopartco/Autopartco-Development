@@ -52,6 +52,22 @@ public class ManageStaffMember {
         return staffDirectory.setActive(storeId, memberId, actorPersonId(email), active);
     }
 
+    /** Reemplaza las sucursales asignadas a un colaborador (S7). Requiere {@code COLLABORATOR_MANAGE}. */
+    @Transactional
+    public void assignBranches(UUID storeId, UUID memberId, String email, java.util.Set<UUID> branchIds) {
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.COLLABORATOR_MANAGE);
+        var scope = storeAccess.branchScope(email, storeId);
+        if (!scope.storeWide()) {
+            // Un gestor con rol a medida y alcance limitado solo reparte sus sucursales y no se asigna a sí mismo.
+            if (staffDirectory.isCollaborator(storeId, memberId, actorPersonId(email))) {
+                throw new com.autopartco.backend.shared.error.ForbiddenException("SELF_BRANCH_ASSIGNMENT",
+                        "No puedes cambiar tus propias sucursales.");
+            }
+            branchIds.forEach(scope::filter);
+        }
+        staffDirectory.assignBranches(storeId, memberId, branchIds);
+    }
+
     private UUID actorPersonId(String email) {
         return accountLookup.requireByEmail(email.trim().toLowerCase(Locale.ROOT)).personId();
     }

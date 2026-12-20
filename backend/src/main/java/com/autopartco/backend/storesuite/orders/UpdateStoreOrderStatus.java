@@ -18,11 +18,13 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class UpdateStoreOrderStatus {
     private final StoreAccess storeAccess;
+    private final StoreOrderScope storeOrderScope;
     private final SaleStatusService saleStatusService;
 
     @Transactional
     public SaleDetailResponse execute(UUID storeId, UUID saleId, String email, SaleStatusRequest request) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.ORDER_UPDATE);
+        storeOrderScope.requireInScope(storeId, saleId, email);
         return saleStatusService.updateStatus(storeId, saleId, request);
     }
 }

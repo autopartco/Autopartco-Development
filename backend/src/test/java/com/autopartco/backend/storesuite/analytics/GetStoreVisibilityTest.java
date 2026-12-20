@@ -28,6 +28,13 @@ class GetStoreVisibilityTest {
     private final GetStoreVisibility useCase = new GetStoreVisibility(storeAccess, queries);
     private final UUID storeId = UUID.randomUUID();
 
+    @org.junit.jupiter.api.BeforeEach
+    void storeWideBranchScope() {
+        org.mockito.Mockito.lenient()
+                .when(storeAccess.branchScope(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+    }
+
     @Test
     void returnsReportForTheRequestedRange() {
         VisibilityReport report = mock(VisibilityReport.class);

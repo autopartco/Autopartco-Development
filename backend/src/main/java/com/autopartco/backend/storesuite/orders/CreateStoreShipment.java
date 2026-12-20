@@ -18,11 +18,13 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class CreateStoreShipment {
     private final StoreAccess storeAccess;
+    private final StoreOrderScope storeOrderScope;
     private final ShipmentService shipmentService;
 
     @Transactional
     public SaleDetailResponse execute(UUID storeId, UUID saleId, String email, ShipmentCreateRequest request) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.SHIPMENT_UPDATE);
+        storeOrderScope.requireInScope(storeId, saleId, email);
         return shipmentService.create(storeId, saleId, request);
     }
 }

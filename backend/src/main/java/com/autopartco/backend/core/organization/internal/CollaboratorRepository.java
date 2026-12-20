@@ -61,6 +61,21 @@ public interface CollaboratorRepository extends JpaRepository<Collaborator, UUID
             """)
     boolean isOwnerInAccessibleStore(@Param("personId") UUID personId, @Param("storeId") UUID storeId);
 
+    /** Dueño o Administrador activo de un almacén accesible: ve todas las sucursales (S7). */
+    @Query("""
+            SELECT CASE WHEN COUNT(role) > 0 THEN true ELSE false END
+            FROM Collaborator collaborator
+            JOIN collaborator.roles role
+            WHERE collaborator.personId = :personId
+              AND collaborator.store.id = :storeId
+              AND collaborator.state.code = 'ACTIVE'
+              AND role.code IN ('OWNER', 'ADMIN')
+              AND (NOT EXISTS (SELECT application FROM StoreApplication application WHERE application.store.id = :storeId)
+                   OR EXISTS (SELECT application FROM StoreApplication application WHERE application.store.id = :storeId
+                              AND application.status = com.autopartco.backend.core.organization.StoreApplicationStatus.ACTIVE))
+            """)
+    boolean isStoreWideInAccessibleStore(@Param("personId") UUID personId, @Param("storeId") UUID storeId);
+
     @Query("""
             SELECT DISTINCT permission.code
             FROM Collaborator collaborator

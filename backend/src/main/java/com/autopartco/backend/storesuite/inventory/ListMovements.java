@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.autopartco.backend.core.inventory.InventoryQueries;
 import com.autopartco.backend.core.inventory.InventoryQueries.MovementFilter;
 import com.autopartco.backend.core.organization.StoreAccess;
+import com.autopartco.backend.shared.persistence.BranchFilter;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
 import com.autopartco.backend.shared.error.BadRequestException;
 import com.autopartco.backend.shared.web.PageResponse;
@@ -50,8 +51,9 @@ public class ListMovements {
             throw new BadRequestException("INVALID_DATE_RANGE", "La fecha inicial debe ser anterior a la final.");
         }
         String reason = reasonCode == null || reasonCode.isBlank() ? null : reasonCode.trim();
+        BranchFilter branches = storeAccess.branchScope(email, storeId).filter(branchId);
         PageResponse<InventoryQueries.MovementView> result = inventoryQueries.movements(storeId,
-                new MovementFilter(branchId, productId, reason, from, to), page, size);
+                new MovementFilter(branches, productId, reason, from, to), page, size);
         return new PageResponse<>(result.items().stream().map(MovementResponse::from).toList(),
                 result.page(), result.size(), result.total(), result.totalPages());
     }

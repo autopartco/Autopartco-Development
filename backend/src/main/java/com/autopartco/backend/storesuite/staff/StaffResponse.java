@@ -20,7 +20,9 @@ public record StaffResponse(
             List<String> roleNames,
             List<String> permissionCodes,
             String roleCode,
-            boolean owner
+            boolean owner,
+            List<UUID> branchIds,
+            boolean storeWide
     ) {
         static Member from(StaffMember member) {
             return new Member(
@@ -32,7 +34,9 @@ public record StaffResponse(
                     member.roleNames(),
                     member.permissionCodes(),
                     member.roleCode(),
-                    member.owner()
+                    member.owner(),
+                    member.branchIds(),
+                    member.storeWide()
             );
         }
     }

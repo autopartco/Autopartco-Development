@@ -47,6 +47,18 @@ export function useBranchSearchParam(name = 'sucursal'): string {
 }
 
 /**
+ * Sucursal de un reporte de analítica: como {@link useBranchSearchParam}, pero quien no ve todo el almacén (S7) y
+ * tiene varias sucursales ve una a la vez (la primera si no eligió ninguna); el servidor no suma varias.
+ */
+export function useReportBranchParam(name = 'sucursal'): string {
+  const { storeWide, activeBranches } = usePortal()
+  const value = useBranchSearchParam(name)
+  // Siempre una sucursal explícita: el servidor cuenta también las asignadas inactivas.
+  if (value || storeWide) return value
+  return activeBranches[0]?.id ?? ''
+}
+
+/**
  * Tipo de negocio del almacén (misma caché que la página «Tienda»). `undefined` mientras carga, si falla o si no hay
  * `STORE_READ`: quien lo usa debe tener un comportamiento por defecto seguro.
  */

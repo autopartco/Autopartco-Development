@@ -18,6 +18,7 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+import org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration;
@@ -37,6 +38,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import com.autopartco.backend.core.identity.AccountLookup;
 import com.autopartco.backend.core.identity.AccountRef;
 import com.autopartco.backend.core.organization.internal.CollaboratorRepository;
+import com.autopartco.backend.shared.error.BadRequestException;
+import com.autopartco.backend.shared.error.NotFoundException;
+import com.autopartco.backend.shared.persistence.StateRepository;
 import com.autopartco.backend.support.CoreSchema;
 
 /**
@@ -60,9 +64,13 @@ class StoreAccessSqlTest {
     static final String OWNER = "owner@tienda.test";
     static final String SELLER = "seller@tienda.test";
     static final String INACTIVE = "inactive@tienda.test";
+    static final String ADMIN = "admin@tienda.test";
+    static final String SALES = "sales@tienda.test";
     static final UUID OWNER_PERSON = UUID.randomUUID();
     static final UUID SELLER_PERSON = UUID.randomUUID();
     static final UUID INACTIVE_PERSON = UUID.randomUUID();
+    static final UUID ADMIN_PERSON = UUID.randomUUID();
+    static final UUID SALES_PERSON = UUID.randomUUID();
 
     static UUID openStore;
     static UUID pendingStore;
@@ -70,6 +78,10 @@ class StoreAccessSqlTest {
     static UUID foreignStore;
     static UUID assignedBranch;
     static UUID deletedBranch;
+    static UUID salesCollaborator;
+    static UUID ownerOfForeignStore;
+    static UUID secondBranch;
+    static UUID foreignBranch;
 
     @DynamicPropertySource
     static void datasource(DynamicPropertyRegistry registry) {
@@ -103,10 +115,17 @@ class StoreAccessSqlTest {
         UUID seller = role(jdbc, openStore, "SELLER", "Vendedor", view);
         UUID sellerCollaborator = collaborator(jdbc, SELLER_PERSON, openStore, "ACTIVE", seller);
         UUID inactiveCollaborator = collaborator(jdbc, INACTIVE_PERSON, openStore, "INACTIVE", seller);
+        collaborator(jdbc, ADMIN_PERSON, openStore, "ACTIVE", role(jdbc, openStore, "ADMIN", "Administrador", view));
+        salesCollaborator = collaborator(jdbc, SALES_PERSON, openStore, "ACTIVE",
+                role(jdbc, openStore, "SALES", "Ventas", view));
+        ownerOfForeignStore = collaborator(jdbc, UUID.randomUUID(), foreignStore, "ACTIVE",
+                role(jdbc, foreignStore, "SALES", "Ventas", view));
 
         assignedBranch = db.branch(openStore, "Sede asignada", "ACTIVE");
         deletedBranch = db.branch(openStore, "Sede borrada", "ACTIVE");
         UUID unlinkedBranch = db.branch(openStore, "Sede desvinculada", "ACTIVE");
+        secondBranch = db.branch(openStore, "Sede dos", "ACTIVE");
+        foreignBranch = db.branch(foreignStore, "Sede ajena", "ACTIVE");
         jdbc.update("update branches set deleted_at = now() where id = ?", deletedBranch);
         jdbc.update("""
                 insert into branches_collaborators (collaborator_id, branch_id) values (?, ?), (?, ?), (?, ?)""",
@@ -118,6 +137,47 @@ class StoreAccessSqlTest {
     }
 
     @Autowired StoreAccess access;
+    @Autowired StaffDirectory staffDirectory;
+
+    @Test
+    void ownerAndAdminSeeTheWholeStoreAndTheRestOnlyTheirBranches() {
+        assertThat(access.branchScope(OWNER, openStore)).isEqualTo(BranchScope.STORE_WIDE);
+        assertThat(access.branchScope(ADMIN, openStore)).isEqualTo(BranchScope.STORE_WIDE);
+        assertThat(access.branchScope(SELLER, openStore))
+                .isEqualTo(new BranchScope.Branches(java.util.Set.of(assignedBranch)));
+        assertThat(access.branchScope(INACTIVE, openStore)).isEqualTo(new BranchScope.Branches(java.util.Set.of()));
+        assertThat(access.branchScope(OWNER, pendingStore).storeWide()).isFalse();
+        assertThat(access.branchScope(OWNER, foreignStore).storeWide()).isFalse();
+    }
+
+    @Test
+    void assigningBranchesReplacesThePreviousOnesAndOnlyAcceptsBranchesOfTheStore() {
+        staffDirectory.assignBranches(openStore, salesCollaborator, java.util.Set.of(assignedBranch, secondBranch));
+        assertThat(access.branchScope(SALES, openStore))
+                .isEqualTo(new BranchScope.Branches(java.util.Set.of(assignedBranch, secondBranch)));
+
+        staffDirectory.assignBranches(openStore, salesCollaborator, java.util.Set.of(secondBranch));
+        assertThat(access.branchScope(SALES, openStore))
+                .isEqualTo(new BranchScope.Branches(java.util.Set.of(secondBranch)));
+
+        staffDirectory.assignBranches(openStore, salesCollaborator, java.util.Set.of(assignedBranch, secondBranch));
+        assertThat(access.branchScope(SALES, openStore))
+                .isEqualTo(new BranchScope.Branches(java.util.Set.of(assignedBranch, secondBranch)));
+
+        assertThatThrownBy(() -> staffDirectory.assignBranches(openStore, salesCollaborator,
+                java.util.Set.of(foreignBranch)))
+                .isInstanceOfSatisfying(BadRequestException.class,
+                        error -> assertThat(error.getCode()).isEqualTo("BRANCH_NOT_IN_STORE"));
+        assertThatThrownBy(() -> staffDirectory.assignBranches(openStore, salesCollaborator,
+                java.util.Set.of(deletedBranch)))
+                .isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> staffDirectory.assignBranches(openStore, ownerOfForeignStore,
+                java.util.Set.of(assignedBranch)))
+                .isInstanceOf(NotFoundException.class);
+
+        staffDirectory.assignBranches(openStore, salesCollaborator, java.util.Set.of());
+        assertThat(access.branchScope(SALES, openStore)).isEqualTo(new BranchScope.Branches(java.util.Set.of()));
+    }
 
     @Test
     void ownerHasEveryPermissionOfItsRoleWhileTheStoreIsAccessible() {
@@ -174,6 +234,9 @@ class StoreAccessSqlTest {
                         org.assertj.core.groups.Tuple.tuple(pendingStore, StoreApplicationStatus.PENDING_REVIEW,
                                 true));
         assertThat(access.storesOf(INACTIVE)).isEmpty();
+        assertThat(access.storesOf(OWNER)).allMatch(MyStoreMembership::storeWide);
+        assertThat(access.storesOf(ADMIN)).singleElement().satisfies(m -> assertThat(m.storeWide()).isTrue());
+        assertThat(access.storesOf(SELLER)).singleElement().satisfies(m -> assertThat(m.storeWide()).isFalse());
     }
 
     private static UUID permission(JdbcTemplate jdbc, String code) {
@@ -209,10 +272,10 @@ class StoreAccessSqlTest {
 
     @SpringBootConfiguration
     @ImportAutoConfiguration({DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class,
-            TransactionAutoConfiguration.class})
+            TransactionAutoConfiguration.class, JdbcTemplateAutoConfiguration.class})
     @EntityScan(basePackages = "com.autopartco.backend")
-    @EnableJpaRepositories(basePackageClasses = CollaboratorRepository.class)
-    @Import(StoreAccess.class)
+    @EnableJpaRepositories(basePackageClasses = {CollaboratorRepository.class, StateRepository.class})
+    @Import({StoreAccess.class, StaffDirectory.class})
     static class TestApp {
         @Bean
         AccountLookup accountLookup() {
@@ -221,6 +284,8 @@ class StoreAccessSqlTest {
                 case OWNER -> Optional.of(ref(OWNER_PERSON, OWNER));
                 case SELLER -> Optional.of(ref(SELLER_PERSON, SELLER));
                 case INACTIVE -> Optional.of(ref(INACTIVE_PERSON, INACTIVE));
+                case ADMIN -> Optional.of(ref(ADMIN_PERSON, ADMIN));
+                case SALES -> Optional.of(ref(SALES_PERSON, SALES));
                 default -> Optional.empty();
             });
             return lookup;

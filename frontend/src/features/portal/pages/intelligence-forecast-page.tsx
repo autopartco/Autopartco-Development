@@ -10,7 +10,7 @@ import type { DemandForecastItem, DemandForecastReport, Forecast, ForecastProduc
 import { AnalyticsChart, type ChartPoint } from '@/components/common/analytics-chart'
 import { ChartEmpty, ChartSection, ChartSkeleton, LegendItem } from '@/components/common/chart-section'
 import { AnalyticsBoundary, BranchSelect, IntelligencePage } from '../components/intelligence-shell'
-import { branchParamValue, useActiveBranches, useBranchSearchParam, useStoreQuery } from '../hooks'
+import { branchParamValue, useActiveBranches, useStoreQuery, useReportBranchParam } from '../hooks'
 import { monthLabel, periodLabel } from '../lib/analytics'
 import { formatDateTime, humanizeCode } from '../lib/labels'
 import { CHART_COLOR } from '@/lib/chart-palette'
@@ -227,7 +227,7 @@ function ForecastView({ forecast }: { forecast: Forecast }) {
 /** `/portal/:storeId/inteligencia/proyeccion`: proyección de ventas del próximo mes. */
 export default function IntelligenceForecastPage() {
   const [, setParams] = useSearchParams()
-  const branchId = useBranchSearchParam()
+  const branchId = useReportBranchParam()
   const result = useStoreQuery(`analytics:forecast:${branchId}`, async (id) => (await getAnalyticsService()).forecast(id, branchId || undefined))
   const demand = useStoreQuery(`analytics:demand-forecast:${branchId}`, async (id) => (await getAnalyticsService()).demandForecast(id, branchId || undefined))
   const { branches } = useActiveBranches()

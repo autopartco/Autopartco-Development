@@ -59,6 +59,10 @@ public class UpdateProduct {
         if (request.changesProductData() || (!galleryTouched && request.publish() == null)) {
             storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_UPDATE);
         }
+        if (request.price() != null || request.quantity() != null) {
+            // S7: precio y existencias son del listado de esa sucursal; solo dentro del alcance de la cuenta.
+            storeAccess.branchScope(email, storeId).filter(branchId);
+        }
         if (galleryTouched) {
             storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_IMAGE_MANAGE);
         }

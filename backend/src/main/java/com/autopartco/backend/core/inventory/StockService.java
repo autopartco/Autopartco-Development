@@ -11,6 +11,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.autopartco.backend.shared.persistence.BranchFilter;
 import com.autopartco.backend.core.inventory.internal.Inventory;
 import com.autopartco.backend.core.inventory.internal.InventoryRepository;
 import com.autopartco.backend.shared.error.ConflictException;
@@ -240,13 +241,23 @@ public class StockService {
      */
     @Transactional(readOnly = true)
     public StockSummary summaryForStore(UUID storeId) {
-        return summaryForStore(storeId, null);
+        return summaryForStore(storeId, (UUID) null);
     }
 
     /** Como {@link #summaryForStore(UUID)}, solo de la sucursal {@code branchId} ({@code null} = todo el almacén). */
     @Transactional(readOnly = true)
     public StockSummary summaryForStore(UUID storeId, UUID branchId) {
         InventoryRepository.StockCounts counts = inventoryRepository.countStockForStore(storeId, branchId);
+        return new StockSummary(counts.getListings(), counts.getOutOfStock(), counts.getLowStock());
+    }
+
+    /** Como {@link #summaryForStore(UUID)}, solo de las sucursales de {@code branches}. */
+    @Transactional(readOnly = true)
+    public StockSummary summaryForStore(UUID storeId, BranchFilter branches) {
+        if (branches.all()) {
+            return summaryForStore(storeId);
+        }
+        InventoryRepository.StockCounts counts = inventoryRepository.countStockForBranches(storeId, branches.ids());
         return new StockSummary(counts.getListings(), counts.getOutOfStock(), counts.getLowStock());
     }
 

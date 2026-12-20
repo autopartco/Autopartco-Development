@@ -20,6 +20,7 @@ import com.autopartco.backend.core.inventory.StockLedger.StockChange;
 import com.autopartco.backend.shared.error.BadRequestException;
 import com.autopartco.backend.shared.error.ConflictException;
 import com.autopartco.backend.shared.error.NotFoundException;
+import com.autopartco.backend.shared.persistence.BranchFilter;
 import com.autopartco.backend.shared.web.PageResponse;
 
 import lombok.AllArgsConstructor;
@@ -137,7 +138,7 @@ public class StockTransfers {
                    nullif(trim(concat_ws(' ', pe.name, pe.surname)), '') AS actor_name
             """;
 
-    private static final String BRANCH_FILTER = " AND (t.from_branch_id = :branchId OR t.to_branch_id = :branchId)";
+    private static final String BRANCH_FILTER = " AND (t.from_branch_id IN (:branchIds) OR t.to_branch_id IN (:branchIds))";
 
     static final String COUNT_SQL = "SELECT count(*) AS total " + SUMMARY_FROM;
     static final String COUNT_BY_BRANCH_SQL = COUNT_SQL + BRANCH_FILTER;
@@ -416,14 +417,14 @@ public class StockTransfers {
                 .optional();
     }
 
-    /** Transferencias del almacén (con {@code branchId}: las que salen o llegan a esa sucursal), más recientes primero. */
+    /** Transferencias del almacén (limitadas: las que salen o llegan a esas sucursales), más recientes primero. */
     @Transactional(readOnly = true)
-    public PageResponse<TransferSummaryView> list(UUID storeId, UUID branchId, int page, int size) {
-        boolean byBranch = branchId != null;
+    public PageResponse<TransferSummaryView> list(UUID storeId, BranchFilter branches, int page, int size) {
+        boolean byBranch = !branches.all();
         JdbcClient.StatementSpec count = jdbcClient.sql(byBranch ? COUNT_BY_BRANCH_SQL : COUNT_SQL)
                 .param("storeId", storeId);
         if (byBranch) {
-            count = count.param("branchId", branchId);
+            count = count.param("branchIds", branches.ids());
         }
         long total = count.query((result, row) -> result.getLong("total")).list().stream()
                 .findFirst().orElse(0L);
@@ -433,7 +434,7 @@ public class StockTransfers {
         JdbcClient.StatementSpec select = jdbcClient.sql(byBranch ? PAGE_BY_BRANCH_SQL : PAGE_SQL)
                 .param("storeId", storeId);
         if (byBranch) {
-            select = select.param("branchId", branchId);
+            select = select.param("branchIds", branches.ids());
         }
         List<TransferSummaryView> items = select
                 .param("limit", size)
