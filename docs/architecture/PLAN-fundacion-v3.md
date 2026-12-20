@@ -81,7 +81,7 @@ web_vitals_daily(day date, route text, device text, metric text, p75 numeric, sa
 Archivos: `tools/local/compose.yaml`, `tools/local/dump-schema.sh` (usa `pg_dump --schema-only` contra `autopartco-dev`, salida en `.gitignore`), `tools/local/seed/` (semilla sintética: 3 almacenes, 2 ciudades, 500 productos), `docs/deploy/entorno-local.md`. Instalar Docker y ejecutar el volcado requiere autorización.
 Aceptación: desde cero, `docker compose up` + `dump-schema.sh` + semilla deja el portal y el marketplace navegables en local con pagos sandbox.
 
-**T2 — Aislamiento de pruebas** · Sonnet · `backend`
+**T2 — Aislamiento de pruebas** · Sonnet · `backend` · **hecho** (`BackendApplicationTests` contra Postgres de Testcontainers; esquema de prueba en `support/CoreSchema`; CI ejecuta toda la suite; guardas de agentes actualizadas)
 Archivos: `backend/src/test/.../support/PostgresContainerSupport.java`, `BackendApplicationTests` migrado al contenedor, `pom.xml` (Testcontainers; requiere autorización).
 Aceptación: `mvn test -Dtest=BackendApplicationTests` no abre conexión a la BD del `.env` (verificado con la BD del `.env` apagada).
 

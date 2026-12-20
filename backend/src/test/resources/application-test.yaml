@@ -1,9 +1,8 @@
-# Perfil de pruebas de integracion. Aisla el contexto de la BD real definida en backend/.env:
+# Perfil de pruebas. Aisla el contexto de la BD real definida en el .env raiz:
 # - URL/usuario/clave fijos e inalcanzables (puerto 1, sin variables DB_*), asi que ningun valor de .env se usa.
+#   BackendApplicationTests y las pruebas *SqlTest los sustituyen por un Postgres de Testcontainers
+#   (@DynamicPropertySource; ver support/CoreSchema).
 # - ddl-auto none: Hibernate nunca emite DDL.
-# - Sin acceso a metadatos JDBC ni conexion inicial: el contexto arranca sin tocar ninguna base de datos.
-# Las pruebas que necesiten consultas reales deben ser unitarias (mocks) o usar una BD embebida/Testcontainers
-# (requiere dependencia en pom.xml; ver ADR-0001).
 spring:
   datasource:
     url: "jdbc:postgresql://127.0.0.1:1/autopartco_test_isolated"

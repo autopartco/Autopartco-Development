@@ -24,9 +24,9 @@
     "semantic_hash": "aba5ba556acb4a4b62a52d43755b0e63"
   },
   "backend/src/test/java/com/autopartco/backend/BackendApplicationTests.java": {
-    "mtime": 1797750655.336789,
-    "seen": 1797751435.030965,
-    "ast_hash": "f11ba2a15f8e4602115e227ad31cb806",
+    "mtime": 1797751930.8788044,
+    "seen": 1797752175.4920871,
+    "ast_hash": "3b6728d108d967db47303b582bb52627",
     "semantic_hash": ""
   },
   "backend/src/main/resources/application-dev.yaml": {
@@ -37,7 +37,7 @@
   },
   "backend/src/main/resources/application.yaml": {
     "mtime": 1797750671.0433693,
-    "seen": 1797751435.6691976,
+    "seen": 1797752175.8967931,
     "ast_hash": "76497b513e46ac4e0c647313218707e9",
     "semantic_hash": ""
   },
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   ".claude/hooks/agent-guard.mjs": {
-    "mtime": 1797750655.315349,
-    "seen": 1797751434.4211006,
-    "ast_hash": "ce5d0d4515b4d902268f709d52e9b625",
+    "mtime": 1797751930.8490806,
+    "seen": 1797752175.104223,
+    "ast_hash": "d07c3fd1e2a43522705e49f8116601ff",
     "semantic_hash": ""
   },
   ".claude/skills/opencode-delegate/scripts/delegate.mjs": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   ".opencode/opencode.json": {
-    "mtime": 1797750655.329827,
-    "seen": 1797751434.4271321,
-    "ast_hash": "ab75f979723a88b8331c4d3f3e9741fe",
+    "mtime": 1797751930.8684354,
+    "seen": 1797752175.1101003,
+    "ast_hash": "999e33eeae8f87429130abd1933604d9",
     "semantic_hash": ""
   },
   "skills-lock.json": {
@@ -654,9 +654,9 @@
     "semantic_hash": ""
   },
   ".claude/agents/backend.md": {
-    "mtime": 1797750655.3101594,
-    "seen": 1797751435.6443658,
-    "ast_hash": "db4b39dd9dee4e6f434daa85f8e94bf4",
+    "mtime": 1797751930.8399072,
+    "seen": 1797752175.881844,
+    "ast_hash": "3dda8d2da7e92e26f77b846f52db094c",
     "semantic_hash": ""
   },
   ".claude/agents/database.md": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   ".claude/agents/qa-seguridad.md": {
-    "mtime": 1797750655.3131092,
-    "seen": 1797751435.645326,
-    "ast_hash": "31c2d2235e4b971f9d1b9ffe9fcdb151",
+    "mtime": 1797751930.8434749,
+    "seen": 1797752175.8824248,
+    "ast_hash": "32af22c04ffda7ad81665518ea5a6e6f",
     "semantic_hash": ""
   },
   ".claude/skills/opencode-delegate/SKILL.md": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   ".opencode/agents/backend.md": {
-    "mtime": 1797750655.3266613,
-    "seen": 1797751435.665864,
-    "ast_hash": "d81e017d4f9fee7bc3cad51da23b4e1e",
+    "mtime": 1797751930.8587723,
+    "seen": 1797752175.8938785,
+    "ast_hash": "05779f3a0890999ee09e1c3c73d593bc",
     "semantic_hash": ""
   },
   ".opencode/agents/database.md": {
@@ -714,15 +714,15 @@
     "semantic_hash": ""
   },
   ".opencode/agents/qa-seguridad.md": {
-    "mtime": 1797750655.3277898,
-    "seen": 1797751435.6671789,
-    "ast_hash": "810b3180257a88cf1ffc2cf19c236873",
+    "mtime": 1797751930.8644726,
+    "seen": 1797752175.894891,
+    "ast_hash": "a7bd7bbeff5c7875dd519fb8155f30a3",
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1797750655.331822,
-    "seen": 1797751435.6679323,
-    "ast_hash": "9c7383c86f9bd6c491232da265769576",
+    "mtime": 1797751930.8736696,
+    "seen": 1797752175.8956852,
+    "ast_hash": "c584884c5b36c37f70c3daf113660978",
     "semantic_hash": ""
   },
   "docs/AUTOPARTCO_IDEA.md": {
@@ -3504,9 +3504,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/resources/application-test.yaml": {
-    "mtime": 1797750655.340819,
-    "seen": 1797751435.6692042,
-    "ast_hash": "08108ba02aaea6c1d83d8cd69299059e",
+    "mtime": 1797751930.8851526,
+    "seen": 1797752175.8967984,
+    "ast_hash": "6f740281bf78d0048f00cca915bbaa8b",
     "semantic_hash": ""
   },
   "database/migrations/README.md": {
@@ -11346,9 +11346,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-fundacion-v3.md": {
-    "mtime": 1797750681.8727045,
-    "seen": 1797751435.685055,
-    "ast_hash": "d78e38e0c2b234321c9f970ea46116b5",
+    "mtime": 1797751930.8891873,
+    "seen": 1797752175.9031672,
+    "ast_hash": "b5520c6191beae4c97836927ecd1a677",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-importador-flexible.md": {
@@ -11592,9 +11592,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1797750655.3247404,
-    "seen": 1797751435.6639879,
-    "ast_hash": "33bbcc7f0e683f7d1922c3e23917ceb1",
+    "mtime": 1797751930.8541405,
+    "seen": 1797752175.8929348,
+    "ast_hash": "d2c071c8cafa128fc4f008610d85220e",
     "semantic_hash": ""
   },
   "docs/architecture/PLAN-roles-y-enfoque-tienda.md": {
@@ -12025,127 +12025,127 @@
   },
   "backend/src/main/java/com/autopartco/backend/shared/crypto/AesGcmSecretBox.java": {
     "mtime": 1797750670.9869153,
-    "seen": 1797751434.8864827,
+    "seen": 1797752175.376161,
     "ast_hash": "e65bc8f5b32b7f5356f063a28dbd3c73",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/crypto/CryptoProperties.java": {
     "mtime": 1797750670.9899285,
-    "seen": 1797751434.886488,
+    "seen": 1797752175.3761652,
     "ast_hash": "f47e47f6777dce47df7a2262de97c47a",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/crypto/SecretBox.java": {
     "mtime": 1797750670.993937,
-    "seen": 1797751434.886492,
+    "seen": 1797752175.3761683,
     "ast_hash": "ecffc2d9aedf620bc6021d2cb1ec8bfe",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/crypto/SecretBoxException.java": {
     "mtime": 1797750670.9961438,
-    "seen": 1797751434.886495,
+    "seen": 1797752175.3761714,
     "ast_hash": "83983f589d460de82b513c4201efcfc8",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/crypto/package-info.java": {
     "mtime": 1797750671.0001402,
-    "seen": 1797751434.8864992,
+    "seen": 1797752175.3761756,
     "ast_hash": "d3f8d89cd8e5a588f33a189b47d4a17e",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/flags/FeatureFlags.java": {
     "mtime": 1797750671.0049634,
-    "seen": 1797751434.898731,
+    "seen": 1797752175.3843923,
     "ast_hash": "c66f0f2e240ed6137d49ee36843967fd",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/flags/FeatureFlagsChanged.java": {
     "mtime": 1797750671.0082624,
-    "seen": 1797751434.8987362,
+    "seen": 1797752175.3843977,
     "ast_hash": "e52aaaa49dc8536f6318f730ccc5afbf",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/flags/FlagContext.java": {
     "mtime": 1797750671.010976,
-    "seen": 1797751434.8987393,
+    "seen": 1797752175.3844013,
     "ast_hash": "acf86d41028a4eec735d5c790f488e6b",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/flags/JdbcFeatureFlags.java": {
     "mtime": 1797751009.8658438,
-    "seen": 1797751434.8987446,
+    "seen": 1797752175.3844059,
     "ast_hash": "1abd1c63441c11cbd04c3c4e1ed1e164",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/flags/package-info.java": {
     "mtime": 1797750671.016523,
-    "seen": 1797751434.898748,
+    "seen": 1797752175.3844094,
     "ast_hash": "77c54dbf14448b810d2ac80d9c47a760",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/outbox/JdbcOutbox.java": {
     "mtime": 1797750671.02205,
-    "seen": 1797751434.9008203,
+    "seen": 1797752175.3857844,
     "ast_hash": "7117129e7ceaef0e11c637701fd5170a",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/outbox/Outbox.java": {
     "mtime": 1797750671.025276,
-    "seen": 1797751434.900825,
+    "seen": 1797752175.3857894,
     "ast_hash": "d76197d012e848897d34d669567712a1",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/outbox/OutboxDeliveryException.java": {
     "mtime": 1797751009.72575,
-    "seen": 1797751434.900828,
+    "seen": 1797752175.3857927,
     "ast_hash": "13e071513c6bd7cb6b884ac1d96a0761",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/outbox/OutboxDispatcher.java": {
     "mtime": 1797751009.862241,
-    "seen": 1797751434.90083,
+    "seen": 1797752175.3857956,
     "ast_hash": "80a722eaedf22dca9719c0a21423cc3b",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/outbox/OutboxEvent.java": {
     "mtime": 1797750671.034228,
-    "seen": 1797751434.900832,
+    "seen": 1797752175.3857985,
     "ast_hash": "536974cc4e4f5fa97d03b9d5b90361c8",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/outbox/OutboxHandler.java": {
     "mtime": 1797751009.8648386,
-    "seen": 1797751434.9008348,
+    "seen": 1797752175.385802,
     "ast_hash": "2055140a0201b393e0850f2d8382e939",
     "semantic_hash": ""
   },
   "backend/src/main/java/com/autopartco/backend/shared/outbox/package-info.java": {
     "mtime": 1797750671.0417387,
-    "seen": 1797751434.9008374,
+    "seen": 1797752175.3858051,
     "ast_hash": "1d3c53ee2a2010e26263cd4d81cdc14d",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/ScheduledLockRuleTest.java": {
     "mtime": 1797751031.514898,
-    "seen": 1797751435.0333202,
+    "seen": 1797752175.4940557,
     "ast_hash": "3160ce7b5b460f5d88c1bf0366171f3c",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/shared/crypto/SecretBoxTest.java": {
     "mtime": 1797750671.0590343,
-    "seen": 1797751435.1768596,
+    "seen": 1797752175.5615928,
     "ast_hash": "031142f9956aca13c5db9e901a1110b6",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/shared/flags/FeatureFlagsTest.java": {
     "mtime": 1797751031.4974666,
-    "seen": 1797751435.1773245,
+    "seen": 1797752175.561871,
     "ast_hash": "ec0822c1381e8209cc79b42e5d5225ab",
     "semantic_hash": ""
   },
   "backend/src/test/java/com/autopartco/backend/shared/outbox/OutboxDispatcherTest.java": {
     "mtime": 1797751031.4974666,
-    "seen": 1797751435.1773279,
+    "seen": 1797752175.561874,
     "ast_hash": "0d76b6d798bb59f345acffef468f99a8",
     "semantic_hash": ""
   }
