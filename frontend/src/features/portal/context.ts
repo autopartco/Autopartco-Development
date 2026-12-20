@@ -37,6 +37,11 @@ export interface PortalContextValue {
   setBranchId: (branchId: string | undefined) => void
   /** `true` cuando ya se sabe qué sucursal está activa (sucursales cargadas o sin permiso para verlas). */
   branchReady: boolean
+  /**
+   * S7: `true` si la cuenta es Dueño o Administrador y ve todas las sucursales; si no, `activeBranches` son solo las
+   * suyas y la analítica se ve de una sucursal a la vez.
+   */
+  storeWide: boolean
 }
 
 export const PortalContext = createContext<PortalContextValue | undefined>(undefined)

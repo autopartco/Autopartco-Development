@@ -12,15 +12,18 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
 
+import com.autopartco.backend.core.organization.BranchScope;
 import com.autopartco.backend.core.organization.StoreAccess;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
 import com.autopartco.backend.core.questions.PortalQuestion;
 import com.autopartco.backend.core.questions.StoreQuestionDesk;
+import com.autopartco.backend.shared.error.ForbiddenException;
 import com.autopartco.backend.shared.error.NotFoundException;
 import com.autopartco.backend.shared.web.PageResponse;
 
@@ -37,9 +40,17 @@ class StoreQuestionsPortalTest {
     private final UUID branchA = UUID.randomUUID();
     private final UUID branchB = UUID.randomUUID();
 
+    private void storeWide() {
+        when(storeAccess.branchScope(EMAIL, storeId)).thenReturn(BranchScope.STORE_WIDE);
+    }
+
+    private void branches(UUID... ids) {
+        when(storeAccess.branchScope(EMAIL, storeId)).thenReturn(new BranchScope.Branches(Set.of(ids)));
+    }
+
     @Test
-    void storeReadSeesTheWholeStoreOrTheChosenBranch() {
-        when(storeAccess.hasPermission(EMAIL, storeId, StorePermissionCodes.STORE_READ)).thenReturn(true);
+    void storeWideSeesTheWholeStoreOrTheChosenBranch() {
+        storeWide();
         PageResponse<PortalQuestion> page = PageResponse.of(List.of(), 1, 20, 0);
         when(desk.list(storeId, false, null, 2, 10)).thenReturn(page);
 
@@ -50,8 +61,8 @@ class StoreQuestionsPortalTest {
     }
 
     @Test
-    void branchCollaboratorWithoutStoreReadOnlySeesTheirBranches() {
-        when(storeAccess.assignedBranches(EMAIL, storeId)).thenReturn(List.of(branchA));
+    void branchCollaboratorOnlySeesTheirBranches() {
+        branches(branchA);
 
         portal.list(storeId, EMAIL, null, null, null, null);
         portal.list(storeId, EMAIL, true, branchA, null, null);
@@ -59,27 +70,28 @@ class StoreQuestionsPortalTest {
         verify(desk).list(storeId, null, List.of(branchA), null, null);
         verify(desk).list(storeId, true, List.of(branchA), null, null);
         assertThatThrownBy(() -> portal.list(storeId, EMAIL, null, branchB, null, null))
-                .isInstanceOf(AccessDeniedException.class);
+                .isInstanceOfSatisfying(ForbiddenException.class,
+                        error -> assertThat(error.getCode()).isEqualTo("BRANCH_OUT_OF_SCOPE"));
     }
 
     @Test
-    void withoutPermissionOrBranchesEverythingIsForbidden() {
-        when(storeAccess.assignedBranches(EMAIL, storeId)).thenReturn(List.of());
-        doThrow(new AccessDeniedException("forbidden")).when(storeAccess)
-                .requirePermission(EMAIL, storeId, StorePermissionCodes.QUESTION_ANSWER);
+    void withoutBranchesEverythingIsForbidden() {
+        branches();
 
         assertThatThrownBy(() -> portal.list(storeId, EMAIL, null, null, null, null))
-                .isInstanceOf(AccessDeniedException.class);
-        assertThatThrownBy(() -> portal.summary(storeId, EMAIL)).isInstanceOf(AccessDeniedException.class);
+                .isInstanceOfSatisfying(ForbiddenException.class,
+                        error -> assertThat(error.getCode()).isEqualTo("NO_BRANCH_ASSIGNED"));
+        assertThatThrownBy(() -> portal.summary(storeId, EMAIL)).isInstanceOf(ForbiddenException.class);
         assertThatThrownBy(() -> portal.answer(storeId, EMAIL, questionId, "Sí"))
-                .isInstanceOf(AccessDeniedException.class);
+                .isInstanceOf(ForbiddenException.class);
         assertThatThrownBy(() -> portal.removeAnswer(storeId, EMAIL, questionId))
-                .isInstanceOf(AccessDeniedException.class);
+                .isInstanceOf(ForbiddenException.class);
         verifyNoInteractions(desk);
     }
 
     @Test
-    void questionAnswerAnswersAnyQuestionOfTheStore() {
+    void storeWideAnswersAnyQuestionOfTheStore() {
+        storeWide();
         portal.answer(storeId, EMAIL, questionId, "Sí, sirve.");
         portal.removeAnswer(storeId, EMAIL, questionId);
 
@@ -89,8 +101,18 @@ class StoreQuestionsPortalTest {
     }
 
     @Test
+    void branchCollaboratorAnswersOnlyWithinTheirBranches() {
+        branches(branchA);
+        portal.answer(storeId, EMAIL, questionId, "Sí, sirve.");
+        portal.removeAnswer(storeId, EMAIL, questionId);
+
+        verify(desk).answer(storeId, questionId, List.of(branchA), EMAIL, "Sí, sirve.");
+        verify(desk).removeAnswer(storeId, questionId, List.of(branchA));
+    }
+
+    @Test
     void assignedBranchWithoutQuestionAnswerCannotAnswer() {
-        when(storeAccess.assignedBranches(EMAIL, storeId)).thenReturn(List.of(branchA));
+        branches(branchA);
         doThrow(new AccessDeniedException("forbidden")).when(storeAccess)
                 .requirePermission(EMAIL, storeId, StorePermissionCodes.QUESTION_ANSWER);
 
@@ -103,6 +125,7 @@ class StoreQuestionsPortalTest {
 
     @Test
     void questionOfAnotherStoreIsNotFound() {
+        storeWide();
         when(desk.answer(storeId, questionId, null, EMAIL, "Sí"))
                 .thenThrow(new NotFoundException("QUESTION_NOT_FOUND", "No se encontró la pregunta."));
 
@@ -113,7 +136,7 @@ class StoreQuestionsPortalTest {
 
     @Test
     void summaryCountsPendingWithinTheScope() {
-        when(storeAccess.hasPermission(EMAIL, storeId, StorePermissionCodes.STORE_READ)).thenReturn(true);
+        storeWide();
         when(desk.pending(storeId, null)).thenReturn(4L);
 
         assertThat(portal.summary(storeId, EMAIL)).isEqualTo(new QuestionSummary(4));
@@ -121,7 +144,7 @@ class StoreQuestionsPortalTest {
 
     @Test
     void storeUpdateAloneNoLongerAnswers() {
-        when(storeAccess.hasPermission(EMAIL, storeId, StorePermissionCodes.STORE_UPDATE)).thenReturn(true);
+        storeWide();
         doThrow(new AccessDeniedException("forbidden")).when(storeAccess)
                 .requirePermission(EMAIL, storeId, StorePermissionCodes.QUESTION_ANSWER);
 

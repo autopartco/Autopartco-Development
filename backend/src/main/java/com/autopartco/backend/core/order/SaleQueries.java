@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.autopartco.backend.shared.error.NotFoundException;
+import com.autopartco.backend.shared.persistence.BranchFilter;
 
 import lombok.AllArgsConstructor;
 
@@ -129,6 +130,32 @@ public class SaleQueries {
         );
     }
 
+    /** Como {@link #monthlySummary(UUID)}, solo de las sucursales de {@code branches}. */
+    @Transactional(readOnly = true)
+    public SalesSummary monthlySummary(UUID storeId, BranchFilter branches) {
+        if (branches.all()) {
+            return monthlySummary(storeId);
+        }
+        return jdbcTemplate.queryForObject(
+                MONTHLY_SUMMARY_SQL + "  AND sale.branch_id = ANY(?)\n",
+                SALES_SUMMARY_MAPPER,
+                storeId,
+                branches.sqlIds()
+        );
+    }
+
+    /** Sucursal de una venta del almacén; vacío si no existe o es de otro almacén. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<UUID> branchOf(UUID storeId, UUID saleId) {
+        return jdbcTemplate.query("""
+                SELECT sale.branch_id
+                FROM sales sale
+                JOIN branches branch ON branch.id = sale.branch_id
+                WHERE sale.id = ? AND branch.store_id = ? AND sale.deleted_at IS NULL
+                """, (result, row) -> result.getObject("branch_id", UUID.class), saleId, storeId)
+                .stream().findFirst();
+    }
+
     private static final RowMapper<SalesSummary> SALES_SUMMARY_MAPPER = (result, row) -> new SalesSummary(
             result.getLong("month_orders"),
             result.getBigDecimal("month_revenue"),
@@ -139,12 +166,18 @@ public class SaleQueries {
     /** Ventas del almacén, más recientes primero; {@code status} opcional, tamaño de página entre 1 y 100. */
     @Transactional(readOnly = true)
     public List<SaleSummaryResponse> list(UUID storeId, String status, int page, int size) {
-        return list(storeId, status, null, page, size);
+        return list(storeId, status, BranchFilter.ALL, page, size);
     }
 
     /** Como {@link #list(UUID, String, int, int)}, solo de la sucursal {@code branchId} ({@code null} = todas). */
     @Transactional(readOnly = true)
     public List<SaleSummaryResponse> list(UUID storeId, String status, UUID branchId, int page, int size) {
+        return list(storeId, status, branchId == null ? BranchFilter.ALL : BranchFilter.only(branchId), page, size);
+    }
+
+    /** Como {@link #list(UUID, String, int, int)}, solo de las sucursales de {@code branches}. */
+    @Transactional(readOnly = true)
+    public List<SaleSummaryResponse> list(UUID storeId, String status, BranchFilter branches, int page, int size) {
         int safeSize = Math.max(1, Math.min(size, MAX_PAGE_SIZE));
         int safePage = Math.max(0, page);
         StringBuilder query = new StringBuilder(ORDER_SELECT);
@@ -154,9 +187,9 @@ public class SaleQueries {
             query.append(" AND sale_state.code = ?");
             args.add(status.trim().toUpperCase(Locale.ROOT));
         }
-        if (branchId != null) {
-            query.append(" AND sale.branch_id = ?");
-            args.add(branchId);
+        if (!branches.all()) {
+            query.append(" AND sale.branch_id = ANY(?)");
+            args.add(branches.sqlIds());
         }
         query.append(" ORDER BY sale.created_at DESC, sale.id LIMIT ? OFFSET ?");
         args.add(safeSize);

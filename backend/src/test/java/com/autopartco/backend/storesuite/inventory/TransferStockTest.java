@@ -78,6 +78,13 @@ class TransferStockTest {
                 "Ana Pérez", NOW, List.of(new TransferItemView(productId, "Filtro", 3, 2, 3)));
     }
 
+    @org.junit.jupiter.api.BeforeEach
+    void storeWideBranchScope() {
+        org.mockito.Mockito.lenient()
+                .when(storeAccess.branchScope(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+    }
+
     @Test
     void permissionDeniedTouchesNothing() {
         doThrow(new AccessDeniedException("forbidden"))

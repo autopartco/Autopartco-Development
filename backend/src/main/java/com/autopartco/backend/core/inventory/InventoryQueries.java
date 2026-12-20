@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.autopartco.backend.shared.persistence.BranchFilter;
 import com.autopartco.backend.shared.web.PageResponse;
 
 import lombok.AllArgsConstructor;
@@ -72,7 +73,7 @@ public class InventoryQueries {
             JOIN products p ON p.id = i.product_id AND p.deleted_at IS NULL
             LEFT JOIN inventory_reorder_policies rp ON rp.inventory_id = i.id AND rp.valid_to IS NULL
             WHERE b.store_id = :storeId AND i.deleted_at IS NULL
-              AND (CAST(:branchId AS uuid) IS NULL OR i.branch_id = CAST(:branchId AS uuid))
+              AND (:allBranches OR i.branch_id IN (:branchIds))
               AND i.stock <= coalesce(rp.reorder_point, 3)
             ORDER BY i.stock, p.name, b.name
             LIMIT :limit
@@ -99,7 +100,7 @@ public class InventoryQueries {
             JOIN states ps ON ps.id = p.state_id
             LEFT JOIN inventory_reorder_policies rp ON rp.inventory_id = i.id AND rp.valid_to IS NULL
             WHERE b.store_id = :storeId AND p.store_id = :storeId AND i.deleted_at IS NULL
-              AND (CAST(:branchId AS uuid) IS NULL OR i.branch_id = CAST(:branchId AS uuid))
+              AND (:allBranches OR i.branch_id IN (:branchIds))
             ORDER BY p.name, b.name, i.id
             LIMIT :limit
             """;
@@ -112,6 +113,7 @@ public class InventoryQueries {
             JOIN products p ON p.id = i.product_id AND p.deleted_at IS NULL
             LEFT JOIN inventory_reorder_policies rp ON rp.inventory_id = i.id AND rp.valid_to IS NULL
             WHERE b.store_id = :storeId AND p.store_id = :storeId AND i.deleted_at IS NULL
+              AND (:allBranches OR i.branch_id IN (:branchIds))
               AND (lower(p.sku) IN (:keys) OR lower(p.part_number) IN (:keys))
             """;
 
@@ -173,7 +175,7 @@ public class InventoryQueries {
 
     /** Filtros opcionales del historial; {@code from} incluido y {@code to} excluido. */
     public record MovementFilter(
-            UUID branchId,
+            BranchFilter branches,
             UUID productId,
             String reasonCode,
             OffsetDateTime from,
@@ -226,10 +228,11 @@ public class InventoryQueries {
 
     /** Inventario del almacén (o de una sucursal) para exportar, hasta {@value #EXPORT_LIMIT} filas. */
     @Transactional(readOnly = true)
-    public List<ExportRow> exportRows(UUID storeId, UUID branchId) {
+    public List<ExportRow> exportRows(UUID storeId, BranchFilter branches) {
         return jdbcClient.sql(EXPORT_SQL)
                 .param("storeId", storeId)
-                .param("branchId", branchId == null ? null : branchId.toString())
+                .param("allBranches", branches.all())
+                .param("branchIds", branches.sqlList())
                 .param("limit", EXPORT_LIMIT)
                 .query((result, row) -> new ExportRow(
                         result.getString("sku"),
@@ -249,11 +252,19 @@ public class InventoryQueries {
      */
     @Transactional(readOnly = true)
     public List<ImportCandidate> importCandidates(UUID storeId, Collection<String> keys) {
+        return importCandidates(storeId, keys, BranchFilter.ALL);
+    }
+
+    /** Como {@link #importCandidates(UUID, Collection)}, solo de las sucursales de {@code branches}. */
+    @Transactional(readOnly = true)
+    public List<ImportCandidate> importCandidates(UUID storeId, Collection<String> keys, BranchFilter branches) {
         if (keys == null || keys.isEmpty()) {
             return List.of();
         }
         return jdbcClient.sql(IMPORT_LOOKUP_SQL)
                 .param("storeId", storeId)
+                .param("allBranches", branches.all())
+                .param("branchIds", branches.sqlList())
                 .param("keys", List.copyOf(keys))
                 .query((result, row) -> new ImportCandidate(
                         result.getObject("inventory_id", UUID.class),
@@ -288,9 +299,9 @@ public class InventoryQueries {
         StringBuilder where = new StringBuilder();
         List<Object[]> params = new ArrayList<>();
         params.add(new Object[] {"storeId", storeId});
-        if (filter.branchId() != null) {
-            where.append(" AND i.branch_id = :branchId");
-            params.add(new Object[] {"branchId", filter.branchId()});
+        if (!filter.branches().all()) {
+            where.append(" AND i.branch_id IN (:branchIds)");
+            params.add(new Object[] {"branchIds", filter.branches().ids()});
         }
         if (filter.productId() != null) {
             where.append(" AND i.product_id = :productId");
@@ -345,10 +356,11 @@ public class InventoryQueries {
      * stock; como mucho {@value #LOW_STOCK_LIMIT}.
      */
     @Transactional(readOnly = true)
-    public List<LowStockView> lowStock(UUID storeId, UUID branchId) {
+    public List<LowStockView> lowStock(UUID storeId, BranchFilter branches) {
         return jdbcClient.sql(LOW_STOCK_SQL)
                 .param("storeId", storeId)
-                .param("branchId", branchId == null ? null : branchId.toString())
+                .param("allBranches", branches.all())
+                .param("branchIds", branches.sqlList())
                 .param("limit", LOW_STOCK_LIMIT)
                 .query((result, row) -> new LowStockView(
                         result.getObject("product_id", UUID.class),

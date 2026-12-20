@@ -106,6 +106,13 @@ class AdjustStockTest {
         return changes.getValue().getFirst();
     }
 
+    @org.junit.jupiter.api.BeforeEach
+    void storeWideBranchScope() {
+        org.mockito.Mockito.lenient()
+                .when(storeAccess.branchScope(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+    }
+
     @Test
     void permissionIsCheckedBeforeReadingOrWriting() {
         doThrow(new AccessDeniedException("forbidden"))

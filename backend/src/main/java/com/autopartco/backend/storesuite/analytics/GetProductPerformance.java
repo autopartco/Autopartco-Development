@@ -22,7 +22,6 @@ public class GetProductPerformance {
 
     @Transactional(readOnly = true)
     public ProductReport execute(UUID storeId, String email, UUID branchId) {
-        access.require(storeId, email);
-        return productPerformance.report(storeId, branchId);
+        return productPerformance.report(storeId, access.branch(storeId, email, branchId));
     }
 }

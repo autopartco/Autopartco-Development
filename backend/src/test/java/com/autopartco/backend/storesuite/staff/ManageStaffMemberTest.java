@@ -53,6 +53,13 @@ class ManageStaffMemberTest {
     private final AccountRef admin = new AccountRef(
             UUID.randomUUID(), UUID.randomUUID(), "admin@example.com", "Ana", "ACTIVE", null, "Ana");
 
+    @org.junit.jupiter.api.BeforeEach
+    void storeWideBranchScope() {
+        org.mockito.Mockito.lenient()
+                .when(storeAccess.branchScope(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+    }
+
     @Test
     void requiresManagePermissionBeforeAnything() {
         doThrow(new AccessDeniedException("forbidden")).when(storeAccess)
@@ -97,5 +104,26 @@ class ManageStaffMemberTest {
         order.verify(storeService).lockForUpdate(storeId);
         order.verify(planEntitlements).requireCapacity(storeId, Capacity.USERS, 3L);
         order.verify(staffDirectory).setActive(storeId, memberId, admin.personId(), true);
+    }
+
+    @org.junit.jupiter.api.Test
+    void limitedManagerOnlySharesTheirBranchesAndNeverAssignsThemselves() {
+        UUID mine = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        org.mockito.Mockito.when(storeAccess.branchScope("admin@example.com", storeId))
+                .thenReturn(new com.autopartco.backend.core.organization.BranchScope.Branches(java.util.Set.of(mine)));
+        org.mockito.Mockito.when(accountLookup.requireByEmail("admin@example.com")).thenReturn(admin);
+
+        manageStaffMember.assignBranches(storeId, memberId, "admin@example.com", java.util.Set.of(mine));
+        org.mockito.Mockito.verify(staffDirectory).assignBranches(storeId, memberId, java.util.Set.of(mine));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> manageStaffMember.assignBranches(storeId, memberId,
+                "admin@example.com", java.util.Set.of(other)))
+                .isInstanceOf(com.autopartco.backend.shared.error.ForbiddenException.class);
+
+        org.mockito.Mockito.when(staffDirectory.isCollaborator(storeId, memberId, admin.personId())).thenReturn(true);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> manageStaffMember.assignBranches(storeId, memberId,
+                "admin@example.com", java.util.Set.of(mine)))
+                .isInstanceOf(com.autopartco.backend.shared.error.ForbiddenException.class);
     }
 }

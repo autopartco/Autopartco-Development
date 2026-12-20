@@ -78,6 +78,20 @@ public interface InventoryRepository extends JpaRepository<Inventory, UUID> {
             """, nativeQuery = true)
     StockCounts countStockForStore(@Param("storeId") UUID storeId, @Param("branchId") UUID branchId);
 
+    /** Como {@link #countStockForStore}, solo de las sucursales {@code branchIds} (no vacío). */
+    @Query(value = """
+            select count(*) as listings,
+                   count(*) filter (where i.stock <= 0) as outOfStock,
+                   count(*) filter (where i.stock > 0 and i.stock <= coalesce(rp.reorder_point, 3)) as lowStock
+            from inventory i
+            join branches b on b.id = i.branch_id and b.deleted_at is null
+            left join inventory_reorder_policies rp on rp.inventory_id = i.id and rp.valid_to is null
+            where i.deleted_at is null and b.store_id = :storeId
+              and i.branch_id in (:branchIds)
+            """, nativeQuery = true)
+    StockCounts countStockForBranches(@Param("storeId") UUID storeId,
+            @Param("branchIds") java.util.Collection<UUID> branchIds);
+
     interface StockCounts {
         long getListings();
 

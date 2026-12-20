@@ -19,12 +19,14 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class StoreOrderInvoices {
     private final StoreAccess storeAccess;
+    private final StoreOrderScope storeOrderScope;
     private final AccountLookup accountLookup;
     private final OrderInvoiceService invoices;
     private final AuditService auditService;
 
     public SaleInvoice upload(UUID storeId, UUID saleId, String email, MultipartFile file) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.ORDER_UPDATE);
+        storeOrderScope.requireInScope(storeId, saleId, email);
         UUID accountId = accountLookup.requireByEmail(email).accountId();
         SaleInvoice invoice = invoices.upload(storeId, saleId, accountId, file);
         auditService.record(accountId, "SALE_INVOICE_UPLOADED", "SALE", saleId,
@@ -34,6 +36,7 @@ public class StoreOrderInvoices {
 
     public void delete(UUID storeId, UUID saleId, String email) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.ORDER_UPDATE);
+        storeOrderScope.requireInScope(storeId, saleId, email);
         UUID accountId = accountLookup.requireByEmail(email).accountId();
         invoices.delete(storeId, saleId);
         auditService.record(accountId, "SALE_INVOICE_DELETED", "SALE", saleId, java.util.Map.of("storeId", storeId.toString()));
@@ -41,6 +44,7 @@ public class StoreOrderInvoices {
 
     public OrderInvoiceService.InvoiceFile download(UUID storeId, UUID saleId, String email) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.ORDER_READ);
+        storeOrderScope.requireInScope(storeId, saleId, email);
         return invoices.downloadForStore(storeId, saleId);
     }
 }

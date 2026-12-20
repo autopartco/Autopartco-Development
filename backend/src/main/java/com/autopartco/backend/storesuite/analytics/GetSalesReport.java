@@ -26,8 +26,8 @@ public class GetSalesReport {
     @Transactional(readOnly = true)
     public SalesReport execute(UUID storeId, String email, String from, String to, String granularity,
                                UUID branchId) {
-        access.require(storeId, email);
+        UUID branch = access.branch(storeId, email, branchId);
         DateRange range = DateRange.resolve(from, to, Analytics.today());
-        return salesReports.report(storeId, branchId, range, Granularity.parse(granularity));
+        return salesReports.report(storeId, branch, range, Granularity.parse(granularity));
     }
 }

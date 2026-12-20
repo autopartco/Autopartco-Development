@@ -49,6 +49,8 @@ public class TransferStock {
         }
         branchService.requireActiveInStore(storeId, request.fromBranchId());
         branchService.requireActiveInStore(storeId, request.toBranchId());
+        // S7: solo desde una sucursal propia (el destino puede ser cualquiera del almacén).
+        storeAccess.branchScope(email, storeId).filter(request.fromBranchId());
         UUID actorAccountId = inventoryActor.bind(email);
 
         List<TransferLine> lines = request.items() == null ? List.of() : request.items().stream()

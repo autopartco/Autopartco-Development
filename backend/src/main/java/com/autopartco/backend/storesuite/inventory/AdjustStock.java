@@ -54,6 +54,7 @@ public class AdjustStock {
                     : "La cantidad a ajustar no puede ser 0.");
         }
         branchService.requireActiveInStore(storeId, request.branchId());
+        storeAccess.branchScope(email, storeId).filter(request.branchId());
         UUID inventoryId = inventoryQueries.listing(storeId, request.branchId(), request.productId())
                 .orElseThrow(() -> new NotFoundException(
                         "LISTING_NOT_FOUND", "El producto no está listado en esa sucursal."))

@@ -66,6 +66,23 @@ public class StoreAccess {
         return collaboratorRepository.findAssignedBranchIds(account.personId(), storeId);
     }
 
+    /**
+     * Alcance por sucursal de la cuenta (S7): Dueño o Administrador → todo el almacén; si no, sus sucursales asignadas
+     * (puede ser vacío). Si la solicitud del almacén no está activa, vacío.
+     */
+    @Transactional(readOnly = true)
+    public BranchScope branchScope(String email, UUID storeId) {
+        var account = findAccount(email);
+        if (collaboratorRepository.isStoreWideInAccessibleStore(account.personId(), storeId)) {
+            return BranchScope.STORE_WIDE;
+        }
+        if (!applicationAllowsAccess(storeId)) {
+            return new BranchScope.Branches(java.util.Set.of());
+        }
+        return new BranchScope.Branches(java.util.Set.copyOf(
+                collaboratorRepository.findAssignedBranchIds(account.personId(), storeId)));
+    }
+
     /** Tiendas donde la persona es colaborador activo. Solo deriva de {@code email}; no acepta más filtros. */
     @Transactional(readOnly = true)
     public List<MyStoreMembership> storesOf(String email) {
@@ -88,7 +105,9 @@ public class StoreAccess {
                             membership.getStore().getBusinessName(),
                             statuses.getOrDefault(storeId, StoreApplicationStatus.ACTIVE),
                             roles.stream().anyMatch(role -> OWNER_ROLE.equals(role.getCode())),
-                            roles.stream().map(StoreRole::getName).sorted().toList()
+                            roles.stream().map(StoreRole::getName).sorted().toList(),
+                            roles.stream().anyMatch(role -> OWNER_ROLE.equals(role.getCode())
+                                    || StaffRoles.ADMIN.equals(role.getCode()))
                     );
                 })
                 .toList();

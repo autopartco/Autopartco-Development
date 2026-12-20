@@ -40,7 +40,10 @@ class GetStoreOrderCrossStoreTest {
     private JdbcTemplate jdbcTemplate;
 
     private GetStoreOrder useCase() {
-        return new GetStoreOrder(storeAccess, new SaleQueries(jdbcTemplate));
+        SaleQueries queries = new SaleQueries(jdbcTemplate);
+        org.mockito.Mockito.lenient().when(storeAccess.branchScope(EMAIL, STORE_A))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+        return new GetStoreOrder(storeAccess, new StoreOrderScope(storeAccess, queries), queries);
     }
 
     @Test

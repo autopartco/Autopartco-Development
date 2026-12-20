@@ -23,6 +23,8 @@ export interface StaffService {
   revoke(storeId: string, invitationId: string): Promise<void>
   /** `PATCH /stores/{id}/staff/members/{id}/role`. */
   changeRole(storeId: string, memberId: string, roleCode: StaffRoleCode): Promise<void>
+  /** `PUT /stores/{id}/staff/members/{id}/branches`: reemplaza las sucursales asignadas (S7). */
+  assignBranches(storeId: string, memberId: string, branchIds: string[]): Promise<void>
   /** `PATCH /stores/{id}/staff/members/{id}/deactivate|reactivate` (reactivar ocupa cupo `USERS`). */
   setActive(storeId: string, memberId: string, active: boolean): Promise<void>
   /** `POST /staff-invitations/preview` con el token en el cuerpo (público). */

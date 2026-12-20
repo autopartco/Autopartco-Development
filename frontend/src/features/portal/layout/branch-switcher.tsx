@@ -9,10 +9,10 @@ const ALL = 'todas'
  * traslados y analítica. Solo aparece con dos o más sucursales activas; el plan y los cupos siguen siendo del almacén.
  */
 export function BranchSwitcher() {
-  const { activeBranches, branchId, setBranchId, branchReady } = usePortal()
+  const { activeBranches, branchId, setBranchId, branchReady, storeWide } = usePortal()
   if (!branchReady || activeBranches.length < 2) return null
 
-  const items = [{ value: ALL, label: 'Todas las sucursales' }, ...activeBranches.map((branch) => ({ value: branch.id, label: branch.name }))]
+  const items = [{ value: ALL, label: storeWide ? 'Todas las sucursales' : 'Todas mis sucursales' }, ...activeBranches.map((branch) => ({ value: branch.id, label: branch.name }))]
   return (
     <>
       <span aria-hidden className="hidden h-5 w-px shrink-0 bg-ap-line sm:block" />

@@ -69,6 +69,13 @@ class ProductListingsTest {
     @Mock
     private StockService stockService;
 
+    @org.junit.jupiter.api.BeforeEach
+    void storeWideBranchScope() {
+        org.mockito.Mockito.lenient()
+                .when(storeAccess.branchScope(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(com.autopartco.backend.core.organization.BranchScope.STORE_WIDE);
+    }
+
     @Test
     void detailRequiresProductReadBeforeLoading() {
         doThrow(new AccessDeniedException("forbidden"))

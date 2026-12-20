@@ -60,6 +60,8 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class StaffRoles {
     public static final String OWNER = "OWNER";
+    /** Ve todo el almacén, como el dueño (S7). */
+    public static final String ADMIN = "ADMIN";
 
     /** Definición de un rol predefinido. */
     public record Definition(String code, String name, String description, List<String> permissionCodes) {
