@@ -44,8 +44,7 @@
       "pwd": "allow",
       "ls*": "allow",
       "Get-ChildItem*": "allow",
-      "Get-Location": "allow",
-      "*BackendApplicationTests*": "deny"
+      "Get-Location": "allow"
     },
     "webfetch": "ask",
     "websearch": "ask",

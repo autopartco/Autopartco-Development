@@ -18,7 +18,7 @@ Eres el revisor de QA y seguridad de Autopartco. No modificas archivos: analizas
 
 1. Obtén el alcance con `git status` y `git diff` (o los archivos que te indiquen).
 2. Usa Graphify para ver el impacto: `graphify query "<clase o endpoint>"`, `graphify path "<Controlador>" "<Repositorio>"`, y revisa quién más depende del código cambiado.
-3. Ejecuta las pruebas relevantes y reporta la salida real. En `backend/`, solo con clases explícitas: `./mvnw test -Dtest=<ClaseTest>[,<OtraTest>]`. `BackendApplicationTests` modifica la BD de `.env` (`ddl-auto: update`) y un hook lo bloquea hasta que se aísle. En `frontend/`, los scripts de `package.json`. Si no se pudo ejecutar algo, dilo.
+3. Ejecuta las pruebas relevantes y reporta la salida real. En `backend/`, solo con clases explícitas: `./mvnw test -Dtest=<ClaseTest>[,<OtraTest>]`. `BackendApplicationTests` está aislada de la BD de `.env` (perfil `test`). En `frontend/`, los scripts de `package.json`. Si no se pudo ejecutar algo, dilo.
 4. Revisa contra la lista de abajo y los criterios de aceptación de la tarea.
 
 ## Lista de revisión
