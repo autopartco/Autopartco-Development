@@ -139,7 +139,7 @@ Base de datos (Supabase, nunca en el repo): 4 filas en `permissions`, y en `role
 ## 7. Tareas
 
 ### Tarea 1 — Permisos nuevos en Supabase
-- Modelo: Haiku · Agente: `database` · Archivos: ninguno (SQL aplicado en Supabase `hwojkaguqmegvdxlcysd`; requiere autorización del usuario).
+- Modelo: Haiku · Agente: `database` · Archivos: ninguno (SQL aplicado en Supabase `jtzysdjircncvodgqaht`; requiere autorización del usuario).
 - Contexto: el esquema tiene `permissions(id, code, …)`, `roles(id, store_id, code, …)` y `roles_permissions(role_id, permission_id)`. Revisar las columnas reales con `list_tables` antes de escribir el SQL.
 - Hacer: insertar `QUESTION_ANSWER`, `REVIEW_REPLY`, `SERVICE_MANAGE` y `AD_MANAGE` con su descripción en español. Añadir los 4 a toda fila de `roles` que tenga `STORE_UPDATE`, y `QUESTION_ANSWER` a las filas con `code IN ('SALES','INVENTORY')`. Que sea idempotente (`ON CONFLICT DO NOTHING`).
 - Aceptación: `select code from permissions` incluye los 4. Ningún rol con `STORE_UPDATE` queda sin los 4. Repetir el SQL no cambia nada.

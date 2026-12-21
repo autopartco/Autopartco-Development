@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -30,13 +31,17 @@ PAGE = 1000
 class Project:
     def __init__(self, url_var: str, key_var: str) -> None:
         url = os.environ.get(url_var, "").strip().rstrip("/")
-        key = os.environ.get(key_var, "").strip()
+        # Quita lo que añade la terminal al pegar (marcas de pegado, espacios, \r).
+        key = re.sub(r"\x1b\[20[01]~|\s", "", os.environ.get(key_var, ""))
         local = url.startswith(("http://127.0.0.1", "http://localhost"))  # solo para pruebas
         if not (url.startswith("https://") or local) or not key:
             sys.exit(f"Define {url_var} (https://<ref>.supabase.co) y {key_var} (llave secreta)")
         self.base = url + "/storage/v1"
         self.host = urllib.parse.urlparse(url).netloc
         # Llaves nuevas (sb_secret_...): solo en apikey; el gateway emite el JWT. Llaves JWT antiguas: también Bearer.
+        self.kind = ("sb_secret" if key.startswith("sb_secret_") else "sb_publishable (no sirve: usa la secret)"
+                     if key.startswith("sb_publishable_") else "JWT" if key.count(".") == 2 and key.startswith("eyJ")
+                     else f"desconocido ({len(key)} caracteres)")
         self.headers = {"apikey": key}
         if not key.startswith("sb_"):
             self.headers["Authorization"] = "Bearer " + key
@@ -118,11 +123,14 @@ def main() -> int:
     src, dst = Project("SRC_URL", "SRC_KEY"), Project("DST_URL", "DST_KEY")
     if src.host == dst.host:
         sys.exit("Origen y destino son el mismo proyecto")
-    print(f"Origen:  {src.host}\nDestino: {dst.host}")
-    try:
-        src_buckets, dst_buckets = src.buckets(), dst.buckets()
-    except urllib.error.HTTPError as exc:
-        sys.exit(f"No se pudieron listar los buckets: {describe(exc)} (¿llave secreta correcta?)")
+    print(f"Origen:  {src.host}  llave {src.kind}\nDestino: {dst.host}  llave {dst.kind}")
+    listed = {}
+    for name, project in (("origen", src), ("destino", dst)):
+        try:
+            listed[name] = project.buckets()
+        except urllib.error.HTTPError as exc:
+            sys.exit(f"No se pudieron listar los buckets del {name}: {describe(exc)} (¿llave secreta de ese proyecto?)")
+    src_buckets, dst_buckets = listed["origen"], listed["destino"]
 
     ok = True
     for bucket_id, conf in sorted(src_buckets.items()):

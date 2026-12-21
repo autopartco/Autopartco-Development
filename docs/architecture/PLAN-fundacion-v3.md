@@ -96,7 +96,7 @@ Aceptación: `list_tables` las muestra; `get_advisors` sin alertas nuevas.
 **T5 — RUM y guion de recorrido** · Sonnet · `backend` (endpoint) → `frontend` (`lib/rum.ts`) → `arquitecto` (`tools/perf/`) · **RUM hecho** (`web_vitals_daily` en Supabase con columna `buckets`: histograma fijo para que el p75 sea exacto al sumar lotes de varias instancias; `POST /api/v1/rum`; `lib/rum.ts` sin dependencias). **Pendiente `tools/perf/`:** necesita instalar Playwright (autorización)
 Aceptación: tras navegar el recorrido en local aparecen filas en `web_vitals_daily`; `tools/perf` produce un informe por ruta con LCP/INP/CLS.
 
-**T6 — Migración us-east-1** · ver `docs/backlog/PLAN-migracion-us-east-1.md` (requiere autorización: servicio de pago y despliegue).
+**T6 — Migración us-east-1** · hecho el 2026-12-21 (corte y medición); ver `docs/backlog/PLAN-migracion-us-east-1.md` (requiere autorización: servicio de pago y despliegue).
 Aceptación: la del plan; además, el informe de `tools/perf` antes y después.
 
 **T7 — QA** · Opus · `qa-seguridad`
