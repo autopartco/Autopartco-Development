@@ -93,7 +93,7 @@ Aceptación: `-Dtest=SecretBoxTest,OutboxDispatcherTest,FeatureFlagsTest,Schedul
 Aplicar en Supabase las tablas de §3 con RLS cerrado.
 Aceptación: `list_tables` las muestra; `get_advisors` sin alertas nuevas.
 
-**T5 — RUM y guion de recorrido** · Sonnet · `backend` (endpoint) → `frontend` (`lib/rum.ts`) → `arquitecto` (`tools/perf/`) · **RUM hecho** (`web_vitals_daily` en Supabase con columna `buckets`: histograma fijo para que el p75 sea exacto al sumar lotes de varias instancias; `POST /api/v1/rum`; `lib/rum.ts` sin dependencias). **Pendiente `tools/perf/`:** necesita instalar Playwright (autorización)
+**T5 — RUM y guion de recorrido** · Sonnet · `backend` (endpoint) → `frontend` (`lib/rum.ts`) → `arquitecto` (`tools/perf/`) · **RUM hecho** (`web_vitals_daily` en Supabase con columna `buckets`: histograma fijo para que el p75 sea exacto al sumar lotes de varias instancias; `POST /api/v1/rum`; `lib/rum.ts` sin dependencias). **`tools/perf/` hecho** (2026-12-21): Playwright 1.66.1, `npm run perf` mide el build local con perfil móvil y escribe el informe por ruta; con `--rum` el recorrido local sumó 39 muestras en `web_vitals_daily`. Primera medición local: CLS de 0,22 a 0,43 en casi todas las rutas y LCP de 3,4 a 6,9 s en inicio, producto y servicios
 Aceptación: tras navegar el recorrido en local aparecen filas en `web_vitals_daily`; `tools/perf` produce un informe por ruta con LCP/INP/CLS.
 
 **T6 — Migración us-east-1** · hecho el 2026-12-21 (corte y medición); ver `docs/backlog/PLAN-migracion-us-east-1.md` (requiere autorización: servicio de pago y despliegue).
