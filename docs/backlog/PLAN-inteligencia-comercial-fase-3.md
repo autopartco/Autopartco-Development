@@ -3,7 +3,7 @@
 Estado: fase 2 completa en producción (backend v1.3.0, frontend v1.4.0, 2026-11-05); fase 3 pendiente (ver §7). La fase 1 está en producción (v1.2.0): `core.analytics`, `/stores/{id}/analytics/*`, `/admin/analytics/*`, registro anónimo en `marketplace_searches` y permiso `ANALYTICS_READ`.
 
 Reglas de ejecución:
-- Esquema y datos solo en Supabase `autopartco-dev` (`hwojkaguqmegvdxlcysd`) con `apply_migration`, desde la sesión orquestadora. Ningún archivo SQL en el repo.
+- Esquema y datos solo en Supabase `Production` (`jtzysdjircncvodgqaht`, us-east-1) con `apply_migration`, desde la sesión orquestadora. Ningún archivo SQL en el repo.
 - Producto lanzado: textos en español de Colombia, sin «demo» ni «próximamente».
 - Pruebas backend solo con `-Dtest=<Clases>`. QA, si se hace, solo sobre el diff de la fase.
 - Ramas `feature/*` desde `develop`, PR a `develop`, publicación con tag `vX.Y.Z`.

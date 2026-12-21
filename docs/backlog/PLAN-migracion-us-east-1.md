@@ -1,5 +1,13 @@
 # PLAN — Migrar Supabase de us-west-2 a us-east-1
 
+> **Estado (2026-12-21): corte hecho.** Destino: proyecto `Production` (`jtzysdjircncvodgqaht`, us-east-1, en otra
+> organización), pooler `aws-2-us-east-1.pooler.supabase.com`. Scripts: `tools/migration/copy-database.sh` (T2, T4 y
+> paso 2 de T5) y `tools/migration/copy-storage.py` (T3). Verificado: 190 tablas, índices, políticas, funciones,
+> triggers, RLS, secuencias y permisos iguales; Storage 10 506 objetos iguales; el backend usa el destino (10 conexiones
+> JDBC). Tiempo de servidor: `/vehicles/makes` 0,23 → 0,13 s; búsqueda 0,57 → 0,23 s; `home` en caché 0,12 s (igual).
+> Pendiente: recorrido autenticado de T6 (login, subidas, checkout y webhook de Wompi), `.env` local, pausar el
+> origen y, a los 7 días, decidir si se borra.
+
 ## Objetivo y alcance
 Colocar la BD junto al backend (VPS Hostinger, Boston) para pasar de ~70 ms a ~10 ms por viaje a BD.
 
