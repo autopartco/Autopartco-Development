@@ -37,7 +37,13 @@ No entra:
 
 ## 3. Contratos
 
-### 3.1 BD (aplicar en Supabase `autopartco-dev`; no se escribe SQL en el repo)
+### 3.1 BD (aplicar en Supabase; no se escribe SQL en el repo)
+
+> **Aplicado el 2026-12-21** en el proyecto `Production` (`jtzysdjircncvodgqaht`) como `public.coverage_waitlist`
+> (no existe el esquema `marketplace`; sedes = `public.branches`, `on delete set null`). Además del SQL de abajo:
+> `check` de rangos (email ≤ 254, DIVIPOLA de 5 dígitos, punto dentro de Colombia, email solo nulo tras avisar),
+> índice por `notified_branch_id`, `revoke all` a `anon`/`authenticated` y `select, insert, update, delete` a
+> `autopartco_app`. RLS activo sin políticas.
 
 ```sql
 create table marketplace.coverage_waitlist (
@@ -96,7 +102,7 @@ Configuración: `autopartco.coverage.radius-km: 30`.
 - Responde siempre `202` sin cuerpo (no revela si ya existía). Si ya hay una inscripción pendiente igual, no hace nada.
 - Si el punto ya está cubierto, `202` igual; el frontend no ofrece el formulario en ese caso.
 
-**`POST /api/v1/marketplace/coverage/waitlist/unsubscribe`** `{ "token": "uuid" }` → `204` (borra la fila; token inexistente también `204`). El enlace del correo apunta a la página del frontend `/avisos/baja?token=…`, que hace este POST (no se borran datos con un GET).
+**`POST /api/v1/marketplace/coverage/waitlist/unsubscribe`** `{ "token": "uuid" }` → `204` (borra la fila; token inexistente también `204`). El enlace del correo apunta a la página del frontend `/avisos/baja#token=…` (fragmento: no llega a servidores ni al Referer), que hace este POST al pulsar «Borrar mi solicitud» (no se borran datos con un GET).
 
 **Aviso automático** (`CoverageArrivalNotifier`)
 - `@TransactionalEventListener(AFTER_COMMIT)` + `@Async` sobre `ListingsChanged` con `branchIds` o `storeIds` (ignorar `everything`).
@@ -173,35 +179,35 @@ Textos base (ajustables, §21 economía de contenido):
 
 ## 5. Tareas
 
-### T1 — Tabla `coverage_waitlist`
+### T1 — Tabla `coverage_waitlist` · hecho 2026-12-21
 - Modelo: Haiku · Agente: `database`
 - Toca: Supabase `autopartco-dev` (MCP `apply_migration`); nada en el repo.
 - Contexto: el SQL de §3.1 de `docs/architecture/PLAN-cobertura-progresiva.md`. Revisar con `list_tables` el esquema real de `marketplace` y el nombre de la tabla de sedes antes de aplicar.
 - Aceptación: la tabla, el índice único parcial y el índice parcial existen; RLS activo sin políticas; `get_advisors` (security) sin avisos nuevos.
 
-### T2 — Endpoint `GET /marketplace/coverage`
+### T2 — Endpoint `GET /marketplace/coverage` · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `backend`
 - Toca: `core/organization/CoverageQueries.java` (nuevo), `marketplace/coverage/CoverageController.java` (nuevo), `application.yml` (`autopartco.coverage.radius-km`), configuración de seguridad (ruta pública), límite por IP, caché Caffeine; prueba `CoverageControllerTest`.
 - Contexto: reutilizar los filtros de publicación de `BranchMapQueries` y `StoreService.published()`. Contrato en §3.2.
 - Aceptación: `mvn test -Dtest=CoverageControllerTest` verde cubriendo: sin punto (solo `cities`); punto a ≤ 30 km → `covered: true`; punto lejano → `covered: false` con `nearest`; sin sedes → `nearest: null`; punto fuera de Colombia → 400; sede de una tienda no publicada ignorada.
 
-### T3 — Lista de espera, baja y aviso automático
+### T3 — Lista de espera, baja y aviso automático · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `backend`
 - Toca: `marketplace/coverage/CoverageWaitlist.java`, entidad/repositorio, `CoverageArrivalNotifier.java`, `CoverageController` (POST waitlist y unsubscribe), `core/notification/EmailService.java` y `EmailTemplate` (`sendCoverageArrived`), límite por IP 5/h; pruebas `CoverageWaitlistTest`, `CoverageArrivalNotifierTest`.
-- Contexto: §3.2 y la tabla de T1. `ListingsChanged` está en `shared/events`; se publica en `BranchService` y `StoreApplications` al activar la tienda. Enlace de baja: `{frontendUrl}/avisos/baja?token=`.
+- Contexto: §3.2 y la tabla de T1. `ListingsChanged` está en `shared/events`; se publica en `BranchService` y `StoreApplications` al activar la tienda. Enlace de baja: `{frontendUrl}/avisos/baja#token=`.
 - Aceptación (pruebas con `-Dtest=` explícito):
   - Sin `consent` → 400. Inscripción duplicada → una sola fila. Siempre `202`.
   - Unsubscribe borra la fila; un token inexistente → `204`.
   - Al publicar una sede a ≤ 30 km se envía exactamente un correo por inscripción, se rellenan `notified_at`/`notified_branch_id` y el email queda en null.
   - Un segundo evento no reenvía. Una sede a > 30 km no avisa.
 
-### T4 — Servicio, hook y componentes de cobertura
+### T4 — Servicio, hook y componentes de cobertura · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `frontend`
 - Toca: `features/location/api/types.ts`, `coverage-service.ts` (http + mock), `hooks.ts` (`useCoverage`), `components/coverage-notice.tsx`, `components/waitlist-dialog.tsx`, página `/avisos/baja` y ruta en `app/router.tsx`.
 - Contexto: contratos de §3.3. Seguir `docs/design/AUTOPARTCO_DESIGN_SYSTEM.md` (§17, §20.15, §21). `MapArea` y `DEFAULT_MAP_AREA` están en `features/location`.
 - Aceptación: `npm run build` y lint sin errores; con el mock, `useCoverage` devuelve `unknown` para `DEFAULT_MAP_AREA` y para un área de departamento, `uncovered` para Montería y `covered` para Cartagena; el diálogo no envía sin la casilla de consentimiento; la página de baja muestra la confirmación.
 
-### T5 — Integración en selector, inicio y búsqueda
+### T5 — Integración en selector, inicio y búsqueda · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `frontend`
 - Requisito: hacer después de fusionar `feature/filtros-progresivos` (toca `radius-filter.tsx` y `filters-panel.tsx`).
 - Toca: `features/location/components/location-picker.tsx` (variante `inline`), `features/marketplace/home/home-hero.tsx` (variante `panel` en lugar de `CoverageMap` si `uncovered`, invitación si `unknown`), `features/marketplace/pages/search-results-view.tsx` (variante `empty` cuando hay radio o "cerca de mí", 0 resultados y `uncovered`).
@@ -213,7 +219,7 @@ Textos base (ajustables, §21 economía de contenido):
   - En la búsqueda con radio en Montería aparece el aviso, y "Ver resultados en todo el país" quita el radio.
   - Sin errores en la consola.
 
-### T6 — QA y seguridad
+### T6 — QA y seguridad · hecho 2026-12-21
 - Modelo: Opus · Agente: `qa-seguridad`
 - Toca: solo lectura; diff de la rama.
 - Contexto: endpoints públicos con datos personales (Ley 1581).
@@ -226,6 +232,18 @@ Textos base (ajustables, §21 economía de contenido):
   - no hay reenvíos en eventos repetidos o concurrentes;
   - no se exponen sedes de tiendas no publicadas;
   - las pruebas de T2/T3 pasan con `-Dtest=`.
+
+Resultado (2026-12-21), sobre el diff de la rama:
+- Límites por IP efectivos: confirmado. `ClientIp` solo acepta `CF-Connecting-IP` desde proxies de confianza. Límites: GET 60/min, alta 5/h y baja 30/min. Prueba del sexto alta → 429.
+- Ningún correo se revela: confirmado. El alta responde siempre 202 con datos válidos (duplicado o punto ya cubierto incluidos); la baja responde siempre 204.
+- Punto redondeado en el servidor: confirmado (`CoverageService.round`, 0,01°), con prueba.
+- Sin borrado por GET: confirmado. La baja es un POST que se lanza al pulsar el botón; el token viaja en `#token=`.
+- Email anonimizado: confirmado y endurecido. Marcar y borrar el correo es una sola sentencia (`UPDATE … RETURNING`), así que no queda ninguna fila avisada con el correo guardado.
+- Sin reenvíos: confirmado con eventos repetidos y con 6 hilos concurrentes.
+- Sedes no publicadas: no se exponen (`PUBLISHED_FROM_SQL`); hay prueba con un almacén INACTIVE.
+- Pruebas `-Dtest=`: pasan (Coverage*, WebSecurityConfigTest, ModularityTests, BeanConstructorsTest, CacheConfigTest, BranchMapQueriesTest, EmailTemplateStyleTest, ScheduledLockRuleTest).
+- Endurecido: el lugar rechaza enlaces, `@` y caracteres de control, porque va en el asunto de un correo dirigido a una dirección no verificada.
+- Riesgo residual aceptado: sin doble opt-in, alguien puede inscribir un correo ajeno. Lo mitigan el envío único, el límite de 5/h y el enlace de baja.
 
 ## 6. Riesgos y verificación
 

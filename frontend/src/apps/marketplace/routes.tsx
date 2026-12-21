@@ -38,6 +38,7 @@ import {
   StoresPage,
   VerifyEmailPage,
   UnlockAccountPage,
+  WaitlistUnsubscribePage,
 } from './pages'
 import { RequireSession } from '@/features/auth/components/require-session'
 import { AccountLayout } from '@/features/account/account-layout'
@@ -117,6 +118,8 @@ export const routes: RouteObject[] = [
           { path: 'verify-email', element: <VerifyEmailPage /> },
           // Correo de desbloqueo tras intentos fallidos (AccountUnlockService): `#token=`.
           { path: 'desbloquear-cuenta', element: <UnlockAccountPage /> },
+          // Baja de la lista de espera de cobertura (correo «Ya hay almacenes cerca»): `#token=`.
+          { path: 'avisos/baja', element: <WaitlistUnsubscribePage /> },
           // Alias antiguo: conserva el token del enlace (`?token=` o `#token=`).
           { path: 'verificar-correo', element: <LegacyRedirect to="/verify-email" /> },
           { path: '*', element: <NotFoundPage /> },

@@ -121,6 +121,9 @@ wompi:
 
 app:
   public-base-url: "${APP_PUBLIC_BASE_URL:http://localhost:8081}"
+  # Cobertura (v2.19): un punto está cubierto si hay una sede visible a este radio o menos.
+  coverage:
+    radius-km: 30
   # SecretBox (shared.crypto): <versión>:<base64 de 32 bytes>. PREVIOUS solo abre lo cerrado antes de rotar.
   # Vacías: el backend arranca y SecretBox falla al usarse.
   crypto:

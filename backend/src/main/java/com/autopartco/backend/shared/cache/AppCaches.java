@@ -17,6 +17,8 @@ public final class AppCaches {
     public static final String HOME = "home";
     public static final String ADS_ACTIVE = "ads:active";
     public static final String SERVICE_CATEGORIES = "service:categories";
+    public static final String COVERAGE_CITIES = "coverage:cities";
+    public static final String COVERAGE_POINT = "coverage:point";
 
     /** Nombre, caducidad y tope de entradas de la copia local (Caffeine). */
     public record Spec(String name, Duration ttl, long maxLocalEntries) {
@@ -31,7 +33,9 @@ public final class AppCaches {
             new Spec(SETTINGS_STORE, Duration.ofMinutes(5), 2_000),
             new Spec(HOME, Duration.ofSeconds(60), 500),
             new Spec(ADS_ACTIVE, Duration.ofSeconds(60), 20),
-            new Spec(SERVICE_CATEGORIES, Duration.ofMinutes(5), 100));
+            new Spec(SERVICE_CATEGORIES, Duration.ofMinutes(5), 100),
+            new Spec(COVERAGE_CITIES, Duration.ofMinutes(5), 5),
+            new Spec(COVERAGE_POINT, Duration.ofMinutes(5), 5_000));
 
     private AppCaches() {
     }

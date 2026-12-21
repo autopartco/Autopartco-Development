@@ -48,7 +48,7 @@ class CacheConfigTest {
             assertThat(manager.redisConfigured()).isFalse();
             assertThat(manager.getCacheNames()).containsExactlyInAnyOrder("catalog:options", "search:results",
                     "search:suggest", "store:profile", "store:branches", "settings:store", "home", "ads:active",
-                    "service:categories");
+                    "service:categories", "coverage:cities", "coverage:point");
             assertThat(manager.getCache(AppCaches.SEARCH_RESULTS).getNativeCache())
                     .isInstanceOf(com.github.benmanes.caffeine.cache.Cache.class);
 

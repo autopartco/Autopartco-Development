@@ -143,7 +143,9 @@ async function sendRequest<T>(path: string, options: RequestOptions): Promise<T>
 
   if (!response.ok) throw await responseError(response)
   if (response.status === 204) return undefined as T
-  return (await response.json()) as T
+  // 202 sin cuerpo (p. ej. la lista de espera): no hay JSON que leer.
+  const text = await response.text()
+  return (text ? JSON.parse(text) : undefined) as T
 }
 
 async function responseError(response: Response): Promise<ApiError> {
