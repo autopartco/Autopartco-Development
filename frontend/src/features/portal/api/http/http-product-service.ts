@@ -13,6 +13,7 @@ import type {
 } from '../types'
 import { authRequest } from '@/lib/auth-request'
 import { storePath } from './portal-http'
+import { allStoreProducts } from './store-products'
 
 /** Multipart del backend: `data` es un Blob `application/json`; los archivos van en `field`. */
 function productForm(data: unknown, field: 'images' | 'newImages', files: File[] = []): FormData {
@@ -25,7 +26,7 @@ function productForm(data: unknown, field: 'images' | 'newImages', files: File[]
 /** `storesuite/products` (`StoreProductController`, `StoreProductImageController`). */
 export function createHttpProductService(): ProductService {
   return {
-    list: (storeId) => authRequest<ProductRow[]>(storePath(storeId, '/products')),
+    list: (storeId) => allStoreProducts(storeId),
     // Opciones públicas del catálogo (misma fuente que el marketplace).
     options: () => apiRequest<ProductOptions>('/marketplace/product-options'),
     listMakes: () => apiRequest<VehicleMake[]>('/marketplace/vehicles/makes'),

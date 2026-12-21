@@ -654,11 +654,13 @@ class SearchServiceTest {
     }
 
     @Test
-    void catalogAcceptsLargerPagesThanThePublicSearch() {
-        service.catalog(SearchQuery.builder().size(500).facets(false).build(), null);
+    void catalogAcceptsLargerPagesThanThePublicSearchUpToTheCatalogMaximum() {
+        service.catalog(SearchQuery.builder().size(SearchService.MAX_CATALOG_SIZE).facets(false).build(), null);
 
         assertThat(jdbc.callsMatching(sql -> sql.contains("limit :limit")).getFirst().params())
-                .containsEntry("limit", 500);
+                .containsEntry("limit", SearchService.MAX_CATALOG_SIZE);
+        assertThatThrownBy(() -> service.catalog(SearchQuery.builder().size(SearchService.MAX_CATALOG_SIZE + 1)
+                .facets(false).build(), null)).isInstanceOf(BadRequestException.class);
     }
 
     /** Última consulta de página exacta (sin el reintento por trigramas). */
