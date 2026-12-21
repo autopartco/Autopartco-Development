@@ -48,7 +48,7 @@ No entra: iOS (se puede agregar con Capacitor después), actualizaciones en cali
 
 ### Fase B — v7.0
 
-**B1 — ADR de apps móviles** · Opus · `arquitecto` — `docs/adr/0010-apps-moviles.md`: estructura (`apps/customer`, `apps/business` o carpetas `android/` por frontend), firma, CI, plugins y permisos por app.
+**B1 — ADR de apps móviles** · Opus · `arquitecto` — `docs/adr/0010-apps-moviles.md`: estructura (`apps/customer`, `apps/business` o carpetas `android/` por frontend), firma, CI, plugins y permisos por app. La sesión ya está decidida en ese ADR (F11): refresh token en el cuerpo para el origen de la app y en almacenamiento seguro.
 
 **B2 — Proyectos Capacitor** · Sonnet · `frontend` — dos proyectos Android sobre los builds de v4.3, `targetSdk` vigente, íconos, splash, enlaces profundos, versión mínima. Instalar Android Studio y SDK requiere autorización.
 Aceptación: ambas apps se instalan en un dispositivo o emulador local y navegan contra el backend local; arranque en frío ≤ 2 s en un equipo de gama media.
