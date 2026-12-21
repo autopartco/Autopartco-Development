@@ -5,6 +5,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -17,9 +19,9 @@ import jakarta.validation.constraints.Pattern;
 public record BookingVehicle(
         @NotNull UUID makeId,
         @NotNull UUID modelId,
-        @Min(1950) @Max(2100) Integer year,
+        @Min(1950) @Max(2100) @Nullable Integer year,
         @Pattern(regexp = "^[A-Za-z0-9]{5,7}$", message = "La placa debe tener de 5 a 7 letras o números.")
-        String plate
+        @Nullable String plate
 ) {
     /** JSON que se guarda; la placa en mayúsculas. */
     public Map<String, Object> toJson() {

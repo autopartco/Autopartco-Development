@@ -4,6 +4,8 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.inventory.StockTransfers.TransferItemView;
 import com.autopartco.backend.core.inventory.StockTransfers.TransferView;
 
@@ -20,8 +22,8 @@ public record TransferResponse(
         String mode,
         int totalUnits,
         int itemCount,
-        String notes,
-        String actorName,
+        @Nullable String notes,
+        @Nullable String actorName,
         OffsetDateTime createdAt,
         List<Item> items
 ) {

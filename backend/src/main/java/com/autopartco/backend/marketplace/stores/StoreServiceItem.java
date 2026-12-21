@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.organization.PublicStoreService;
 import com.autopartco.backend.core.organization.ServiceCategory;
 import com.autopartco.backend.core.pricing.ServicePrice;
@@ -18,13 +20,13 @@ public record StoreServiceItem(
         UUID id,
         ServiceCategory category,
         String name,
-        String description,
-        BigDecimal priceFrom,
-        BigDecimal basePriceFrom,
-        ServiceCard.Promotion promotion,
-        Integer durationMinutes,
+        @Nullable String description,
+        @Nullable BigDecimal priceFrom,
+        @Nullable BigDecimal basePriceFrom,
+        ServiceCard.@Nullable Promotion promotion,
+        @Nullable Integer durationMinutes,
         List<UUID> branchIds,
-        String imageUrl,
+        @Nullable String imageUrl,
         boolean bookingEnabled
 ) {
     static StoreServiceItem of(PublicStoreService service) {

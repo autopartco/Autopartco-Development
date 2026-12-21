@@ -27,7 +27,7 @@ import tools.jackson.databind.node.ObjectNode;
  * ({@code SearchResponse.Item} → {@code SearchResponseItem}). Si dos clases distintas quedan con el mismo nombre, se
  * antepone el último segmento de su paquete; si aun así chocan, falla. Así dos DTO homónimos nunca se mezclan.</li>
  * <li><b>Obligatorios y nulos</b>: en un {@code record}, cada componente es obligatorio y no nulo salvo que lleve
- * {@link Nullable} (obligatorio y anulable) o {@code @JsonInclude} distinto de {@code ALWAYS} (opcional).</li>
+ * {@link Nullable} (obligatorio y anulable; en esquemas que solo son cuerpo de petición, opcional y anulable) o {@code @JsonInclude} distinto de {@code ALWAYS} (opcional).</li>
  * </ol>
  */
 public final class OpenApiNormalizer {
@@ -63,10 +63,12 @@ public final class OpenApiNormalizer {
             }
             renames.put(entry.getKey(), name.toString());
         }
+        java.util.Set<String> requestOnly = reachable(spec, schemas, "requestBody");
+        requestOnly.removeAll(reachable(spec, schemas, "responses"));
         TreeMap<String, JsonNode> renamed = new TreeMap<>();
         for (Map.Entry<String, List<Class<?>>> entry : parsed.entrySet()) {
             ObjectNode schema = (ObjectNode) schemas.get(entry.getKey());
-            requiredAndNullable(schema, entry.getValue().getFirst());
+            requiredAndNullable(schema, entry.getValue().getFirst(), requestOnly.contains(entry.getKey()));
             renamed.put(renames.get(entry.getKey()), schema);
         }
         schemas.removeAll();
@@ -140,13 +142,56 @@ public final class OpenApiNormalizer {
         return Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
-    private static void requiredAndNullable(ObjectNode schema, Class<?> type) {
+    /** Esquemas alcanzables desde los {@code requestBody} o las {@code responses} de las operaciones. */
+    private static java.util.Set<String> reachable(ObjectNode spec, ObjectNode schemas, String section) {
+        java.util.Set<String> found = new java.util.HashSet<>();
+        java.util.ArrayDeque<JsonNode> pending = new java.util.ArrayDeque<>();
+        for (JsonNode path : spec.path("paths")) {
+            for (JsonNode operation : path) {
+                if (operation.has(section)) {
+                    pending.add(operation.get(section));
+                }
+            }
+        }
+        while (!pending.isEmpty()) {
+            JsonNode node = pending.poll();
+            if (node instanceof ObjectNode object) {
+                JsonNode ref = object.get("$ref");
+                if (ref != null && ref.isString() && ref.asString().startsWith(REF)) {
+                    String name = ref.asString().substring(REF.length());
+                    if (found.add(name) && schemas.has(name)) {
+                        pending.add(schemas.get(name));
+                    }
+                }
+                object.forEach(pending::add);
+            } else if (node instanceof ArrayNode array) {
+                array.forEach(pending::add);
+            }
+        }
+        return found;
+    }
+
+    private static void requiredAndNullable(ObjectNode schema, Class<?> type, boolean requestOnly) {
         if (!type.isRecord() || !(schema.get("properties") instanceof ObjectNode properties)) {
             return;
         }
+        // Solo los componentes son JSON: los isX()/getX() de validación (@AssertTrue…) no son campos.
+        java.util.Set<String> components = new java.util.HashSet<>();
+        for (RecordComponent component : type.getRecordComponents()) {
+            components.add(component.getName());
+        }
+        for (String name : new ArrayList<>(properties.propertyNames())) {
+            if (!components.contains(name)) {
+                properties.remove(name);
+            }
+        }
         List<String> required = new ArrayList<>();
         if (schema.get("required") instanceof ArrayNode existing) {
-            existing.forEach(node -> required.add(node.asString()));
+            existing.forEach(node -> {
+                if (components.contains(node.asString())) {
+                    required.add(node.asString());
+                }
+            });
         }
         for (RecordComponent component : type.getRecordComponents()) {
             String name = component.getName();
@@ -157,10 +202,14 @@ public final class OpenApiNormalizer {
                 required.remove(name);
                 continue;
             }
-            if (!required.contains(name)) {
+            boolean nullable = nullable(component);
+            if (nullable && requestOnly) {
+                // En una petición, @Nullable es «el cliente puede omitirlo»: opcional y anulable.
+                required.remove(name);
+            } else if (!required.contains(name)) {
                 required.add(name);
             }
-            if (nullable(component)) {
+            if (nullable) {
                 properties.set(name, nullableOf(property));
             }
         }

@@ -3,6 +3,8 @@ package com.autopartco.backend.core.organization;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 public record BranchResponse(
         UUID id,
         UUID storeId,
@@ -10,7 +12,7 @@ public record BranchResponse(
         String numberPhone,
         String state,
         BranchLocationResponse location,
-        String whatsapp,
-        Map<String, Object> openingHours
+        @Nullable String whatsapp,
+        @Nullable Map<String, Object> openingHours
 ) {
-}
+}

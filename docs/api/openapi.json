@@ -10441,17 +10441,17 @@
         "type" : "object",
         "properties" : {
           "currentPassword" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 72,
             "minLength" : 0
           },
           "reason" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 500,
             "minLength" : 0
           }
         },
-        "required" : [ "currentPassword", "reason" ]
+        "required" : [ ]
       },
       "AccountManagementControllerEmailChangeConfirmRequest" : {
         "type" : "object",
@@ -10474,7 +10474,7 @@
         "type" : "object",
         "properties" : {
           "currentPassword" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 72,
             "minLength" : 0
           },
@@ -10485,7 +10485,7 @@
             "minLength" : 0
           }
         },
-        "required" : [ "currentPassword", "newEmail" ]
+        "required" : [ "newEmail" ]
       },
       "AccountManagementControllerPasswordChangeRequest" : {
         "type" : "object",
@@ -10527,7 +10527,7 @@
             "format" : "uuid"
           },
           "reason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -10556,7 +10556,7 @@
         "type" : "object",
         "properties" : {
           "email" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "linkedAt" : {
             "type" : "string",
@@ -10635,7 +10635,7 @@
         "type" : "object",
         "properties" : {
           "defaultCityCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "theme" : {
             "type" : "string"
@@ -10684,7 +10684,7 @@
             }
           },
           "phone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "sessions" : {
             "type" : "array",
@@ -10723,11 +10723,11 @@
             "format" : "uuid"
           },
           "lastLoginAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "name" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "orders" : {
             "type" : "integer",
@@ -10750,7 +10750,7 @@
             "format" : "date-time"
           },
           "ipAddress" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "successful" : {
             "type" : "boolean"
@@ -10774,10 +10774,10 @@
             "format" : "uuid"
           },
           "ipAddress" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "userAgent" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "createdAt", "expiresAt", "id", "ipAddress", "userAgent" ]
@@ -10786,7 +10786,7 @@
         "type" : "object",
         "properties" : {
           "roles" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "storeId" : {
             "type" : "string",
@@ -10856,10 +10856,14 @@
             "format" : "date"
           },
           "targeting" : {
-            "$ref" : "#/components/schemas/AdTargeting"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/AdTargeting"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "endsOn", "name", "placements", "productIds", "startsOn", "targeting" ]
+        "required" : [ "endsOn", "name", "placements", "productIds", "startsOn" ]
       },
       "AdCampaignView" : {
         "type" : "object",
@@ -10884,11 +10888,11 @@
             "type" : "string"
           },
           "paidAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "pausedBy" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "enum" : [ "STORE", "ADMIN" ]
           },
           "placements" : {
@@ -10906,7 +10910,7 @@
             }
           },
           "rejectedReason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "requiresManualRefund" : {
             "type" : "boolean"
@@ -10963,7 +10967,7 @@
         "type" : "object",
         "properties" : {
           "active" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "dailyPrice" : {
             "type" : "number",
@@ -10975,7 +10979,7 @@
             "enum" : [ "SEARCH_TOP", "HOME_FEATURED", "CATEGORY_TOP", "PRODUCT_RELATED", "MAP_FEATURED" ]
           }
         },
-        "required" : [ "active", "dailyPrice", "placement" ]
+        "required" : [ "dailyPrice", "placement" ]
       },
       "AdPriceView" : {
         "type" : "object",
@@ -11123,11 +11127,11 @@
             "format" : "int64"
           },
           "productId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "productName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "revenue" : {
             "type" : "number"
@@ -11219,7 +11223,7 @@
         "type" : "object",
         "properties" : {
           "addressComplement" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
           },
@@ -11234,7 +11238,7 @@
             "minLength" : 0
           },
           "country" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           },
@@ -11244,22 +11248,22 @@
             "minLength" : 0
           },
           "latitude" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "maximum" : 90.0,
             "minimum" : -90.0
           },
           "longitude" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "maximum" : 180.0,
             "minimum" : -180.0
           },
           "postalCode" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 20,
             "minLength" : 0
           }
         },
-        "required" : [ "addressComplement", "addressLine", "city", "country", "department", "latitude", "longitude", "postalCode" ]
+        "required" : [ "addressLine", "city", "department" ]
       },
       "AdminMeControllerAdminMe" : {
         "type" : "object",
@@ -11274,7 +11278,7 @@
             }
           },
           "roleName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "root" : {
             "type" : "boolean"
@@ -11286,7 +11290,11 @@
         "type" : "object",
         "properties" : {
           "answer" : {
-            "$ref" : "#/components/schemas/QuestionAnswerView"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/QuestionAnswerView"
+            }, {
+              "type" : "null"
+            } ]
           },
           "author" : {
             "type" : "string"
@@ -11299,11 +11307,11 @@
             "type" : "boolean"
           },
           "hiddenAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "hiddenReason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
@@ -11336,7 +11344,7 @@
             "type" : "string"
           },
           "comment" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -11346,29 +11354,33 @@
             "type" : "boolean"
           },
           "hiddenAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "hiddenReason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
             "format" : "uuid"
           },
           "productId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "productName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "rating" : {
             "type" : "integer",
             "format" : "int32"
           },
           "reply" : {
-            "$ref" : "#/components/schemas/ReviewReplyView"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReviewReplyView"
+            }, {
+              "type" : "null"
+            } ]
           },
           "storeId" : {
             "type" : "string",
@@ -11388,13 +11400,13 @@
         "type" : "object",
         "properties" : {
           "email" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "inApp" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "threshold" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : { }
           },
           "type" : {
@@ -11402,7 +11414,7 @@
             "minLength" : 1
           }
         },
-        "required" : [ "email", "inApp", "threshold", "type" ]
+        "required" : [ "type" ]
       },
       "AlertPreferenceResponse" : {
         "type" : "object",
@@ -11414,7 +11426,7 @@
             "type" : "boolean"
           },
           "threshold" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : { }
           },
           "type" : {
@@ -11442,11 +11454,11 @@
             "additionalProperties" : { }
           },
           "readAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "resolvedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "severity" : {
@@ -11479,13 +11491,13 @@
         "type" : "object",
         "properties" : {
           "read" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "resolved" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           }
         },
-        "required" : [ "read", "resolved" ]
+        "required" : [ ]
       },
       "AnomaliesAdminControllerOutcomeRequest" : {
         "type" : "object",
@@ -11512,11 +11524,11 @@
         "type" : "object",
         "properties" : {
           "accountId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "email" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "accountId", "email" ]
@@ -11531,7 +11543,7 @@
             "$ref" : "#/components/schemas/AuditQueriesActor"
           },
           "entityId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "entityType" : {
@@ -11542,7 +11554,7 @@
             "format" : "uuid"
           },
           "ipAddress" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "metadata" : {
             "type" : "object",
@@ -11643,13 +11655,13 @@
             "$ref" : "#/components/schemas/BookingBuyer"
           },
           "buyerNote" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "code" : {
             "type" : "string"
           },
           "contactPhone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -11664,14 +11676,18 @@
             "format" : "uuid"
           },
           "promotion" : {
-            "$ref" : "#/components/schemas/BookingPromotionRef"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BookingPromotionRef"
+            }, {
+              "type" : "null"
+            } ]
           },
           "proposedStartsAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "quotedPrice" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "service" : {
             "$ref" : "#/components/schemas/BookingServiceRef"
@@ -11688,10 +11704,14 @@
             "$ref" : "#/components/schemas/BookingStoreRef"
           },
           "storeNote" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "vehicle" : {
-            "$ref" : "#/components/schemas/BookingVehicle"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BookingVehicle"
+            }, {
+              "type" : "null"
+            } ]
           },
           "version" : {
             "type" : "integer",
@@ -11717,23 +11737,23 @@
             "format" : "uuid"
           },
           "latitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "longitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "openingHours" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : { }
           },
           "phone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "whatsapp" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "address", "city", "department", "id", "latitude", "longitude", "name", "openingHours", "phone", "whatsapp" ]
@@ -11745,7 +11765,7 @@
             "type" : "string"
           },
           "phone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "name", "phone" ]
@@ -11754,20 +11774,20 @@
         "type" : "object",
         "properties" : {
           "note" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 500,
             "minLength" : 0
           },
           "startsAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "version" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           }
         },
-        "required" : [ "note", "startsAt", "version" ]
+        "required" : [ ]
       },
       "BookingPromotionRef" : {
         "type" : "object",
@@ -11777,10 +11797,10 @@
             "format" : "uuid"
           },
           "label" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "id", "label", "name" ]
@@ -11793,12 +11813,12 @@
             "format" : "uuid"
           },
           "contactPhone" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 20,
             "minLength" : 0
           },
           "note" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 500,
             "minLength" : 0
           },
@@ -11811,10 +11831,14 @@
             "format" : "date-time"
           },
           "vehicle" : {
-            "$ref" : "#/components/schemas/BookingVehicle"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BookingVehicle"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "branchId", "contactPhone", "note", "serviceId", "startsAt", "vehicle" ]
+        "required" : [ "branchId", "serviceId", "startsAt" ]
       },
       "BookingServiceRef" : {
         "type" : "object",
@@ -11828,7 +11852,7 @@
             "format" : "uuid"
           },
           "imageUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -11844,7 +11868,7 @@
             "format" : "uuid"
           },
           "logoUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -11864,11 +11888,11 @@
             "format" : "uuid"
           },
           "plate" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^[A-Za-z0-9]{5,7}$"
           },
           "year" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "maximum" : 2100,
             "minimum" : 1950
@@ -11900,7 +11924,7 @@
         "type" : "object",
         "properties" : {
           "addressComplement" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
           },
@@ -11910,7 +11934,7 @@
             "minLength" : 0
           },
           "approximate" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "city" : {
             "type" : "string",
@@ -11918,7 +11942,7 @@
             "minLength" : 0
           },
           "country" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           },
@@ -11928,28 +11952,28 @@
             "minLength" : 0
           },
           "latitude" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "maximum" : 90.0,
             "minimum" : -90.0
           },
           "longitude" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "maximum" : 180.0,
             "minimum" : -180.0
           },
           "postalCode" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 20,
             "minLength" : 0
           }
         },
-        "required" : [ "addressComplement", "addressLine", "approximate", "city", "country", "department", "latitude", "longitude", "postalCode" ]
+        "required" : [ "addressLine", "city", "department" ]
       },
       "BranchLocationResponse" : {
         "type" : "object",
         "properties" : {
           "addressComplement" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "addressLine" : {
             "type" : "string"
@@ -11971,13 +11995,13 @@
             "format" : "uuid"
           },
           "latitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "longitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "postalCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "addressComplement", "addressLine", "approximate", "city", "country", "department", "id", "latitude", "longitude", "postalCode" ]
@@ -11999,7 +12023,7 @@
             "type" : "string"
           },
           "openingHours" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : { }
           },
           "state" : {
@@ -12010,7 +12034,7 @@
             "format" : "uuid"
           },
           "whatsapp" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "id", "location", "name", "numberPhone", "openingHours", "state", "storeId", "whatsapp" ]
@@ -12019,30 +12043,34 @@
         "type" : "object",
         "properties" : {
           "location" : {
-            "$ref" : "#/components/schemas/BranchLocationRequest"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BranchLocationRequest"
+            }, {
+              "type" : "null"
+            } ]
           },
           "name" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "numberPhone" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 10,
             "minLength" : 0,
             "pattern" : "[0-9]{7,10}"
           },
           "openingHours" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : { }
           },
           "whatsapp" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^$|^\\+57\\d{10}$"
           }
         },
-        "required" : [ "location", "name", "numberPhone", "openingHours", "whatsapp" ]
+        "required" : [ ]
       },
       "BulkProductRequest" : {
         "type" : "object",
@@ -12052,14 +12080,11 @@
             "pattern" : "PUBLISH|UNPUBLISH|DELETE|PRICE"
           },
           "branchId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
-          "priceFieldsPresent" : {
-            "type" : "boolean"
-          },
           "priceMode" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "PERCENT|AMOUNT"
           },
           "productIds" : {
@@ -12072,10 +12097,10 @@
             "minItems" : 0
           },
           "value" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           }
         },
-        "required" : [ "action", "branchId", "priceMode", "productIds", "value" ]
+        "required" : [ "action", "productIds" ]
       },
       "BulkProductResult" : {
         "type" : "object",
@@ -12174,14 +12199,14 @@
             "format" : "uuid"
           },
           "storeId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "storeName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "targetId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "targetType" : {
@@ -12195,12 +12220,12 @@
         "type" : "object",
         "properties" : {
           "reason" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 500,
             "minLength" : 0
           }
         },
-        "required" : [ "reason" ]
+        "required" : [ ]
       },
       "BuyerOrderResponse" : {
         "type" : "object",
@@ -12213,7 +12238,11 @@
             "type" : "string"
           },
           "deliveryAddress" : {
-            "$ref" : "#/components/schemas/BuyerOrderResponseDeliveryAddress"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BuyerOrderResponseDeliveryAddress"
+            }, {
+              "type" : "null"
+            } ]
           },
           "orderId" : {
             "type" : "string",
@@ -12224,7 +12253,11 @@
             "format" : "int64"
           },
           "payment" : {
-            "$ref" : "#/components/schemas/BuyerOrderResponsePayment"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BuyerOrderResponsePayment"
+            }, {
+              "type" : "null"
+            } ]
           },
           "sales" : {
             "type" : "array",
@@ -12251,7 +12284,7 @@
         "type" : "object",
         "properties" : {
           "addressComplement" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "addressLine" : {
             "type" : "string"
@@ -12266,7 +12299,7 @@
             "type" : "string"
           },
           "postalCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "addressComplement", "addressLine", "city", "country", "department", "postalCode" ]
@@ -12275,7 +12308,7 @@
         "type" : "object",
         "properties" : {
           "imageUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "lineTotal" : {
             "type" : "number"
@@ -12284,7 +12317,7 @@
             "type" : "string"
           },
           "partNumber" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "productId" : {
             "type" : "string",
@@ -12313,7 +12346,7 @@
             "type" : "string"
           },
           "paidAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "reference" : {
@@ -12336,7 +12369,11 @@
             "type" : "string"
           },
           "invoice" : {
-            "$ref" : "#/components/schemas/SaleInvoice"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SaleInvoice"
+            }, {
+              "type" : "null"
+            } ]
           },
           "items" : {
             "type" : "array",
@@ -12349,7 +12386,11 @@
             "format" : "uuid"
           },
           "shipment" : {
-            "$ref" : "#/components/schemas/BuyerOrderResponseShipment"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BuyerOrderResponseShipment"
+            }, {
+              "type" : "null"
+            } ]
           },
           "shippingCost" : {
             "type" : "number"
@@ -12380,7 +12421,7 @@
             "type" : "string"
           },
           "deliveredAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "events" : {
@@ -12390,7 +12431,7 @@
             }
           },
           "shippedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "status" : {
@@ -12406,7 +12447,7 @@
         "type" : "object",
         "properties" : {
           "notes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "occurredAt" : {
             "type" : "string",
@@ -12504,7 +12545,7 @@
         "type" : "object",
         "properties" : {
           "environment" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "methods" : {
             "type" : "array",
@@ -12595,7 +12636,11 @@
             }
           },
           "point" : {
-            "$ref" : "#/components/schemas/CoverageControllerPointView"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/CoverageControllerPointView"
+            }, {
+              "type" : "null"
+            } ]
           },
           "radiusKm" : {
             "type" : "integer",
@@ -12626,7 +12671,11 @@
             "type" : "boolean"
           },
           "nearest" : {
-            "$ref" : "#/components/schemas/CoverageControllerNearestView"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/CoverageControllerNearestView"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "covered", "nearest" ]
@@ -12659,13 +12708,13 @@
             "type" : "number"
           },
           "municipalityCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "placeLabel" : {
             "type" : "string"
           }
         },
-        "required" : [ "consent", "consentVersion", "email", "latitude", "longitude", "municipalityCode", "placeLabel" ]
+        "required" : [ "consent", "consentVersion", "email", "latitude", "longitude", "placeLabel" ]
       },
       "CustomerReport" : {
         "type" : "object",
@@ -12756,7 +12805,7 @@
         "type" : "object",
         "properties" : {
           "branchId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "capabilities" : {
@@ -12766,26 +12815,26 @@
             }
           },
           "daysRemaining" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           },
           "inventory" : {
             "$ref" : "#/components/schemas/DashboardResponseInventory"
           },
           "maxBranches" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "maxProducts" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "maxUsers" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "paidThrough" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "plan" : {
@@ -12795,7 +12844,11 @@
             "$ref" : "#/components/schemas/SalesSummary"
           },
           "selectedPlan" : {
-            "$ref" : "#/components/schemas/PlanResponse"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PlanResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "setupRequired" : {
             "type" : "boolean"
@@ -12818,7 +12871,7 @@
             "enum" : [ "PENDING_SETUP", "TRIALING", "ACTIVE", "EXPIRED" ]
           },
           "trialEndsAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "usage" : {
@@ -12867,7 +12920,7 @@
         "type" : "object",
         "properties" : {
           "image" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -13042,14 +13095,18 @@
         "type" : "object",
         "properties" : {
           "account" : {
-            "$ref" : "#/components/schemas/InvitationAcceptRequestAccountDetails"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/InvitationAcceptRequestAccountDetails"
+            }, {
+              "type" : "null"
+            } ]
           },
           "token" : {
             "type" : "string",
             "minLength" : 1
           }
         },
-        "required" : [ "account", "token" ]
+        "required" : [ "token" ]
       },
       "InvitationAcceptRequestAccountDetails" : {
         "type" : "object",
@@ -13130,14 +13187,14 @@
         "type" : "object",
         "properties" : {
           "accessToken" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "challengeId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "expiresAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "expiresIn" : {
@@ -13145,10 +13202,10 @@
             "format" : "int64"
           },
           "refreshToken" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "tokenType" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "twoFactorRequired" : {
             "type" : "boolean"
@@ -13187,7 +13244,7 @@
             "type" : "string"
           },
           "sku" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "stock" : {
             "type" : "integer",
@@ -13225,7 +13282,7 @@
             "type" : "string"
           },
           "suggestedByStoreId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           }
         },
@@ -13255,10 +13312,10 @@
         "type" : "object",
         "properties" : {
           "adImpressionToken" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "area" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "branchId" : {
             "type" : "string",
@@ -13274,7 +13331,7 @@
             "type" : "string"
           },
           "distanceKm" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "latitude" : {
             "type" : "number"
@@ -13311,13 +13368,13 @@
         "type" : "object",
         "properties" : {
           "minStock" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "maximum" : 1000000,
             "minimum" : 0
           }
         },
-        "required" : [ "minStock" ]
+        "required" : [ ]
       },
       "MlModelsAdminModelView" : {
         "type" : "object",
@@ -13336,7 +13393,7 @@
             "type" : "string"
           },
           "deployedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "description" : {
@@ -13351,18 +13408,18 @@
             "additionalProperties" : { }
           },
           "knownLimitations" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "lastRunAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "lastRunRows" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           },
           "lastRunStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "metrics" : {
             "type" : "object",
@@ -13385,20 +13442,20 @@
             "type" : "string"
           },
           "trainFrom" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "trainTo" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "trainedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "validationFrom" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "validationTo" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "version" : {
             "type" : "string"
@@ -13410,10 +13467,10 @@
         "type" : "object",
         "properties" : {
           "algorithm" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "generatedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "horizonDays" : {
@@ -13427,7 +13484,7 @@
             }
           },
           "modelVersion" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "algorithm", "generatedAt", "horizonDays", "items", "modelVersion" ]
@@ -13497,7 +13554,7 @@
             "type" : "string"
           },
           "sku" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "stock" : {
             "type" : "integer",
@@ -13510,13 +13567,13 @@
         "type" : "object",
         "properties" : {
           "algorithm" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "baseRate" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "generatedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "horizonDays" : {
@@ -13533,7 +13590,7 @@
             "type" : "number"
           },
           "modelVersion" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "algorithm", "baseRate", "generatedAt", "horizonDays", "items", "minProbability", "modelVersion" ]
@@ -13573,7 +13630,7 @@
         "type" : "object",
         "properties" : {
           "actorName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "branchId" : {
             "type" : "string",
@@ -13594,7 +13651,7 @@
             "format" : "int32"
           },
           "notes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "occurredAt" : {
             "type" : "string",
@@ -13622,14 +13679,14 @@
             "type" : "string"
           },
           "referenceId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "referenceType" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "sku" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "actorName", "branchId", "branchName", "id", "movementType", "newStock", "notes", "occurredAt", "previousStock", "productId", "productName", "quantity", "reasonCode", "reasonLabel", "referenceId", "referenceType", "sku" ]
@@ -13648,7 +13705,7 @@
             "type" : "boolean"
           },
           "logoUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "roleNames" : {
             "type" : "array",
@@ -13664,7 +13721,11 @@
             "type" : "boolean"
           },
           "subscription" : {
-            "$ref" : "#/components/schemas/MyStoreResponseMyStoreSubscription"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/MyStoreResponseMyStoreSubscription"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "applicationStatus", "businessName", "isOwner", "logoUrl", "roleNames", "storeId", "storeWide", "subscription" ]
@@ -13682,7 +13743,7 @@
             "type" : "string"
           },
           "validThrough" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           }
         },
@@ -13707,7 +13768,7 @@
             "enum" : [ "ORDER_STATUS", "QUESTION", "ANSWER", "REVIEW_REQUEST", "REVIEW_REPLY", "STORE_ALERT", "ACCOUNT_SECURITY", "SYSTEM" ]
           },
           "link" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -13725,7 +13786,7 @@
         "type" : "object",
         "properties" : {
           "applicantEmail" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "applicationId" : {
             "type" : "string",
@@ -13758,10 +13819,10 @@
             "$ref" : "#/components/schemas/PlanResponse"
           },
           "reviewNotes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reviewedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "selectedPlan" : {
@@ -13821,13 +13882,13 @@
             "format" : "int64"
           },
           "checkoutUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "currency" : {
             "type" : "string"
           },
           "expiresAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "orderId" : {
@@ -13838,11 +13899,11 @@
             "type" : "string"
           },
           "paidAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "providerStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reference" : {
             "type" : "string"
@@ -13857,10 +13918,10 @@
         "type" : "object",
         "properties" : {
           "cancellationReason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "cancelledAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "discountTotal" : {
@@ -13906,7 +13967,7 @@
         "type" : "object",
         "properties" : {
           "branchName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "discount" : {
             "type" : "number"
@@ -13915,14 +13976,14 @@
             "type" : "string"
           },
           "productId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "sku" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "storeName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "unitPrice" : {
             "type" : "number"
@@ -13938,13 +13999,13 @@
         "type" : "object",
         "properties" : {
           "channel" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "customerEmail" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "customerName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
@@ -13955,10 +14016,10 @@
             "format" : "int64"
           },
           "paymentProvider" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "paymentStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "placedAt" : {
             "type" : "string",
@@ -13992,10 +14053,10 @@
             "format" : "date-time"
           },
           "customerEmail" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "failureCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
@@ -14016,7 +14077,7 @@
             "type" : "number"
           },
           "riskDecision" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -14039,14 +14100,14 @@
             "format" : "date-time"
           },
           "failureCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
             "format" : "uuid"
           },
           "paidAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "provider" : {
@@ -14056,10 +14117,10 @@
             "type" : "number"
           },
           "riskDecision" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "riskScore" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -14074,18 +14135,18 @@
             "type" : "string"
           },
           "cancellationReason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "cancelledAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "confirmedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "fulfillmentType" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
@@ -14107,17 +14168,17 @@
         "type" : "object",
         "properties" : {
           "actorType" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "changedAt" : {
             "type" : "string",
             "format" : "date-time"
           },
           "fromStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reasonCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "toStatus" : {
             "type" : "string"
@@ -14717,11 +14778,11 @@
             "format" : "date-time"
           },
           "attemptNumber" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "customerEmail" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "decision" : {
             "type" : "string"
@@ -14731,24 +14792,24 @@
             "format" : "int64"
           },
           "model" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "modelVersion" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "orderId" : {
             "type" : "string",
             "format" : "uuid"
           },
           "orderNumber" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           },
           "outcome" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "outcomeAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "paymentCreatedAt" : {
@@ -14760,22 +14821,22 @@
             "format" : "uuid"
           },
           "paymentStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "provider" : {
             "type" : "string"
           },
           "reviewedBy" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "riskScore" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "stage" : {
             "type" : "string"
           },
           "threshold" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           }
         },
         "required" : [ "amount", "assessedAt", "attemptNumber", "customerEmail", "decision", "id", "model", "modelVersion", "orderId", "orderNumber", "outcome", "outcomeAt", "paymentCreatedAt", "paymentId", "paymentStatus", "provider", "reviewedBy", "riskScore", "stage", "threshold" ]
@@ -14784,7 +14845,7 @@
         "type" : "object",
         "properties" : {
           "averageScore" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "days" : {
             "type" : "integer",
@@ -14847,7 +14908,7 @@
         "type" : "object",
         "properties" : {
           "image" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -14857,7 +14918,7 @@
             "format" : "uuid"
           },
           "reviewId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "reviewed" : {
@@ -14877,7 +14938,7 @@
             "type" : "string"
           },
           "reviewId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "reviewed" : {
@@ -14907,7 +14968,7 @@
         "type" : "object",
         "properties" : {
           "addressComplement" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "addressLine" : {
             "type" : "string"
@@ -14932,13 +14993,13 @@
             "type" : "string"
           },
           "latitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "longitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "postalCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "addressComplement", "addressLine", "city", "country", "department", "id", "isDefault", "label", "latitude", "longitude", "postalCode" ]
@@ -14951,7 +15012,7 @@
             "format" : "uuid"
           },
           "anonymousId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "clientRequestId" : {
@@ -14971,11 +15032,11 @@
             "minLength" : 1
           },
           "simulatedOutcome" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "APPROVED|REJECTED"
           }
         },
-        "required" : [ "addressId", "anonymousId", "clientRequestId", "items", "paymentMethod", "simulatedOutcome" ]
+        "required" : [ "addressId", "clientRequestId", "items", "paymentMethod" ]
       },
       "PlaceOrderRequestItem" : {
         "type" : "object",
@@ -15001,7 +15062,7 @@
         "type" : "object",
         "properties" : {
           "capabilities" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "type" : "string",
               "maxLength" : 80,
@@ -15021,7 +15082,7 @@
             "minLength" : 3
           },
           "description" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 2000,
             "minLength" : 0
           },
@@ -15039,17 +15100,17 @@
             "minItems" : 0
           },
           "maxBranches" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 1
           },
           "maxProducts" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 0
           },
           "maxUsers" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 1
           },
@@ -15067,7 +15128,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "capabilities", "code", "currency", "description", "enabled", "features", "maxBranches", "maxProducts", "maxUsers", "monthlyPriceCop", "name", "recommended" ]
+        "required" : [ "code", "currency", "enabled", "features", "monthlyPriceCop", "name", "recommended" ]
       },
       "PlanResponse" : {
         "type" : "object",
@@ -15085,7 +15146,7 @@
             "type" : "string"
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "enabled" : {
             "type" : "boolean"
@@ -15101,15 +15162,15 @@
             "format" : "uuid"
           },
           "maxBranches" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "maxProducts" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "maxUsers" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "monthlyPriceCop" : {
@@ -15159,7 +15220,7 @@
             "format" : "int64"
           },
           "email" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "lastOrderAt" : {
             "type" : "string",
@@ -15217,11 +15278,11 @@
             "type" : "string"
           },
           "lastLoginAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "name" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "roleId" : {
             "type" : "string",
@@ -15252,7 +15313,7 @@
             "type" : "string"
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
@@ -15470,7 +15531,11 @@
         "type" : "object",
         "properties" : {
           "answer" : {
-            "$ref" : "#/components/schemas/QuestionAnswerView"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/QuestionAnswerView"
+            }, {
+              "type" : "null"
+            } ]
           },
           "author" : {
             "type" : "string"
@@ -15513,7 +15578,7 @@
             "type" : "string"
           },
           "comment" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -15527,18 +15592,22 @@
             "format" : "uuid"
           },
           "productId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "productName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "rating" : {
             "type" : "integer",
             "format" : "int32"
           },
           "reply" : {
-            "$ref" : "#/components/schemas/ReviewReplyView"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReviewReplyView"
+            }, {
+              "type" : "null"
+            } ]
           },
           "type" : {
             "type" : "string",
@@ -15561,7 +15630,7 @@
             }
           },
           "average" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "bottomProducts" : {
             "type" : "array",
@@ -15677,7 +15746,7 @@
         "type" : "object",
         "properties" : {
           "computedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "pairs" : {
@@ -15687,10 +15756,14 @@
             }
           },
           "source" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "suggestedCombo" : {
-            "$ref" : "#/components/schemas/ProductAssociationsSuggestedCombo"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ProductAssociationsSuggestedCombo"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "computedAt", "pairs", "source", "suggestedCombo" ]
@@ -15721,33 +15794,27 @@
         "type" : "object",
         "properties" : {
           "attributes" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : { }
           },
           "branchId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
-          },
-          "branchSelectionValid" : {
-            "type" : "boolean"
           },
           "categoryId" : {
             "type" : "string",
             "format" : "uuid"
           },
           "confirmNewManufacturer" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "description" : {
             "type" : "string",
             "maxLength" : 5000,
             "minLength" : 0
           },
-          "listingBranchesDistinct" : {
-            "type" : "boolean"
-          },
           "listings" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "$ref" : "#/components/schemas/ProductCreateRequestListing"
             },
@@ -15755,16 +15822,13 @@
             "minItems" : 1
           },
           "mainImageIndex" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "maximum" : 9,
             "minimum" : 0
           },
-          "manufacturerChoiceValid" : {
-            "type" : "boolean"
-          },
           "manufacturerId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "name" : {
@@ -15773,41 +15837,38 @@
             "minLength" : 0
           },
           "newManufacturerName" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 2,
             "pattern" : "^[^\\p{Cc}]*$"
           },
           "partNumber" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 50,
             "minLength" : 0
           },
           "price" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "minimum" : 0.01
           },
-          "priceValid" : {
-            "type" : "boolean"
-          },
           "publish" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "quantity" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 0
           },
           "sku" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           },
           "universal" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "vehicleRules" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "$ref" : "#/components/schemas/VehicleRuleRequest"
             },
@@ -15815,7 +15876,7 @@
             "minItems" : 0
           }
         },
-        "required" : [ "attributes", "branchId", "categoryId", "confirmNewManufacturer", "description", "listings", "mainImageIndex", "manufacturerId", "name", "newManufacturerName", "partNumber", "price", "publish", "quantity", "sku", "universal", "vehicleRules" ]
+        "required" : [ "categoryId", "description", "name" ]
       },
       "ProductCreateRequestListing" : {
         "type" : "object",
@@ -15825,7 +15886,7 @@
             "format" : "uuid"
           },
           "price" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "minimum" : 0.01
           },
           "quantity" : {
@@ -15834,7 +15895,7 @@
             "minimum" : 0
           }
         },
-        "required" : [ "branchId", "price", "quantity" ]
+        "required" : [ "branchId", "quantity" ]
       },
       "ProductImageOrderRequest" : {
         "type" : "object",
@@ -16035,7 +16096,7 @@
             "type" : "number"
           },
           "coverageDays" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "currentMinStock" : {
             "type" : "integer",
@@ -16052,14 +16113,14 @@
             "type" : "number"
           },
           "sku" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "stock" : {
             "type" : "integer",
             "format" : "int64"
           },
           "suggestedMinStock" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "units" : {
@@ -16067,7 +16128,7 @@
             "format" : "int64"
           },
           "xyzClass" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "abcClass", "action", "avgDailyUnits", "coverageDays", "currentMinStock", "name", "productId", "revenue", "sku", "stock", "suggestedMinStock", "units", "xyzClass" ]
@@ -16076,15 +16137,15 @@
         "type" : "object",
         "properties" : {
           "appliedPromotionAudience" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "enum" : [ "ALL", "PLATFORM_FREQUENT", "STORE_FREQUENT", "STORE_AT_RISK", "STORE_NEW", "STORE_DORMANT" ]
           },
           "appliedPromotionId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "appliedPromotionName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "attributes" : {
             "type" : "object",
@@ -16102,7 +16163,7 @@
             "format" : "uuid"
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "discountAmount" : {
             "type" : "number"
@@ -16134,10 +16195,10 @@
             "type" : "string"
           },
           "partNumber" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "photoCredit" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "price" : {
             "type" : "number"
@@ -16147,14 +16208,14 @@
             "format" : "int32"
           },
           "rating" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "reviewCount" : {
             "type" : "integer",
             "format" : "int32"
           },
           "sku" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "state" : {
             "type" : "string"
@@ -16179,7 +16240,7 @@
         "type" : "object",
         "properties" : {
           "editableUntil" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "eligibleOrderIds" : {
@@ -16190,7 +16251,7 @@
             }
           },
           "existingReviewId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           }
         },
@@ -16200,14 +16261,14 @@
         "type" : "object",
         "properties" : {
           "aspects" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : {
               "type" : "integer",
               "format" : "int32"
             }
           },
           "comment" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 1000,
             "minLength" : 0
           },
@@ -16222,7 +16283,7 @@
             "minimum" : 1
           }
         },
-        "required" : [ "aspects", "comment", "orderId", "rating" ]
+        "required" : [ "orderId", "rating" ]
       },
       "ProductReviewResponse" : {
         "type" : "object",
@@ -16238,7 +16299,7 @@
             "type" : "string"
           },
           "comment" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -16253,7 +16314,11 @@
             "format" : "int32"
           },
           "reply" : {
-            "$ref" : "#/components/schemas/ReviewReply"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReviewReply"
+            }, {
+              "type" : "null"
+            } ]
           },
           "updatedAt" : {
             "type" : "string",
@@ -16269,24 +16334,24 @@
         "type" : "object",
         "properties" : {
           "attributes" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : { }
           },
           "categoryId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "confirmNewManufacturer" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "description" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 5000,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "imageOrder" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "type" : "string",
               "maxLength" : 40,
@@ -16296,48 +16361,45 @@
             "minItems" : 0
           },
           "mainImage" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 40,
             "minLength" : 0
           },
-          "manufacturerChoiceValid" : {
-            "type" : "boolean"
-          },
           "manufacturerId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "name" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "newManufacturerName" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 2,
             "pattern" : "^[^\\p{Cc}]*$"
           },
           "partNumber" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 50,
             "minLength" : 0
           },
           "price" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "minimum" : 0.01
           },
           "publish" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "quantity" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 0
           },
           "removeImageIds" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "type" : "string",
               "format" : "uuid"
@@ -16347,15 +16409,15 @@
             "uniqueItems" : true
           },
           "sku" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           },
           "universal" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "vehicleRules" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "$ref" : "#/components/schemas/VehicleRuleRequest"
             },
@@ -16363,7 +16425,7 @@
             "minItems" : 0
           }
         },
-        "required" : [ "attributes", "categoryId", "confirmNewManufacturer", "description", "imageOrder", "mainImage", "manufacturerId", "name", "newManufacturerName", "partNumber", "price", "publish", "quantity", "removeImageIds", "sku", "universal", "vehicleRules" ]
+        "required" : [ ]
       },
       "ProfileResponse" : {
         "type" : "object",
@@ -16404,48 +16466,48 @@
         "type" : "object",
         "properties" : {
           "dateBirth" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "\\d{4}-\\d{2}-\\d{2}"
           },
           "identification" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 20,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "name" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "numberPhone" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 20,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "surname" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           }
         },
-        "required" : [ "dateBirth", "identification", "name", "numberPhone", "surname" ]
+        "required" : [ ]
       },
       "PromotionResponse" : {
         "type" : "object",
         "properties" : {
           "attributeKey" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "attributeOperator" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "enum" : [ "EQUALS", "CONTAINS" ]
           },
           "attributeValue" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "audience" : {
             "type" : "string",
@@ -16484,15 +16546,15 @@
             "format" : "date-time"
           },
           "storeId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "targetId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "targetKey" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "targetType" : {
             "type" : "string",
@@ -16512,17 +16574,17 @@
             "format" : "int64"
           },
           "controlConversion" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "exposedConversion" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "exposures" : {
             "type" : "integer",
             "format" : "int64"
           },
           "lift" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "orders" : {
             "type" : "integer",
@@ -16557,21 +16619,21 @@
         "type" : "object",
         "properties" : {
           "attributeKey" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           },
           "attributeOperator" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "enum" : [ "EQUALS", "CONTAINS" ]
           },
           "attributeValue" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
           },
           "audience" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "enum" : [ "ALL", "PLATFORM_FREQUENT", "STORE_FREQUENT", "STORE_AT_RISK", "STORE_NEW", "STORE_DORMANT" ]
           },
           "discountType" : {
@@ -16583,7 +16645,7 @@
             "minimum" : 0.01
           },
           "enabled" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "endsAt" : {
             "type" : "string",
@@ -16599,11 +16661,11 @@
             "format" : "date-time"
           },
           "targetId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "targetKey" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 30,
             "minLength" : 0
           },
@@ -16612,7 +16674,7 @@
             "enum" : [ "ALL", "STORE", "PRODUCT", "CATEGORY", "MANUFACTURER", "ATTRIBUTE", "SERVICE", "SERVICE_CATEGORY" ]
           }
         },
-        "required" : [ "attributeKey", "attributeOperator", "attributeValue", "audience", "discountType", "discountValue", "enabled", "endsAt", "name", "startsAt", "targetId", "targetKey", "targetType" ]
+        "required" : [ "discountType", "discountValue", "endsAt", "name", "startsAt", "targetType" ]
       },
       "PublicBranchesPublicBranch" : {
         "type" : "object",
@@ -16634,23 +16696,23 @@
             "format" : "uuid"
           },
           "latitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "longitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "openNow" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "openingHours" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : { }
           },
           "phone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "serviceIds" : {
             "type" : "array",
@@ -16660,7 +16722,7 @@
             }
           },
           "whatsapp" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "address", "approximate", "city", "department", "id", "latitude", "longitude", "name", "openNow", "openingHours", "phone", "serviceIds", "whatsapp" ]
@@ -16689,31 +16751,31 @@
         "type" : "object",
         "properties" : {
           "email" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "facebook" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "instagram" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "phone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "tiktok" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "website" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "whatsapp" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "x" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "youtube" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "email", "facebook", "instagram", "phone", "tiktok", "website", "whatsapp", "x", "youtube" ]
@@ -16864,7 +16926,7 @@
         "type" : "object",
         "properties" : {
           "editableUntil" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "eligibleOrderIds" : {
@@ -16875,7 +16937,7 @@
             }
           },
           "existingReviewId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           }
         },
@@ -16928,7 +16990,7 @@
             }
           },
           "average" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "count" : {
             "type" : "integer",
@@ -16970,14 +17032,14 @@
         "type" : "object",
         "properties" : {
           "aspects" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : {
               "type" : "integer",
               "format" : "int32"
             }
           },
           "comment" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 1000,
             "minLength" : 0
           },
@@ -16988,7 +17050,7 @@
             "minimum" : 1
           }
         },
-        "required" : [ "aspects", "comment", "rating" ]
+        "required" : [ "rating" ]
       },
       "SaleDetailResponse" : {
         "type" : "object",
@@ -17008,10 +17070,18 @@
             "type" : "string"
           },
           "deliveryAddress" : {
-            "$ref" : "#/components/schemas/SaleDetailResponseDeliveryAddress"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SaleDetailResponseDeliveryAddress"
+            }, {
+              "type" : "null"
+            } ]
           },
           "invoice" : {
-            "$ref" : "#/components/schemas/SaleInvoice"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SaleInvoice"
+            }, {
+              "type" : "null"
+            } ]
           },
           "items" : {
             "type" : "array",
@@ -17028,17 +17098,21 @@
             "format" : "int64"
           },
           "paymentMethod" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "paymentStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "saleId" : {
             "type" : "string",
             "format" : "uuid"
           },
           "shipment" : {
-            "$ref" : "#/components/schemas/SaleDetailResponseShipment"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SaleDetailResponseShipment"
+            }, {
+              "type" : "null"
+            } ]
           },
           "shippingCost" : {
             "type" : "number"
@@ -17059,7 +17133,7 @@
         "type" : "object",
         "properties" : {
           "addressComplement" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "addressLine" : {
             "type" : "string"
@@ -17074,7 +17148,7 @@
             "type" : "string"
           },
           "postalCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "addressComplement", "addressLine", "city", "country", "department", "postalCode" ]
@@ -17083,7 +17157,7 @@
         "type" : "object",
         "properties" : {
           "notes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "occurredAt" : {
             "type" : "string",
@@ -17103,7 +17177,7 @@
             "format" : "uuid"
           },
           "partNumber" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "productId" : {
             "type" : "string",
@@ -17129,7 +17203,7 @@
             "type" : "string"
           },
           "deliveredAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "events" : {
@@ -17143,7 +17217,7 @@
             "format" : "uuid"
           },
           "shippedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "status" : {
@@ -17213,14 +17287,14 @@
             "format" : "int64"
           },
           "paymentStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "saleId" : {
             "type" : "string",
             "format" : "uuid"
           },
           "shipmentStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "shippingCost" : {
             "type" : "number"
@@ -17241,10 +17315,14 @@
         "type" : "object",
         "properties" : {
           "method" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "nextMonth" : {
-            "$ref" : "#/components/schemas/SalesForecastNextMonth"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SalesForecastNextMonth"
+            }, {
+              "type" : "null"
+            } ]
           },
           "status" : {
             "type" : "string"
@@ -17313,16 +17391,16 @@
         "type" : "object",
         "properties" : {
           "actual" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "forecast" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "high" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "low" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "weekStart" : {
             "type" : "string",
@@ -17437,7 +17515,7 @@
             "type" : "number"
           },
           "sku" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "units" : {
             "type" : "integer",
@@ -17545,10 +17623,10 @@
         "type" : "object",
         "properties" : {
           "cityCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "cityName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "corrections" : {
             "type" : "array",
@@ -17557,35 +17635,35 @@
             }
           },
           "makeId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "makeName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "modelId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "modelName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reference" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "relaxed" : {
             "type" : "string",
             "enum" : [ "NONE", "VEHICLE" ]
           },
           "serviceCategory" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "enum" : [ "MECHANICS", "ELECTRICAL", "ALIGNMENT_BALANCING", "TIRES", "LUBRICATION", "BODY_PAINT", "INSTALLATION", "DIAGNOSTICS", "AC", "OTHER" ]
           },
           "text" : {
             "type" : "string"
           },
           "year" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           }
         },
@@ -17647,7 +17725,7 @@
             "type" : "string"
           },
           "municipalityName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "searches" : {
             "type" : "integer",
@@ -17698,14 +17776,14 @@
             "format" : "uuid"
           },
           "makeName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "modelId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "modelName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "searches" : {
             "type" : "integer",
@@ -17716,7 +17794,7 @@
             "format" : "int64"
           },
           "year" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           }
         },
@@ -17726,13 +17804,21 @@
         "type" : "object",
         "properties" : {
           "facets" : {
-            "$ref" : "#/components/schemas/SearchResultFacets"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SearchResultFacets"
+            }, {
+              "type" : "null"
+            } ]
           },
           "fuzzy" : {
             "type" : "boolean"
           },
           "interpreted" : {
-            "$ref" : "#/components/schemas/SearchInterpretation"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SearchInterpretation"
+            }, {
+              "type" : "null"
+            } ]
           },
           "items" : {
             "type" : "array",
@@ -17778,110 +17864,13 @@
         "type" : "object",
         "properties" : {
           "adImpressionToken" : {
-            "type" : "string"
-          },
-          "appliedPromotionAudience" : {
-            "type" : "string",
-            "enum" : [ "ALL", "PLATFORM_FREQUENT", "STORE_FREQUENT", "STORE_AT_RISK", "STORE_NEW", "STORE_DORMANT" ]
-          },
-          "appliedPromotionId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "appliedPromotionName" : {
-            "type" : "string"
-          },
-          "attributes" : {
-            "type" : "object",
-            "additionalProperties" : { }
-          },
-          "branchId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "branchName" : {
-            "type" : "string"
-          },
-          "categoryId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "description" : {
-            "type" : "string"
-          },
-          "discountAmount" : {
-            "type" : "number"
+            "type" : [ "string", "null" ]
           },
           "distanceKm" : {
-            "type" : "number"
-          },
-          "effectivePrice" : {
-            "type" : "number"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "images" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ProductImageResponse"
-            }
-          },
-          "manufacturerApproved" : {
-            "type" : "boolean"
-          },
-          "manufacturerId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "manufacturerName" : {
-            "type" : "string"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "partNumber" : {
-            "type" : "string"
-          },
-          "photoCredit" : {
-            "type" : "string"
-          },
-          "price" : {
-            "type" : "number"
-          },
-          "quantity" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "rating" : {
-            "type" : "number"
-          },
-          "reviewCount" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "sku" : {
-            "type" : "string"
+            "type" : [ "number", "null" ]
           },
           "sponsored" : {
             "type" : "boolean"
-          },
-          "state" : {
-            "type" : "string"
-          },
-          "storeId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "universal" : {
-            "type" : "boolean"
-          },
-          "vehicleRules" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/VehicleRuleResponse"
-            }
           }
         },
         "required" : [ "adImpressionToken", "distanceKm", "sponsored" ]
@@ -17990,10 +17979,10 @@
         "type" : "object",
         "properties" : {
           "max" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "min" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           }
         },
         "required" : [ "max", "min" ]
@@ -18009,14 +17998,14 @@
             "enum" : [ "NATURAL_PERSON", "LEGAL_ENTITY" ]
           },
           "planId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "store" : {
             "$ref" : "#/components/schemas/StoreRegistrationRequest"
           }
         },
-        "required" : [ "account", "legalType", "planId", "store" ]
+        "required" : [ "account", "legalType", "store" ]
       },
       "SellerSignupResponse" : {
         "type" : "object",
@@ -18065,7 +18054,11 @@
         "type" : "object",
         "properties" : {
           "facets" : {
-            "$ref" : "#/components/schemas/ServiceBrowseControllerSearchResponseFacets"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ServiceBrowseControllerSearchResponseFacets"
+            }, {
+              "type" : "null"
+            } ]
           },
           "items" : {
             "type" : "array",
@@ -18110,7 +18103,7 @@
         "type" : "object",
         "properties" : {
           "basePriceFrom" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "bookingEnabled" : {
             "type" : "boolean"
@@ -18123,10 +18116,10 @@
             "enum" : [ "MECHANICS", "ELECTRICAL", "ALIGNMENT_BALANCING", "TIRES", "LUBRICATION", "BODY_PAINT", "INSTALLATION", "DIAGNOSTICS", "AC", "OTHER" ]
           },
           "distanceKm" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "durationMinutes" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "id" : {
@@ -18134,16 +18127,20 @@
             "format" : "uuid"
           },
           "imageUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "priceFrom" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "promotion" : {
-            "$ref" : "#/components/schemas/ServiceCardPromotion"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ServiceCardPromotion"
+            }, {
+              "type" : "null"
+            } ]
           },
           "store" : {
             "$ref" : "#/components/schemas/ServiceCardStore"
@@ -18165,16 +18162,16 @@
             "format" : "uuid"
           },
           "latitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "longitude" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "openNow" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           }
         },
         "required" : [ "address", "city", "id", "latitude", "longitude", "name", "openNow" ]
@@ -18207,13 +18204,13 @@
             "format" : "uuid"
           },
           "logoUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "rating" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           }
         },
         "required" : [ "businessType", "id", "logoUrl", "name", "rating" ]
@@ -18221,59 +18218,20 @@
       "ServiceDetail" : {
         "type" : "object",
         "properties" : {
-          "basePriceFrom" : {
-            "type" : "number"
-          },
-          "bookingEnabled" : {
-            "type" : "boolean"
-          },
-          "branch" : {
-            "$ref" : "#/components/schemas/ServiceCardBranch"
-          },
           "branches" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PublicBranchesPublicBranch"
             }
           },
-          "category" : {
-            "type" : "string",
-            "enum" : [ "MECHANICS", "ELECTRICAL", "ALIGNMENT_BALANCING", "TIRES", "LUBRICATION", "BODY_PAINT", "INSTALLATION", "DIAGNOSTICS", "AC", "OTHER" ]
-          },
           "description" : {
-            "type" : "string"
-          },
-          "distanceKm" : {
-            "type" : "number"
-          },
-          "durationMinutes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "imageUrl" : {
-            "type" : "string"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "priceFrom" : {
-            "type" : "number"
-          },
-          "promotion" : {
-            "$ref" : "#/components/schemas/ServiceCardPromotion"
+            "type" : [ "string", "null" ]
           },
           "related" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ServiceCard"
             }
-          },
-          "store" : {
-            "$ref" : "#/components/schemas/ServiceCardStore"
           },
           "whatsappEnabled" : {
             "type" : "boolean"
@@ -18370,7 +18328,11 @@
         "type" : "object",
         "properties" : {
           "registration" : {
-            "$ref" : "#/components/schemas/SocialLoginRequestRegistration"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SocialLoginRequestRegistration"
+            }, {
+              "type" : "null"
+            } ]
           },
           "token" : {
             "type" : "string",
@@ -18378,7 +18340,7 @@
             "minLength" : 0
           }
         },
-        "required" : [ "registration", "token" ]
+        "required" : [ "token" ]
       },
       "SocialLoginRequestRegistration" : {
         "type" : "object",
@@ -18393,7 +18355,7 @@
             "minLength" : 0
           },
           "name" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           },
@@ -18403,12 +18365,12 @@
             "minLength" : 0
           },
           "surname" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           }
         },
-        "required" : [ "dateBirth", "identification", "name", "numberPhone", "surname" ]
+        "required" : [ "dateBirth", "identification", "numberPhone" ]
       },
       "StaffAdminControllerNewMemberRequest" : {
         "type" : "object",
@@ -18456,7 +18418,7 @@
         "type" : "object",
         "properties" : {
           "description" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
           },
@@ -18466,26 +18428,26 @@
             "minLength" : 0
           },
           "permissions" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "type" : "string"
             }
           }
         },
-        "required" : [ "description", "name", "permissions" ]
+        "required" : [ "name" ]
       },
       "StaffAdminControllerUpdateMemberRequest" : {
         "type" : "object",
         "properties" : {
           "active" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "roleId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           }
         },
-        "required" : [ "active", "roleId" ]
+        "required" : [ ]
       },
       "StaffBranchesRequest" : {
         "type" : "object",
@@ -18531,7 +18493,7 @@
             }
           },
           "roleCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "roleName" : {
             "type" : "string"
@@ -18662,7 +18624,7 @@
             }
           },
           "roleCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "roleNames" : {
             "type" : "array",
@@ -18726,7 +18688,7 @@
             "pattern" : "SET|DELTA"
           },
           "notes" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
           },
@@ -18744,12 +18706,9 @@
             "type" : "string",
             "maxLength" : 40,
             "minLength" : 0
-          },
-          "set" : {
-            "type" : "boolean"
           }
         },
-        "required" : [ "branchId", "mode", "notes", "productId", "quantity", "reasonCode" ]
+        "required" : [ "branchId", "mode", "productId", "quantity", "reasonCode" ]
       },
       "StoreAdsControllerPaymentSyncRequest" : {
         "type" : "object",
@@ -18791,14 +18750,14 @@
             "enum" : [ "NATURAL_PERSON", "LEGAL_ENTITY" ]
           },
           "planId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "store" : {
             "$ref" : "#/components/schemas/StoreRegistrationRequest"
           }
         },
-        "required" : [ "legalType", "planId", "store" ]
+        "required" : [ "legalType", "store" ]
       },
       "StoreApplicationResponseReviewer" : {
         "type" : "object",
@@ -18823,18 +18782,18 @@
             "type" : "boolean"
           },
           "notes" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 2000,
             "minLength" : 0
           }
         },
-        "required" : [ "approved", "notes" ]
+        "required" : [ "approved" ]
       },
       "StoreManufacturerRequest" : {
         "type" : "object",
         "properties" : {
           "confirmNew" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "name" : {
             "type" : "string",
@@ -18843,7 +18802,7 @@
             "pattern" : "^[^\\p{Cc}]*$"
           }
         },
-        "required" : [ "confirmNew", "name" ]
+        "required" : [ "name" ]
       },
       "StoreManufacturerResponse" : {
         "type" : "object",
@@ -18966,7 +18925,7 @@
         "type" : "object",
         "properties" : {
           "bannerUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "businessEmail" : {
             "type" : "string"
@@ -18979,14 +18938,14 @@
             "enum" : [ "PARTS", "SERVICES", "BOTH" ]
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
             "format" : "uuid"
           },
           "logoUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "nit" : {
             "type" : "string"
@@ -19004,53 +18963,53 @@
         "type" : "object",
         "properties" : {
           "email" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "email",
             "maxLength" : 200,
             "minLength" : 0
           },
           "facebook" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^$|^[A-Za-z0-9.]{1,50}$"
           },
           "instagram" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^$|^[A-Za-z0-9._]{1,30}$"
           },
           "phone" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^$|^\\+57\\d{10}$"
           },
           "tiktok" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^$|^[A-Za-z0-9._]{1,30}$"
           },
           "website" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "^$|^https://[^\\s/$.?#][^\\s]*$"
           },
           "whatsapp" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^$|^\\+57\\d{10}$"
           },
           "x" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^$|^[A-Za-z0-9._]{1,30}$"
           },
           "youtube" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "^$|^[A-Za-z0-9._]{1,30}$"
           }
         },
-        "required" : [ "email", "facebook", "instagram", "phone", "tiktok", "website", "whatsapp", "x", "youtube" ]
+        "required" : [ ]
       },
       "StorePublicProfile" : {
         "type" : "object",
         "properties" : {
           "bannerUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "branchCount" : {
             "type" : "integer",
@@ -19070,7 +19029,7 @@
             "$ref" : "#/components/schemas/PublishedStoreProfilePublicContact"
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "featuredProductIds" : {
             "type" : "array",
@@ -19084,10 +19043,10 @@
             "format" : "uuid"
           },
           "logoUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "memberSince" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date"
           },
           "name" : {
@@ -19107,7 +19066,7 @@
             }
           },
           "tagline" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "verified" : {
             "type" : "boolean"
@@ -19128,7 +19087,7 @@
         "type" : "object",
         "properties" : {
           "average" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "count" : {
             "type" : "integer",
@@ -19152,7 +19111,7 @@
             "minLength" : 0
           },
           "businessType" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "enum" : [ "PARTS", "SERVICES", "BOTH" ]
           },
           "nit" : {
@@ -19161,7 +19120,7 @@
             "minLength" : 0
           }
         },
-        "required" : [ "businessEmail", "businessName", "businessType", "nit" ]
+        "required" : [ "businessEmail", "businessName", "nit" ]
       },
       "StoreResponse" : {
         "type" : "object",
@@ -19193,14 +19152,14 @@
         "type" : "object",
         "properties" : {
           "aspects" : {
-            "type" : "object",
+            "type" : [ "object", "null" ],
             "additionalProperties" : {
               "type" : "integer",
               "format" : "int32"
             }
           },
           "comment" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 1000,
             "minLength" : 0
           },
@@ -19215,7 +19174,7 @@
             "minimum" : 1
           }
         },
-        "required" : [ "aspects", "comment", "orderId", "rating" ]
+        "required" : [ "orderId", "rating" ]
       },
       "StoreReviewResponse" : {
         "type" : "object",
@@ -19234,7 +19193,7 @@
             "type" : "string"
           },
           "comment" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -19249,7 +19208,11 @@
             "format" : "int32"
           },
           "reply" : {
-            "$ref" : "#/components/schemas/ReviewReply"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReviewReply"
+            }, {
+              "type" : "null"
+            } ]
           },
           "updatedAt" : {
             "type" : "string",
@@ -19307,14 +19270,14 @@
             }
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
             "format" : "uuid"
           },
           "logoUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -19333,7 +19296,7 @@
         "type" : "object",
         "properties" : {
           "average" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "count" : {
             "type" : "integer",
@@ -19346,7 +19309,7 @@
         "type" : "object",
         "properties" : {
           "basePriceFrom" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "bookingEnabled" : {
             "type" : "boolean"
@@ -19363,10 +19326,10 @@
             "enum" : [ "MECHANICS", "ELECTRICAL", "ALIGNMENT_BALANCING", "TIRES", "LUBRICATION", "BODY_PAINT", "INSTALLATION", "DIAGNOSTICS", "AC", "OTHER" ]
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "durationMinutes" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "id" : {
@@ -19374,16 +19337,20 @@
             "format" : "uuid"
           },
           "imageUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "priceFrom" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "promotion" : {
-            "$ref" : "#/components/schemas/ServiceCardPromotion"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ServiceCardPromotion"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "basePriceFrom", "bookingEnabled", "branchIds", "category", "description", "durationMinutes", "id", "imageUrl", "name", "priceFrom", "promotion" ]
@@ -19392,13 +19359,13 @@
         "type" : "object",
         "properties" : {
           "active" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "bookingEnabled" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "branchIds" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "type" : "string",
               "format" : "uuid"
@@ -19411,13 +19378,13 @@
             "enum" : [ "MECHANICS", "ELECTRICAL", "ALIGNMENT_BALANCING", "TIRES", "LUBRICATION", "BODY_PAINT", "INSTALLATION", "DIAGNOSTICS", "AC", "OTHER" ]
           },
           "description" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 1000,
             "minLength" : 0,
             "pattern" : "^[^<>]*$"
           },
           "durationMinutes" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "maximum" : 10080,
             "minimum" : 5
@@ -19429,23 +19396,23 @@
             "pattern" : "^[^<>]*$"
           },
           "priceFrom" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "minimum" : 0
           },
           "slotMinutes" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "sortOrder" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "version" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           }
         },
-        "required" : [ "active", "bookingEnabled", "branchIds", "category", "description", "durationMinutes", "name", "priceFrom", "slotMinutes", "sortOrder", "version" ]
+        "required" : [ "category", "name" ]
       },
       "StoreServiceView" : {
         "type" : "object",
@@ -19468,10 +19435,10 @@
             "enum" : [ "MECHANICS", "ELECTRICAL", "ALIGNMENT_BALANCING", "TIRES", "LUBRICATION", "BODY_PAINT", "INSTALLATION", "DIAGNOSTICS", "AC", "OTHER" ]
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "durationMinutes" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "id" : {
@@ -19479,13 +19446,13 @@
             "format" : "uuid"
           },
           "imageUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "priceFrom" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "slotMinutes" : {
             "type" : "integer",
@@ -19496,7 +19463,7 @@
             "format" : "int32"
           },
           "version" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           }
         },
@@ -19591,7 +19558,7 @@
             "type" : "boolean"
           },
           "tagline" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "featuredProductIds", "showBranchesMap", "tagline" ]
@@ -19645,38 +19612,42 @@
         "type" : "object",
         "properties" : {
           "businessEmail" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "email",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "businessName" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "businessType" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "enum" : [ "PARTS", "SERVICES", "BOTH" ]
           },
           "description" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 1000,
             "minLength" : 0
           },
           "nit" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 20,
             "minLength" : 0,
             "pattern" : "(?s).*\\S.*"
           },
           "publicProfile" : {
-            "$ref" : "#/components/schemas/StorePublicContactRequest"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/StorePublicContactRequest"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "businessEmail", "businessName", "businessType", "description", "nit", "publicProfile" ]
+        "required" : [ ]
       },
       "StoresAdminBranchView" : {
         "type" : "object",
@@ -19689,7 +19660,7 @@
             "format" : "uuid"
           },
           "municipality" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -19701,16 +19672,16 @@
         "type" : "object",
         "properties" : {
           "email" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "roles" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "state" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "email", "name", "roles", "state" ]
@@ -19733,7 +19704,7 @@
             "format" : "int64"
           },
           "ratingAverage" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "ratingCount" : {
             "type" : "integer",
@@ -19759,7 +19730,7 @@
         "type" : "object",
         "properties" : {
           "applicationStatus" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "branches" : {
             "type" : "integer",
@@ -19790,11 +19761,11 @@
             "format" : "int64"
           },
           "paidThrough" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "planName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "products" : {
             "type" : "integer",
@@ -19804,10 +19775,10 @@
             "type" : "number"
           },
           "state" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "trialEndsAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           }
         },
@@ -19817,7 +19788,7 @@
         "type" : "object",
         "properties" : {
           "applicantEmail" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "applicationId" : {
             "type" : "string",
@@ -19850,14 +19821,18 @@
             "$ref" : "#/components/schemas/PlanResponse"
           },
           "reviewNotes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reviewedAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "reviewer" : {
-            "$ref" : "#/components/schemas/StoreApplicationResponseReviewer"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/StoreApplicationResponseReviewer"
+            }, {
+              "type" : "null"
+            } ]
           },
           "selectedPlan" : {
             "$ref" : "#/components/schemas/PlanResponse"
@@ -19931,15 +19906,15 @@
             "format" : "int32"
           },
           "paidAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "periodEndsAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "periodStartsAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "planCode" : {
@@ -19973,11 +19948,11 @@
             }
           },
           "daysRemaining" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           },
           "paidThrough" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "paymentMode" : {
@@ -19991,7 +19966,11 @@
             "type" : "boolean"
           },
           "selectedPlan" : {
-            "$ref" : "#/components/schemas/PlanResponse"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PlanResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "status" : {
             "type" : "string",
@@ -20002,18 +19981,18 @@
             "format" : "uuid"
           },
           "trialEndsAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "trialStartsAt" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           },
           "usage" : {
             "$ref" : "#/components/schemas/SubscriptionResponseUsage"
           },
           "validThrough" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date-time"
           }
         },
@@ -20023,7 +20002,7 @@
         "type" : "object",
         "properties" : {
           "limit" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "used" : {
@@ -20109,14 +20088,14 @@
         "type" : "object",
         "properties" : {
           "city" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "type" : "string",
             "format" : "uuid"
           },
           "logoUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -20140,58 +20119,58 @@
         "type" : "object",
         "properties" : {
           "anonymousId" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "kind" : {
             "type" : "string"
           },
           "token" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "tokens" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "type" : "string"
             }
           }
         },
-        "required" : [ "anonymousId", "kind", "token", "tokens" ]
+        "required" : [ "kind" ]
       },
       "TrafficControllerPageviewRequest" : {
         "type" : "object",
         "properties" : {
           "anonymousId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           },
           "path" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 500,
             "minLength" : 0
           },
           "referrer" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 500,
             "minLength" : 0
           }
         },
-        "required" : [ "anonymousId", "path", "referrer" ]
+        "required" : [ ]
       },
       "TrafficControllerVisibilityRequest" : {
         "type" : "object",
         "properties" : {
           "anonymousId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           },
           "branchId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "channel" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 10,
             "minLength" : 0
           },
@@ -20201,21 +20180,21 @@
             "minLength" : 0
           },
           "productId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "ref" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 10,
             "minLength" : 0
           },
           "referrer" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 500,
             "minLength" : 0
           },
           "serviceId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "storeId" : {
@@ -20223,12 +20202,12 @@
             "format" : "uuid"
           },
           "utmSource" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 100,
             "minLength" : 0
           }
         },
-        "required" : [ "anonymousId", "branchId", "channel", "kind", "productId", "ref", "referrer", "serviceId", "storeId", "utmSource" ]
+        "required" : [ "kind", "storeId" ]
       },
       "TransferRequest" : {
         "type" : "object",
@@ -20238,13 +20217,13 @@
             "format" : "uuid"
           },
           "idempotencyKey" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 120,
             "minLength" : 0,
             "pattern" : "[A-Za-z0-9._:-]+"
           },
           "items" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "$ref" : "#/components/schemas/TransferRequestItem"
             },
@@ -20256,7 +20235,7 @@
             "pattern" : "ALL|ITEMS"
           },
           "notes" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
           },
@@ -20265,7 +20244,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "fromBranchId", "idempotencyKey", "items", "mode", "notes", "toBranchId" ]
+        "required" : [ "fromBranchId", "mode", "toBranchId" ]
       },
       "TransferRequestItem" : {
         "type" : "object",
@@ -20287,7 +20266,7 @@
         "type" : "object",
         "properties" : {
           "actorName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -20318,7 +20297,7 @@
             "type" : "string"
           },
           "notes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "toBranchId" : {
             "type" : "string",
@@ -20363,7 +20342,7 @@
         "type" : "object",
         "properties" : {
           "actorName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -20388,7 +20367,7 @@
             "type" : "string"
           },
           "notes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "toBranchId" : {
             "type" : "string",
@@ -20418,7 +20397,7 @@
         "type" : "object",
         "properties" : {
           "action" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "ENABLE|DISABLE"
           },
           "code" : {
@@ -20427,7 +20406,7 @@
             "minLength" : 0
           }
         },
-        "required" : [ "action", "code" ]
+        "required" : [ "code" ]
       },
       "TwoFactorDisableRequest" : {
         "type" : "object",
@@ -20477,11 +20456,11 @@
         "type" : "object",
         "properties" : {
           "action" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "pattern" : "ENABLE|DISABLE"
           }
         },
-        "required" : [ "action" ]
+        "required" : [ ]
       },
       "TwoFactorSetupResponse" : {
         "type" : "object",
@@ -20575,18 +20554,18 @@
             "type" : "string"
           },
           "modelId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "modelName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "versionId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "versionLabel" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "makeId", "makeName", "modelId", "modelName", "versionId", "versionLabel" ]

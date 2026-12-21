@@ -3996,8 +3996,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AccountManagementControllerDeletionRequestBody: {
-            currentPassword: string;
-            reason: string;
+            currentPassword?: string | null;
+            reason?: string | null;
         };
         AccountManagementControllerEmailChangeConfirmRequest: {
             code: string;
@@ -4005,7 +4005,7 @@ export interface components {
             newEmail: string;
         };
         AccountManagementControllerEmailChangeRequest: {
-            currentPassword: string;
+            currentPassword?: string | null;
             /** Format: email */
             newEmail: string;
         };
@@ -4021,7 +4021,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
-            reason: string;
+            reason: string | null;
             status: string;
         };
         AccountManagementServiceEmailChangeRequested: {
@@ -4032,7 +4032,7 @@ export interface components {
             sent: boolean;
         };
         AccountManagementServiceLinkedIdentity: {
-            email: string;
+            email: string | null;
             /** Format: date-time */
             linkedAt: string;
             provider: string;
@@ -4061,7 +4061,7 @@ export interface components {
             storeReplies: boolean;
         };
         AccountSettingsPreferences: {
-            defaultCityCode: string;
+            defaultCityCode: string | null;
             theme: string;
         };
         AccountSettingsSecurity: {
@@ -4077,7 +4077,7 @@ export interface components {
             /** Format: int64 */
             failedLogins7d: number;
             logins: components["schemas"]["AccountsAdminLoginView"][];
-            phone: string;
+            phone: string | null;
             sessions: components["schemas"]["AccountsAdminSessionView"][];
             stores: components["schemas"]["AccountsAdminStoreMembership"][];
             twoFactor: boolean;
@@ -4091,8 +4091,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** Format: date-time */
-            lastLoginAt: string;
-            name: string;
+            lastLoginAt: string | null;
+            name: string | null;
             /** Format: int64 */
             orders: number;
             state: string;
@@ -4101,7 +4101,7 @@ export interface components {
         AccountsAdminLoginView: {
             /** Format: date-time */
             attemptedAt: string;
-            ipAddress: string;
+            ipAddress: string | null;
             successful: boolean;
         };
         AccountsAdminSessionView: {
@@ -4111,11 +4111,11 @@ export interface components {
             expiresAt: string;
             /** Format: uuid */
             id: string;
-            ipAddress: string;
-            userAgent: string;
+            ipAddress: string | null;
+            userAgent: string | null;
         };
         AccountsAdminStoreMembership: {
-            roles: string;
+            roles: string | null;
             /** Format: uuid */
             storeId: string;
             storeName: string;
@@ -4134,7 +4134,7 @@ export interface components {
             productIds: string[];
             /** Format: date */
             startsOn: string;
-            targeting: components["schemas"]["AdTargeting"];
+            targeting?: components["schemas"]["AdTargeting"] | null;
         };
         AdCampaignView: {
             /** Format: date-time */
@@ -4147,12 +4147,12 @@ export interface components {
             id: string;
             name: string;
             /** Format: date-time */
-            paidAt: string;
-            /** @enum {string} */
-            pausedBy: "STORE" | "ADMIN";
+            paidAt: string | null;
+            /** @enum {string|null} */
+            pausedBy: "STORE" | "ADMIN" | null;
             placements: ("SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED")[];
             productIds: string[];
-            rejectedReason: string;
+            rejectedReason: string | null;
             requiresManualRefund: boolean;
             /** Format: date */
             startsOn: string;
@@ -4175,7 +4175,7 @@ export interface components {
             reference: string;
         };
         AdPriceUpdate: {
-            active: boolean;
+            active?: boolean | null;
             dailyPrice: number;
             /** @enum {string} */
             placement: "SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED";
@@ -4239,8 +4239,8 @@ export interface components {
             /** Format: int64 */
             orders: number;
             /** Format: uuid */
-            productId: string;
-            productName: string;
+            productId: string | null;
+            productName: string | null;
             revenue: number;
             /** Format: int64 */
             whatsappClicks: number;
@@ -4270,30 +4270,30 @@ export interface components {
             modelIds: string[];
         };
         AddressLocationRequest: {
-            addressComplement: string;
+            addressComplement?: string | null;
             addressLine: string;
             city: string;
-            country: string;
+            country?: string | null;
             department: string;
-            latitude: number;
-            longitude: number;
-            postalCode: string;
+            latitude?: number | null;
+            longitude?: number | null;
+            postalCode?: string | null;
         };
         AdminMeControllerAdminMe: {
             email: string;
             permissions: string[];
-            roleName: string;
+            roleName: string | null;
             root: boolean;
         };
         AdminQuestion: {
-            answer: components["schemas"]["QuestionAnswerView"];
+            answer: components["schemas"]["QuestionAnswerView"] | null;
             author: string;
             /** Format: date-time */
             createdAt: string;
             hidden: boolean;
             /** Format: date-time */
-            hiddenAt: string;
-            hiddenReason: string;
+            hiddenAt: string | null;
+            hiddenReason: string | null;
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -4306,21 +4306,21 @@ export interface components {
         };
         AdminReview: {
             author: string;
-            comment: string;
+            comment: string | null;
             /** Format: date-time */
             createdAt: string;
             hidden: boolean;
             /** Format: date-time */
-            hiddenAt: string;
-            hiddenReason: string;
+            hiddenAt: string | null;
+            hiddenReason: string | null;
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            productId: string;
-            productName: string;
+            productId: string | null;
+            productName: string | null;
             /** Format: int32 */
             rating: number;
-            reply: components["schemas"]["ReviewReplyView"];
+            reply: components["schemas"]["ReviewReplyView"] | null;
             /** Format: uuid */
             storeId: string;
             storeName: string;
@@ -4328,11 +4328,11 @@ export interface components {
             type: "STORE" | "PRODUCT";
         };
         AlertPreferenceRequest: {
-            email: boolean;
-            inApp: boolean;
-            threshold: {
+            email?: boolean | null;
+            inApp?: boolean | null;
+            threshold?: {
                 [key: string]: unknown;
-            };
+            } | null;
             type: string;
         };
         AlertPreferenceResponse: {
@@ -4340,7 +4340,7 @@ export interface components {
             inApp: boolean;
             threshold: {
                 [key: string]: unknown;
-            };
+            } | null;
             type: string;
         };
         AlertResponse: {
@@ -4353,9 +4353,9 @@ export interface components {
                 [key: string]: unknown;
             };
             /** Format: date-time */
-            readAt: string;
+            readAt: string | null;
             /** Format: date-time */
-            resolvedAt: string;
+            resolvedAt: string | null;
             severity: string;
             title: string;
             type: string;
@@ -4367,8 +4367,8 @@ export interface components {
             unread: number;
         };
         AlertUpdateRequest: {
-            read: boolean;
-            resolved: boolean;
+            read?: boolean | null;
+            resolved?: boolean | null;
         };
         AnomaliesAdminControllerOutcomeRequest: {
             outcome: string;
@@ -4379,18 +4379,18 @@ export interface components {
         };
         AuditQueriesActor: {
             /** Format: uuid */
-            accountId: string;
-            email: string;
+            accountId: string | null;
+            email: string | null;
         };
         AuditQueriesEntry: {
             action: string;
             actor: components["schemas"]["AuditQueriesActor"];
             /** Format: uuid */
-            entityId: string;
+            entityId: string | null;
             entityType: string;
             /** Format: uuid */
             id: string;
-            ipAddress: string;
+            ipAddress: string | null;
             metadata: {
                 [key: string]: unknown;
             };
@@ -4427,27 +4427,27 @@ export interface components {
         Booking: {
             branch: components["schemas"]["BookingBranchRef"];
             buyer?: components["schemas"]["BookingBuyer"];
-            buyerNote: string;
+            buyerNote: string | null;
             code: string;
-            contactPhone: string;
+            contactPhone: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             endsAt: string;
             /** Format: uuid */
             id: string;
-            promotion: components["schemas"]["BookingPromotionRef"];
+            promotion: components["schemas"]["BookingPromotionRef"] | null;
             /** Format: date-time */
-            proposedStartsAt: string;
-            quotedPrice: number;
+            proposedStartsAt: string | null;
+            quotedPrice: number | null;
             service: components["schemas"]["BookingServiceRef"];
             /** Format: date-time */
             startsAt: string;
             /** @enum {string} */
             status: "REQUESTED" | "PROPOSED" | "CONFIRMED" | "CANCELLED_BY_BUYER" | "REJECTED" | "CANCELLED_BY_STORE" | "COMPLETED" | "NO_SHOW" | "EXPIRED";
             store: components["schemas"]["BookingStoreRef"];
-            storeNote: string;
-            vehicle: components["schemas"]["BookingVehicle"];
+            storeNote: string | null;
+            vehicle: components["schemas"]["BookingVehicle"] | null;
             /** Format: int64 */
             version: number;
         };
@@ -4457,55 +4457,55 @@ export interface components {
             department: string;
             /** Format: uuid */
             id: string;
-            latitude: number;
-            longitude: number;
+            latitude: number | null;
+            longitude: number | null;
             name: string;
             openingHours: {
                 [key: string]: unknown;
-            };
-            phone: string;
-            whatsapp: string;
+            } | null;
+            phone: string | null;
+            whatsapp: string | null;
         };
         BookingBuyer: {
             name: string;
-            phone: string;
+            phone: string | null;
         };
         BookingDecision: {
-            note: string;
+            note?: string | null;
             /** Format: date-time */
-            startsAt: string;
+            startsAt?: string | null;
             /** Format: int64 */
-            version: number;
+            version?: number | null;
         };
         BookingPromotionRef: {
             /** Format: uuid */
             id: string;
-            label: string;
-            name: string;
+            label: string | null;
+            name: string | null;
         };
         BookingRequest: {
             /** Format: uuid */
             branchId: string;
-            contactPhone: string;
-            note: string;
+            contactPhone?: string | null;
+            note?: string | null;
             /** Format: uuid */
             serviceId: string;
             /** Format: date-time */
             startsAt: string;
-            vehicle: components["schemas"]["BookingVehicle"];
+            vehicle?: components["schemas"]["BookingVehicle"] | null;
         };
         BookingServiceRef: {
             /** @enum {string} */
             category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
             /** Format: uuid */
             id: string;
-            imageUrl: string;
+            imageUrl: string | null;
             name: string;
         };
         BookingStoreRef: {
             /** Format: uuid */
             id: string;
-            logoUrl: string;
+            logoUrl: string | null;
             name: string;
         };
         BookingVehicle: {
@@ -4513,9 +4513,9 @@ export interface components {
             makeId: string;
             /** Format: uuid */
             modelId: string;
-            plate: string;
+            plate: string | null;
             /** Format: int32 */
-            year: number;
+            year: number | null;
         };
         BranchCreateRequest: {
             location: components["schemas"]["BranchLocationRequest"];
@@ -4523,18 +4523,18 @@ export interface components {
             numberPhone: string;
         };
         BranchLocationRequest: {
-            addressComplement: string;
+            addressComplement?: string | null;
             addressLine: string;
-            approximate: boolean;
+            approximate?: boolean | null;
             city: string;
-            country: string;
+            country?: string | null;
             department: string;
-            latitude: number;
-            longitude: number;
-            postalCode: string;
+            latitude?: number | null;
+            longitude?: number | null;
+            postalCode?: string | null;
         };
         BranchLocationResponse: {
-            addressComplement: string;
+            addressComplement: string | null;
             addressLine: string;
             approximate: boolean;
             city: string;
@@ -4542,9 +4542,9 @@ export interface components {
             department: string;
             /** Format: uuid */
             id: string;
-            latitude: number;
-            longitude: number;
-            postalCode: string;
+            latitude: number | null;
+            longitude: number | null;
+            postalCode: string | null;
         };
         BranchResponse: {
             /** Format: uuid */
@@ -4554,29 +4554,28 @@ export interface components {
             numberPhone: string;
             openingHours: {
                 [key: string]: unknown;
-            };
+            } | null;
             state: string;
             /** Format: uuid */
             storeId: string;
-            whatsapp: string;
+            whatsapp: string | null;
         };
         BranchUpdateRequest: {
-            location: components["schemas"]["BranchLocationRequest"];
-            name: string;
-            numberPhone: string;
-            openingHours: {
+            location?: components["schemas"]["BranchLocationRequest"] | null;
+            name?: string | null;
+            numberPhone?: string | null;
+            openingHours?: {
                 [key: string]: unknown;
-            };
-            whatsapp: string;
+            } | null;
+            whatsapp?: string | null;
         };
         BulkProductRequest: {
             action: string;
             /** Format: uuid */
-            branchId: string;
-            priceFieldsPresent?: boolean;
-            priceMode: string;
+            branchId?: string | null;
+            priceMode?: string | null;
             productIds: string[];
-            value: number;
+            value?: number | null;
         };
         BulkProductResult: {
             /** Format: int32 */
@@ -4617,26 +4616,26 @@ export interface components {
             /** Format: uuid */
             promotionId: string;
             /** Format: uuid */
-            storeId: string;
-            storeName: string;
+            storeId: string | null;
+            storeName: string | null;
             /** Format: uuid */
-            targetId: string;
+            targetId: string | null;
             /** @enum {string} */
             targetType: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
         };
         BuyerBookingControllerCancelRequest: {
-            reason: string;
+            reason?: string | null;
         };
         BuyerOrderResponse: {
             /** Format: date-time */
             createdAt: string;
             currency: string;
-            deliveryAddress: components["schemas"]["BuyerOrderResponseDeliveryAddress"];
+            deliveryAddress: components["schemas"]["BuyerOrderResponseDeliveryAddress"] | null;
             /** Format: uuid */
             orderId: string;
             /** Format: int64 */
             orderNumber: number;
-            payment: components["schemas"]["BuyerOrderResponsePayment"];
+            payment: components["schemas"]["BuyerOrderResponsePayment"] | null;
             sales: components["schemas"]["BuyerOrderResponseSale"][];
             shippingTotal: number;
             status: string;
@@ -4644,18 +4643,18 @@ export interface components {
             total: number;
         };
         BuyerOrderResponseDeliveryAddress: {
-            addressComplement: string;
+            addressComplement: string | null;
             addressLine: string;
             city: string;
             country: string;
             department: string;
-            postalCode: string;
+            postalCode: string | null;
         };
         BuyerOrderResponseItem: {
-            imageUrl: string;
+            imageUrl: string | null;
             lineTotal: number;
             name: string;
-            partNumber: string;
+            partNumber: string | null;
             /** Format: uuid */
             productId: string;
             /** Format: int32 */
@@ -4667,7 +4666,7 @@ export interface components {
             method: string;
             methodName: string;
             /** Format: date-time */
-            paidAt: string;
+            paidAt: string | null;
             reference: string;
             status: string;
         };
@@ -4675,11 +4674,11 @@ export interface components {
             /** Format: uuid */
             branchId: string;
             branchName: string;
-            invoice: components["schemas"]["SaleInvoice"];
+            invoice: components["schemas"]["SaleInvoice"] | null;
             items: components["schemas"]["BuyerOrderResponseItem"][];
             /** Format: uuid */
             saleId: string;
-            shipment: components["schemas"]["BuyerOrderResponseShipment"];
+            shipment: components["schemas"]["BuyerOrderResponseShipment"] | null;
             shippingCost: number;
             status: string;
             /** Format: uuid */
@@ -4691,15 +4690,15 @@ export interface components {
         BuyerOrderResponseShipment: {
             carrier: string;
             /** Format: date-time */
-            deliveredAt: string;
+            deliveredAt: string | null;
             events: components["schemas"]["BuyerOrderResponseShipmentEvent"][];
             /** Format: date-time */
-            shippedAt: string;
+            shippedAt: string | null;
             status: string;
             trackingNumber: string;
         };
         BuyerOrderResponseShipmentEvent: {
-            notes: string;
+            notes: string | null;
             /** Format: date-time */
             occurredAt: string;
             status: string;
@@ -4735,7 +4734,7 @@ export interface components {
             id: string;
         };
         CheckoutOptionsResponse: {
-            environment: string;
+            environment: string | null;
             methods: components["schemas"]["CheckoutOptionsResponseMethod"][];
             provider: string;
         };
@@ -4766,7 +4765,7 @@ export interface components {
         };
         CoverageControllerCoverageResponse: {
             cities: components["schemas"]["CoverageControllerCityView"][];
-            point: components["schemas"]["CoverageControllerPointView"];
+            point: components["schemas"]["CoverageControllerPointView"] | null;
             /** Format: int32 */
             radiusKm: number;
         };
@@ -4777,7 +4776,7 @@ export interface components {
         };
         CoverageControllerPointView: {
             covered: boolean;
-            nearest: components["schemas"]["CoverageControllerNearestView"];
+            nearest: components["schemas"]["CoverageControllerNearestView"] | null;
         };
         CoverageControllerUnsubscribeRequest: {
             token: string;
@@ -4788,7 +4787,7 @@ export interface components {
             email: string;
             latitude: number;
             longitude: number;
-            municipalityCode: string;
+            municipalityCode?: string | null;
             placeLabel: string;
         };
         CustomerReport: {
@@ -4826,22 +4825,22 @@ export interface components {
         };
         DashboardResponse: {
             /** Format: uuid */
-            branchId: string;
+            branchId: string | null;
             capabilities: string[];
             /** Format: int64 */
-            daysRemaining: number;
+            daysRemaining: number | null;
             inventory: components["schemas"]["DashboardResponseInventory"];
             /** Format: int32 */
-            maxBranches: number;
+            maxBranches: number | null;
             /** Format: int32 */
-            maxProducts: number;
+            maxProducts: number | null;
             /** Format: int32 */
-            maxUsers: number;
+            maxUsers: number | null;
             /** Format: date-time */
-            paidThrough: string;
+            paidThrough: string | null;
             plan: components["schemas"]["PlanResponse"];
             sales: components["schemas"]["SalesSummary"];
-            selectedPlan: components["schemas"]["PlanResponse"];
+            selectedPlan: components["schemas"]["PlanResponse"] | null;
             setupRequired: boolean;
             /** Format: uuid */
             storeId: string;
@@ -4851,7 +4850,7 @@ export interface components {
             /** @enum {string} */
             subscriptionStatus: "PENDING_SETUP" | "TRIALING" | "ACTIVE" | "EXPIRED";
             /** Format: date-time */
-            trialEndsAt: string;
+            trialEndsAt: string | null;
             usage: components["schemas"]["DashboardResponseUsage"];
         };
         DashboardResponseInventory: {
@@ -4871,7 +4870,7 @@ export interface components {
             users: number;
         };
         FrequentlyBoughtControllerFrequentlyBoughtItem: {
-            image: string;
+            image: string | null;
             name: string;
             price: number;
             /** Format: uuid */
@@ -4926,7 +4925,7 @@ export interface components {
             message: string;
         };
         InvitationAcceptRequest: {
-            account: components["schemas"]["InvitationAcceptRequestAccountDetails"];
+            account?: components["schemas"]["InvitationAcceptRequestAccountDetails"] | null;
             token: string;
         };
         InvitationAcceptRequestAccountDetails: {
@@ -4950,15 +4949,15 @@ export interface components {
             password: string;
         };
         LoginResponse: {
-            accessToken: string;
+            accessToken: string | null;
             /** Format: uuid */
-            challengeId: string;
+            challengeId: string | null;
             /** Format: date-time */
-            expiresAt: string;
+            expiresAt: string | null;
             /** Format: int64 */
             expiresIn: number;
-            refreshToken: string;
-            tokenType: string;
+            refreshToken: string | null;
+            tokenType: string | null;
             twoFactorRequired: boolean;
         };
         LogoutRequest: {
@@ -4973,7 +4972,7 @@ export interface components {
             /** Format: uuid */
             productId: string;
             productName: string;
-            sku: string;
+            sku: string | null;
             /** Format: int32 */
             stock: number;
         };
@@ -4987,7 +4986,7 @@ export interface components {
             id: string;
             name: string;
             /** Format: uuid */
-            suggestedByStoreId: string;
+            suggestedByStoreId: string | null;
         };
         ManufacturerSearchResult: {
             approved: boolean;
@@ -4998,14 +4997,14 @@ export interface components {
             similarity: number;
         };
         MapBranchView: {
-            adImpressionToken: string;
-            area: string;
+            adImpressionToken: string | null;
+            area: string | null;
             /** Format: uuid */
             branchId: string;
             branchName: string;
             city: string;
             department: string;
-            distanceKm: number;
+            distanceKm: number | null;
             latitude: number;
             longitude: number;
             recommended: boolean;
@@ -5018,7 +5017,7 @@ export interface components {
         };
         MinStockRequest: {
             /** Format: int32 */
-            minStock: number;
+            minStock?: number | null;
         };
         MlModelsAdminModelView: {
             algorithm: string;
@@ -5028,19 +5027,19 @@ export interface components {
             code: string;
             dataOrigin: string;
             /** Format: date-time */
-            deployedAt: string;
+            deployedAt: string | null;
             description: string;
             /** Format: int64 */
             failedRunsLast7Days: number;
             hyperparameters: {
                 [key: string]: unknown;
             };
-            knownLimitations: string;
+            knownLimitations: string | null;
             /** Format: date-time */
-            lastRunAt: string;
+            lastRunAt: string | null;
             /** Format: int64 */
-            lastRunRows: number;
-            lastRunStatus: string;
+            lastRunRows: number | null;
+            lastRunStatus: string | null;
             metrics: {
                 [key: string]: unknown;
             };
@@ -5050,22 +5049,22 @@ export interface components {
             status: string;
             targetEntity: string;
             task: string;
-            trainFrom: string;
-            trainTo: string;
+            trainFrom: string | null;
+            trainTo: string | null;
             /** Format: date-time */
-            trainedAt: string;
-            validationFrom: string;
-            validationTo: string;
+            trainedAt: string | null;
+            validationFrom: string | null;
+            validationTo: string | null;
             version: string;
         };
         MlPredictionsDemandForecast: {
-            algorithm: string;
+            algorithm: string | null;
             /** Format: date-time */
-            generatedAt: string;
+            generatedAt: string | null;
             /** Format: int32 */
             horizonDays: number;
             items: components["schemas"]["MlPredictionsDemandItem"][];
-            modelVersion: string;
+            modelVersion: string | null;
         };
         MlPredictionsDemandItem: {
             /** Format: uuid */
@@ -5093,20 +5092,20 @@ export interface components {
             /** Format: uuid */
             productId: string;
             productName: string;
-            sku: string;
+            sku: string | null;
             /** Format: int32 */
             stock: number;
         };
         MlPredictionsStockoutRisk: {
-            algorithm: string;
-            baseRate: number;
+            algorithm: string | null;
+            baseRate: number | null;
             /** Format: date-time */
-            generatedAt: string;
+            generatedAt: string | null;
             /** Format: int32 */
             horizonDays: number;
             items: components["schemas"]["MlPredictionsStockoutItem"][];
             minProbability: number;
-            modelVersion: string;
+            modelVersion: string | null;
         };
         MlScoringJobsRescore: {
             model: string;
@@ -5120,7 +5119,7 @@ export interface components {
             label: string;
         };
         MovementResponse: {
-            actorName: string;
+            actorName: string | null;
             /** Format: uuid */
             branchId: string;
             branchName: string;
@@ -5129,7 +5128,7 @@ export interface components {
             movementType: string;
             /** Format: int32 */
             newStock: number;
-            notes: string;
+            notes: string | null;
             /** Format: date-time */
             occurredAt: string;
             /** Format: int32 */
@@ -5142,28 +5141,28 @@ export interface components {
             reasonCode: string;
             reasonLabel: string;
             /** Format: uuid */
-            referenceId: string;
-            referenceType: string;
-            sku: string;
+            referenceId: string | null;
+            referenceType: string | null;
+            sku: string | null;
         };
         MyStoreResponse: {
             /** @enum {string} */
             applicationStatus: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
             businessName: string;
             isOwner: boolean;
-            logoUrl: string;
+            logoUrl: string | null;
             roleNames: string[];
             /** Format: uuid */
             storeId: string;
             storeWide: boolean;
-            subscription: components["schemas"]["MyStoreResponseMyStoreSubscription"];
+            subscription: components["schemas"]["MyStoreResponseMyStoreSubscription"] | null;
         };
         MyStoreResponseMyStoreSubscription: {
             planCode: string;
             planName: string;
             status: string;
             /** Format: date-time */
-            validThrough: string;
+            validThrough: string | null;
         };
         NotificationResponse: {
             archived: boolean;
@@ -5173,13 +5172,13 @@ export interface components {
             id: string;
             /** @enum {string} */
             kind: "ORDER_STATUS" | "QUESTION" | "ANSWER" | "REVIEW_REQUEST" | "REVIEW_REPLY" | "STORE_ALERT" | "ACCOUNT_SECURITY" | "SYSTEM";
-            link: string;
+            link: string | null;
             message: string;
             read: boolean;
             title: string;
         };
         OnboardingStoreApplicationResponse: {
-            applicantEmail: string;
+            applicantEmail: string | null;
             /** Format: uuid */
             applicationId: string;
             businessEmail: string;
@@ -5191,9 +5190,9 @@ export interface components {
             legalType: "NATURAL_PERSON" | "LEGAL_ENTITY";
             nit: string;
             plan: components["schemas"]["PlanResponse"];
-            reviewNotes: string;
+            reviewNotes: string | null;
             /** Format: date-time */
-            reviewedAt: string;
+            reviewedAt: string | null;
             selectedPlan: components["schemas"]["PlanResponse"];
             /** @enum {string} */
             status: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
@@ -5216,23 +5215,23 @@ export interface components {
         OrderPaymentView: {
             /** Format: int64 */
             amountInCents: number;
-            checkoutUrl: string;
+            checkoutUrl: string | null;
             currency: string;
             /** Format: date-time */
-            expiresAt: string;
+            expiresAt: string | null;
             /** Format: uuid */
             orderId: string;
             orderStatus: string;
             /** Format: date-time */
-            paidAt: string;
-            providerStatus: string;
+            paidAt: string | null;
+            providerStatus: string | null;
             reference: string;
             status: string;
         };
         OrdersAdminOrderDetail: {
-            cancellationReason: string;
+            cancellationReason: string | null;
             /** Format: date-time */
-            cancelledAt: string;
+            cancelledAt: string | null;
             discountTotal: number;
             history: components["schemas"]["OrdersAdminStatusChange"][];
             lines: components["schemas"]["OrdersAdminOrderLine"][];
@@ -5243,27 +5242,27 @@ export interface components {
             subtotal: number;
         };
         OrdersAdminOrderLine: {
-            branchName: string;
+            branchName: string | null;
             discount: number;
             name: string;
             /** Format: uuid */
-            productId: string;
-            sku: string;
-            storeName: string;
+            productId: string | null;
+            sku: string | null;
+            storeName: string | null;
             unitPrice: number;
             /** Format: int32 */
             units: number;
         };
         OrdersAdminOrderRow: {
-            channel: string;
-            customerEmail: string;
-            customerName: string;
+            channel: string | null;
+            customerEmail: string | null;
+            customerName: string | null;
             /** Format: uuid */
             id: string;
             /** Format: int64 */
             orderNumber: number;
-            paymentProvider: string;
-            paymentStatus: string;
+            paymentProvider: string | null;
+            paymentStatus: string | null;
             /** Format: date-time */
             placedAt: string;
             status: string;
@@ -5277,8 +5276,8 @@ export interface components {
             attempt: number;
             /** Format: date-time */
             createdAt: string;
-            customerEmail: string;
-            failureCode: string;
+            customerEmail: string | null;
+            failureCode: string | null;
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -5287,7 +5286,7 @@ export interface components {
             orderNumber: number;
             provider: string;
             refunded: number;
-            riskDecision: string;
+            riskDecision: string | null;
             status: string;
         };
         OrdersAdminPaymentView: {
@@ -5296,25 +5295,25 @@ export interface components {
             attempt: number;
             /** Format: date-time */
             createdAt: string;
-            failureCode: string;
+            failureCode: string | null;
             /** Format: uuid */
             id: string;
             /** Format: date-time */
-            paidAt: string;
+            paidAt: string | null;
             provider: string;
             refunded: number;
-            riskDecision: string;
-            riskScore: number;
+            riskDecision: string | null;
+            riskScore: number | null;
             status: string;
         };
         OrdersAdminSaleView: {
             branchName: string;
-            cancellationReason: string;
+            cancellationReason: string | null;
             /** Format: date-time */
-            cancelledAt: string;
+            cancelledAt: string | null;
             /** Format: date-time */
-            confirmedAt: string;
-            fulfillmentType: string;
+            confirmedAt: string | null;
+            fulfillmentType: string | null;
             /** Format: uuid */
             id: string;
             status: string;
@@ -5322,11 +5321,11 @@ export interface components {
             total: number;
         };
         OrdersAdminStatusChange: {
-            actorType: string;
+            actorType: string | null;
             /** Format: date-time */
             changedAt: string;
-            fromStatus: string;
-            reasonCode: string;
+            fromStatus: string | null;
+            reasonCode: string | null;
             toStatus: string;
         };
         PageResponseAccountsAdminAccountRow: {
@@ -5558,33 +5557,33 @@ export interface components {
             /** Format: date-time */
             assessedAt: string;
             /** Format: int32 */
-            attemptNumber: number;
-            customerEmail: string;
+            attemptNumber: number | null;
+            customerEmail: string | null;
             decision: string;
             /** Format: int64 */
             id: number;
-            model: string;
-            modelVersion: string;
+            model: string | null;
+            modelVersion: string | null;
             /** Format: uuid */
             orderId: string;
             /** Format: int64 */
-            orderNumber: number;
-            outcome: string;
+            orderNumber: number | null;
+            outcome: string | null;
             /** Format: date-time */
-            outcomeAt: string;
+            outcomeAt: string | null;
             /** Format: date-time */
             paymentCreatedAt: string;
             /** Format: uuid */
             paymentId: string;
-            paymentStatus: string;
+            paymentStatus: string | null;
             provider: string;
-            reviewedBy: string;
-            riskScore: number;
+            reviewedBy: string | null;
+            riskScore: number | null;
             stage: string;
-            threshold: number;
+            threshold: number | null;
         };
         PaymentRiskAdminSummary: {
-            averageScore: number;
+            averageScore: number | null;
             /** Format: int32 */
             days: number;
             /** Format: int64 */
@@ -5610,12 +5609,12 @@ export interface components {
             store: components["schemas"]["PendingReviewStore"];
         };
         PendingReviewProduct: {
-            image: string;
+            image: string | null;
             name: string;
             /** Format: uuid */
             productId: string;
             /** Format: uuid */
-            reviewId: string;
+            reviewId: string | null;
             reviewed: boolean;
         };
         PendingReviewStore: {
@@ -5623,7 +5622,7 @@ export interface components {
             id: string;
             name: string;
             /** Format: uuid */
-            reviewId: string;
+            reviewId: string | null;
             reviewed: boolean;
         };
         PersonAddressRequest: {
@@ -5632,7 +5631,7 @@ export interface components {
             location: components["schemas"]["AddressLocationRequest"];
         };
         PersonAddressResponse: {
-            addressComplement: string;
+            addressComplement: string | null;
             addressLine: string;
             city: string;
             country: string;
@@ -5641,20 +5640,20 @@ export interface components {
             id: string;
             isDefault: boolean;
             label: string;
-            latitude: number;
-            longitude: number;
-            postalCode: string;
+            latitude: number | null;
+            longitude: number | null;
+            postalCode: string | null;
         };
         PlaceOrderRequest: {
             /** Format: uuid */
             addressId: string;
             /** Format: uuid */
-            anonymousId: string;
+            anonymousId?: string | null;
             /** Format: uuid */
             clientRequestId: string;
             items: components["schemas"]["PlaceOrderRequestItem"][];
             paymentMethod: string;
-            simulatedOutcome: string;
+            simulatedOutcome?: string | null;
         };
         PlaceOrderRequestItem: {
             /** Format: uuid */
@@ -5665,18 +5664,18 @@ export interface components {
             quantity: number;
         };
         PlanRequest: {
-            capabilities: string[];
+            capabilities?: string[] | null;
             code: string;
             currency: string;
-            description: string;
+            description?: string | null;
             enabled: boolean;
             features: string[];
             /** Format: int32 */
-            maxBranches: number;
+            maxBranches?: number | null;
             /** Format: int32 */
-            maxProducts: number;
+            maxProducts?: number | null;
             /** Format: int32 */
-            maxUsers: number;
+            maxUsers?: number | null;
             /** Format: int64 */
             monthlyPriceCop: number;
             name: string;
@@ -5686,17 +5685,17 @@ export interface components {
             capabilities: string[];
             code: string;
             currency: string;
-            description: string;
+            description: string | null;
             enabled: boolean;
             features: string[];
             /** Format: uuid */
             id: string;
             /** Format: int32 */
-            maxBranches: number;
+            maxBranches: number | null;
             /** Format: int32 */
-            maxProducts: number;
+            maxProducts: number | null;
             /** Format: int32 */
-            maxUsers: number;
+            maxUsers: number | null;
             /** Format: int64 */
             monthlyPriceCop: number;
             name: string;
@@ -5714,7 +5713,7 @@ export interface components {
             averageTicket: number;
             /** Format: int64 */
             daysSinceLastOrder: number;
-            email: string;
+            email: string | null;
             /** Format: date-time */
             lastOrderAt: string;
             marketingEmail: boolean;
@@ -5739,8 +5738,8 @@ export interface components {
             createdAt: string;
             email: string;
             /** Format: date-time */
-            lastLoginAt: string;
-            name: string;
+            lastLoginAt: string | null;
+            name: string | null;
             /** Format: uuid */
             roleId: string;
             roleName: string;
@@ -5751,7 +5750,7 @@ export interface components {
         };
         PlatformStaffRole: {
             code: string;
-            description: string;
+            description: string | null;
             /** Format: uuid */
             id: string;
             /** Format: int64 */
@@ -5833,7 +5832,7 @@ export interface components {
             visits: number;
         };
         PortalQuestion: {
-            answer: components["schemas"]["QuestionAnswerView"];
+            answer: components["schemas"]["QuestionAnswerView"] | null;
             author: string;
             /** Format: date-time */
             createdAt: string;
@@ -5850,18 +5849,18 @@ export interface components {
                 [key: string]: number;
             };
             author: string;
-            comment: string;
+            comment: string | null;
             /** Format: date-time */
             createdAt: string;
             hidden: boolean;
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            productId: string;
-            productName: string;
+            productId: string | null;
+            productName: string | null;
             /** Format: int32 */
             rating: number;
-            reply: components["schemas"]["ReviewReplyView"];
+            reply: components["schemas"]["ReviewReplyView"] | null;
             /** @enum {string} */
             type: "STORE" | "PRODUCT";
             /** Format: date-time */
@@ -5869,7 +5868,7 @@ export interface components {
         };
         PortalReviewSummary: {
             aspects: components["schemas"]["PortalReviewSummaryAspectStat"][];
-            average: number;
+            average: number | null;
             bottomProducts: components["schemas"]["PortalReviewSummaryProductRating"][];
             /** Format: int64 */
             count: number;
@@ -5911,10 +5910,10 @@ export interface components {
         };
         ProductAssociationsStoreReport: {
             /** Format: date-time */
-            computedAt: string;
+            computedAt: string | null;
             pairs: components["schemas"]["ProductAssociationsPairView"][];
-            source: string;
-            suggestedCombo: components["schemas"]["ProductAssociationsSuggestedCombo"];
+            source: string | null;
+            suggestedCombo: components["schemas"]["ProductAssociationsSuggestedCombo"] | null;
         };
         ProductAssociationsSuggestedCombo: {
             names: string[];
@@ -5922,39 +5921,35 @@ export interface components {
             reason: string;
         };
         ProductCreateRequest: {
-            attributes: {
+            attributes?: {
                 [key: string]: unknown;
-            };
+            } | null;
             /** Format: uuid */
-            branchId: string;
-            branchSelectionValid?: boolean;
+            branchId?: string | null;
             /** Format: uuid */
             categoryId: string;
-            confirmNewManufacturer: boolean;
+            confirmNewManufacturer?: boolean | null;
             description: string;
-            listingBranchesDistinct?: boolean;
-            listings: components["schemas"]["ProductCreateRequestListing"][];
+            listings?: components["schemas"]["ProductCreateRequestListing"][] | null;
             /** Format: int32 */
-            mainImageIndex: number;
-            manufacturerChoiceValid?: boolean;
+            mainImageIndex?: number | null;
             /** Format: uuid */
-            manufacturerId: string;
+            manufacturerId?: string | null;
             name: string;
-            newManufacturerName: string;
-            partNumber: string;
-            price: number;
-            priceValid?: boolean;
-            publish: boolean;
+            newManufacturerName?: string | null;
+            partNumber?: string | null;
+            price?: number | null;
+            publish?: boolean | null;
             /** Format: int32 */
-            quantity: number;
-            sku: string;
-            universal: boolean;
-            vehicleRules: components["schemas"]["VehicleRuleRequest"][];
+            quantity?: number | null;
+            sku?: string | null;
+            universal?: boolean | null;
+            vehicleRules?: components["schemas"]["VehicleRuleRequest"][] | null;
         };
         ProductCreateRequestListing: {
             /** Format: uuid */
             branchId: string;
-            price: number;
+            price?: number | null;
             /** Format: int32 */
             quantity: number;
         };
@@ -6025,28 +6020,28 @@ export interface components {
             /** @enum {string} */
             action: "PROTECT_STOCK" | "NO_MOVEMENT" | "LIQUIDATE" | "REVIEW_PRICE" | "MAINTAIN";
             avgDailyUnits: number;
-            coverageDays: number;
+            coverageDays: number | null;
             /** Format: int32 */
             currentMinStock: number;
             name: string;
             /** Format: uuid */
             productId: string;
             revenue: number;
-            sku: string;
+            sku: string | null;
             /** Format: int64 */
             stock: number;
             /** Format: int32 */
-            suggestedMinStock: number;
+            suggestedMinStock: number | null;
             /** Format: int64 */
             units: number;
-            xyzClass: string;
+            xyzClass: string | null;
         };
         ProductResponse: {
-            /** @enum {string} */
-            appliedPromotionAudience: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
+            /** @enum {string|null} */
+            appliedPromotionAudience: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT" | null;
             /** Format: uuid */
-            appliedPromotionId: string;
-            appliedPromotionName: string;
+            appliedPromotionId: string | null;
+            appliedPromotionName: string | null;
             attributes: {
                 [key: string]: unknown;
             };
@@ -6055,7 +6050,7 @@ export interface components {
             branchName: string;
             /** Format: uuid */
             categoryId: string;
-            description: string;
+            description: string | null;
             discountAmount: number;
             effectivePrice: number;
             /** Format: uuid */
@@ -6066,15 +6061,15 @@ export interface components {
             manufacturerId: string;
             manufacturerName: string;
             name: string;
-            partNumber: string;
-            photoCredit: string;
+            partNumber: string | null;
+            photoCredit: string | null;
             price: number;
             /** Format: int32 */
             quantity: number;
-            rating: number;
+            rating: number | null;
             /** Format: int32 */
             reviewCount: number;
-            sku: string;
+            sku: string | null;
             state: string;
             /** Format: uuid */
             storeId: string;
@@ -6083,16 +6078,16 @@ export interface components {
         };
         ProductReviewEligibility: {
             /** Format: date-time */
-            editableUntil: string;
+            editableUntil: string | null;
             eligibleOrderIds: string[];
             /** Format: uuid */
-            existingReviewId: string;
+            existingReviewId: string | null;
         };
         ProductReviewRequest: {
-            aspects: {
+            aspects?: {
                 [key: string]: number;
-            };
-            comment: string;
+            } | null;
+            comment?: string | null;
             /** Format: uuid */
             orderId: string;
             /** Format: int32 */
@@ -6103,42 +6098,41 @@ export interface components {
                 [key: string]: number;
             };
             author: string;
-            comment: string;
+            comment: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
             id: string;
             /** Format: int32 */
             rating: number;
-            reply: components["schemas"]["ReviewReply"];
+            reply: components["schemas"]["ReviewReply"] | null;
             /** Format: date-time */
             updatedAt: string;
             verified: boolean;
         };
         ProductUpdateRequest: {
-            attributes: {
+            attributes?: {
                 [key: string]: unknown;
-            };
+            } | null;
             /** Format: uuid */
-            categoryId: string;
-            confirmNewManufacturer: boolean;
-            description: string;
-            imageOrder: string[];
-            mainImage: string;
-            manufacturerChoiceValid?: boolean;
+            categoryId?: string | null;
+            confirmNewManufacturer?: boolean | null;
+            description?: string | null;
+            imageOrder?: string[] | null;
+            mainImage?: string | null;
             /** Format: uuid */
-            manufacturerId: string;
-            name: string;
-            newManufacturerName: string;
-            partNumber: string;
-            price: number;
-            publish: boolean;
+            manufacturerId?: string | null;
+            name?: string | null;
+            newManufacturerName?: string | null;
+            partNumber?: string | null;
+            price?: number | null;
+            publish?: boolean | null;
             /** Format: int32 */
-            quantity: number;
-            removeImageIds: string[];
-            sku: string;
-            universal: boolean;
-            vehicleRules: components["schemas"]["VehicleRuleRequest"][];
+            quantity?: number | null;
+            removeImageIds?: string[] | null;
+            sku?: string | null;
+            universal?: boolean | null;
+            vehicleRules?: components["schemas"]["VehicleRuleRequest"][] | null;
         };
         ProfileResponse: {
             /** Format: uuid */
@@ -6154,17 +6148,17 @@ export interface components {
             surname: string;
         };
         ProfileUpdateRequest: {
-            dateBirth: string;
-            identification: string;
-            name: string;
-            numberPhone: string;
-            surname: string;
+            dateBirth?: string | null;
+            identification?: string | null;
+            name?: string | null;
+            numberPhone?: string | null;
+            surname?: string | null;
         };
         PromotionResponse: {
-            attributeKey: string;
-            /** @enum {string} */
-            attributeOperator: "EQUALS" | "CONTAINS";
-            attributeValue: string;
+            attributeKey: string | null;
+            /** @enum {string|null} */
+            attributeOperator: "EQUALS" | "CONTAINS" | null;
+            attributeValue: string | null;
             /** @enum {string} */
             audience: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
             currentlyActive: boolean;
@@ -6182,10 +6176,10 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
             /** Format: uuid */
-            storeId: string;
+            storeId: string | null;
             /** Format: uuid */
-            targetId: string;
-            targetKey: string;
+            targetId: string | null;
+            targetKey: string | null;
             /** @enum {string} */
             targetType: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
         };
@@ -6193,11 +6187,11 @@ export interface components {
             baseline: components["schemas"]["PromotionResultBaseline"];
             /** Format: int64 */
             buyers: number;
-            controlConversion: number;
-            exposedConversion: number;
+            controlConversion: number | null;
+            exposedConversion: number | null;
             /** Format: int64 */
             exposures: number;
-            lift: number;
+            lift: number | null;
             /** Format: int64 */
             orders: number;
             revenue: number;
@@ -6210,24 +6204,24 @@ export interface components {
             revenuePerDay: number;
         };
         PromotionUpsertRequest: {
-            attributeKey: string;
-            /** @enum {string} */
-            attributeOperator: "EQUALS" | "CONTAINS";
-            attributeValue: string;
-            /** @enum {string} */
-            audience: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
+            attributeKey?: string | null;
+            /** @enum {string|null} */
+            attributeOperator?: "EQUALS" | "CONTAINS" | null;
+            attributeValue?: string | null;
+            /** @enum {string|null} */
+            audience?: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT" | null;
             /** @enum {string} */
             discountType: "PERCENTAGE" | "FIXED_AMOUNT";
             discountValue: number;
-            enabled: boolean;
+            enabled?: boolean | null;
             /** Format: date-time */
             endsAt: string;
             name: string;
             /** Format: date-time */
             startsAt: string;
             /** Format: uuid */
-            targetId: string;
-            targetKey: string;
+            targetId?: string | null;
+            targetKey?: string | null;
             /** @enum {string} */
             targetType: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
         };
@@ -6238,16 +6232,16 @@ export interface components {
             department: string;
             /** Format: uuid */
             id: string;
-            latitude: number;
-            longitude: number;
+            latitude: number | null;
+            longitude: number | null;
             name: string;
-            openNow: boolean;
+            openNow: boolean | null;
             openingHours: {
                 [key: string]: unknown;
-            };
-            phone: string;
+            } | null;
+            phone: string | null;
             serviceIds: string[];
-            whatsapp: string;
+            whatsapp: string | null;
         };
         PublicStoreSummary: {
             businessName: string;
@@ -6258,15 +6252,15 @@ export interface components {
             state: string;
         };
         PublishedStoreProfilePublicContact: {
-            email: string;
-            facebook: string;
-            instagram: string;
-            phone: string;
-            tiktok: string;
-            website: string;
-            whatsapp: string;
-            x: string;
-            youtube: string;
+            email: string | null;
+            facebook: string | null;
+            instagram: string | null;
+            phone: string | null;
+            tiktok: string | null;
+            website: string | null;
+            whatsapp: string | null;
+            x: string | null;
+            youtube: string | null;
         };
         QuestionAnswerRequest: {
             text: string;
@@ -6317,10 +6311,10 @@ export interface components {
         };
         ReviewEligibility: {
             /** Format: date-time */
-            editableUntil: string;
+            editableUntil: string | null;
             eligibleOrderIds: string[];
             /** Format: uuid */
-            existingReviewId: string;
+            existingReviewId: string | null;
         };
         ReviewReply: {
             /** Format: date-time */
@@ -6337,7 +6331,7 @@ export interface components {
         };
         ReviewSummary: {
             aspects: components["schemas"]["ReviewSummaryAspectSummary"][];
-            average: number;
+            average: number | null;
             /** Format: int64 */
             count: number;
             distribution: {
@@ -6352,10 +6346,10 @@ export interface components {
             count: number;
         };
         ReviewUpdateRequest: {
-            aspects: {
+            aspects?: {
                 [key: string]: number;
-            };
-            comment: string;
+            } | null;
+            comment?: string | null;
             /** Format: int32 */
             rating: number;
         };
@@ -6366,33 +6360,33 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             customerName: string;
-            deliveryAddress: components["schemas"]["SaleDetailResponseDeliveryAddress"];
-            invoice: components["schemas"]["SaleInvoice"];
+            deliveryAddress: components["schemas"]["SaleDetailResponseDeliveryAddress"] | null;
+            invoice: components["schemas"]["SaleInvoice"] | null;
             items: components["schemas"]["SaleDetailResponseItem"][];
             /** Format: uuid */
             orderId: string;
             /** Format: int64 */
             orderNumber: number;
-            paymentMethod: string;
-            paymentStatus: string;
+            paymentMethod: string | null;
+            paymentStatus: string | null;
             /** Format: uuid */
             saleId: string;
-            shipment: components["schemas"]["SaleDetailResponseShipment"];
+            shipment: components["schemas"]["SaleDetailResponseShipment"] | null;
             shippingCost: number;
             status: string;
             subtotal: number;
             total: number;
         };
         SaleDetailResponseDeliveryAddress: {
-            addressComplement: string;
+            addressComplement: string | null;
             addressLine: string;
             city: string;
             country: string;
             department: string;
-            postalCode: string;
+            postalCode: string | null;
         };
         SaleDetailResponseEvent: {
-            notes: string;
+            notes: string | null;
             /** Format: date-time */
             occurredAt: string;
             status: string;
@@ -6400,7 +6394,7 @@ export interface components {
         SaleDetailResponseItem: {
             /** Format: uuid */
             inventoryId: string;
-            partNumber: string;
+            partNumber: string | null;
             /** Format: uuid */
             productId: string;
             productName: string;
@@ -6411,12 +6405,12 @@ export interface components {
         SaleDetailResponseShipment: {
             carrier: string;
             /** Format: date-time */
-            deliveredAt: string;
+            deliveredAt: string | null;
             events: components["schemas"]["SaleDetailResponseEvent"][];
             /** Format: uuid */
             id: string;
             /** Format: date-time */
-            shippedAt: string;
+            shippedAt: string | null;
             status: string;
             trackingNumber: string;
         };
@@ -6443,18 +6437,18 @@ export interface components {
             orderId: string;
             /** Format: int64 */
             orderNumber: number;
-            paymentStatus: string;
+            paymentStatus: string | null;
             /** Format: uuid */
             saleId: string;
-            shipmentStatus: string;
+            shipmentStatus: string | null;
             shippingCost: number;
             status: string;
             subtotal: number;
             total: number;
         };
         SalesForecast: {
-            method: string;
-            nextMonth: components["schemas"]["SalesForecastNextMonth"];
+            method: string | null;
+            nextMonth: components["schemas"]["SalesForecastNextMonth"] | null;
             status: string;
             topProducts: components["schemas"]["SalesForecastProductForecast"][];
             weekly: components["schemas"]["SalesForecastWeekPoint"][];
@@ -6477,10 +6471,10 @@ export interface components {
             productId: string;
         };
         SalesForecastWeekPoint: {
-            actual: number;
-            forecast: number;
-            high: number;
-            low: number;
+            actual: number | null;
+            forecast: number | null;
+            high: number | null;
+            low: number | null;
             /** Format: date */
             weekStart: string;
         };
@@ -6521,7 +6515,7 @@ export interface components {
             /** Format: uuid */
             productId: string;
             revenue: number;
-            sku: string;
+            sku: string | null;
             /** Format: int64 */
             units: number;
         };
@@ -6566,23 +6560,23 @@ export interface components {
             searchId: string;
         };
         SearchInterpretation: {
-            cityCode: string;
-            cityName: string;
+            cityCode: string | null;
+            cityName: string | null;
             corrections: components["schemas"]["ParsedQueryCorrection"][];
             /** Format: uuid */
-            makeId: string;
-            makeName: string;
+            makeId: string | null;
+            makeName: string | null;
             /** Format: uuid */
-            modelId: string;
-            modelName: string;
-            reference: string;
+            modelId: string | null;
+            modelName: string | null;
+            reference: string | null;
             /** @enum {string} */
             relaxed: "NONE" | "VEHICLE";
-            /** @enum {string} */
-            serviceCategory: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
+            /** @enum {string|null} */
+            serviceCategory: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER" | null;
             text: string;
             /** Format: int32 */
-            year: number;
+            year: number | null;
         };
         SearchReport: {
             byMunicipality: components["schemas"]["SearchReportMunicipalityCount"][];
@@ -6601,7 +6595,7 @@ export interface components {
         };
         SearchReportMunicipalityCount: {
             municipalityCode: string;
-            municipalityName: string;
+            municipalityName: string | null;
             /** Format: int64 */
             searches: number;
             /** Format: int64 */
@@ -6622,21 +6616,21 @@ export interface components {
         SearchReportVehicleCount: {
             /** Format: uuid */
             makeId: string;
-            makeName: string;
+            makeName: string | null;
             /** Format: uuid */
-            modelId: string;
-            modelName: string;
+            modelId: string | null;
+            modelName: string | null;
             /** Format: int64 */
             searches: number;
             /** Format: int64 */
             unmet: number;
             /** Format: int32 */
-            year: number;
+            year: number | null;
         };
         SearchResponse: {
-            facets: components["schemas"]["SearchResultFacets"];
+            facets: components["schemas"]["SearchResultFacets"] | null;
             fuzzy: boolean;
-            interpreted: components["schemas"]["SearchInterpretation"];
+            interpreted: components["schemas"]["SearchInterpretation"] | null;
             items: components["schemas"]["SearchResponseItem"][];
             /** Format: int32 */
             page: number;
@@ -6652,47 +6646,9 @@ export interface components {
             total: number;
         };
         SearchResponseItem: {
-            adImpressionToken: string;
-            /** @enum {string} */
-            appliedPromotionAudience?: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
-            /** Format: uuid */
-            appliedPromotionId?: string;
-            appliedPromotionName?: string;
-            attributes?: {
-                [key: string]: unknown;
-            };
-            /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
-            /** Format: uuid */
-            categoryId?: string;
-            description?: string;
-            discountAmount?: number;
-            distanceKm: number;
-            effectivePrice?: number;
-            /** Format: uuid */
-            id?: string;
-            images?: components["schemas"]["ProductImageResponse"][];
-            manufacturerApproved?: boolean;
-            /** Format: uuid */
-            manufacturerId?: string;
-            manufacturerName?: string;
-            name?: string;
-            partNumber?: string;
-            photoCredit?: string;
-            price?: number;
-            /** Format: int32 */
-            quantity?: number;
-            rating?: number;
-            /** Format: int32 */
-            reviewCount?: number;
-            sku?: string;
+            adImpressionToken: string | null;
+            distanceKm: number | null;
             sponsored: boolean;
-            state?: string;
-            /** Format: uuid */
-            storeId?: string;
-            universal?: boolean;
-            vehicleRules?: components["schemas"]["VehicleRuleResponse"][];
         };
         SearchResponseServices: {
             items: components["schemas"]["ServiceCard"][];
@@ -6728,15 +6684,15 @@ export interface components {
             name: string;
         };
         SearchResultPriceRange: {
-            max: number;
-            min: number;
+            max: number | null;
+            min: number | null;
         };
         SellerSignupRequest: {
             account: components["schemas"]["RegisterRequest"];
             /** @enum {string} */
             legalType: "NATURAL_PERSON" | "LEGAL_ENTITY";
             /** Format: uuid */
-            planId: string;
+            planId?: string | null;
             store: components["schemas"]["StoreRegistrationRequest"];
         };
         SellerSignupResponse: {
@@ -6757,7 +6713,7 @@ export interface components {
             label: string;
         };
         ServiceBrowseControllerSearchResponse: {
-            facets: components["schemas"]["ServiceBrowseControllerSearchResponseFacets"];
+            facets: components["schemas"]["ServiceBrowseControllerSearchResponseFacets"] | null;
             items: components["schemas"]["ServiceCard"][];
             /** Format: int32 */
             page: number;
@@ -6771,20 +6727,20 @@ export interface components {
             cities: components["schemas"]["SearchResultCityCount"][];
         };
         ServiceCard: {
-            basePriceFrom: number;
+            basePriceFrom: number | null;
             bookingEnabled: boolean;
             branch: components["schemas"]["ServiceCardBranch"];
             /** @enum {string} */
             category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            distanceKm: number;
+            distanceKm: number | null;
             /** Format: int32 */
-            durationMinutes: number;
+            durationMinutes: number | null;
             /** Format: uuid */
             id: string;
-            imageUrl: string;
+            imageUrl: string | null;
             name: string;
-            priceFrom: number;
-            promotion: components["schemas"]["ServiceCardPromotion"];
+            priceFrom: number | null;
+            promotion: components["schemas"]["ServiceCardPromotion"] | null;
             store: components["schemas"]["ServiceCardStore"];
         };
         ServiceCardBranch: {
@@ -6792,10 +6748,10 @@ export interface components {
             city: string;
             /** Format: uuid */
             id: string;
-            latitude: number;
-            longitude: number;
+            latitude: number | null;
+            longitude: number | null;
             name: string;
-            openNow: boolean;
+            openNow: boolean | null;
         };
         ServiceCardPromotion: {
             /** Format: date-time */
@@ -6808,29 +6764,14 @@ export interface components {
             businessType: string;
             /** Format: uuid */
             id: string;
-            logoUrl: string;
+            logoUrl: string | null;
             name: string;
-            rating: number;
+            rating: number | null;
         };
         ServiceDetail: {
-            basePriceFrom?: number;
-            bookingEnabled?: boolean;
-            branch?: components["schemas"]["ServiceCardBranch"];
             branches: components["schemas"]["PublicBranchesPublicBranch"][];
-            /** @enum {string} */
-            category?: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            description: string;
-            distanceKm?: number;
-            /** Format: int32 */
-            durationMinutes?: number;
-            /** Format: uuid */
-            id?: string;
-            imageUrl?: string;
-            name?: string;
-            priceFrom?: number;
-            promotion?: components["schemas"]["ServiceCardPromotion"];
+            description: string | null;
             related: components["schemas"]["ServiceCard"][];
-            store?: components["schemas"]["ServiceCardStore"];
             whatsappEnabled: boolean;
             whatsappServiceMessage: string;
         };
@@ -6863,16 +6804,16 @@ export interface components {
             subscription: components["schemas"]["SubscriptionResponse"];
         };
         SocialLoginRequest: {
-            registration: components["schemas"]["SocialLoginRequestRegistration"];
+            registration?: components["schemas"]["SocialLoginRequestRegistration"] | null;
             token: string;
         };
         SocialLoginRequestRegistration: {
             /** Format: date */
             dateBirth: string;
             identification: string;
-            name: string;
+            name?: string | null;
             numberPhone: string;
-            surname: string;
+            surname?: string | null;
         };
         StaffAdminControllerNewMemberRequest: {
             /** Format: date */
@@ -6887,14 +6828,14 @@ export interface components {
             surname: string;
         };
         StaffAdminControllerRoleRequest: {
-            description: string;
+            description?: string | null;
             name: string;
-            permissions: string[];
+            permissions?: string[] | null;
         };
         StaffAdminControllerUpdateMemberRequest: {
-            active: boolean;
+            active?: boolean | null;
             /** Format: uuid */
-            roleId: string;
+            roleId?: string | null;
         };
         StaffBranchesRequest: {
             branchIds: string[];
@@ -6909,7 +6850,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             permissionCodes: string[];
-            roleCode: string;
+            roleCode: string | null;
             roleName: string;
         };
         StaffInviteRequest: {
@@ -6950,7 +6891,7 @@ export interface components {
             name: string;
             owner: boolean;
             permissionCodes: string[];
-            roleCode: string;
+            roleCode: string | null;
             roleNames: string[];
             status: string;
             storeWide: boolean;
@@ -6969,13 +6910,12 @@ export interface components {
             /** Format: uuid */
             branchId: string;
             mode: string;
-            notes: string;
+            notes?: string | null;
             /** Format: uuid */
             productId: string;
             /** Format: int32 */
             quantity: number;
             reasonCode: string;
-            set?: boolean;
         };
         StoreAdsControllerPaymentSyncRequest: {
             transactionId: string;
@@ -6993,7 +6933,7 @@ export interface components {
             /** @enum {string} */
             legalType: "NATURAL_PERSON" | "LEGAL_ENTITY";
             /** Format: uuid */
-            planId: string;
+            planId?: string | null;
             store: components["schemas"]["StoreRegistrationRequest"];
         };
         StoreApplicationResponseReviewer: {
@@ -7004,10 +6944,10 @@ export interface components {
         };
         StoreApplicationReviewRequest: {
             approved: boolean;
-            notes: string;
+            notes?: string | null;
         };
         StoreManufacturerRequest: {
-            confirmNew: boolean;
+            confirmNew?: boolean | null;
             name: string;
         };
         StoreManufacturerResponse: {
@@ -7054,59 +6994,59 @@ export interface components {
             stock: number;
         };
         StoreProfileResponse: {
-            bannerUrl: string;
+            bannerUrl: string | null;
             businessEmail: string;
             businessName: string;
             /** @enum {string} */
             businessType: "PARTS" | "SERVICES" | "BOTH";
-            description: string;
+            description: string | null;
             /** Format: uuid */
             id: string;
-            logoUrl: string;
+            logoUrl: string | null;
             nit: string;
             publicProfile: components["schemas"]["PublishedStoreProfilePublicContact"];
             state: string;
         };
         StorePublicContactRequest: {
             /** Format: email */
-            email: string;
-            facebook: string;
-            instagram: string;
-            phone: string;
-            tiktok: string;
-            website: string;
-            whatsapp: string;
-            x: string;
-            youtube: string;
+            email?: string | null;
+            facebook?: string | null;
+            instagram?: string | null;
+            phone?: string | null;
+            tiktok?: string | null;
+            website?: string | null;
+            whatsapp?: string | null;
+            x?: string | null;
+            youtube?: string | null;
         };
         StorePublicProfile: {
-            bannerUrl: string;
+            bannerUrl: string | null;
             /** Format: int32 */
             branchCount: number;
             /** @enum {string} */
             businessType: "PARTS" | "SERVICES" | "BOTH";
             cities: string[];
             contact: components["schemas"]["PublishedStoreProfilePublicContact"];
-            description: string;
+            description: string | null;
             featuredProductIds: string[];
             /** Format: uuid */
             id: string;
-            logoUrl: string;
+            logoUrl: string | null;
             /** Format: date */
-            memberSince: string;
+            memberSince: string | null;
             name: string;
             /** Format: int64 */
             publishedProducts: number;
             rating: components["schemas"]["StoreRating"];
             services: components["schemas"]["StoreServiceItem"][];
-            tagline: string;
+            tagline: string | null;
             verified: boolean;
             whatsappEnabled: boolean;
             whatsappMessage: string;
             whatsappServiceMessage: string;
         };
         StoreRating: {
-            average: number;
+            average: number | null;
             /** Format: int64 */
             count: number;
         };
@@ -7114,8 +7054,8 @@ export interface components {
             /** Format: email */
             businessEmail: string;
             businessName: string;
-            /** @enum {string} */
-            businessType: "PARTS" | "SERVICES" | "BOTH";
+            /** @enum {string|null} */
+            businessType?: "PARTS" | "SERVICES" | "BOTH" | null;
             nit: string;
         };
         StoreResponse: {
@@ -7129,10 +7069,10 @@ export interface components {
             state: string;
         };
         StoreReviewRequest: {
-            aspects: {
+            aspects?: {
                 [key: string]: number;
-            };
-            comment: string;
+            } | null;
+            comment?: string | null;
             /** Format: uuid */
             orderId: string;
             /** Format: int32 */
@@ -7144,14 +7084,14 @@ export interface components {
             };
             author: string;
             authorName: string;
-            comment: string;
+            comment: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
             id: string;
             /** Format: int32 */
             rating: number;
-            reply: components["schemas"]["ReviewReply"];
+            reply: components["schemas"]["ReviewReply"] | null;
             /** Format: date-time */
             updatedAt: string;
             verified: boolean;
@@ -7173,53 +7113,53 @@ export interface components {
             /** @enum {string} */
             businessType: "PARTS" | "SERVICES" | "BOTH";
             cities: string[];
-            description: string;
+            description: string | null;
             /** Format: uuid */
             id: string;
-            logoUrl: string;
+            logoUrl: string | null;
             name: string;
             /** Format: int64 */
             publishedProducts: number;
             rating: components["schemas"]["StoreSearchItemRating"];
         };
         StoreSearchItemRating: {
-            average: number;
+            average: number | null;
             /** Format: int64 */
             count: number;
         };
         StoreServiceItem: {
-            basePriceFrom: number;
+            basePriceFrom: number | null;
             bookingEnabled: boolean;
             branchIds: string[];
             /** @enum {string} */
             category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            description: string;
+            description: string | null;
             /** Format: int32 */
-            durationMinutes: number;
+            durationMinutes: number | null;
             /** Format: uuid */
             id: string;
-            imageUrl: string;
+            imageUrl: string | null;
             name: string;
-            priceFrom: number;
-            promotion: components["schemas"]["ServiceCardPromotion"];
+            priceFrom: number | null;
+            promotion: components["schemas"]["ServiceCardPromotion"] | null;
         };
         StoreServiceRequest: {
-            active: boolean;
-            bookingEnabled: boolean;
-            branchIds: string[];
+            active?: boolean | null;
+            bookingEnabled?: boolean | null;
+            branchIds?: string[] | null;
             /** @enum {string} */
             category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            description: string;
+            description?: string | null;
             /** Format: int32 */
-            durationMinutes: number;
+            durationMinutes?: number | null;
             name: string;
-            priceFrom: number;
+            priceFrom?: number | null;
             /** Format: int32 */
-            slotMinutes: number;
+            slotMinutes?: number | null;
             /** Format: int32 */
-            sortOrder: number;
+            sortOrder?: number | null;
             /** Format: int64 */
-            version: number;
+            version?: number | null;
         };
         StoreServiceView: {
             active: boolean;
@@ -7227,20 +7167,20 @@ export interface components {
             branchIds: string[];
             /** @enum {string} */
             category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            description: string;
+            description: string | null;
             /** Format: int32 */
-            durationMinutes: number;
+            durationMinutes: number | null;
             /** Format: uuid */
             id: string;
-            imageUrl: string;
+            imageUrl: string | null;
             name: string;
-            priceFrom: number;
+            priceFrom: number | null;
             /** Format: int32 */
             slotMinutes: number;
             /** Format: int32 */
             sortOrder: number;
             /** Format: int64 */
-            version: number;
+            version: number | null;
         };
         StoreSettings: {
             catalog: components["schemas"]["StoreSettingsCatalog"];
@@ -7269,7 +7209,7 @@ export interface components {
         StoreSettingsProfile: {
             featuredProductIds: string[];
             showBranchesMap: boolean;
-            tagline: string;
+            tagline: string | null;
         };
         StoreSettingsSecurity: {
             requireStaffTwoFactor: boolean;
@@ -7290,26 +7230,26 @@ export interface components {
         };
         StoreUpdateRequest: {
             /** Format: email */
-            businessEmail: string;
-            businessName: string;
-            /** @enum {string} */
-            businessType: "PARTS" | "SERVICES" | "BOTH";
-            description: string;
-            nit: string;
-            publicProfile: components["schemas"]["StorePublicContactRequest"];
+            businessEmail?: string | null;
+            businessName?: string | null;
+            /** @enum {string|null} */
+            businessType?: "PARTS" | "SERVICES" | "BOTH" | null;
+            description?: string | null;
+            nit?: string | null;
+            publicProfile?: components["schemas"]["StorePublicContactRequest"] | null;
         };
         StoresAdminBranchView: {
             active: boolean;
             /** Format: uuid */
             id: string;
-            municipality: string;
+            municipality: string | null;
             name: string;
         };
         StoresAdminMemberView: {
-            email: string;
+            email: string | null;
             name: string;
-            roles: string;
-            state: string;
+            roles: string | null;
+            state: string | null;
         };
         StoresAdminStoreDetail: {
             branches: components["schemas"]["StoresAdminBranchView"][];
@@ -7317,7 +7257,7 @@ export interface components {
             openQuestions: number;
             /** Format: int64 */
             publishedProducts: number;
-            ratingAverage: number;
+            ratingAverage: number | null;
             /** Format: int64 */
             ratingCount: number;
             /** Format: int64 */
@@ -7326,7 +7266,7 @@ export interface components {
             team: components["schemas"]["StoresAdminMemberView"][];
         };
         StoresAdminStoreRow: {
-            applicationStatus: string;
+            applicationStatus: string | null;
             /** Format: int64 */
             branches: number;
             businessEmail: string;
@@ -7340,17 +7280,17 @@ export interface components {
             /** Format: int64 */
             orders30d: number;
             /** Format: date-time */
-            paidThrough: string;
-            planName: string;
+            paidThrough: string | null;
+            planName: string | null;
             /** Format: int64 */
             products: number;
             revenue30d: number;
-            state: string;
+            state: string | null;
             /** Format: date-time */
-            trialEndsAt: string;
+            trialEndsAt: string | null;
         };
         StoreverificationStoreApplicationResponse: {
-            applicantEmail: string;
+            applicantEmail: string | null;
             /** Format: uuid */
             applicationId: string;
             businessEmail: string;
@@ -7362,10 +7302,10 @@ export interface components {
             legalType: "NATURAL_PERSON" | "LEGAL_ENTITY";
             nit: string;
             plan: components["schemas"]["PlanResponse"];
-            reviewNotes: string;
+            reviewNotes: string | null;
             /** Format: date-time */
-            reviewedAt: string;
-            reviewer: components["schemas"]["StoreApplicationResponseReviewer"];
+            reviewedAt: string | null;
+            reviewer: components["schemas"]["StoreApplicationResponseReviewer"] | null;
             selectedPlan: components["schemas"]["PlanResponse"];
             /** @enum {string} */
             status: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
@@ -7396,11 +7336,11 @@ export interface components {
             /** Format: int32 */
             months: number;
             /** Format: date-time */
-            paidAt: string;
+            paidAt: string | null;
             /** Format: date-time */
-            periodEndsAt: string;
+            periodEndsAt: string | null;
             /** Format: date-time */
-            periodStartsAt: string;
+            periodStartsAt: string | null;
             planCode: string;
             planName: string;
             provider: string;
@@ -7411,29 +7351,29 @@ export interface components {
             canManage: boolean;
             capabilities: string[];
             /** Format: int64 */
-            daysRemaining: number;
+            daysRemaining: number | null;
             /** Format: date-time */
-            paidThrough: string;
+            paidThrough: string | null;
             /** @enum {string} */
             paymentMode: "SIMULATED" | "WOMPI" | "NONE";
             plan: components["schemas"]["PlanResponse"];
             planChangeAllowed: boolean;
-            selectedPlan: components["schemas"]["PlanResponse"];
+            selectedPlan: components["schemas"]["PlanResponse"] | null;
             /** @enum {string} */
             status: "PENDING_SETUP" | "TRIALING" | "ACTIVE" | "EXPIRED";
             /** Format: uuid */
             storeId: string;
             /** Format: date-time */
-            trialEndsAt: string;
+            trialEndsAt: string | null;
             /** Format: date-time */
-            trialStartsAt: string;
+            trialStartsAt: string | null;
             usage: components["schemas"]["SubscriptionResponseUsage"];
             /** Format: date-time */
-            validThrough: string;
+            validThrough: string | null;
         };
         SubscriptionResponseQuota: {
             /** Format: int32 */
-            limit: number;
+            limit: number | null;
             /** Format: int64 */
             used: number;
         };
@@ -7458,10 +7398,10 @@ export interface components {
             storeName: string;
         };
         SuggestionsStoreSuggestion: {
-            city: string;
+            city: string | null;
             /** Format: uuid */
             id: string;
-            logoUrl: string;
+            logoUrl: string | null;
             name: string;
         };
         SuggestionsSuggestion: {
@@ -7469,39 +7409,39 @@ export interface components {
             term: string;
         };
         TrafficControllerAdEventRequest: {
-            anonymousId: string;
+            anonymousId?: string | null;
             kind: string;
-            token: string;
-            tokens: string[];
+            token?: string | null;
+            tokens?: string[] | null;
         };
         TrafficControllerPageviewRequest: {
-            anonymousId: string;
-            path: string;
-            referrer: string;
+            anonymousId?: string | null;
+            path?: string | null;
+            referrer?: string | null;
         };
         TrafficControllerVisibilityRequest: {
-            anonymousId: string;
+            anonymousId?: string | null;
             /** Format: uuid */
-            branchId: string;
-            channel: string;
+            branchId?: string | null;
+            channel?: string | null;
             kind: string;
             /** Format: uuid */
-            productId: string;
-            ref: string;
-            referrer: string;
+            productId?: string | null;
+            ref?: string | null;
+            referrer?: string | null;
             /** Format: uuid */
-            serviceId: string;
+            serviceId?: string | null;
             /** Format: uuid */
             storeId: string;
-            utmSource: string;
+            utmSource?: string | null;
         };
         TransferRequest: {
             /** Format: uuid */
             fromBranchId: string;
-            idempotencyKey: string;
-            items: components["schemas"]["TransferRequestItem"][];
+            idempotencyKey?: string | null;
+            items?: components["schemas"]["TransferRequestItem"][] | null;
             mode: string;
-            notes: string;
+            notes?: string | null;
             /** Format: uuid */
             toBranchId: string;
         };
@@ -7512,7 +7452,7 @@ export interface components {
             quantity: number;
         };
         TransferResponse: {
-            actorName: string;
+            actorName: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -7524,7 +7464,7 @@ export interface components {
             itemCount: number;
             items: components["schemas"]["TransferResponseItem"][];
             mode: string;
-            notes: string;
+            notes: string | null;
             /** Format: uuid */
             toBranchId: string;
             toBranchName: string;
@@ -7543,7 +7483,7 @@ export interface components {
             toStock: number;
         };
         TransferSummary: {
-            actorName: string;
+            actorName: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -7554,7 +7494,7 @@ export interface components {
             /** Format: int32 */
             itemCount: number;
             mode: string;
-            notes: string;
+            notes: string | null;
             /** Format: uuid */
             toBranchId: string;
             toBranchName: string;
@@ -7566,7 +7506,7 @@ export interface components {
             challengeId: string;
         };
         TwoFactorConfirmRequest: {
-            action: string;
+            action?: string | null;
             code: string;
         };
         TwoFactorDisableRequest: {
@@ -7586,7 +7526,7 @@ export interface components {
             retryAfterSeconds: number;
         };
         TwoFactorSetupRequest: {
-            action: string;
+            action?: string | null;
         };
         TwoFactorSetupResponse: {
             /** Format: int64 */
@@ -7624,11 +7564,11 @@ export interface components {
             makeId: string;
             makeName: string;
             /** Format: uuid */
-            modelId: string;
-            modelName: string;
+            modelId: string | null;
+            modelName: string | null;
             /** Format: uuid */
-            versionId: string;
-            versionLabel: string;
+            versionId: string | null;
+            versionLabel: string | null;
         };
         VerifyEmailCodeRequest: {
             code: string;

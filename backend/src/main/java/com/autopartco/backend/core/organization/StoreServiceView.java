@@ -4,19 +4,21 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /** Servicio del almacén en el portal. {@code branchIds} son las sucursales (en cualquier estado) que lo prestan. */
 public record StoreServiceView(
         UUID id,
         ServiceCategory category,
         String name,
-        String description,
-        BigDecimal priceFrom,
-        Integer durationMinutes,
+        @Nullable String description,
+        @Nullable BigDecimal priceFrom,
+        @Nullable Integer durationMinutes,
         boolean active,
         int sortOrder,
         List<UUID> branchIds,
-        Long version,
-        String imageUrl,
+        @Nullable Long version,
+        @Nullable String imageUrl,
         boolean bookingEnabled,
         int slotMinutes
 ) {

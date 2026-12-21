@@ -3,6 +3,8 @@ package com.autopartco.backend.marketplace.checkout;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -27,7 +29,7 @@ public record PlaceOrderRequest(
         String paymentMethod,
 
         @Pattern(regexp = "APPROVED|REJECTED", message = "El resultado simulado debe ser APPROVED o REJECTED.")
-        String simulatedOutcome,
+        @Nullable String simulatedOutcome,
 
         @NotNull(message = "El pedido debe tener entre 1 y 50 líneas.")
         @Size(min = 1, max = 50, message = "El pedido debe tener entre 1 y 50 líneas.")
@@ -37,7 +39,7 @@ public record PlaceOrderRequest(
          * Opcional: id anónimo del navegador (el mismo UUID que envía a /events/ads y /events/visibility). Si llega,
          * el pedido se atribuye a los anuncios que ese navegador clicó en los 7 días previos.
          */
-        UUID anonymousId
+        @Nullable UUID anonymousId
 ) {
     /** Solicitud sin id anónimo. */
     public PlaceOrderRequest(UUID clientRequestId, UUID addressId, String paymentMethod, String simulatedOutcome,

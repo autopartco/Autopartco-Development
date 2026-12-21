@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -42,11 +43,11 @@ public class AuditQueries {
                          int page, int size) {
     }
 
-    public record Actor(UUID accountId, String email) {
+    public record Actor(@Nullable UUID accountId, @Nullable String email) {
     }
 
     public record Entry(UUID id, OffsetDateTime occurredAt, String action, Actor actor, String entityType,
-                        UUID entityId, String ipAddress, Map<String, Object> metadata) {
+                        @Nullable UUID entityId, @Nullable String ipAddress, Map<String, Object> metadata) {
     }
 
     public record Page(List<Entry> items, int page, int size, long total) {

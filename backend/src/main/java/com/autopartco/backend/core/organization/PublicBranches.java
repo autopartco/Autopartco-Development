@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.core.organization.internal.Branch;
 import com.autopartco.backend.core.organization.internal.BranchRepository;
@@ -101,14 +102,14 @@ public class PublicBranches {
             String address,
             String city,
             String department,
-            BigDecimal latitude,
-            BigDecimal longitude,
+            @Nullable BigDecimal latitude,
+            @Nullable BigDecimal longitude,
             /** El punto es el centro de la ciudad o del barrio, no la puerta del almacén. */
             boolean approximate,
-            String phone,
-            String whatsapp,
-            Map<String, Object> openingHours,
-            Boolean openNow,
+            @Nullable String phone,
+            @Nullable String whatsapp,
+            @Nullable Map<String, Object> openingHours,
+            @Nullable Boolean openNow,
             List<UUID> serviceIds
     ) {
         public PublicBranch withWhatsapp(String value) {

@@ -2,6 +2,8 @@ package com.autopartco.backend.core.analytics;
 
 import java.math.BigDecimal;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Resultado de una promoción: alcance, ventas atribuidas, línea base del ámbito y efecto sobre la conversión.
  * Solo agregados; nunca identidades de compradores. {@code lift} y las conversiones son fracciones (0.25 = 25 %) y
@@ -21,9 +23,9 @@ public record PromotionResult(
         BigDecimal revenue,
         long unitsSold,
         Baseline baseline,
-        BigDecimal lift,
-        BigDecimal controlConversion,
-        BigDecimal exposedConversion,
+        @Nullable BigDecimal lift,
+        @Nullable BigDecimal controlConversion,
+        @Nullable BigDecimal exposedConversion,
         String status
 ) {
     public static final String RUNNING = "RUNNING";

@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Resumen de reseñas para el portal: el del almacén (solo reseñas visibles), cuántas reseñas visibles siguen sin
  * respuesta (de almacén y de productos) y los productos mejor y peor calificados (hasta 5 cada lista, con al menos una
@@ -15,7 +17,7 @@ import java.util.UUID;
  * @param highlights   categorías destacadas (insignias) del almacén
  */
 public record PortalReviewSummary(
-        BigDecimal average,
+        @Nullable BigDecimal average,
         long count,
         Map<String, Long> distribution,
         List<AspectStat> aspects,

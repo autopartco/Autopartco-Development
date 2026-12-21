@@ -3,6 +3,8 @@ package com.autopartco.backend.marketplace.reviews;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -17,8 +19,8 @@ public record StoreReviewRequest(
         @Max(value = 5, message = "La calificación debe estar entre 1 y 5.")
         Integer rating,
         @Size(max = 1000, message = "El comentario no puede superar 1000 caracteres.")
-        String comment,
-        Map<String, Integer> aspects
+        @Nullable String comment,
+        @Nullable Map<String, Integer> aspects
 ) {
     public StoreReviewRequest(UUID orderId, Integer rating, String comment) {
         this(orderId, rating, comment, null);

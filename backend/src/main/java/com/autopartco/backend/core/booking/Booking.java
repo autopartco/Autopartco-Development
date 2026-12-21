@@ -5,6 +5,8 @@ import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.organization.ServiceCategory;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -19,37 +21,37 @@ public record Booking(
         BookingStatus status,
         OffsetDateTime startsAt,
         OffsetDateTime endsAt,
-        OffsetDateTime proposedStartsAt,
+        @Nullable OffsetDateTime proposedStartsAt,
         ServiceRef service,
         StoreRef store,
         BranchRef branch,
-        BigDecimal quotedPrice,
-        PromotionRef promotion,
-        BookingVehicle vehicle,
-        String contactPhone,
-        String buyerNote,
-        String storeNote,
+        @Nullable BigDecimal quotedPrice,
+        @Nullable PromotionRef promotion,
+        @Nullable BookingVehicle vehicle,
+        @Nullable String contactPhone,
+        @Nullable String buyerNote,
+        @Nullable String storeNote,
         OffsetDateTime createdAt,
         Long version,
         @JsonInclude(JsonInclude.Include.NON_NULL) Buyer buyer
 ) {
-    public record ServiceRef(UUID id, String name, ServiceCategory category, String imageUrl) {
+    public record ServiceRef(UUID id, String name, ServiceCategory category, @Nullable String imageUrl) {
     }
 
-    public record StoreRef(UUID id, String name, String logoUrl) {
+    public record StoreRef(UUID id, String name, @Nullable String logoUrl) {
     }
 
     /** Sucursal con los mismos nombres de campo que {@code StoreBranch} del marketplace. */
     public record BranchRef(UUID id, String name, String address, String city, String department,
-            BigDecimal latitude, BigDecimal longitude, String phone, String whatsapp,
-            Map<String, Object> openingHours) {
+            @Nullable BigDecimal latitude, @Nullable BigDecimal longitude, @Nullable String phone, @Nullable String whatsapp,
+            @Nullable Map<String, Object> openingHours) {
     }
 
     /** Promoción vigente al pedir la cita: el almacén se comprometió a ese precio aunque ya haya vencido. */
-    public record PromotionRef(UUID id, String name, String label) {
+    public record PromotionRef(UUID id, @Nullable String name, @Nullable String label) {
     }
 
     /** Comprador visto por el almacén; {@code phone} es nulo si la cita está cancelada. */
-    public record Buyer(String name, String phone) {
+    public record Buyer(String name, @Nullable String phone) {
     }
 }

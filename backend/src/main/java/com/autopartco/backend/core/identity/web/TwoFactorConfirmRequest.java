@@ -1,5 +1,7 @@
 package com.autopartco.backend.core.identity.web;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -11,7 +13,7 @@ public record TwoFactorConfirmRequest(
         String code,
 
         @Pattern(regexp = "ENABLE|DISABLE", message = "La acción debe ser ENABLE o DISABLE.")
-        String action
+        @Nullable String action
 ) {
     public String actionOrDefault() {
         return action == null ? "ENABLE" : action;

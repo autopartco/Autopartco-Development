@@ -3,6 +3,8 @@ package com.autopartco.backend.core.billing;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.billing.internal.SubscriptionPayment;
 
 /** Pago de suscripción visible para el portal. {@code amountCop} está en pesos enteros. */
@@ -17,9 +19,9 @@ public record SubscriptionPaymentView(
         String currency,
         String status,
         LocalDateTime createdAt,
-        LocalDateTime paidAt,
-        LocalDateTime periodStartsAt,
-        LocalDateTime periodEndsAt
+        @Nullable LocalDateTime paidAt,
+        @Nullable LocalDateTime periodStartsAt,
+        @Nullable LocalDateTime periodEndsAt
 ) {
     static SubscriptionPaymentView from(SubscriptionPayment payment) {
         return new SubscriptionPaymentView(

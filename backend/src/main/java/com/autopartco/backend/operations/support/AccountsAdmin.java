@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,21 +32,21 @@ public class AccountsAdmin {
     private final JdbcClient jdbc;
     private final AccountAdministration administration;
 
-    public record AccountRow(UUID id, String email, String name, String type, String state, OffsetDateTime createdAt,
-            OffsetDateTime lastLoginAt, long activeSessions, long orders) {
+    public record AccountRow(UUID id, String email, @Nullable String name, String type, String state, OffsetDateTime createdAt,
+            @Nullable OffsetDateTime lastLoginAt, long activeSessions, long orders) {
     }
 
-    public record SessionView(UUID id, String ipAddress, String userAgent, OffsetDateTime createdAt,
+    public record SessionView(UUID id, @Nullable String ipAddress, @Nullable String userAgent, OffsetDateTime createdAt,
             OffsetDateTime expiresAt) {
     }
 
-    public record LoginView(OffsetDateTime attemptedAt, boolean successful, String ipAddress) {
+    public record LoginView(OffsetDateTime attemptedAt, boolean successful, @Nullable String ipAddress) {
     }
 
-    public record StoreMembership(UUID storeId, String storeName, String roles) {
+    public record StoreMembership(UUID storeId, String storeName, @Nullable String roles) {
     }
 
-    public record AccountDetail(AccountRow account, String phone, boolean twoFactor, List<SessionView> sessions,
+    public record AccountDetail(AccountRow account, @Nullable String phone, boolean twoFactor, List<SessionView> sessions,
             List<LoginView> logins, List<StoreMembership> stores, long failedLogins7d) {
     }
 

@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /** Pedido desde el punto de vista del comprador (contrato §2.3 del plan de checkout). */
 public record BuyerOrderResponse(
         UUID orderId,
@@ -15,8 +17,8 @@ public record BuyerOrderResponse(
         BigDecimal subtotal,
         BigDecimal shippingTotal,
         BigDecimal total,
-        Payment payment,
-        DeliveryAddress deliveryAddress,
+        @Nullable Payment payment,
+        @Nullable DeliveryAddress deliveryAddress,
         List<Sale> sales
 ) {
     public record Payment(
@@ -25,17 +27,17 @@ public record BuyerOrderResponse(
             String methodName,
             String reference,
             BigDecimal amount,
-            LocalDateTime paidAt
+            @Nullable LocalDateTime paidAt
     ) {
     }
 
     public record DeliveryAddress(
             String addressLine,
-            String addressComplement,
+            @Nullable String addressComplement,
             String city,
             String department,
             String country,
-            String postalCode
+            @Nullable String postalCode
     ) {
     }
 
@@ -50,9 +52,9 @@ public record BuyerOrderResponse(
             BigDecimal shippingCost,
             BigDecimal total,
             List<Item> items,
-            Shipment shipment,
+            @Nullable Shipment shipment,
             /** Factura del almacén para esta venta; {@code null} si no la ha adjuntado. */
-            SaleInvoice invoice
+            @Nullable SaleInvoice invoice
     ) {
     }
 
@@ -61,23 +63,23 @@ public record BuyerOrderResponse(
             String carrier,
             String trackingNumber,
             String status,
-            LocalDateTime shippedAt,
-            LocalDateTime deliveredAt,
+            @Nullable LocalDateTime shippedAt,
+            @Nullable LocalDateTime deliveredAt,
             List<Event> events
     ) {
-        public record Event(String status, String notes, LocalDateTime occurredAt) {
+        public record Event(String status, @Nullable String notes, LocalDateTime occurredAt) {
         }
     }
 
     public record Item(
             UUID productId,
             String name,
-            String partNumber,
+            @Nullable String partNumber,
             int quantity,
             BigDecimal unitPrice,
             BigDecimal lineTotal,
             /** Miniatura de la imagen principal del producto; {@code null} si no tiene. */
-            String imageUrl
+            @Nullable String imageUrl
     ) {
     }
 }

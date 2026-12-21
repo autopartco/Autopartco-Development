@@ -3,6 +3,8 @@ package com.autopartco.backend.core.booking;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -15,8 +17,8 @@ public record BookingRequest(
         @NotNull UUID serviceId,
         @NotNull UUID branchId,
         @NotNull OffsetDateTime startsAt,
-        @Size(max = 20) String contactPhone,
-        @Valid BookingVehicle vehicle,
-        @Size(max = BookingRules.NOTE_MAX) String note
+        @Size(max = 20) @Nullable String contactPhone,
+        @Valid @Nullable BookingVehicle vehicle,
+        @Size(max = BookingRules.NOTE_MAX) @Nullable String note
 ) {
 }

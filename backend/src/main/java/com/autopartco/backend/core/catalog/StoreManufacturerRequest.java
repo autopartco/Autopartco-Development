@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Sugerencia de fabricante de un almacén. {@code confirmNew=true} crea aunque existan similares. El nombre se
  * normaliza (sin espacios en los extremos y con espacios internos colapsados) y no admite caracteres de control.
@@ -13,7 +15,7 @@ public record StoreManufacturerRequest(
         @Size(min = 2, max = 100, message = "El nombre debe tener entre 2 y 100 caracteres.")
         @Pattern(regexp = "^[^\\p{Cc}]*$", message = "El nombre contiene caracteres no permitidos.")
         String name,
-        Boolean confirmNew
+        @Nullable Boolean confirmNew
 ) {
     public StoreManufacturerRequest {
         name = normalizeName(name);

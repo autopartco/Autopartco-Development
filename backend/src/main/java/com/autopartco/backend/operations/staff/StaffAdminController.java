@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -52,11 +53,11 @@ public class StaffAdminController {
     ) {
     }
 
-    public record UpdateMemberRequest(UUID roleId, Boolean active) {
+    public record UpdateMemberRequest(@Nullable UUID roleId, @Nullable Boolean active) {
     }
 
-    public record RoleRequest(@NotBlank @Size(max = 100) String name, @Size(max = 255) String description,
-            List<String> permissions) {
+    public record RoleRequest(@NotBlank @Size(max = 100) String name, @Size(max = 255) @Nullable String description,
+            @Nullable List<String> permissions) {
     }
 
     @GetMapping

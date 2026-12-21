@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +23,10 @@ public class MlModelsAdmin {
     private final JdbcClient jdbc;
 
     public record ModelView(String code, String task, String targetEntity, String description, String version,
-            String algorithm, String status, String role, String dataOrigin, OffsetDateTime trainedAt,
-            OffsetDateTime deployedAt, String trainFrom, String trainTo, String validationFrom, String validationTo,
+            String algorithm, String status, String role, String dataOrigin, @Nullable OffsetDateTime trainedAt,
+            @Nullable OffsetDateTime deployedAt, @Nullable String trainFrom, @Nullable String trainTo, @Nullable String validationFrom, @Nullable String validationTo,
             Map<String, Object> metrics, Map<String, Object> baselineMetrics, Map<String, Object> hyperparameters,
-            String knownLimitations, OffsetDateTime lastRunAt, String lastRunStatus, Long lastRunRows,
+            @Nullable String knownLimitations, @Nullable OffsetDateTime lastRunAt, @Nullable String lastRunStatus, @Nullable Long lastRunRows,
             long runsLast7Days, long failedRunsLast7Days) {
     }
 

@@ -2,6 +2,8 @@ package com.autopartco.backend.core.identity.web;
 
 import java.math.BigDecimal;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -13,7 +15,7 @@ public record AddressLocationRequest(
         String addressLine,
 
         @Size(max = 255)
-        String addressComplement,
+        @Nullable String addressComplement,
 
         @NotBlank(message = "La ciudad es obligatoria.")
         @Size(max = 150)
@@ -24,17 +26,17 @@ public record AddressLocationRequest(
         String department,
 
         @Size(max = 100)
-        String country,
+        @Nullable String country,
 
         @Size(max = 20)
-        String postalCode,
+        @Nullable String postalCode,
 
         @DecimalMin("-90.0")
         @DecimalMax("90.0")
-        BigDecimal latitude,
+        @Nullable BigDecimal latitude,
 
         @DecimalMin("-180.0")
         @DecimalMax("180.0")
-        BigDecimal longitude
+        @Nullable BigDecimal longitude
 ) {
 }

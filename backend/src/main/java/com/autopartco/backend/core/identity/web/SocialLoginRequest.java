@@ -2,6 +2,8 @@ package com.autopartco.backend.core.identity.web;
 
 import java.time.LocalDate;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,14 +19,14 @@ public record SocialLoginRequest(
         @Size(max = 8192, message = "El token del proveedor no es válido.")
         String token,
         @Valid
-        Registration registration
+        @Nullable Registration registration
 ) {
     /** Datos que el proveedor no entrega y la cuenta exige. Nombre y apellido opcionales (sobrescriben los del proveedor). */
     public record Registration(
             @Size(max = 100, message = "El nombre no puede superar 100 caracteres.")
-            String name,
+            @Nullable String name,
             @Size(max = 100, message = "El apellido no puede superar 100 caracteres.")
-            String surname,
+            @Nullable String surname,
             @NotBlank(message = "La identificación es obligatoria.")
             @Size(max = 20, message = "La identificación no puede superar 20 caracteres.")
             String identification,

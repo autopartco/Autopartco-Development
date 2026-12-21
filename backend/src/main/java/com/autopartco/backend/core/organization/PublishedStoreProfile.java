@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Datos públicos de un almacén publicado. Nunca incluye NIT ni correo del almacén.
  *
@@ -14,12 +16,12 @@ import java.util.UUID;
 public record PublishedStoreProfile(
         UUID id,
         String name,
-        String description,
-        String logoUrl,
-        String bannerUrl,
+        @Nullable String description,
+        @Nullable String logoUrl,
+        @Nullable String bannerUrl,
         List<String> cities,
         int branchCount,
-        LocalDate memberSince,
+        @Nullable LocalDate memberSince,
         PublicContact contact,
         BusinessType businessType
 ) {
@@ -30,15 +32,15 @@ public record PublishedStoreProfile(
 
     /** Contacto público que el almacén decide mostrar (todos opcionales). */
     public record PublicContact(
-            String whatsapp,
-            String phone,
-            String website,
-            String instagram,
-            String facebook,
-            String tiktok,
-            String youtube,
-            String x,
-            String email
+            @Nullable String whatsapp,
+            @Nullable String phone,
+            @Nullable String website,
+            @Nullable String instagram,
+            @Nullable String facebook,
+            @Nullable String tiktok,
+            @Nullable String youtube,
+            @Nullable String x,
+            @Nullable String email
     ) {
         public static final PublicContact EMPTY =
                 new PublicContact(null, null, null, null, null, null, null, null, null);

@@ -6,6 +6,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,11 +32,11 @@ public class MlPredictions {
             BigDecimal expectedUnits, int low, int high, String method) {
     }
 
-    public record DemandForecast(String modelVersion, String algorithm, OffsetDateTime generatedAt, int horizonDays,
+    public record DemandForecast(@Nullable String modelVersion, @Nullable String algorithm, @Nullable OffsetDateTime generatedAt, int horizonDays,
             List<DemandItem> items) {
     }
 
-    public record StockoutItem(UUID inventoryId, UUID productId, String productName, String sku, UUID branchId,
+    public record StockoutItem(UUID inventoryId, UUID productId, String productName, @Nullable String sku, UUID branchId,
             String branchName, BigDecimal probability, String level, int stock, BigDecimal coverDays) {
     }
 
@@ -43,8 +44,8 @@ public class MlPredictions {
      * @param minProbability probabilidad mínima para aparecer en la lista (umbral de riesgo medio)
      * @param baseRate probabilidad media de agotarse en el horizonte, como referencia
      */
-    public record StockoutRisk(String modelVersion, String algorithm, OffsetDateTime generatedAt, int horizonDays,
-            BigDecimal minProbability, BigDecimal baseRate, List<StockoutItem> items) {
+    public record StockoutRisk(@Nullable String modelVersion, @Nullable String algorithm, @Nullable OffsetDateTime generatedAt, int horizonDays,
+            BigDecimal minProbability, @Nullable BigDecimal baseRate, List<StockoutItem> items) {
     }
 
     @Transactional(readOnly = true)

@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.billing.PlanResponse;
 import com.autopartco.backend.core.billing.PlanService;
 import com.autopartco.backend.core.organization.ApplicationDocumentType;
@@ -21,16 +23,16 @@ public record StoreApplicationResponse(
         String businessName,
         String nit,
         String businessEmail,
-        String applicantEmail,
+        @Nullable String applicantEmail,
         LegalType legalType,
         StoreApplicationStatus status,
         PlanResponse plan,
         PlanResponse selectedPlan,
         List<Document> documents,
-        String reviewNotes,
+        @Nullable String reviewNotes,
         LocalDateTime createdAt,
-        LocalDateTime reviewedAt,
-        Reviewer reviewer
+        @Nullable LocalDateTime reviewedAt,
+        @Nullable Reviewer reviewer
 ) {
     /** Cuenta root que revisó la solicitud; {@code null} si no hay revisor o la cuenta ya no existe. */
     public record Reviewer(UUID accountId, String name, String email) {

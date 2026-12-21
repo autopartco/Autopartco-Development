@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -78,8 +79,8 @@ public class ProductAssociations {
      * @param source origen de los pares: {@code ORDERS}, o el respaldo disponible; {@code null} sin datos
      * @param computedAt última recomputación de esos pares; {@code null} sin datos
      */
-    public record StoreReport(OffsetDateTime computedAt, String source, List<PairView> pairs,
-            SuggestedCombo suggestedCombo) {
+    public record StoreReport(@Nullable OffsetDateTime computedAt, @Nullable String source, List<PairView> pairs,
+            @Nullable SuggestedCombo suggestedCombo) {
     }
 
     // ---- Tarea nocturna ----------------------------------------------------------------------------------------

@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.organization.BusinessType;
 
 /**
@@ -14,8 +16,8 @@ import com.autopartco.backend.core.organization.BusinessType;
 public record StoreSearchItem(
         UUID id,
         String name,
-        String logoUrl,
-        String description,
+        @Nullable String logoUrl,
+        @Nullable String description,
         List<String> cities,
         int branchCount,
         Rating rating,
@@ -29,7 +31,7 @@ public record StoreSearchItem(
         cities = cities == null ? List.of() : List.copyOf(cities);
     }
 
-    public record Rating(BigDecimal average, long count) {
+    public record Rating(@Nullable BigDecimal average, long count) {
     }
 
     /** Texto en una línea de hasta {@value #DESCRIPTION_MAX} caracteres (con «…» si se recorta) o {@code null}. */

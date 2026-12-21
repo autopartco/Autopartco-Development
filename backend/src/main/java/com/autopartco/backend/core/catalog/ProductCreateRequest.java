@@ -17,32 +17,34 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Alta atómica de un producto (parte {@code data} del multipart, o cuerpo JSON sin imágenes). Exactamente uno de
  * {@code manufacturerId} / {@code newManufacturerName}. {@code vehicleRules} vacío o ausente se admite en borrador;
  * publicar exige al menos una o {@code universal=true} (que prohíbe reglas). {@code mainImageIndex} indexa la parte {@code images} (por defecto, la primera).
  */
 public record ProductCreateRequest(
-        UUID branchId,
+        @Nullable UUID branchId,
         @NotBlank @Size(max = 200) String name,
-        @Size(max = 100) String sku,
-        @Size(max = 50) String partNumber,
+        @Size(max = 100) @Nullable String sku,
+        @Size(max = 50) @Nullable String partNumber,
         @NotBlank @Size(max = 5000) String description,
-        @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal price,
-        @PositiveOrZero Integer quantity,
+        @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) @Nullable BigDecimal price,
+        @PositiveOrZero @Nullable Integer quantity,
         @NotNull UUID categoryId,
-        UUID manufacturerId,
+        @Nullable UUID manufacturerId,
         @Size(min = 2, max = 100, message = "El nombre del fabricante debe tener entre 2 y 100 caracteres.")
         @Pattern(regexp = "^[^\\p{Cc}]*$", message = "El nombre del fabricante contiene caracteres no permitidos.")
-        String newManufacturerName,
-        Boolean confirmNewManufacturer,
-        @Size(max = ProductVehicleRules.MAX_RULES) List<@Valid @NotNull VehicleRuleRequest> vehicleRules,
-        Boolean universal,
-        @Size(max = 50) Map<String, Object> attributes,
-        @Min(0) @Max(9) Integer mainImageIndex,
-        Boolean publish,
+        @Nullable String newManufacturerName,
+        @Nullable Boolean confirmNewManufacturer,
+        @Size(max = ProductVehicleRules.MAX_RULES) @Nullable List<@Valid @NotNull VehicleRuleRequest> vehicleRules,
+        @Nullable Boolean universal,
+        @Size(max = 50) @Nullable Map<String, Object> attributes,
+        @Min(0) @Max(9) @Nullable Integer mainImageIndex,
+        @Nullable Boolean publish,
         @Size(min = 1, max = MAX_LISTINGS, message = "Indica entre 1 y 50 sucursales.")
-        List<@Valid @NotNull Listing> listings
+        @Nullable List<@Valid @NotNull Listing> listings
 ) {
     /** Máximo de sucursales por alta. */
     public static final int MAX_LISTINGS = 50;
@@ -51,7 +53,7 @@ public record ProductCreateRequest(
     public record Listing(
             @NotNull UUID branchId,
             @NotNull @PositiveOrZero Integer quantity,
-            @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal price
+            @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) @Nullable BigDecimal price
     ) {
     }
 

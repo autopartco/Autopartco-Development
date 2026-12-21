@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,15 +33,15 @@ public class PaymentRiskAdmin {
     private final JdbcClient jdbc;
     private final AuditService auditService;
 
-    public record Assessment(long id, OffsetDateTime assessedAt, String stage, String decision, BigDecimal riskScore,
-            BigDecimal threshold, String model, String modelVersion, String outcome, OffsetDateTime outcomeAt,
-            String reviewedBy, UUID paymentId, BigDecimal amount, String provider, String paymentStatus,
-            OffsetDateTime paymentCreatedAt, Integer attemptNumber, UUID orderId, Long orderNumber,
-            String customerEmail) {
+    public record Assessment(long id, OffsetDateTime assessedAt, String stage, String decision, @Nullable BigDecimal riskScore,
+            @Nullable BigDecimal threshold, @Nullable String model, @Nullable String modelVersion, @Nullable String outcome, @Nullable OffsetDateTime outcomeAt,
+            @Nullable String reviewedBy, UUID paymentId, BigDecimal amount, String provider, @Nullable String paymentStatus,
+            OffsetDateTime paymentCreatedAt, @Nullable Integer attemptNumber, UUID orderId, @Nullable Long orderNumber,
+            @Nullable String customerEmail) {
     }
 
     public record Summary(int days, long total, long review, long pendingReview, long legit, long fraudConfirmed,
-            BigDecimal averageScore, BigDecimal reviewAmount) {
+            @Nullable BigDecimal averageScore, BigDecimal reviewAmount) {
     }
 
     /**

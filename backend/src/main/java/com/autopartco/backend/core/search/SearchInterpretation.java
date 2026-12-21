@@ -3,6 +3,8 @@ package com.autopartco.backend.core.search;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.organization.ServiceCategory;
 
 /**
@@ -17,15 +19,15 @@ import com.autopartco.backend.core.organization.ServiceCategory;
  */
 public record SearchInterpretation(
         String text,
-        UUID makeId,
-        String makeName,
-        UUID modelId,
-        String modelName,
-        Integer year,
-        String cityCode,
-        String cityName,
-        String reference,
-        ServiceCategory serviceCategory,
+        @Nullable UUID makeId,
+        @Nullable String makeName,
+        @Nullable UUID modelId,
+        @Nullable String modelName,
+        @Nullable Integer year,
+        @Nullable String cityCode,
+        @Nullable String cityName,
+        @Nullable String reference,
+        @Nullable ServiceCategory serviceCategory,
         List<ParsedQuery.Correction> corrections,
         Relaxed relaxed
 ) {

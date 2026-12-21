@@ -6,26 +6,28 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.jspecify.annotations.Nullable;
+
 public record StoreUpdateRequest(
         @Size(max = 255, message = "El nombre del almacén no puede superar 255 caracteres.")
         @Pattern(regexp = "(?s).*\\S.*", message = "El nombre del almacén no puede estar vacío.")
-        String businessName,
+        @Nullable String businessName,
 
         @Size(max = 20, message = "El NIT no puede superar 20 caracteres.")
         @Pattern(regexp = "(?s).*\\S.*", message = "El NIT no puede estar vacío.")
-        String nit,
+        @Nullable String nit,
 
         @Email(message = "El correo del almacén debe tener un formato válido.")
         @Size(max = 200, message = "El correo no puede superar 200 caracteres.")
         @Pattern(regexp = "(?s).*\\S.*", message = "El correo no puede estar vacío.")
-        String businessEmail,
+        @Nullable String businessEmail,
 
         @Size(max = 1000, message = "La descripción no puede superar 1000 caracteres.")
-        String description,
+        @Nullable String description,
         @Valid
-        StorePublicContactRequest publicProfile,
+        @Nullable StorePublicContactRequest publicProfile,
         /** Opcional: repuestos, servicios o ambos. */
-        BusinessType businessType
+        @Nullable BusinessType businessType
 ) {
     public StoreUpdateRequest(String businessName, String nit, String businessEmail, String description,
             StorePublicContactRequest publicProfile) {
@@ -37,4 +39,4 @@ public record StoreUpdateRequest(
         return businessName != null || nit != null || businessEmail != null || description != null
                 || businessType != null || (publicProfile != null && publicProfile.hasChanges());
     }
-}
+}
