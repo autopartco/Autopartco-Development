@@ -4,7 +4,7 @@
 spring:
   jpa:
     hibernate:
-      # El esquema lo gobiernan init.sql y las migraciones versionadas, no Hibernate.
+      # El esquema lo gobierna Supabase (database/schema.sql es su volcado), no Hibernate.
       # Cambiar a `validate` cuando las entidades JPA y el esquema estén reconciliados (agente database).
       ddl-auto: none
     show-sql: false

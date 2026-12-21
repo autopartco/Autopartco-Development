@@ -1,6 +1,6 @@
 # Entorno local
 
-Cómo levantar Autopartco completo en tu equipo con una base de datos propia en Docker, sin tocar `autopartco-dev` ni producción. Corresponde a T1 de `docs/architecture/PLAN-fundacion-v3.md`.
+Cómo levantar Autopartco completo en tu equipo con una base de datos propia en Docker, sin escribir en Supabase. Corresponde a T1 de `docs/architecture/PLAN-fundacion-v3.md`.
 
 ## Requisitos
 
@@ -10,7 +10,7 @@ Cómo levantar Autopartco completo en tu equipo con una base de datos propia en 
 
 ## 1. Preparar la base de datos (una vez, y antes de cada versión mayor)
 
-En el panel de Supabase, abre `autopartco-dev` → **Connect** → **Session pooler** y copia la cadena de conexión. Es IPv4, así que Docker en Windows la alcanza. Después, en Git Bash y desde la raíz del repo:
+En el panel de Supabase, abre el proyecto **Production** → **Connect** → **Session pooler** y copia la cadena de conexión. Es IPv4, así que Docker en Windows la alcanza. Después, en Git Bash y desde la raíz del repo:
 
 ```bash
 read -rs SOURCE_DATABASE_URL && export SOURCE_DATABASE_URL && bash tools/local/dump-schema.sh
@@ -27,7 +27,7 @@ El script escribe en `tools/local/initdb/`, una carpeta que no se versiona:
 | `15-reference.sql` | Catálogos sin datos personales: departamentos, municipios, categorías, marcas, vehículos, estados, permisos, planes |
 | `20-seed.sql` | Semilla sintética: 3 almacenes con 7 sucursales, ~500 productos, ~185 clientes y ~320 pedidos |
 
-Solo lee de `autopartco-dev`: no escribe nada ahí.
+Solo lee de Supabase: no escribe nada ahí. También regenera `database/schema.sql`, el volcado versionado de la estructura; si cambió, inclúyelo en el PR del cambio de esquema.
 
 ## 2. Levantar Postgres
 

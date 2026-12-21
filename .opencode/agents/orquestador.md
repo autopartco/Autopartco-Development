@@ -33,7 +33,7 @@ Antes de planificar, lee `docs/AUTOPARTCO_AGENT_CONTEXT.md` y usa Graphify (`gra
 |---|---|---|
 | `arquitecto` | decisiones técnicas, límites entre módulos, contratos API | `docs/architecture/`, `docs/adr/` |
 | `backend` | Java 21, Spring Boot, API REST | `backend/src/main/java/`, `backend/src/test/` (config de seguridad, `pom.xml` y `resources/` con confirmación) |
-| `database` | esquema PostgreSQL, migraciones, índices, integridad | `database/migrations/` (`database/init.sql` con confirmación) |
+| `database` | esquema PostgreSQL (Supabase), scripts SQL de cambio, índices, integridad | ninguna libre; `database/` con confirmación (entrega el SQL en su respuesta) |
 | `frontend` | React, TypeScript, Vite, Tailwind CSS v4 | `frontend/` (manifiestos de dependencias con confirmación) |
 | `qa-seguridad` | pruebas, validaciones, vulnerabilidades, revisión de cambios | nada; solo informa |
 
