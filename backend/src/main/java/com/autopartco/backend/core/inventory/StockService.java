@@ -1,8 +1,11 @@
 package com.autopartco.backend.core.inventory;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.StringJoiner;
 import java.util.UUID;
 
 import org.springframework.dao.support.DataAccessUtils;
@@ -38,6 +41,46 @@ public class StockService {
               AND deleted_at IS NULL AND stock >= :units
             RETURNING id, stock, price
             """;
+
+    /**
+     * Descuento de todo el carrito en una sentencia (B8): bloquea los listados vivos en orden {@code (branch_id,
+     * product_id)}, el mismo que {@link #LOCK_FOR_RETURN_SQL}, y descuenta solo los que tienen stock suficiente. Las
+     * líneas sin fila devuelta no se descontaron.
+     */
+    static final String DECREMENT_ALL_SQL = """
+            WITH request AS (
+                SELECT branch_id, product_id, units
+                FROM jsonb_to_recordset(CAST(:items AS jsonb)) AS r(branch_id uuid, product_id uuid, units int)
+            ), locked AS (
+                SELECT i.id, r.units
+                FROM inventory i
+                JOIN request r ON r.branch_id = i.branch_id AND r.product_id = i.product_id
+                WHERE i.deleted_at IS NULL
+                ORDER BY i.branch_id, i.product_id
+                FOR UPDATE OF i
+            )
+            UPDATE inventory i
+            SET stock = i.stock - l.units, version = i.version + 1, updated_at = now()
+            FROM locked l
+            WHERE i.id = l.id AND i.stock >= l.units
+            RETURNING i.branch_id, i.product_id, i.id, i.stock, i.price
+            """;
+
+    static final String AVAILABLE_STOCKS_SQL = """
+            SELECT i.branch_id, i.product_id, i.stock
+            FROM inventory i
+            JOIN jsonb_to_recordset(CAST(:items AS jsonb)) AS r(branch_id uuid, product_id uuid, units int)
+              ON r.branch_id = i.branch_id AND r.product_id = i.product_id
+            WHERE i.deleted_at IS NULL
+            """;
+
+    /** Línea a descontar: {@code units >= 1}. */
+    public record StockRequest(UUID branchId, UUID productId, int units) {
+    }
+
+    /** Clave de un listado (sucursal y producto). */
+    public record ListingRef(UUID branchId, UUID productId) {
+    }
 
     static final String AVAILABLE_STOCK_SQL = """
             SELECT stock
@@ -184,6 +227,65 @@ public class StockService {
                     .param("inventoryId", inventoryId)
                     .update();
         }
+    }
+
+    /**
+     * Descuenta todas las líneas en una sola sentencia (B8). Devuelve los descuentos hechos por listado; una línea que
+     * falta en el mapa no tenía listado vivo o stock suficiente y no se descontó. Corre en la transacción del llamador:
+     * si este lanza por las faltantes, se revierten los demás descuentos.
+     */
+    @Transactional
+    public Map<ListingRef, StockDecrement> decrementAllIfAvailable(List<StockRequest> requests) {
+        if (requests.isEmpty()) {
+            return Map.of();
+        }
+        for (StockRequest request : requests) {
+            if (request.units() < 1) {
+                throw new IllegalArgumentException("units must be >= 1");
+            }
+        }
+        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
+        events.publishEvent(ListingsChanged.ofProducts(requests.stream().map(StockRequest::productId).toList()));
+        Map<ListingRef, StockDecrement> decrements = new HashMap<>();
+        jdbcClient.sql(DECREMENT_ALL_SQL)
+                .param("items", toJson(requests))
+                .query((result, row) -> {
+                    decrements.put(new ListingRef(result.getObject("branch_id", UUID.class),
+                                    result.getObject("product_id", UUID.class)),
+                            new StockDecrement(result.getObject("id", UUID.class), result.getInt("stock"),
+                                    result.getBigDecimal("price")));
+                    return null;
+                })
+                .list();
+        return decrements;
+    }
+
+    /** Stock actual de cada listado vivo pedido (los que no existen no aparecen). Solo para los detalles de error. */
+    @Transactional(readOnly = true)
+    public Map<ListingRef, Integer> availableStocks(List<StockRequest> requests) {
+        if (requests.isEmpty()) {
+            return Map.of();
+        }
+        Map<ListingRef, Integer> stocks = new HashMap<>();
+        jdbcClient.sql(AVAILABLE_STOCKS_SQL)
+                .param("items", toJson(requests))
+                .query((result, row) -> {
+                    stocks.put(new ListingRef(result.getObject("branch_id", UUID.class),
+                            result.getObject("product_id", UUID.class)), result.getInt("stock"));
+                    return null;
+                })
+                .list();
+        return stocks;
+    }
+
+    /** Solo UUID y enteros: no hay texto libre que escapar. */
+    static String toJson(List<StockRequest> requests) {
+        StringJoiner json = new StringJoiner(",", "[", "]");
+        for (StockRequest request : requests) {
+            json.add("{\"branch_id\":\"" + request.branchId() + "\",\"product_id\":\"" + request.productId()
+                    + "\",\"units\":" + request.units() + "}");
+        }
+        return json.toString();
     }
 
     /** Stock actual del listado vivo, o 0 si no existe. Solo para los detalles de error. */

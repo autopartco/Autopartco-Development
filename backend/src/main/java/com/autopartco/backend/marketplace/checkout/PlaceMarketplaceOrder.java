@@ -164,25 +164,39 @@ public class PlaceMarketplaceOrder {
             );
         }
 
-        // 7. Descuento atómico en orden fijo (branchId, productId) para evitar interbloqueos.
+        // 7. Descuento atómico de todo el carrito en una sentencia; la BD bloquea en orden (branchId, productId) para
+        // evitar interbloqueos (B8). Las líneas faltantes se reportan con su stock real (una consulta, solo si faltan).
         List<PlaceOrderRequest.Item> sorted = items.stream().sorted(LOCK_ORDER).toList();
+        List<StockService.StockRequest> requests = sorted.stream()
+                .map(item -> new StockService.StockRequest(item.branchId(), item.productId(), item.quantity()))
+                .toList();
+        Map<StockService.ListingRef, StockDecrement> applied = stockService.decrementAllIfAvailable(requests);
         Map<ListingKey, StockDecrement> decrements = new HashMap<>();
-        List<Map<String, Object>> shortages = new ArrayList<>();
+        List<PlaceOrderRequest.Item> shortLines = new ArrayList<>();
         List<Map<String, Object>> changed = new ArrayList<>();
         for (PlaceOrderRequest.Item item : sorted) {
             ListingKey key = keyOf(item);
-            Optional<StockDecrement> decrement =
-                    stockService.decrementIfAvailable(item.branchId(), item.productId(), item.quantity());
-            if (decrement.isEmpty()) {
-                Map<String, Object> shortage = lineRef(key);
-                shortage.put("requested", item.quantity());
-                shortage.put("available", stockService.availableStock(item.branchId(), item.productId()));
-                shortages.add(shortage);
+            StockDecrement decrement = applied.get(new StockService.ListingRef(item.branchId(), item.productId()));
+            if (decrement == null) {
+                shortLines.add(item);
                 continue;
             }
-            decrements.put(key, decrement.get());
-            if (decrement.get().price().compareTo(listings.get(key).price()) != 0) {
+            decrements.put(key, decrement);
+            if (decrement.price().compareTo(listings.get(key).price()) != 0) {
                 changed.add(lineRef(key));
+            }
+        }
+        List<Map<String, Object>> shortages = new ArrayList<>();
+        if (!shortLines.isEmpty()) {
+            Map<StockService.ListingRef, Integer> stocks = stockService.availableStocks(shortLines.stream()
+                    .map(item -> new StockService.StockRequest(item.branchId(), item.productId(), item.quantity()))
+                    .toList());
+            for (PlaceOrderRequest.Item item : shortLines) {
+                Map<String, Object> shortage = lineRef(keyOf(item));
+                shortage.put("requested", item.quantity());
+                shortage.put("available",
+                        stocks.getOrDefault(new StockService.ListingRef(item.branchId(), item.productId()), 0));
+                shortages.add(shortage);
             }
         }
 

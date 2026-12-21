@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -24,7 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -92,8 +90,21 @@ class PlaceMarketplaceOrderTest {
     private final Map<ListingKey, ProductResponse> listings = new HashMap<>();
     private final BuyerOrderResponse receipt = receipt();
 
+    private final Map<StockService.StockRequest, StockDecrement> stocked = new HashMap<>();
+
     @BeforeEach
     void setUp() {
+        when(stockService.decrementAllIfAvailable(any())).thenAnswer(invocation -> {
+            List<StockService.StockRequest> requests = invocation.getArgument(0);
+            Map<StockService.ListingRef, StockDecrement> applied = new HashMap<>();
+            for (StockService.StockRequest request : requests) {
+                StockDecrement decrement = stocked.get(request);
+                if (decrement != null) {
+                    applied.put(new StockService.ListingRef(request.branchId(), request.productId()), decrement);
+                }
+            }
+            return applied;
+        });
         useCase = new PlaceMarketplaceOrder(accountLookup, personAddressLookup, listingQueries, stockService,
                 orderPlacement, buyerOrderQueries, gateway, buyerContexts);
         when(buyerContexts.forPerson(PERSON_ID)).thenReturn(buyer);
@@ -213,10 +224,8 @@ class PlaceMarketplaceOrderTest {
     void twoLinesWithoutStockReportBothAndNeverCharge() {
         listing(PRODUCT_1, BRANCH_1, "90000.00", "90000.00");
         listing(PRODUCT_2, BRANCH_2, "50000.00", "50000.00");
-        when(stockService.decrementIfAvailable(BRANCH_1, PRODUCT_1, 3)).thenReturn(Optional.empty());
-        when(stockService.decrementIfAvailable(BRANCH_2, PRODUCT_2, 5)).thenReturn(Optional.empty());
-        when(stockService.availableStock(BRANCH_1, PRODUCT_1)).thenReturn(1);
-        when(stockService.availableStock(BRANCH_2, PRODUCT_2)).thenReturn(0);
+        when(stockService.availableStocks(any()))
+                .thenReturn(Map.of(new StockService.ListingRef(BRANCH_1, PRODUCT_1), 1));
 
         assertThatThrownBy(() -> useCase.execute(EMAIL,
                 request(null, item(PRODUCT_1, BRANCH_1, 3), item(PRODUCT_2, BRANCH_2, 5))))
@@ -249,7 +258,7 @@ class PlaceMarketplaceOrderTest {
                             Map.of("productId", PRODUCT_3, "branchId", BRANCH_2));
                 });
 
-        verify(stockService, never()).decrementIfAvailable(any(), any(), anyInt());
+        verify(stockService, never()).decrementAllIfAvailable(any());
         verify(gateway, never()).charge(any());
     }
 
@@ -266,7 +275,7 @@ class PlaceMarketplaceOrderTest {
                     assertThat(exception.getDetails()).isNull();
                 });
 
-        verify(stockService, never()).decrementIfAvailable(any(), any(), anyInt());
+        verify(stockService, never()).decrementAllIfAvailable(any());
         verify(orderPlacement, never()).placeApproved(any());
     }
 
@@ -282,7 +291,7 @@ class PlaceMarketplaceOrderTest {
                 });
 
         verify(listingQueries, never()).purchasableListings(any(), any());
-        verify(stockService, never()).decrementIfAvailable(any(), any(), anyInt());
+        verify(stockService, never()).decrementAllIfAvailable(any());
     }
 
     // 7
@@ -296,7 +305,7 @@ class PlaceMarketplaceOrderTest {
         assertThat(result.replayed()).isTrue();
         assertThat(result.order()).isSameAs(receipt);
         verify(buyerOrderQueries).receipt(PERSON_ID, ORDER_ID);
-        verify(stockService, never()).decrementIfAvailable(any(), any(), anyInt());
+        verify(stockService, never()).decrementAllIfAvailable(any());
         verify(gateway, never()).charge(any());
         verify(orderPlacement, never()).placeApproved(any());
     }
@@ -312,7 +321,7 @@ class PlaceMarketplaceOrderTest {
                         exception -> assertThat(exception.getCode()).isEqualTo("CHECKOUT_DUPLICATE_REQUEST"));
 
         verify(buyerOrderQueries, never()).receipt(any(), any());
-        verify(stockService, never()).decrementIfAvailable(any(), any(), anyInt());
+        verify(stockService, never()).decrementAllIfAvailable(any());
     }
 
     // 9
@@ -351,11 +360,11 @@ class PlaceMarketplaceOrderTest {
                 item(PRODUCT_3, BRANCH_2, 1), item(PRODUCT_2, BRANCH_1, 1),
                 item(PRODUCT_1, BRANCH_2, 1), item(PRODUCT_1, BRANCH_1, 1)));
 
-        InOrder order = inOrder(stockService);
-        order.verify(stockService).decrementIfAvailable(BRANCH_1, PRODUCT_1, 1);
-        order.verify(stockService).decrementIfAvailable(BRANCH_1, PRODUCT_2, 1);
-        order.verify(stockService).decrementIfAvailable(BRANCH_2, PRODUCT_1, 1);
-        order.verify(stockService).decrementIfAvailable(BRANCH_2, PRODUCT_3, 1);
+        verify(stockService).decrementAllIfAvailable(List.of(
+                new StockService.StockRequest(BRANCH_1, PRODUCT_1, 1),
+                new StockService.StockRequest(BRANCH_1, PRODUCT_2, 1),
+                new StockService.StockRequest(BRANCH_2, PRODUCT_1, 1),
+                new StockService.StockRequest(BRANCH_2, PRODUCT_3, 1)));
     }
 
     // 11
@@ -368,7 +377,7 @@ class PlaceMarketplaceOrderTest {
                         exception -> assertThat(exception.getCode()).isEqualTo("PAYMENT_METHOD_NOT_SUPPORTED"));
 
         verify(orderPlacement, never()).findByPaymentReference(anyString());
-        verify(stockService, never()).decrementIfAvailable(any(), any(), anyInt());
+        verify(stockService, never()).decrementAllIfAvailable(any());
         verify(gateway, never()).charge(any());
     }
 
@@ -450,8 +459,8 @@ class PlaceMarketplaceOrderTest {
 
     private UUID stock(UUID productId, UUID branchId, int units, String price) {
         UUID inventoryId = UUID.randomUUID();
-        when(stockService.decrementIfAvailable(branchId, productId, units))
-                .thenReturn(Optional.of(new StockDecrement(inventoryId, 5, new BigDecimal(price))));
+        stocked.put(new StockService.StockRequest(branchId, productId, units),
+                new StockDecrement(inventoryId, 5, new BigDecimal(price)));
         return inventoryId;
     }
 
