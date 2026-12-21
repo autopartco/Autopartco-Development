@@ -8,6 +8,9 @@
 **/build/
 **/target/
 **/coverage/
+# Paquete Java de cobertura geográfica (v2.19), no informes de cobertura de pruebas.
+!backend/src/main/java/**/coverage/
+!backend/src/test/java/**/coverage/
 **/.vite/
 
 # Graphify generated cache (keep graph.json and manifest.json versioned)
