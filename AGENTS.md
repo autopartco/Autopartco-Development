@@ -22,7 +22,7 @@ Contexto de producto en `docs/AUTOPARTCO_AGENT_CONTEXT.md`.
 - `orquestador` (primario): planifica y delega; no edita.
 - `arquitecto`: decisiones e integración entre módulos; solo escribe en `docs/adr/` y `docs/architecture/`.
 - `backend`: `backend/src/main/java/` y `backend/src/test/`.
-- `database`: `database/migrations/`.
+- `database`: entrega scripts SQL que la sesión principal aplica en Supabase; `database/schema.sql` es un volcado generado.
 - `frontend`: `frontend/`.
 - `qa-seguridad`: solo lectura; ejecuta pruebas y reporta hallazgos.
 - `redactor` (solo OpenCode, lo usa la skill `opencode-delegate`): documentación Markdown en `docs/`, `README.md` y `CHANGELOG.md`; no edita código.
@@ -59,7 +59,7 @@ Tareas medianas o grandes de diseño, planificación o desarrollo:
 
 - `develop` es la rama de integración. Todo cambio sale de una rama `feature/*`, `fix/*` o `chore/*` creada desde `develop` y vuelve a `develop` por PR.
 - `main` es producción y es generada: nunca recibe commits, merges ni PR directos. Solo la escribe el workflow `.github/workflows/promote-to-main.yml`, que publica una copia filtrada de `develop`.
-- `main` contiene únicamente lo necesario para deploy: `backend/` (sin `bin/` ni `src/test/`), `frontend/`, `database/`, `.gitignore` y `README.md`. La lista blanca está en `tools/release/promote-to-main.sh`; si el deploy necesita otra ruta, se añade ahí.
+- `main` contiene únicamente lo necesario para deploy: `backend/` (sin `bin/` ni `src/test/`), `frontend/`, `.gitignore` y `README.md`. La lista blanca está en `tools/release/promote-to-main.sh`; si el deploy necesita otra ruta, se añade ahí.
 - Publicar en producción es un despliegue y requiere autorización del usuario: `git tag vX.Y.Z origin/develop` y `git push origin vX.Y.Z`. Para revisar antes: `DRY_RUN=1 bash tools/release/promote-to-main.sh`.
 
 ## Diseño visual

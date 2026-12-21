@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Prepara ./initdb para la BD local (T1 de PLAN-fundacion-v3): extensiones, esquemas de la app en autopartco-dev (solo
-# estructura), tablas de referencia sin datos personales y la semilla sintética. Lo ejecuta la persona, no un agente.
+# Prepara ./initdb para la BD local (T1 de PLAN-fundacion-v3): extensiones, esquemas de la app en Supabase Production
+# (solo estructura), tablas de referencia sin datos personales y la semilla sintética. Además escribe database/schema.sql,
+# el volcado versionado de la estructura (D7). Lo ejecuta la persona, no un agente.
 #
 #   read -rs SOURCE_DATABASE_URL && export SOURCE_DATABASE_URL && bash tools/local/dump-schema.sh
 #
 # Pega la URL de «Session pooler» del panel de Supabase (IPv4) cuando `read` la pida: no queda en el historial ni en
-# los argumentos de ningún proceso. Nada de lo generado se versiona (.gitignore).
+# los argumentos de ningún proceso. ./initdb no se versiona (.gitignore); database/schema.sql sí.
 # Después: docker compose -f tools/local/compose.yaml down -v && docker compose -f tools/local/compose.yaml up -d
 set -euo pipefail
 
-: "${SOURCE_DATABASE_URL:?Define SOURCE_DATABASE_URL con la cadena «Session pooler» de autopartco-dev}"
+: "${SOURCE_DATABASE_URL:?Define SOURCE_DATABASE_URL con la cadena «Session pooler» de Supabase Production}"
 here="$(cd "$(dirname "$0")" && pwd)"
 out="$here/initdb"
 image="postgres:17-alpine"
@@ -50,7 +51,14 @@ echo "Volcando ${#schemas[@]} esquemas (solo estructura)..."
 schema_args=()
 for s in "${schemas[@]}"; do schema_args+=("--schema=$s"); done
 pg_dump_remote --schema-only "${schema_args[@]}" \
-  | sed -e '/^CREATE SCHEMA public;/d' -e '/^COMMENT ON SCHEMA public/d' > "$out/10-schema.sql"
+  | sed -e '/^CREATE SCHEMA public;/d' -e '/^COMMENT ON SCHEMA public/d' -e '/^\\restrict /d' -e '/^\\unrestrict /d' \
+  > "$out/10-schema.sql"
+
+# Volcado versionado (D7): misma estructura, sin la línea de versión de pg_dump para que el diff solo muestre cambios.
+{
+  echo "-- GENERADO por tools/local/dump-schema.sh desde Supabase Production. No editar: el esquema se cambia en Supabase."
+  grep -v -e '^-- Dumped from database version' -e '^-- Dumped by pg_dump version' "$out/10-schema.sql"
+} > "$here/../../database/schema.sql"
 
 echo "Volcando ${#reference[@]} tablas de referencia..."
 tables=()

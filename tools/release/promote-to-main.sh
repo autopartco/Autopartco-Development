@@ -13,7 +13,7 @@ REMOTE="${REMOTE:-origin}"
 TARGET_BRANCH="${TARGET_BRANCH:-main}"
 
 # Lista blanca: lo unico que llega a main.
-INCLUDE=(backend frontend database .gitignore README.md)
+INCLUDE=(backend frontend .gitignore README.md)
 # Excepciones dentro de las rutas incluidas.
 EXCLUDE=(backend/bin backend/src/test)
 

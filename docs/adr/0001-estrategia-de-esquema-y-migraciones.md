@@ -1,6 +1,6 @@
 # ADR 0001 — Estrategia de esquema y migraciones versionadas
 
-- Estado: **Propuesto** (pendiente de aprobación del usuario; no se aplica nada todavía)
+- Estado: **Sustituido** (2026-12-21, D7 de `PLAN-saneamiento-v3.md`): el esquema vive en Supabase, `database/init.sql` y `database/migrations/` se retiraron (tag `historico/database-sql-v2`) y `database/schema.sql` es un volcado generado. Se conserva como registro.
 - Fecha: 2026-10-13
 - Autor: agente `arquitecto`
 - Relacionado: `docs/architecture/2026-10-13-database-predictive-data-model.md`, brechas DB-X-1 y DB-X-2 de `docs/architecture/2026-10-13-backend-modular-architecture-design.md` §11
