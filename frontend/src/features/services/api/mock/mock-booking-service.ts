@@ -57,13 +57,14 @@ export function createMockBookingService(): BookingService {
         proposedStartsAt: null,
         service: { id: body.serviceId, name: 'Servicio de ejemplo', category: 'MECHANICS', imageUrl: null },
         store: { id: 'store-demo', name: 'Taller de ejemplo', logoUrl: null },
-        branch: { id: body.branchId, name: 'Sede principal', address: 'Calle 10 # 20-30', city: 'Bogotá', department: 'Bogotá D.C.', latitude: null, longitude: null, phone: null, whatsapp: null },
+        branch: { id: body.branchId, name: 'Sede principal', address: 'Calle 10 # 20-30', city: 'Bogotá', department: 'Bogotá D.C.', latitude: null, longitude: null, phone: null, whatsapp: null, openingHours: null },
         quotedPrice: null,
         promotion: null,
         vehicle: body.vehicle ?? null,
         contactPhone: body.contactPhone ?? null,
         buyerNote: body.note ?? null,
         storeNote: null,
+        version: 0,
         createdAt: new Date().toISOString(),
       }
       bookings.unshift(booking)

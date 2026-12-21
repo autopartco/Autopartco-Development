@@ -110,7 +110,7 @@ export function BookingFlow({ service }: { service: ServiceDetail }) {
       startsAt,
       contactPhone: normalizePhone(phone),
       note: draft.note.trim() || undefined,
-      vehicle: draft.makeId && draft.modelId ? { makeId: draft.makeId, modelId: draft.modelId, year: year ? Number(year) : undefined, plate: plate || undefined } : undefined,
+      vehicle: draft.makeId && draft.modelId ? { makeId: draft.makeId, modelId: draft.modelId, year: year ? Number(year) : null, plate: plate || null } : undefined,
     }
     setSendError(undefined)
     setSlotError(undefined)

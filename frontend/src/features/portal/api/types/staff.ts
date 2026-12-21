@@ -1,34 +1,17 @@
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
+
 /** Roles predefinidos (`core/organization/StaffRoles`). `OWNER` no se puede asignar. */
 export type StaffRoleCode = 'OWNER' | 'ADMIN' | 'SALES' | 'INVENTORY' | 'SUPPORT' | 'MARKETING' | 'WORKSHOP' | 'VIEWER'
 
-export interface StaffMember {
-  id: string
-  name: string
-  surname: string
-  email: string
-  /** `ACTIVE` o `INACTIVE`. */
-  status: string
-  roleNames: string[]
-  permissionCodes: string[]
-  /** Rol predefinido; `null` si tiene un rol heredado a medida. */
-  roleCode: StaffRoleCode | null
-  owner: boolean
-  /** S7: sucursales asignadas (solo cuentan si no es `storeWide`). */
-  branchIds?: string[]
-  /** S7: Dueño o Administrador, ve todas las sucursales. */
-  storeWide?: boolean
-}
+/**
+ * Miembro del equipo. `status`: `ACTIVE` o `INACTIVE`. `roleCode`: rol predefinido; `null` si tiene un rol heredado
+ * a medida. `branchIds` solo cuenta si no es `storeWide` (Dueño o Administrador, ven todas las sucursales).
+ */
+export type StaffMember = Omit<Schemas['StaffResponseMember'], 'roleCode'> & { roleCode: StaffRoleCode | null }
 
-export interface StaffInvitation {
-  id: string
-  email: string
-  roleCode: StaffRoleCode | null
-  roleName: string
-  permissionCodes: string[]
-  expiresAt: string
-  expired: boolean
-  createdAt: string
-}
+export type StaffInvitation = Omit<Schemas['StaffInvitationResponse'], 'roleCode'> & { roleCode: StaffRoleCode | null }
 
 /** `GET /stores/{id}/staff` (`StaffResponse`). */
 export interface Staff {
@@ -38,45 +21,18 @@ export interface Staff {
 }
 
 /** `GET /stores/{id}/staff/roles` (`StaffRoleResponse`). */
-export interface StaffRole {
-  code: StaffRoleCode
-  name: string
-  description: string
-  permissionCodes: string[]
-}
+export type StaffRole = Omit<Schemas['StaffRoleResponse'], 'code'> & { code: StaffRoleCode }
 
 /** `StaffInviteRequest`. */
-export interface StaffInviteInput {
-  email: string
-  roleCode: StaffRoleCode
-}
+export type StaffInviteInput = Omit<Schemas['StaffInviteRequest'], 'roleCode'> & { roleCode: StaffRoleCode }
 
 /** `GET /staff-invitations/preview` (`StaffResponse.InvitationPreview`). */
-export interface StaffInvitationPreview {
-  storeId: string
-  storeName: string
-  email: string
+export type StaffInvitationPreview = Omit<Schemas['StaffResponseInvitationPreview'], 'roleCode'> & {
   roleCode: StaffRoleCode | null
-  roleName: string
-  permissionCodes: string[]
-  accountCreationRequired: boolean
-  expiresAt: string
 }
 
 /** `InvitationAcceptRequest.AccountDetails`: solo si el correo aún no tiene cuenta. */
-export interface StaffInvitationAccount {
-  name: string
-  surname: string
-  identification: string
-  dateBirth: string
-  numberPhone: string
-  password: string
-}
+export type StaffInvitationAccount = Schemas['InvitationAcceptRequestAccountDetails']
 
 /** `StaffResponse.Accepted`. */
-export interface StaffInvitationAccepted {
-  storeId: string
-  storeName: string
-  email: string
-  roleName: string
-}
+export type StaffInvitationAccepted = Schemas['StaffResponseAccepted']

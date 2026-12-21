@@ -1,4 +1,6 @@
-import type { ServiceCategory } from '@/features/marketplace/api/types'
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
 
 /**
  * Contrato de la agenda del comprador (`core/booking/*`, `BuyerBookingController`, `ServiceAvailabilityController`).
@@ -16,23 +18,13 @@ export type BookingStatus =
   | 'NO_SHOW'
   | 'EXPIRED'
 
-export interface AvailabilitySlot {
-  /** ISO-8601 con zona, p. ej. `2026-11-20T09:00:00-05:00`. */
-  startsAt: string
-  /** Ya hay una cita confirmada que se cruza: orientativo, el almacén decide. */
-  busy: boolean
-}
+/** `startsAt`: ISO-8601 con zona. `busy`: ya hay una cita confirmada que se cruza (orientativo, el almacén decide). */
+export type AvailabilitySlot = Schemas['AvailabilitySlot']
 
-export interface AvailabilityDay {
-  /** `YYYY-MM-DD` (día en Bogotá). */
-  date: string
-  slots: AvailabilitySlot[]
-}
+/** `date`: `YYYY-MM-DD` (día en Bogotá). */
+export type AvailabilityDay = Schemas['AvailabilityDay']
 
-export interface Availability {
-  slotMinutes: number
-  days: AvailabilityDay[]
-}
+export type Availability = Schemas['Availability']
 
 export interface AvailabilityQuery {
   serviceId: string
@@ -43,61 +35,19 @@ export interface AvailabilityQuery {
   days: number
 }
 
-export interface BookingVehicle {
-  makeId: string
-  modelId: string
-  year?: number | null
-  /** Ausente en una cita cancelada, rechazada o vencida. */
-  plate?: string | null
-}
+/** `plate` viene `null` en una cita cancelada, rechazada o vencida. */
+export type BookingVehicle = Schemas['BookingVehicle']
 
-export interface BookingRequestBody {
-  serviceId: string
-  branchId: string
-  startsAt: string
-  contactPhone?: string
-  vehicle?: BookingVehicle
-  note?: string
-}
+export type BookingRequestBody = Schemas['BookingRequest']
 
-export interface Booking {
-  id: string
-  code: string
-  status: BookingStatus
-  startsAt: string
-  endsAt: string
-  /** Solo con estado `PROPOSED`. */
-  proposedStartsAt: string | null
-  service: { id: string; name: string; category: ServiceCategory; imageUrl: string | null }
-  store: { id: string; name: string; logoUrl: string | null }
-  branch: {
-    id: string
-    name: string
-    address: string | null
-    city: string | null
-    department: string | null
-    latitude: number | null
-    longitude: number | null
-    phone: string | null
-    whatsapp: string | null
-  }
-  quotedPrice: number | null
-  /** Promoción vigente al pedir; `label` es el texto del descuento (p. ej. `-15%`). */
-  promotion: { id: string; name?: string | null; label?: string | null } | null
-  vehicle: BookingVehicle | null
-  contactPhone: string | null
-  buyerNote: string | null
-  storeNote: string | null
-  createdAt: string
-}
+/**
+ * `proposedStartsAt` solo con estado `PROPOSED`. `promotion.label` es el texto del descuento (p. ej. `-15%`).
+ * Si el servicio o la sucursal ya no existen, name/category/address/city/department de las refs pueden salir null
+ * aunque el esquema los declare obligatorios.
+ */
+export type Booking = Schemas['Booking']
 
-export interface BookingPage {
-  items: Booking[]
-  page: number
-  size: number
-  total: number
-  totalPages: number
-}
+export type BookingPage = Schemas['PageResponseBooking']
 
 export interface BookingService {
   /** `true` con la fuente `mock`. */

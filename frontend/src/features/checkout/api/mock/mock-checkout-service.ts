@@ -59,6 +59,8 @@ export function createMockCheckoutService(): CheckoutService {
           shippingCost: 0,
           total: 0,
           items: [],
+          shipment: null,
+          invoice: null,
         }
         sales.set(line.branchId, sale)
       }
@@ -70,6 +72,7 @@ export function createMockCheckoutService(): CheckoutService {
         quantity: line.quantity,
         unitPrice,
         lineTotal,
+        imageUrl: null,
       })
       sale.subtotal += lineTotal
       sale.total += lineTotal
@@ -168,7 +171,7 @@ export function createMockCheckoutService(): CheckoutService {
   /** Pedidos SIMULATED: pago aprobado, sin enlace ni vencimiento (§3). Solo los creados en esta visita. */
   function paymentOf(orderId: string): OrderPaymentDto {
     const order = [...byRequest.values()].find((candidate) => candidate.orderId === orderId)
-    if (!order) throw new ApiError('No se encontró el pedido.', { status: 404, code: 'ORDER_NOT_FOUND' })
+    if (!order?.payment) throw new ApiError('No se encontró el pedido.', { status: 404, code: 'ORDER_NOT_FOUND' })
     return {
       orderId,
       reference: order.payment.reference,

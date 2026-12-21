@@ -24,6 +24,7 @@ function sale(
     quantity,
     unitPrice,
     lineTotal: quantity * unitPrice,
+    imageUrl: null,
   }))
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0)
   return {
@@ -38,6 +39,7 @@ function sale(
     total: subtotal,
     items: lines,
     shipment,
+    invoice: null,
   }
 }
 

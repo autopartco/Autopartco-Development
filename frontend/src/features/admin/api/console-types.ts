@@ -1,4 +1,7 @@
+import type { components } from '@/lib/api-schema'
 import type { Page } from '@/features/portal/api/types'
+
+type Schemas = components['schemas']
 
 /**
  * Secciones de la consola ampliada (`/api/v1/admin`): acceso, pagos atípicos, modelos, almacenes, cuentas, pedidos,
@@ -21,53 +24,24 @@ export type PlatformPermission =
   | 'PLATFORM_ANALYTICS_READ'
   | 'PLATFORM_AUDIT_READ'
 
-/** `GET /admin/me`. */
-export interface AdminMe {
-  email: string
-  root: boolean
-  roleName: string | null
-  permissions: PlatformPermission[]
-}
+/** `GET /admin/me`. El esquema declara `permissions: string[]`; se acota al catálogo conocido. */
+export type AdminMe = Omit<Schemas['AdminMeControllerAdminMe'], 'permissions'> & { permissions: PlatformPermission[] }
 
 // ---- Pagos atípicos ----------------------------------------------------------------------------------------------
 
 export type RiskDecision = 'ALLOW' | 'REVIEW' | 'DENY'
 export type RiskOutcome = 'LEGIT' | 'FRAUD_CONFIRMED' | 'CHARGEBACK' | 'FRIENDLY_FRAUD' | 'UNKNOWN'
 
-export interface RiskAssessment {
-  id: number
-  assessedAt: string
-  stage: string
+/**
+ * `riskScore`: 0..1 (en `payment_anomaly`, puntuación de anomalía de Isolation Forest). El esquema declara
+ * `decision` y `outcome` como `string`; se acotan a las uniones conocidas.
+ */
+export type RiskAssessment = Omit<Schemas['PaymentRiskAdminAssessment'], 'decision' | 'outcome'> & {
   decision: RiskDecision
-  /** 0..1. En `payment_anomaly`, puntuación de anomalía de Isolation Forest. */
-  riskScore: number | null
-  threshold: number | null
-  model: string | null
-  modelVersion: string | null
   outcome: RiskOutcome | null
-  outcomeAt: string | null
-  reviewedBy: string | null
-  paymentId: string
-  amount: number
-  provider: string
-  paymentStatus: string | null
-  paymentCreatedAt: string
-  attemptNumber: number | null
-  orderId: string
-  orderNumber: number | null
-  customerEmail: string | null
 }
 
-export interface RiskSummary {
-  days: number
-  total: number
-  review: number
-  pendingReview: number
-  legit: number
-  fraudConfirmed: number
-  averageScore: number | null
-  reviewAmount: number
-}
+export type RiskSummary = Schemas['PaymentRiskAdminSummary']
 
 export interface RiskQuery {
   decision?: string
@@ -79,184 +53,47 @@ export interface RiskQuery {
 
 // ---- Modelos -----------------------------------------------------------------------------------------------------
 
-export interface MlModel {
-  code: string
-  task: string
-  targetEntity: string
-  description: string
-  version: string
-  algorithm: string
-  status: string
-  role: string
-  dataOrigin: string
-  trainedAt: string | null
-  deployedAt: string | null
-  trainFrom: string | null
-  trainTo: string | null
-  validationFrom: string | null
-  validationTo: string | null
-  metrics: Record<string, unknown>
-  baselineMetrics: Record<string, unknown>
-  hyperparameters: Record<string, unknown>
-  knownLimitations: string | null
-  lastRunAt: string | null
-  lastRunStatus: string | null
-  lastRunRows: number | null
-  runsLast7Days: number
-  failedRunsLast7Days: number
-}
+export type MlModel = Schemas['MlModelsAdminModelView']
 
 /** `POST /admin/ml/models/{code}/score` (solo root): recálculo inmediato de un modelo. */
-export interface MlRescore {
-  model: string
-  status: 'SUCCEEDED' | 'FAILED'
-  rows: number
-}
+export type MlRescore = Omit<Schemas['MlScoringJobsRescore'], 'status'> & { status: 'SUCCEEDED' | 'FAILED' }
 
 // ---- Almacenes ---------------------------------------------------------------------------------------------------
 
-export interface AdminStoreRow {
-  id: string
-  businessName: string
-  nit: string | null
-  businessEmail: string | null
-  state: string | null
-  businessType: string | null
-  createdAt: string
-  planName: string | null
-  applicationStatus: string | null
-  trialEndsAt: string | null
-  paidThrough: string | null
-  branches: number
-  products: number
-  orders30d: number
-  revenue30d: number
-}
+export type AdminStoreRow = Schemas['StoresAdminStoreRow']
 
-export interface AdminStoreDetail {
-  store: AdminStoreRow
-  ratingAverage: number | null
-  ratingCount: number
-  openQuestions: number
-  publishedProducts: number
-  stockouts: number
-  branches: { id: string; name: string; municipality: string | null; active: boolean }[]
-  team: { name: string; email: string | null; roles: string | null; state: string | null }[]
-}
+export type AdminStoreDetail = Schemas['StoresAdminStoreDetail']
 
 // ---- Cuentas -----------------------------------------------------------------------------------------------------
 
 export type AccountTypeCode = 'CUSTOMER' | 'STORE_MANAGER' | 'STAFF' | 'ROOT'
 
-export interface AdminAccountRow {
-  id: string
-  email: string
-  name: string | null
-  type: AccountTypeCode
-  state: string
-  createdAt: string
-  lastLoginAt: string | null
-  activeSessions: number
-  orders: number
-}
+/** El esquema declara `type: string`; se acota a `AccountTypeCode`. */
+export type AdminAccountRow = Omit<Schemas['AccountsAdminAccountRow'], 'type'> & { type: AccountTypeCode }
 
-export interface AdminAccountDetail {
-  account: AdminAccountRow
-  phone: string | null
-  twoFactor: boolean
-  sessions: { id: string; ipAddress: string | null; userAgent: string | null; createdAt: string; expiresAt: string }[]
-  logins: { attemptedAt: string; successful: boolean; ipAddress: string | null }[]
-  stores: { storeId: string; storeName: string; roles: string | null }[]
-  failedLogins7d: number
-}
+export type AdminAccountDetail = Omit<Schemas['AccountsAdminAccountDetail'], 'account'> & { account: AdminAccountRow }
 
 // ---- Pedidos y pagos ---------------------------------------------------------------------------------------------
 
-export interface AdminOrderRow {
-  id: string
-  orderNumber: number
-  placedAt: string
-  status: string
-  channel: string | null
-  total: number
-  customerEmail: string | null
-  customerName: string | null
-  stores: number
-  paymentStatus: string | null
-  paymentProvider: string | null
-}
+export type AdminOrderRow = Schemas['OrdersAdminOrderRow']
 
-export interface AdminOrderDetail {
-  order: AdminOrderRow
-  subtotal: number
-  discountTotal: number
-  shippingTotal: number
-  cancelledAt: string | null
-  cancellationReason: string | null
-  lines: { productId: string | null; name: string; sku: string | null; units: number; unitPrice: number; discount: number; storeName: string | null; branchName: string | null }[]
-  sales: { id: string; storeName: string; branchName: string; status: string; total: number; fulfillmentType: string | null; confirmedAt: string | null; cancelledAt: string | null; cancellationReason: string | null }[]
-  payments: { id: string; status: string; provider: string; amount: number; refunded: number; attempt: number; createdAt: string; paidAt: string | null; failureCode: string | null; riskDecision: RiskDecision | null; riskScore: number | null }[]
-  history: { changedAt: string; fromStatus: string | null; toStatus: string; actorType: string | null; reasonCode: string | null }[]
-}
+export type AdminOrderDetail = Schemas['OrdersAdminOrderDetail']
 
-export interface AdminPaymentRow {
-  id: string
-  createdAt: string
-  status: string
-  provider: string
-  amount: number
-  refunded: number
-  attempt: number
-  failureCode: string | null
-  orderId: string
-  orderNumber: number
-  customerEmail: string | null
-  riskDecision: RiskDecision | null
-}
+export type AdminPaymentRow = Schemas['OrdersAdminPaymentRow']
 
 // ---- Equipo ------------------------------------------------------------------------------------------------------
 
-export interface StaffPermission {
-  code: PlatformPermission
-  description: string
-}
+/** El esquema declara `code: string`; se acota a `PlatformPermission`. */
+export type StaffPermission = Omit<Schemas['PlatformStaffPermission'], 'code'> & { code: PlatformPermission }
 
-export interface StaffRole {
-  id: string
-  code: string
-  name: string
-  description: string | null
-  system: boolean
-  permissions: PlatformPermission[]
-  members: number
-}
+export type StaffRole = Omit<Schemas['PlatformStaffRole'], 'permissions'> & { permissions: PlatformPermission[] }
 
-export interface StaffMember {
-  accountId: string
-  email: string
-  name: string | null
-  roleId: string
-  roleName: string
-  active: boolean
-  accountState: string
-  createdAt: string
-  lastLoginAt: string | null
-}
+export type StaffMember = Schemas['PlatformStaffMember']
 
-export interface NewStaffMember {
-  email: string
-  name: string
-  surname: string
-  identification: string
-  dateBirth: string
-  numberPhone: string
-  roleId: string
-}
+export type NewStaffMember = Schemas['StaffAdminControllerNewMemberRequest']
 
-export interface StaffRoleInput {
-  name: string
-  description?: string
-  permissions: PlatformPermission[]
+export type StaffRoleInput = Omit<Schemas['StaffAdminControllerRoleRequest'], 'permissions'> & {
+  permissions?: PlatformPermission[] | null
 }
 
 export interface ListQuery {

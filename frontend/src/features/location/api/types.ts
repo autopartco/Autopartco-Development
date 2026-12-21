@@ -3,6 +3,10 @@
  * si el servicio las calcula; la UI nunca las inventa.
  */
 
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
+
 export interface GeoPoint {
   lat: number
   lng: number
@@ -72,34 +76,17 @@ export interface LocationService {
 }
 
 /** Ciudad con sedes visibles (GET /marketplace/coverage). */
-export interface CoverageCity {
-  city: string
-  department: string
-  branches: number
-}
+export type CoverageCity = Schemas['CoverageControllerCityView']
 
-export interface CoverageNearest {
-  city: string
-  department: string
-  distanceKm: number
-}
+export type CoverageNearest = Schemas['CoverageControllerNearestView']
 
 /** Cobertura del marketplace: ciudades con sedes y, si se envió un punto, si hay una sede a `radiusKm` o menos. */
-export interface CoverageInfo {
-  radiusKm: number
-  cities: CoverageCity[]
-  point: { covered: boolean; nearest: CoverageNearest | null } | null
-}
+export type CoverageInfo = Schemas['CoverageControllerCoverageResponse']
 
 /** Inscripción «Avísame cuando lleguen»; el servidor redondea el punto a 0,01°. */
-export interface WaitlistRequest {
-  email: string
-  placeLabel: string
-  municipalityCode?: string
-  latitude: number
-  longitude: number
+export type WaitlistRequest = Omit<Schemas['CoverageWaitlistJoinRequest'], 'consent'> & {
+  /** El esquema lo tipa `boolean`; la UI solo envía la inscripción con consentimiento explícito. */
   consent: true
-  consentVersion: string
 }
 
 export interface CoverageService {

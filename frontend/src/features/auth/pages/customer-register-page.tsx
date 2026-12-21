@@ -83,7 +83,7 @@ export default function CustomerRegisterPage() {
     >
       <title>Crear cuenta de cliente | Autopartco</title>
       {result ? (
-        <CheckEmail email={result.email} sent={result.verificationEmailSent} expiresAt={result.verificationExpiresAt}>
+        <CheckEmail email={result.email} sent={result.verificationEmailSent} expiresAt={result.verificationTokenExpiresAt}>
           <Button variant="outline" nativeButton={false} render={<Link to="/ingresar" />}>
             Ir a ingresar
           </Button>

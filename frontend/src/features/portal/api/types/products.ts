@@ -1,46 +1,27 @@
-export interface ProductImage {
-  id: string
-  /** Original. */
-  url: string
-  /** Variante de 400 px (listados pequeños). */
-  thumbUrl: string
-  /** Variante de 800 px (tarjetas). */
-  cardUrl: string
-  isMain: boolean
-  displayOrder: number
-  createdAt: string
-}
+import type { components } from '@/lib/api-schema'
+import type { NoNull } from './util'
+
+type Schemas = components['schemas']
+
+/** `ProductImageResponse`: `url` es el original; `thumbUrl` (400 px) para listados pequeños, `cardUrl` (800 px) para tarjetas. */
+export type ProductImage = Schemas['ProductImageResponse']
 
 /** Elemento del catálogo de vehículos en cascada (`GET /marketplace/vehicles/...`). */
-export interface VehicleMake {
-  id: string
-  name: string
-}
-export interface VehicleModel {
-  id: string
-  name: string
-}
-export interface VehicleVersion {
-  id: string
-  label: string
-}
+export type VehicleMake = Schemas['VehicleOption']
+export type VehicleModel = Schemas['VehicleOption']
+export type VehicleVersion = Schemas['VersionOption']
 
-/** Regla de entrada: nivel ausente = «todos»; `versionId` exige `modelId`. */
-export interface VehicleRuleInput {
-  makeId: string
+/**
+ * Regla de entrada: nivel ausente = «todos»; `versionId` exige `modelId`. (El contrato marca `modelId` y
+ * `versionId` como obligatorios; el frontend los omite para «todos».)
+ */
+export type VehicleRuleInput = Omit<Schemas['VehicleRuleRequest'], 'modelId' | 'versionId'> & {
   modelId?: string
   versionId?: string
 }
 
 /** `VehicleRuleResponse`: la regla con nombres legibles; los niveles «todos» vienen en `null`. */
-export interface VehicleRule {
-  makeId: string
-  makeName: string
-  modelId: string | null
-  modelName: string | null
-  versionId: string | null
-  versionLabel: string | null
-}
+export type VehicleRule = Schemas['VehicleRuleResponse']
 
 /** Detalle de `VEHICLE_RULE_INVALID` (400): `index` es la posición en `vehicleRules`. */
 export interface VehicleRuleErrorDetail {
@@ -65,33 +46,14 @@ export type ProductErrorCode =
   | 'MANUFACTURER_PENDING_LIMIT'
   | 'MANUFACTURER_NAME_UNAVAILABLE'
 
-/** `ProductResponse`: una fila por (producto, sucursal). */
-export interface ProductRow {
-  id: string
-  storeId: string
-  branchId: string
-  branchName: string
-  name: string
-  sku: string | null
-  partNumber: string | null
-  description: string
-  price: number
-  effectivePrice: number
-  discountAmount: number
-  appliedPromotionName: string | null
-  quantity: number
-  manufacturerId: string
-  /** Visible aunque el fabricante esté pendiente de aprobación. */
-  manufacturerName: string
-  manufacturerApproved: boolean
-  categoryId: string
+/**
+ * `ProductResponse`: una fila por (producto, sucursal). `manufacturerName` es visible aunque el fabricante esté
+ * pendiente de aprobación; `universal` no depende del vehículo: aparece en cualquier búsqueda por vehículo y no
+ * lleva reglas. `minStock` (umbral de stock bajo del listado) no está en el contrato: sin él se usa
+ * `DEFAULT_MIN_STOCK`.
+ */
+export type ProductRow = Omit<Schemas['ProductResponse'], 'state'> & {
   state: 'ACTIVE' | 'INACTIVE'
-  attributes: Record<string, unknown>
-  /** No depende del vehículo: aparece en cualquier búsqueda por vehículo y no lleva reglas. */
-  universal: boolean
-  vehicleRules: VehicleRule[]
-  images: ProductImage[]
-  /** Umbral de stock bajo del listado si el servidor lo envía; sin él se usa `DEFAULT_MIN_STOCK`. */
   minStock?: number | null
 }
 
@@ -99,18 +61,10 @@ export interface ProductRow {
 export const DEFAULT_MIN_STOCK = 3
 
 /** Listado inicial del alta multi-sucursal: sin `price`, toma el precio general del producto. */
-export interface ProductListingInput {
-  branchId: string
-  quantity: number
-  price?: number
-}
+export type ProductListingInput = NoNull<Schemas['ProductCreateRequestListing']>
 
 /** `ProductListingRequest` de `POST …/products/{productId}/listings`. */
-export interface ProductListingAddInput {
-  branchId: string
-  price: number
-  stock: number
-}
+export type ProductListingAddInput = Schemas['ProductListingRequest']
 
 export type ProductBulkAction = 'PUBLISH' | 'UNPUBLISH' | 'DELETE' | 'PRICE'
 export type ProductBulkPriceMode = 'PERCENT' | 'AMOUNT'
@@ -121,96 +75,49 @@ export type ProductBulkPriceMode = 'PERCENT' | 'AMOUNT'
  * en pesos (> 0). Atómico: 404 `LISTING_NOT_FOUND` si algún producto no está en la sucursal,
  * 400 `INVALID_PRICE_VALUE` / `INVALID_PRICE` si el valor o el precio resultante no es válido.
  */
-export interface ProductBulkInput {
-  productIds: string[]
+export type ProductBulkInput = Omit<NoNull<Schemas['BulkProductRequest']>, 'action' | 'priceMode'> & {
   action: ProductBulkAction
-  branchId?: string
   priceMode?: ProductBulkPriceMode
-  value?: number
 }
 
 /** Resultado de la acción masiva: `skipped` lista los productos que no se tocaron y por qué. */
-export interface ProductBulkResult {
-  affected: number
-  skipped: { productId: string; code: string }[]
-}
+export type ProductBulkResult = Schemas['BulkProductResult']
 
 /** `ProductOptionsResponse` (`GET /marketplace/product-options`, público). */
-export interface ProductOptions {
-  manufacturers: { id: string; name: string }[]
-  categories: { id: string; code: string }[]
-}
+export type ProductOptions = Schemas['ProductOptionsResponse']
 
 /** `StoreManufacturerResponse`: fabricante aprobado o pendiente de revisión propio del almacén. */
-export interface StoreManufacturer {
-  id: string
-  name: string
-  approved: boolean
-}
+export type StoreManufacturer = Schemas['StoreManufacturerResponse']
 
 /** `ManufacturerSearchResult`: coincidencia aproximada, `similarity` entre 0 y 1. */
-export interface ManufacturerMatch extends StoreManufacturer {
-  similarity: number
-}
+export type ManufacturerMatch = Schemas['ManufacturerSearchResult']
 
-/** `StoreManufacturerRequest`. */
-export interface ManufacturerCreateInput {
-  name: string
-  /** `true` cuando el usuario confirma que no es ninguno de los parecidos. */
-  confirmNew?: boolean
-}
+/** `StoreManufacturerRequest`. `confirmNew`: `true` cuando el usuario confirma que no es ninguno de los parecidos. */
+export type ManufacturerCreateInput = NoNull<Schemas['StoreManufacturerRequest']>
 
 /**
  * Parte `data` de `POST /stores/{id}/products` (multipart). Exactamente uno de `manufacturerId` /
- * `newManufacturerName`. Las imágenes viajan aparte (`images`, orden = orden de galería).
+ * `newManufacturerName`. Las imágenes viajan aparte (`images`, orden = orden de galería). `branchId` + `quantity`
+ * para el alta en una sucursal; para varias, `listings` (uno u otro). Con `universal: true` no se envían reglas
+ * (400 `VALIDATION_ERROR` si llegan). `mainImageIndex`: posición en `images` de la imagen principal. El cliente
+ * siempre envía `price`, `universal`, `vehicleRules` y `publish` (`publish`: crear y publicar en la misma petición).
  */
-export interface ProductCreateInput {
-  /** Alta en una sucursal: `branchId` + `quantity`. Para varias, usa `listings` (uno u otro). */
-  branchId?: string
-  name: string
-  sku?: string
-  partNumber?: string
-  description: string
-  price: number
-  quantity?: number
-  /** Una entrada por sucursal, sin repetir (1 a número de sucursales). */
+export type ProductCreateInput = Omit<
+  NoNull<Schemas['ProductCreateRequest']>,
+  'price' | 'universal' | 'vehicleRules' | 'publish' | 'listings'
+> & {
   listings?: ProductListingInput[]
-  categoryId: string
-  manufacturerId?: string
-  newManufacturerName?: string
-  /** `true` cuando el usuario confirmó que el fabricante nuevo no es ninguno de los parecidos. */
-  confirmNewManufacturer?: boolean
-  /** Con `universal: true` no se envían reglas (400 `VALIDATION_ERROR` si llegan). */
+  price: number
   universal: boolean
   vehicleRules: VehicleRuleInput[]
-  attributes?: Record<string, unknown>
-  /** Posición en `images` de la imagen principal. */
-  mainImageIndex?: number
-  /** Crear y publicar en la misma petición. */
   publish: boolean
 }
 
-/** Parte `data` de `PATCH …/products/{productId}` (multipart): solo los campos presentes cambian. */
-export interface ProductUpdateInput {
-  name?: string
-  sku?: string
-  partNumber?: string
-  description?: string
-  price?: number
-  quantity?: number
-  categoryId?: string
-  manufacturerId?: string
-  newManufacturerName?: string
-  confirmNewManufacturer?: boolean
-  /** Pasar a `true` borra las reglas del servidor. */
-  universal?: boolean
-  /** Reemplaza el conjunto completo de reglas. */
+/**
+ * Parte `data` de `PATCH …/products/{productId}` (multipart): solo los campos presentes cambian. `universal: true`
+ * vacía las reglas del servidor; `vehicleRules` reemplaza el conjunto completo. `imageOrder`: ids existentes y
+ * `new:<i>` (índice en `newImages`), en el orden final de la galería; `mainImage`: id existente o `new:<i>`.
+ */
+export type ProductUpdateInput = Omit<NoNull<Schemas['ProductUpdateRequest']>, 'vehicleRules'> & {
   vehicleRules?: VehicleRuleInput[]
-  attributes?: Record<string, unknown>
-  publish?: boolean
-  removeImageIds?: string[]
-  /** Ids existentes y `new:<i>` (índice en `newImages`), en el orden final de la galería. */
-  imageOrder?: string[]
-  /** Id existente o `new:<i>`. */
-  mainImage?: string
 }

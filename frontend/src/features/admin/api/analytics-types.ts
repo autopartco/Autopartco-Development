@@ -1,31 +1,18 @@
-import type { CustomerSegmentCode, SegmentSummary } from '@/features/portal/api/analytics-types'
+import type { components } from '@/lib/api-schema'
+import type { CustomerSegmentCode } from '@/features/portal/api/analytics-types'
+
+type Schemas = components['schemas']
 
 /** Inteligencia comercial de la plataforma (`/admin/analytics`, solo administración). */
 
-export interface AdminCustomer {
-  personId: string
-  name: string
-  email: string
-  orders: number
-  /** Almacenes distintos donde compró. */
-  stores: number
-  revenue: number
-  averageTicket: number
-  lastOrderAt: string
-  daysSinceLastOrder: number
-  segment: CustomerSegmentCode
-  /** Autorización de la persona para recibir correos comerciales (Ley 1581). */
-  marketingEmail: boolean
-  marketingWhatsapp: boolean
-}
+/**
+ * `stores`: almacenes distintos donde compró. `marketingEmail`/`marketingWhatsapp`: autorización de la persona para
+ * recibir mensajes comerciales (Ley 1581).
+ */
+export type AdminCustomer = Schemas['PlatformCustomerReportCustomer']
 
 /** `GET /admin/analytics/customers?segment?&page=1&size=50`. Páginas desde 1. */
-export interface AdminCustomerReport {
-  asOf: string
-  windowDays: number
-  segments: SegmentSummary[]
-  page: { items: AdminCustomer[]; page: number; size: number; total: number }
-}
+export type AdminCustomerReport = Schemas['PlatformCustomerReport']
 
 export interface AdminCustomerQuery {
   segment?: CustomerSegmentCode
@@ -33,46 +20,16 @@ export interface AdminCustomerQuery {
   size: number
 }
 
-export interface SearchQueryStat {
-  query: string
-  searches: number
-  unmet: number
-}
+export type SearchQueryStat = Schemas['SearchReportQueryCount']
 
-export interface UnmetQueryStat {
-  query: string
-  searches: number
-}
+export type UnmetQueryStat = Schemas['SearchReportUnmetQuery']
 
-export interface VehicleSearchStat {
-  makeId: string
-  makeName: string
-  modelId: string | null
-  modelName: string | null
-  year: number | null
-  searches: number
-  unmet: number
-}
+export type VehicleSearchStat = Schemas['SearchReportVehicleCount']
 
-export interface MunicipalitySearchStat {
-  municipalityCode: string
-  municipalityName: string
-  searches: number
-  unmet: number
-}
+export type MunicipalitySearchStat = Schemas['SearchReportMunicipalityCount']
 
 /** `GET /admin/analytics/searches?from&to`. 400 `INVALID_RANGE`. `unmetRate` es una fracción 0..1. */
-export interface SearchReport {
-  from: string
-  to: string
-  totalSearches: number
-  unmetSearches: number
-  unmetRate: number
-  topQueries: SearchQueryStat[]
-  topUnmetQueries: UnmetQueryStat[]
-  topVehicles: VehicleSearchStat[]
-  byMunicipality: MunicipalitySearchStat[]
-}
+export type SearchReport = Schemas['SearchReport']
 
 export interface AdminAnalyticsService {
   customers(query: AdminCustomerQuery): Promise<AdminCustomerReport>

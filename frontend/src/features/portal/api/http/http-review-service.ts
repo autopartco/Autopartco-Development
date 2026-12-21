@@ -1,20 +1,12 @@
 import type { ReviewSummary } from '@/features/marketplace/api/types'
-import type { PortalProductRating, PortalReview, ReviewPortalService } from '../review-types'
+import type { PortalReview, ReviewPortalService } from '../review-types'
 import type { Page } from '../types'
+import type { components } from '@/lib/api-schema'
 import { authRequest } from '@/lib/auth-request'
 import { storePath } from './portal-http'
 
 /** `PortalReviewSummary` tal como lo envía el servidor. */
-interface SummaryDto {
-  average: number | null
-  count: number
-  distribution: Record<string, number>
-  aspects: { aspect: string; average: number; count: number }[]
-  highlights: string[]
-  unanswered: number
-  topProducts: PortalProductRating[]
-  bottomProducts: PortalProductRating[]
-}
+type SummaryDto = components['schemas']['PortalReviewSummary']
 
 const id = (value: string) => encodeURIComponent(value)
 

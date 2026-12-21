@@ -92,7 +92,7 @@ export function createMockAdminAnalyticsService(): AdminAnalyticsService {
         asOf: ymd(today()),
         windowDays: SEGMENT_WINDOW_DAYS,
         segments,
-        page: { items: filtered.slice(start, start + size), page: Math.max(1, page), size, total: filtered.length },
+        page: { items: filtered.slice(start, start + size), page: Math.max(1, page), size, total: filtered.length, totalPages: Math.ceil(filtered.length / size) },
       }
     },
 

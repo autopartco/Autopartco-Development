@@ -1,6 +1,6 @@
 # ADR 0013 — Contrato OpenAPI generado y retiro de los mocks del frontend
 
-- Estado: **Aceptado** (2026-12-21; tareas 1 y 2 hechas)
+- Estado: **Aceptado** (2026-12-21; tareas 1, 2 y 3 hechas)
 - Fecha: 2026-12-21
 - Autor: sesión principal (arquitecto)
 - Relacionado: `docs/architecture/PLAN-saneamiento-v3.md` (F9), `docs/architecture/PLAN-fundacion-v3.md` (T1, entorno local), ADR 0012.
@@ -23,7 +23,7 @@
 - En producción `springdoc.api-docs.enabled=false` y no hay Swagger UI. La especificación no se publica, porque revelaría rutas internas y de administración.
 - Una prueba, `OpenApiContractTest`, arranca el contexto de prueba (Testcontainers, perfil `test`), pide `/v3/api-docs` y escribe el resultado ordenado en `docs/api/openapi.json`.
   - Si el archivo versionado no coincide, la prueba falla y dice cómo regenerarlo: `-Dtest=OpenApiContractTest -Dopenapi.write=true`.
-- Los DTO siguen siendo `record`. Solo se anota lo que springdoc no deduce: `@Schema(requiredMode = REQUIRED)` en los campos no nulos y la respuesta de error común (`ErrorResponse` con `ApiError`).
+- Los DTO siguen siendo `record`. `OpenApiNormalizer` (en las pruebas) fija las reglas: cada componente es obligatorio y no nulo salvo `@org.jspecify.annotations.Nullable` (anulable; en esquemas que solo son petición, además opcional) o `@JsonInclude(NON_NULL)` (opcional); cada esquema tiene un nombre único (clase contenedora delante y, si hay homónimos, el paquete), y se quitan las propiedades que no son componentes (métodos `@AssertTrue`).
 
 ### 2.2 El frontend deriva sus tipos del contrato
 

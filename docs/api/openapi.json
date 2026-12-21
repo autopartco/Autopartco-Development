@@ -18276,7 +18276,7 @@
         "type" : "object",
         "properties" : {
           "notes" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
           },
@@ -18286,7 +18286,7 @@
             "pattern" : "DISPATCHED|IN_TRANSIT|OUT_FOR_DELIVERY|DELIVERED"
           }
         },
-        "required" : [ "notes", "status" ]
+        "required" : [ "status" ]
       },
       "SimulatedPaymentRequest" : {
         "type" : "object",
@@ -20533,15 +20533,15 @@
             "format" : "uuid"
           },
           "modelId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           },
           "versionId" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "uuid"
           }
         },
-        "required" : [ "makeId", "modelId", "versionId" ]
+        "required" : [ "makeId" ]
       },
       "VehicleRuleResponse" : {
         "type" : "object",

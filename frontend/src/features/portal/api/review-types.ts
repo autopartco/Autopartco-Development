@@ -1,5 +1,8 @@
 import type { ReviewSummary } from '@/features/marketplace/api/types'
+import type { components } from '@/lib/api-schema'
 import type { Page } from './types'
+
+type Schemas = components['schemas']
 
 /**
  * Reseñas del almacén y de sus productos en el portal (`StoreReviewsController`): lectura con `STORE_READ`,
@@ -9,35 +12,15 @@ import type { Page } from './types'
 /** En las rutas va en minúsculas; en las respuestas, el nombre del enum. */
 export type PortalReviewType = 'store' | 'product'
 
-export interface PortalReviewReply {
-  text: string
-  repliedAt: string
-}
+export type PortalReviewReply = Schemas['ReviewReplyView']
 
-export interface PortalReview {
-  id: string
-  type: 'STORE' | 'PRODUCT'
-  rating: number
-  comment: string | null
-  /** Código de categoría → 1–5. */
-  aspects: Record<string, number>
-  /** «Ana P.»: nombre + inicial del apellido. */
-  author: string
-  createdAt: string
-  updatedAt: string
-  reply: PortalReviewReply | null
-  /** La ocultó Autopartco: no cuenta en promedios ni se muestra al público. El motivo no se expone. */
-  hidden: boolean
-  productId: string | null
-  productName: string | null
-}
+/**
+ * `aspects`: código de categoría → 1–5. `author`: «Ana P.». `hidden`: la ocultó Autopartco, no cuenta en promedios
+ * ni se muestra al público; el motivo no se expone.
+ */
+export type PortalReview = Schemas['PortalReview']
 
-export interface PortalProductRating {
-  productId: string
-  name: string
-  average: number
-  count: number
-}
+export type PortalProductRating = Schemas['PortalReviewSummaryProductRating']
 
 /** `PortalReviewSummary`: el resumen del almacén más lo que pide acción. */
 export interface PortalReviewSummary {

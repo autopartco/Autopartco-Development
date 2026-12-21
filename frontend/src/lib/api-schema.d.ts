@@ -6786,7 +6786,7 @@ export interface components {
             trackingNumber: string;
         };
         ShipmentStatusRequest: {
-            notes: string;
+            notes?: string | null;
             status: string;
         };
         SimulatedPaymentRequest: {
@@ -7555,9 +7555,9 @@ export interface components {
             /** Format: uuid */
             makeId: string;
             /** Format: uuid */
-            modelId: string;
+            modelId?: string | null;
             /** Format: uuid */
-            versionId: string;
+            versionId?: string | null;
         };
         VehicleRuleResponse: {
             /** Format: uuid */

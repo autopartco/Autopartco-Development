@@ -1,24 +1,10 @@
+import type { components } from '@/lib/api-schema'
 import type { Page } from '@/features/portal/api/types'
 
 /** Moderación de reseñas (`ReviewAdminController`, solo ROOT; cada acción queda en auditoría). */
 
-export interface AdminReview {
-  id: string
-  type: 'STORE' | 'PRODUCT'
-  rating: number
-  comment: string | null
-  /** «Ana P.»: nombre + inicial del apellido (nunca el correo). */
-  author: string
-  createdAt: string
-  reply: { text: string; repliedAt: string } | null
-  storeId: string
-  storeName: string
-  productId: string | null
-  productName: string | null
-  hidden: boolean
-  hiddenAt: string | null
-  hiddenReason: string | null
-}
+/** `author`: «Ana P.» (nombre + inicial del apellido, nunca el correo). */
+export type AdminReview = components['schemas']['AdminReview']
 
 export interface AdminReviewQuery {
   /** `undefined` = visibles y ocultas. */

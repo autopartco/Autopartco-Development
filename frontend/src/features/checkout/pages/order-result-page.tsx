@@ -14,7 +14,7 @@ import {
   orderPaymentKind,
   safeTransactionId,
 } from '../lib/order-payment'
-import { loadOrderResult, type OrderResultSummary } from '../lib/order-result-store'
+import { hasPayment, loadOrderResult, type OrderResultSummary } from '../lib/order-result-store'
 import { copyOf, INDICATOR } from './order-result-parts/payment-copy'
 import { PaymentSummary, ResultShell, TransactionNote } from './order-result-parts/payment-parts'
 import { ReceiptView } from './order-result-parts/receipt-view'
@@ -39,7 +39,7 @@ export default function OrderResultPage() {
   const transactionId = safeTransactionId(params.get('id'))
 
   const fromState = (location.state as { order?: unknown } | null)?.order
-  const full = isOrderFor(fromState, id) ? fromState : undefined
+  const full = isOrderFor(fromState, id) && hasPayment(fromState) ? fromState : undefined
   const summary: OrderResultSummary | undefined = full ?? (transactionId ? undefined : loadOrderResult(id))
 
   if (summary) return <ReceiptView summary={summary} full={full} />

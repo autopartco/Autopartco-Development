@@ -11,7 +11,7 @@ function withPhase(promotion: Promotion): Promotion {
   return { ...promotion, currentlyActive: promotion.enabled && Date.parse(promotion.startsAt) <= now && Date.parse(promotion.endsAt) > now }
 }
 
-const base = { scope: 'PLATFORM' as const, storeId: null, targetId: null, attributeKey: null, attributeValue: null, attributeOperator: null, enabled: true, currentlyActive: false }
+const base = { scope: 'PLATFORM' as const, storeId: null, targetId: null, attributeKey: null, attributeValue: null, attributeOperator: null, targetKey: null, enabled: true, currentlyActive: false }
 
 const seeded: Promotion[] = [
   { ...base, id: 'admin-promo-1', name: 'Precio de temporada', targetType: 'ALL', discountType: 'PERCENTAGE', discountValue: 10, startsAt: iso(-12), endsAt: iso(18), audience: 'PLATFORM_FREQUENT' },
@@ -38,6 +38,7 @@ function build(id: string, input: PromotionInput): Promotion {
     attributeKey: input.attributeKey ?? null,
     attributeValue: input.attributeValue ?? null,
     attributeOperator: input.attributeOperator ?? null,
+    targetKey: input.targetKey ?? null,
     discountType: input.discountType,
     discountValue: input.discountValue,
     startsAt: input.startsAt,

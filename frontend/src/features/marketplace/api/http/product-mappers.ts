@@ -24,7 +24,7 @@ export function toImages(images: ProductImageResponseDto[] | null): ProductImage
   if (!images || images.length === 0) {
     return [{ url: PLACEHOLDER_IMAGES.product, thumbUrl: PLACEHOLDER_IMAGES.product, cardUrl: PLACEHOLDER_IMAGES.product }]
   }
-  const isMain = (image: ProductImageResponseDto) => (image.isMain ?? image.main ? 1 : 0)
+  const isMain = (image: ProductImageResponseDto) => (image.isMain ? 1 : 0)
   return images
     .toSorted((a, b) => isMain(b) - isMain(a) || a.displayOrder - b.displayOrder)
     .map((image) => ({

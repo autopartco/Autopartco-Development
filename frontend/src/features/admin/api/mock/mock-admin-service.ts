@@ -42,7 +42,7 @@ const seed = (
   legalType,
   status: 'PENDING_REVIEW',
   plan: { code: 'TRY', name: 'Prueba gratuita' },
-  selectedPlan: null,
+  selectedPlan: { code: 'TRY', name: 'Prueba gratuita' },
   documents: legalType === 'LEGAL_ENTITY' ? LEGAL(`app-${n}`) : NATURAL(`app-${n}`),
   reviewNotes: null,
   createdAt,

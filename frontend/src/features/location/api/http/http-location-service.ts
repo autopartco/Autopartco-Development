@@ -1,20 +1,9 @@
 import { apiRequest } from '@/lib/api'
+import type { components } from '@/lib/api-schema'
 import { roundCoord } from '../../lib/geo'
 import { MAP_LIMIT_EXACT, MAP_LIMIT_ZONE, type LocationService, type MapBranch } from '../types'
 
-interface MapBranchDto {
-  storeId: string
-  storeName: string
-  branchId: string
-  branchName: string
-  area: string | null
-  city: string
-  latitude: number
-  longitude: number
-  distanceKm: number | null
-  recommended?: boolean
-  adImpressionToken?: string | null
-}
+type MapBranchDto = components['schemas']['MapBranchView']
 
 /**
  * Implementación contra el backend real. Hoy no hay endpoints públicos de ciudades

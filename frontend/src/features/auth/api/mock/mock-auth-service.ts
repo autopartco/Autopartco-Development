@@ -170,13 +170,21 @@ export function createMockAuthService(): AuthService {
         throw new ApiError('Ya existe una cuenta con este correo.', { status: 409, code: 'EMAIL_ALREADY_EXISTS' })
       }
       const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString().slice(0, 19)
-      return { email: input.email.trim(), verificationEmailSent: true, verificationExpiresAt: expiresAt }
+      return {
+        accountId: crypto.randomUUID(),
+        personId: crypto.randomUUID(),
+        accountType: 'CUSTOMER',
+        state: 'PENDING_VERIFICATION',
+        email: input.email.trim(),
+        verificationEmailSent: true,
+        verificationTokenExpiresAt: expiresAt,
+      }
     },
 
     async verifyEmail(token) {
       await simulateLatency()
       if (token === 'vencido') expired()
-      return { email: 'cliente@ejemplo.co', message: 'Correo verificado correctamente.' }
+      return { accountId: 'mock-account', email: 'cliente@ejemplo.co', state: 'ACTIVE', message: 'Correo verificado correctamente.' }
     },
 
     async unlockAccount(token) {

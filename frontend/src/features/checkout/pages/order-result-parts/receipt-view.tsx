@@ -4,13 +4,12 @@ import { CircleCheckIcon, FlaskConicalIcon } from 'lucide-react'
 import { Container } from '@/components/common/page-header'
 import { Button } from '@/components/ui/button'
 import { formatCOP } from '@/lib/format'
-import type { BuyerOrderDto } from '../../api/types'
 import { OrderSalesList } from '../../components/order-sales-list'
 import { formatOrderDate, statusLabel } from '../../lib/labels'
-import type { OrderResultSummary } from '../../lib/order-result-store'
+import type { OrderResultSummary, ReceiptOrder } from '../../lib/order-result-store'
 
 /** Recibo de un pedido SIMULATED recién creado (desarrollo local). */
-export function ReceiptView({ summary, full }: { summary: OrderResultSummary; full?: BuyerOrderDto }) {
+export function ReceiptView({ summary, full }: { summary: OrderResultSummary; full?: ReceiptOrder }) {
   const simulatedPayment = summary.payment.method.startsWith('SIMULATED')
 
   return (
@@ -57,7 +56,7 @@ export function ReceiptView({ summary, full }: { summary: OrderResultSummary; fu
             ) : null}
           </section>
 
-          {full ? (
+          {full?.deliveryAddress ? (
             <section className="flex flex-col gap-2 border-t border-ap-line pt-5">
               <h2 className="text-block-title text-ap-ink">Entrega en</h2>
               <address className="text-sm not-italic text-ap-ink">

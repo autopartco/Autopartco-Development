@@ -1,5 +1,6 @@
 import { ApiError, DATA_SOURCE, type RequestOptions } from '@/lib/api'
 import { authRequest, authBlob } from '@/lib/auth-request'
+import type { components } from '@/lib/api-schema'
 
 /**
  * «Mi cuenta», igual para todos los roles. Contratos en `core/identity/web` (`MeController`,
@@ -7,25 +8,16 @@ import { authRequest, authBlob } from '@/lib/auth-request'
  * Con la fuente `mock` responde con datos simulados en memoria.
  */
 
-export interface Profile {
-  accountId: string
-  personId: string
-  email: string
-  name: string
-  surname: string
-  identification: string
-  dateBirth: string
-  numberPhone: string
-  /** `false`: cuenta creada con Google que aún no tiene contraseña; la crea con el enlace de recuperación. */
-  passwordSet: boolean
-}
+type Schemas = components['schemas']
 
-export type ProfileUpdate = Partial<Pick<Profile, 'name' | 'surname' | 'identification' | 'dateBirth' | 'numberPhone'>>
+/** `passwordSet` `false`: cuenta creada con Google que aún no tiene contraseña; la crea con el enlace de recuperación. */
+export type Profile = Schemas['ProfileResponse']
 
-export interface AccountSettings {
-  security: { twoFactor: { enabled: boolean; method: string }; loginAlerts: boolean }
-  notifications: { orderUpdates: boolean; priceAlerts: boolean; storeReplies: boolean; marketing: boolean; reviewReminders: boolean }
-  preferences: { theme: 'system' | 'light' | 'dark'; defaultCityCode: string | null }
+export type ProfileUpdate = Schemas['ProfileUpdateRequest']
+
+export type AccountSettings = Omit<Schemas['AccountSettings'], 'preferences'> & {
+  /** El esquema tipa `theme` como `string`; el servidor solo acepta estos tres. */
+  preferences: Omit<Schemas['AccountSettingsPreferences'], 'theme'> & { theme: 'system' | 'light' | 'dark' }
 }
 
 /** Parche parcial: solo las claves que cambian (`PATCH /account/settings`). */
@@ -35,44 +27,19 @@ export type SettingsPatch = {
   preferences?: Partial<AccountSettings['preferences']>
 }
 
-export interface AccountSession {
-  sessionId: string
-  ipAddress: string | null
-  userAgent: string | null
-  createdAt: string
-  expiresAt: string
-  current: boolean
-}
+export type AccountSession = Schemas['AccountSessionResponse']
 
-export interface CodeRequest {
-  sent: boolean
-  retryAfterSeconds: number
-  codeValidMinutes: number
-}
+/** Respuesta de pedir un código por correo (cambio de correo y verificación en dos pasos). */
+export type CodeRequest = Schemas['AccountManagementServiceEmailChangeRequested']
 
-export interface LinkedIdentity {
-  provider: string
-  email: string | null
-  linkedAt: string
-}
+export type LinkedIdentity = Schemas['AccountManagementServiceLinkedIdentity']
 
-export interface DeletionRequest {
-  id: string
+export type DeletionRequest = Omit<Schemas['AccountManagementServiceDeletionRequest'], 'status'> & {
+  /** El esquema tipa `status` como `string`. */
   status: 'PENDING' | 'CANCELLED' | 'COMPLETED' | 'REJECTED'
-  reason: string | null
-  createdAt: string
 }
 
-export interface SavedAddress {
-  id: string
-  label: string
-  isDefault: boolean
-  addressLine: string
-  addressComplement: string | null
-  city: string
-  department: string
-  postalCode: string | null
-}
+export type SavedAddress = Schemas['PersonAddressResponse']
 
 const http = DATA_SOURCE === 'http'
 
