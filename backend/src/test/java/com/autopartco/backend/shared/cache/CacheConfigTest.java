@@ -46,7 +46,8 @@ class CacheConfigTest {
             ResilientCacheManager manager = context.getBean(ResilientCacheManager.class);
             assertThat(context.getBean(CacheManager.class)).isSameAs(manager);
             assertThat(manager.redisConfigured()).isFalse();
-            assertThat(manager.getCacheNames()).containsExactlyInAnyOrder("catalog:options", "search:results",
+            assertThat(manager.getCacheNames()).containsExactlyInAnyOrder("catalog:options", "catalog:listings",
+                    "catalog:detail", "search:results",
                     "search:suggest", "store:profile", "store:branches", "settings:store", "home", "ads:active",
                     "service:categories", "coverage:cities", "coverage:point");
             assertThat(manager.getCache(AppCaches.SEARCH_RESULTS).getNativeCache())

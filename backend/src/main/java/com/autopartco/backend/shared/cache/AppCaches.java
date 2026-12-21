@@ -9,6 +9,8 @@ import java.util.List;
  */
 public final class AppCaches {
     public static final String CATALOG_OPTIONS = "catalog:options";
+    public static final String CATALOG_LISTINGS = "catalog:listings";
+    public static final String CATALOG_DETAIL = "catalog:detail";
     public static final String SEARCH_RESULTS = "search:results";
     public static final String SEARCH_SUGGEST = "search:suggest";
     public static final String STORE_PROFILE = "store:profile";
@@ -26,6 +28,8 @@ public final class AppCaches {
 
     public static final List<Spec> SPECS = List.of(
             new Spec(CATALOG_OPTIONS, Duration.ofHours(1), 50),
+            new Spec(CATALOG_LISTINGS, Duration.ofSeconds(30), 500),
+            new Spec(CATALOG_DETAIL, Duration.ofSeconds(30), 5_000),
             new Spec(SEARCH_RESULTS, Duration.ofSeconds(60), 2_000),
             new Spec(SEARCH_SUGGEST, Duration.ofMinutes(5), 2_000),
             new Spec(STORE_PROFILE, Duration.ofMinutes(5), 1_000),

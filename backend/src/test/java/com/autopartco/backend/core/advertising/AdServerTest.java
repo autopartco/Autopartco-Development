@@ -30,7 +30,7 @@ class AdServerTest {
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final AdCandidateSource source = mock(AdCandidateSource.class);
     private final AdTokenSigner signer = new AdTokenSigner(AdTokenSigner.deriveKey("k"), clock);
-    private final InMemoryAdCandidateCache cache = new InMemoryAdCandidateCache();
+    private final SharedAdCandidateCache cache = new SharedAdCandidateCache(com.autopartco.backend.shared.cache.ResilientCacheManager.local());
     private final InMemoryAdFrequencyCap frequencyCap = new InMemoryAdFrequencyCap();
 
     private AdServer server(long seed) {

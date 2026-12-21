@@ -11,46 +11,50 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import com.autopartco.backend.core.pricing.BuyerContext;
 import com.autopartco.backend.shared.cache.AppCaches;
 import com.autopartco.backend.shared.cache.ResilientCacheManager;
-import com.autopartco.backend.shared.cache.TtlCache;
 import com.autopartco.backend.shared.cache.TypedCache;
 import com.autopartco.backend.shared.events.CatalogOptionsChanged;
+import com.autopartco.backend.shared.events.ListingsChanged;
+
+import tools.jackson.core.type.TypeReference;
 
 /**
  * Caché de lectura del catálogo público (listados publicados y opciones de filtro). Va fuera de las transacciones de
- * {@link ListingQueries} para que un acierto no abra conexión a la base. Los listados caducan a los 30 s y se vacían
- * al escribir inventario, productos o imágenes ({@link TtlCache#invalidateAll()}); las opciones de filtro van en
- * {@code catalog:options} (1 h, compartida en Redis si está configurado) y se vacían al cambiar categorías o
- * fabricantes.
+ * {@link ListingQueries} para que un acierto no abra conexión a la base. Todo va en el {@link ResilientCacheManager}
+ * (copia local y Redis si está configurado). {@code catalog:listings} (30 s, por filtro de vehículo) se vacía tras
+ * cualquier {@link ListingsChanged}; {@code catalog:detail} (30 s, por producto) solo pierde los productos del evento,
+ * salvo que el evento no los nombre (inventario, sucursal, almacén o todo), y entonces se vacía (B9). Las opciones de
+ * filtro van en {@code catalog:options} (1 h) y se vacían al cambiar categorías o fabricantes.
  * El checkout no la usa: valida con {@link ListingQueries#purchasableListings}.
  */
 @Component
 public class ListingCache {
     private final ListingQueries queries;
-    private final TtlCache<VehicleFilter, List<ProductResponse>> published = new TtlCache<>(30);
-    private final TtlCache<UUID, ProductResponse> detail = new TtlCache<>(30);
-    private final TtlCache<String, Object> options = new TtlCache<>(300);
+    private final TypedCache<List<ProductResponse>> published;
+    private final TypedCache<ProductResponse> detail;
     /** {@code catalog:options} (1 h; Redis si está configurado). Se vacía con {@link CatalogOptionsChanged}. */
     private final TypedCache<ProductOptionsResponse> catalogOptions;
 
     @Autowired
     public ListingCache(ListingQueries queries, ResilientCacheManager caches) {
         this.queries = queries;
-        this.catalogOptions = caches == null ? null
-                : caches.typed(AppCaches.CATALOG_OPTIONS, ProductOptionsResponse.class);
+        this.published = caches.typed(AppCaches.CATALOG_LISTINGS, new TypeReference<List<ProductResponse>>() {
+        }.getType());
+        this.detail = caches.typed(AppCaches.CATALOG_DETAIL, ProductResponse.class);
+        this.catalogOptions = caches.typed(AppCaches.CATALOG_OPTIONS, ProductOptionsResponse.class);
     }
 
-    /** Opciones con la caché local de 5 min (pruebas). */
+    /** Con cachés solo locales (pruebas). */
     public ListingCache(ListingQueries queries) {
-        this(queries, null);
+        this(queries, ResilientCacheManager.local());
     }
 
     public List<ProductResponse> published(VehicleFilter filter) {
         VehicleFilter key = filter == null || filter.isEmpty() ? VehicleFilter.none() : filter;
-        return published.get(key, () -> queries.publishedListings(key));
+        return published.get(key(key), () -> List.copyOf(queries.publishedListings(key)));
     }
 
     public ProductResponse detail(UUID productId) {
-        return detail.get(productId, () -> queries.publishedListing(productId));
+        return detail.get(productId.toString(), () -> queries.publishedListing(productId));
     }
 
     /**
@@ -73,9 +77,6 @@ public class ListingCache {
     }
 
     public ProductOptionsResponse options() {
-        if (catalogOptions == null) {
-            return cast("options", queries::options);
-        }
         return catalogOptions.get("options", queries::options);
     }
 
@@ -90,14 +91,22 @@ public class ListingCache {
     /** Tras confirmar un cambio de categorías o fabricantes. */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onCatalogOptionsChanged(CatalogOptionsChanged event) {
-        options.clear();
-        if (catalogOptions != null) {
-            catalogOptions.clear();
-        }
+        catalogOptions.clear();
     }
 
-    @SuppressWarnings("unchecked")
-    private <T> T cast(String key, java.util.function.Supplier<T> loader) {
-        return (T) options.get(key, loader::get);
+    /** Tras confirmar un cambio de listados: solo los productos afectados, salvo que el evento no los nombre. */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onListingsChanged(ListingsChanged event) {
+        published.clear();
+        if (event.everything() || !event.inventoryIds().isEmpty() || !event.branchIds().isEmpty()
+                || !event.storeIds().isEmpty()) {
+            detail.clear();
+            return;
+        }
+        event.productIds().forEach(productId -> detail.evict(productId.toString()));
+    }
+
+    private static String key(VehicleFilter filter) {
+        return filter.makeId() + "|" + filter.modelId() + "|" + filter.versionId();
     }
 }

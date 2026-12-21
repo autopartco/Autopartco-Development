@@ -48,7 +48,7 @@ class HomeControllerTest {
         when(facts.popularSearches()).thenReturn(List.of("pastillas de freno", "bujias"));
         when(facts.categories()).thenReturn(List.of(new HomeFacts.CategoryCount(id(1), "FRENOS", 40)));
         when(searchService.featuredAds(any(), any(), any())).thenReturn(List.of());
-        mvc = standalone(new InMemoryHomeCache());
+        mvc = standalone(new SharedHomeCache(com.autopartco.backend.shared.cache.ResilientCacheManager.local()));
     }
 
     private MockMvc standalone(HomeCache cache) {

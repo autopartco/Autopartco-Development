@@ -2,26 +2,22 @@ package com.autopartco.backend.marketplace.home;
 
 import java.util.function.Supplier;
 
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import com.autopartco.backend.shared.cache.AppCaches;
-import com.autopartco.backend.shared.cache.ConditionalOnRedis;
 import com.autopartco.backend.shared.cache.ResilientCacheManager;
 import com.autopartco.backend.shared.cache.TypedCache;
 
 /**
- * {@link HomeCache} compartida en Redis (caché {@code home}, 60 s por área redondeada a 0,1°). Solo con
- * {@code REDIS_URL}; si Redis no responde, esa llamada usa la copia local. Sin Redis queda {@link InMemoryHomeCache}.
- * Los anuncios y sus tokens nunca pasan por aquí.
+ * {@link HomeCache} sobre la caché {@code home} del {@link ResilientCacheManager} (60 s por área redondeada a 0,1°):
+ * copia local y, con {@code REDIS_URL}, compartida en Redis. No se vacía al editar el catálogo: caduca sola (B9). Los
+ * anuncios y sus tokens nunca pasan por aquí.
  */
 @Component
-@Primary
-@ConditionalOnRedis
-class RedisHomeCache implements HomeCache {
+public class SharedHomeCache implements HomeCache {
     private final TypedCache<HomeContent> cache;
 
-    RedisHomeCache(ResilientCacheManager caches) {
+    public SharedHomeCache(ResilientCacheManager caches) {
         this.cache = caches.typed(AppCaches.HOME, HomeContent.class);
     }
 
