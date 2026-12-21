@@ -1,6 +1,6 @@
 # ADR 0010 — Apps móviles: sesión en el WebView de Capacitor
 
-- Estado: **Propuesto** (2026-12-21). Este ADR decide solo la sesión (F11 de `PLAN-saneamiento-v3.md`). La estructura de proyectos, la firma, el CI, los plugins y los permisos se añaden aquí en B1 (`PLAN-app-android.md`).
+- Estado: **Aceptado** (2026-12-21). Este ADR decide solo la sesión (F11 de `PLAN-saneamiento-v3.md`). La estructura de proyectos, la firma, el CI, los plugins y los permisos se añaden aquí en B1 (`PLAN-app-android.md`).
 - Alcance: apps Android «Autopartco» y «Autopartco Negocios» (v7.0). La web no cambia.
 
 ## Contexto
