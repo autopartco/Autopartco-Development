@@ -7,12 +7,19 @@ import { searchPlaces, reverseInColombia } from '../api/photon-geocoder'
 import type { GeoPoint, PlaceSuggestion } from '../api/types'
 import { useLocationService, useMapArea } from '../hooks'
 import { DEFAULT_MAP_AREA, setMapArea } from '../location-store'
+import { coveragePoint } from '../lib/coverage'
 import { roundCoord } from '../lib/geo'
+import { CoverageNotice } from './coverage-notice'
+import { WaitlistDialog } from './waitlist-dialog'
 import { isInColombia } from '../lib/map-config'
 
 /* Mismo aspecto que el selector de ciudad: texto blanco y chincheta en rojo para fondo oscuro. */
 const TRIGGER_ON_DARK =
   'inline-flex h-11 items-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2.5 text-sm font-medium text-white transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-sidebar-accent motion-reduce:transition-none lg:h-10'
+
+/* Variante para fondo claro (invitación del inicio): botón secundario del sistema. */
+const TRIGGER_ON_LIGHT =
+  'inline-flex h-11 items-center gap-1.5 rounded-md border border-input bg-ap-white px-3 text-sm font-semibold text-ap-graphite transition-colors outline-none hover:border-ap-graphite hover:bg-ap-paper focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-ap-paper motion-reduce:transition-none'
 
 const MIN_CHARS = 3
 const DEBOUNCE_MS = 300
@@ -40,9 +47,15 @@ function getPosition(): Promise<GeoPoint> {
   })
 }
 
-/** Selector de zona de la cabecera: búsqueda de lugares en Colombia, "Toda Colombia" y ubicación actual. */
-export function LocationPicker({ className }: { className?: string }) {
+/**
+ * Selector de zona: búsqueda de lugares en Colombia, "Toda Colombia" y ubicación actual. Si el área elegida no
+ * tiene almacenes cerca, lo dice en una línea con «Avísame» (el diálogo vive fuera del popover para sobrevivir a su
+ * cierre). `tone="light"` es el botón para fondo claro, con el texto «Elegir ciudad».
+ */
+export function LocationPicker({ className, tone = 'dark' }: { className?: string; tone?: 'dark' | 'light' }) {
   const area = useMapArea()
+  const [waitlistOpen, setWaitlistOpen] = useState(false)
+  const waitlistPoint = coveragePoint(area)
   const service = useLocationService()
   const canLocate =
     Boolean(service?.capabilities.geolocation) && typeof navigator !== 'undefined' && 'geolocation' in navigator
@@ -152,14 +165,21 @@ export function LocationPicker({ className }: { className?: string }) {
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={handleOpenChange}>
-      <PopoverPrimitive.Trigger
-        aria-label={`Ubicación: ${area.label}. Cambiar ubicación`}
-        title={area.label}
-        className={cn(TRIGGER_ON_DARK, 'max-w-[10.5rem] min-w-0 shrink', className)}
-      >
-        <MapPinIcon className="size-4 shrink-0 text-ap-red-on-dark" aria-hidden />
-        <span className="hidden max-w-[7.5rem] min-w-[3.25rem] truncate text-left min-[400px]:inline">{area.label}</span>
-      </PopoverPrimitive.Trigger>
+      {tone === 'light' ? (
+        <PopoverPrimitive.Trigger className={cn(TRIGGER_ON_LIGHT, className)}>
+          <MapPinIcon className="size-4 shrink-0 text-ap-red" aria-hidden />
+          Elegir ciudad
+        </PopoverPrimitive.Trigger>
+      ) : (
+        <PopoverPrimitive.Trigger
+          aria-label={`Ubicación: ${area.label}. Cambiar ubicación`}
+          title={area.label}
+          className={cn(TRIGGER_ON_DARK, 'max-w-[10.5rem] min-w-0 shrink', className)}
+        >
+          <MapPinIcon className="size-4 shrink-0 text-ap-red-on-dark" aria-hidden />
+          <span className="hidden max-w-[7.5rem] min-w-[3.25rem] truncate text-left min-[400px]:inline">{area.label}</span>
+        </PopoverPrimitive.Trigger>
+      )}
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner side="bottom" align="end" sideOffset={6} className="isolate z-50">
           <PopoverPrimitive.Popup
@@ -169,6 +189,16 @@ export function LocationPicker({ className }: { className?: string }) {
             <PopoverPrimitive.Title className="mb-2 text-sm font-semibold text-ap-ink">
               Ver almacenes cerca de
             </PopoverPrimitive.Title>
+            <div className="mb-2 empty:hidden">
+              <CoverageNotice
+                variant="inline"
+                area={area}
+                onRequestWaitlist={() => {
+                  handleOpenChange(false)
+                  setWaitlistOpen(true)
+                }}
+              />
+            </div>
             <label htmlFor={`${uid}-q`} className="sr-only">
               Buscar ciudad, barrio o departamento
             </label>
@@ -258,6 +288,9 @@ export function LocationPicker({ className }: { className?: string }) {
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>
+      {waitlistPoint ? (
+        <WaitlistDialog open={waitlistOpen} onOpenChange={setWaitlistOpen} placeLabel={area.label} point={waitlistPoint} />
+      ) : null}
     </PopoverPrimitive.Root>
   )
 }

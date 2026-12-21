@@ -29,11 +29,14 @@ export function CoverageNotice({
   variant,
   area,
   onClearRadius,
+  onRequestWaitlist,
   picker,
 }: {
   variant: Variant
   area: MapArea
   onClearRadius?: () => void
+  /** Solo `inline`: quien muestra el aviso abre el diálogo (p. ej. fuera de un popover que se cierra). */
+  onRequestWaitlist?: () => void
   /** Solo `panel` sin ubicación: el selector de ubicación que acompaña la invitación. */
   picker?: ReactNode
 }) {
@@ -42,7 +45,8 @@ export function CoverageNotice({
   const point = coveragePoint(area)
 
   if (status === 'unknown') {
-    if (variant !== 'panel' || !picker) return null
+    // Solo sin punto (Colombia o un departamento): con punto, `unknown` es «cargando» y no se invita.
+    if (variant !== 'panel' || !picker || point) return null
     const cities = citiesSummary(info)
     return (
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-ap-line bg-ap-white px-5 py-3">
@@ -65,11 +69,15 @@ export function CoverageNotice({
       <>
         <p className="text-sm text-ap-muted">
           Aún no hay almacenes cerca de {area.label}.{' '}
-          <Button variant="link" className="h-auto p-0 align-baseline" onClick={() => setWaitlistOpen(true)}>
+          <Button
+            variant="link"
+            className="h-auto p-0 align-baseline"
+            onClick={() => (onRequestWaitlist ? onRequestWaitlist() : setWaitlistOpen(true))}
+          >
             Avísame
           </Button>
         </p>
-        {waitlist}
+        {onRequestWaitlist ? null : waitlist}
       </>
     )
   }

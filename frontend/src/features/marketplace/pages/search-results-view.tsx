@@ -20,6 +20,8 @@ import { ServiceResults } from '@/features/services/components/service-results'
 import { ServicesStrip } from '@/features/services/components/services-strip'
 import { useServiceState } from '@/features/services/hooks'
 import { useReportBusy } from '@/app/shared/route-progress'
+import { CoverageNotice } from '@/features/location/components/coverage-notice'
+import { useCoverage, useMapArea } from '@/features/location/hooks'
 import { pluralize } from '@/lib/format'
 import { MarketplaceError, type FilterOptions, type SearchResult } from '../api/types'
 import { CategoryAds } from '../components/ads/category-ads'
@@ -182,6 +184,17 @@ function EmptyResults({
       </div>
     </EmptyState>
   )
+}
+
+/**
+ * Vacío con «Cerca de mí» activo: si la ubicación no tiene almacenes cerca, lo dice y ofrece buscar en todo el país
+ * (quita la cercanía y el radio); con cobertura, o mientras se sabe, el vacío normal.
+ */
+function NearbyEmptyResults({ onClearRadius, ...empty }: Parameters<typeof EmptyResults>[0] & { onClearRadius: () => void }) {
+  const area = useMapArea()
+  const { status } = useCoverage(area)
+  if (status === 'uncovered') return <CoverageNotice variant="empty" area={area} onClearRadius={onClearRadius} />
+  return <EmptyResults {...empty} />
 }
 
 function ResultCount({ page, loading }: { page: SearchResult | undefined; loading: boolean }) {
@@ -420,7 +433,17 @@ function ProductSearchView({ fixedCategory }: { fixedCategory?: string }) {
           ) : !page ? (
             <ProductListSkeleton count={5} />
           ) : page.items.length === 0 && page.sponsored.length === 0 && !result.isStale ? (
-            <EmptyResults state={state} options={options.data} activeCount={activeCount} onClear={clearFilters} />
+            state.near && nearMe.origin ? (
+              <NearbyEmptyResults
+                state={state}
+                options={options.data}
+                activeCount={activeCount}
+                onClear={clearFilters}
+                onClearRadius={() => update({ near: false, radiusKm: undefined })}
+              />
+            ) : (
+              <EmptyResults state={state} options={options.data} activeCount={activeCount} onClear={clearFilters} />
+            )
           ) : (
             <>
               {showSponsored ? (

@@ -207,7 +207,7 @@ Textos base (ajustables, §21 economía de contenido):
 - Contexto: contratos de §3.3. Seguir `docs/design/AUTOPARTCO_DESIGN_SYSTEM.md` (§17, §20.15, §21). `MapArea` y `DEFAULT_MAP_AREA` están en `features/location`.
 - Aceptación: `npm run build` y lint sin errores; con el mock, `useCoverage` devuelve `unknown` para `DEFAULT_MAP_AREA` y para un área de departamento, `uncovered` para Montería y `covered` para Cartagena; el diálogo no envía sin la casilla de consentimiento; la página de baja muestra la confirmación.
 
-### T5 — Integración en selector, inicio y búsqueda
+### T5 — Integración en selector, inicio y búsqueda · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `frontend`
 - Requisito: hacer después de fusionar `feature/filtros-progresivos` (toca `radius-filter.tsx` y `filters-panel.tsx`).
 - Toca: `features/location/components/location-picker.tsx` (variante `inline`), `features/marketplace/home/home-hero.tsx` (variante `panel` en lugar de `CoverageMap` si `uncovered`, invitación si `unknown`), `features/marketplace/pages/search-results-view.tsx` (variante `empty` cuando hay radio o "cerca de mí", 0 resultados y `uncovered`).
