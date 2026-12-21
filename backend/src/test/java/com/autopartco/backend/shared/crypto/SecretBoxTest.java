@@ -20,6 +20,13 @@ class SecretBoxTest {
     }
 
     @Test
+    void propertiesNeverPrintTheKeys() {
+        String text = new CryptoProperties(V1, null).toString();
+
+        assertThat(text).doesNotContain(V1.substring(2)).contains("<oculta>").contains("<vacía>");
+    }
+
+    @Test
     void opensWhatItSealedAndNeverRepeatsTheCiphertext() {
         AesGcmSecretBox box = box(V1, null);
 

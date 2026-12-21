@@ -99,7 +99,7 @@ Aceptación: tras navegar el recorrido en local aparecen filas en `web_vitals_da
 **T6 — Migración us-east-1** · hecho el 2026-12-21 (corte y medición); ver `docs/backlog/PLAN-migracion-us-east-1.md` (requiere autorización: servicio de pago y despliegue).
 Aceptación: la del plan; además, el informe de `tools/perf` antes y después.
 
-**T7 — QA** · Opus · `qa-seguridad` · **hecho** (2026-12-21: `SecretBoxTest`, `OutboxDispatcherTest`, `FeatureFlagsTest`, `ScheduledLockRuleTest`, `WebVitalsControllerTest`, `WebVitalsBucketsTest` en verde; outbox y flags solo registran id, tipo y clase de excepción; RUM limita por IP antes de leer el cuerpo y lo corta en 2 KB; el perfil `test` apunta a un puerto inalcanzable. Hallazgo menor abierto: `CryptoProperties` es un record y su `toString` incluiría las claves maestras si alguien lo registrara)
+**T7 — QA** · Opus · `qa-seguridad` · **hecho** (2026-12-21: `SecretBoxTest`, `OutboxDispatcherTest`, `FeatureFlagsTest`, `ScheduledLockRuleTest`, `WebVitalsControllerTest`, `WebVitalsBucketsTest` en verde; outbox y flags solo registran id, tipo y clase de excepción; RUM limita por IP antes de leer el cuerpo y lo corta en 2 KB; el perfil `test` apunta a un puerto inalcanzable. Hallazgo corregido: `CryptoProperties.toString` oculta las claves maestras (prueba en `SecretBoxTest`))
 Solo el diff: secretos fuera de logs, límite del endpoint RUM, ausencia de acceso a la BD real en pruebas.
 
 ## 6. Riesgos
