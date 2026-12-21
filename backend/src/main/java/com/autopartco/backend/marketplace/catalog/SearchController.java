@@ -8,12 +8,12 @@ import java.util.UUID;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -45,6 +45,7 @@ import com.autopartco.backend.marketplace.benefits.BuyerContexts;
 import com.autopartco.backend.shared.error.BadRequestException;
 import com.autopartco.backend.shared.web.ApiPaths;
 import com.autopartco.backend.shared.web.AreaCookie;
+import com.autopartco.backend.shared.config.AsyncConfig;
 import com.autopartco.backend.shared.web.RateLimiters;
 import com.autopartco.backend.shared.web.SlidingWindowRateLimiter;
 import com.autopartco.backend.shared.web.VisitorCookie;
@@ -68,12 +69,6 @@ public class SearchController {
     /** Almacenes de la franja de la búsqueda unificada. */
     static final int STORE_STRIP = 4;
 
-    private static final ExecutorService STRIP_EXECUTOR = Executors.newFixedThreadPool(4, runnable -> {
-        Thread thread = new Thread(runnable, "search-strip");
-        thread.setDaemon(true);
-        return thread;
-    });
-
     private final SearchService searchService;
     private final Suggestions suggestions;
     private final SearchLog searchLog;
@@ -84,13 +79,16 @@ public class SearchController {
     private final StoreSearchService storeSearchService;
     private final SlidingWindowRateLimiter searchLimiter;
     private final SlidingWindowRateLimiter suggestLimiter;
+    /** {@link AsyncConfig#SEARCH_STRIP_EXECUTOR}: franja de almacenes en paralelo a la búsqueda de productos. */
+    private final Executor stripExecutor;
 
     /** Límites en Redis si está configurado ({@link RateLimiters}); si no, en memoria. */
     @Autowired
     public SearchController(SearchService searchService, Suggestions suggestions, SearchLog searchLog,
             BuyerContexts buyerContexts, PromotionExposureRecorder exposureRecorder, BranchService branchService,
             ServiceSearchService serviceSearchService, StoreSearchService storeSearchService,
-            RateLimiters rateLimiters) {
+            RateLimiters rateLimiters, @Qualifier(AsyncConfig.SEARCH_STRIP_EXECUTOR) Executor stripExecutor) {
+        this.stripExecutor = stripExecutor;
         this.searchService = searchService;
         this.suggestions = suggestions;
         this.searchLog = searchLog;
@@ -129,7 +127,7 @@ public class SearchController {
             BuyerContexts buyerContexts, PromotionExposureRecorder exposureRecorder, BranchService branchService,
             ServiceSearchService serviceSearchService, StoreSearchService storeSearchService, Clock clock) {
         this(searchService, suggestions, searchLog, buyerContexts, exposureRecorder, branchService,
-                serviceSearchService, storeSearchService, RateLimiters.inMemory(clock));
+                serviceSearchService, storeSearchService, RateLimiters.inMemory(clock), Runnable::run);
     }
 
     /**
@@ -254,7 +252,7 @@ public class SearchController {
             return null;
         }
         try {
-            return CompletableFuture.supplyAsync(() -> stores(q, cityCode), STRIP_EXECUTOR);
+            return CompletableFuture.supplyAsync(() -> stores(q, cityCode), stripExecutor);
         } catch (RuntimeException rejected) {
             return CompletableFuture.completedFuture(stores(q, cityCode));
         }
