@@ -2,6 +2,7 @@ package com.autopartco.backend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.env.Environment;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -19,6 +20,7 @@ import com.autopartco.backend.core.identity.web.LoginRequest;
 import com.autopartco.backend.support.CoreSchema;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -84,4 +86,13 @@ class BackendApplicationTests {
 		assertTrue(validator.validate(new LoginRequest("user@example.com", "short")).isEmpty());
 	}
 
+
+	@Autowired
+	private ApplicationContext context;
+
+	@Test
+	void doesNotServeTheOpenApiSpec() {
+		// ADR 0013: springdoc solo genera docs/api/openapi.json en OpenApiContractTest; nunca expone /v3/api-docs.
+		assertFalse(context.getBeanNamesForType(org.springdoc.webmvc.api.OpenApiWebMvcResource.class).length > 0);
+	}
 }
