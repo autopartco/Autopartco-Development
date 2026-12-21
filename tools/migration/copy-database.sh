@@ -122,6 +122,18 @@ if [ "$errors" != 0 ]; then
   grep -A1 '^pg_restore: error' "$work/restore.log" | grep -vE '^--$' | cut -c1-160 | paste - - | sort | uniq -c | head -40
 fi
 
+# T4: URLs absolutas de Storage guardadas en datos. Los refs salen del usuario del pooler (postgres.<ref>).
+ref_of() { printf '%s' "$1" | sed -nE 's#^[a-z]+://postgres\.([a-z0-9]{20}):.*#\1#p'; }
+src_ref="$(ref_of "$SRC_DB_URL")"; dst_ref="$(ref_of "$DST_DB_URL")"
+if [ -n "$src_ref" ] && [ -n "$dst_ref" ]; then
+  log "   URLs de Storage: $src_ref -> $dst_ref"
+  psql_on DST <<SQL
+update public.store_services set image_url = replace(image_url, '$src_ref.supabase.co', '$dst_ref.supabase.co')
+where image_url like '%$src_ref.supabase.co%';
+select '   store_services.image_url con el ref viejo: ' || count(*) from public.store_services where image_url like '%$src_ref%';
+SQL
+fi
+
 log "4/5 ANALYZE en el destino"
 psql_on DST <<SQL
 select format('analyze %I.%I', n.nspname, c.relname) from pg_class c join pg_namespace n on n.oid = c.relnamespace
