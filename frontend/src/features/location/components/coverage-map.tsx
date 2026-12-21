@@ -30,8 +30,8 @@ export function CoverageMap() {
   const user = exact ? area.user : undefined
 
   const wanted = result.status !== 'error' && !!branches && branches.length > 0
-  const { mapRef, libRef, areaRef, containerRef, mapReady, showMap } = useMapInstance(area, wanted)
-  useMapMarkers({ mapRef, libRef, areaRef, mapReady, branches, area, user })
+  const { mapRef, libRef, containerRef, mapReady, showMap } = useMapInstance(area, wanted)
+  useMapMarkers({ mapRef, libRef, mapReady, branches, area, user })
 
   const hasDistances = exact && !!branches?.some((branch) => branch.distanceKm !== undefined)
   // Si la respuesta llegó al tope, no son todas las sedes del área.

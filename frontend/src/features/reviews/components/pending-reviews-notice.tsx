@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { StarIcon } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { countPending, usePendingReviews } from '../hooks'
