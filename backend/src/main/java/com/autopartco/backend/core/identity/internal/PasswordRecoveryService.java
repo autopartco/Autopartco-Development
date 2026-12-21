@@ -14,6 +14,7 @@ import com.autopartco.backend.core.identity.web.PasswordRecoveryRequest;
 import com.autopartco.backend.core.identity.web.PasswordRecoveryResponse;
 import com.autopartco.backend.core.identity.web.PasswordResetRequest;
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 
 import lombok.AllArgsConstructor;
 
@@ -54,11 +55,9 @@ public class PasswordRecoveryService {
     private void sendRecoveryEmail(Account account) {
         EmailVerificationTokenService.CreatedEmailVerificationToken token =
                 tokenService.createPasswordRecoveryToken(account);
-        emailService.sendPasswordRecovery(
-                account.getEmail(),
-                account.getPerson().getName() + " " + account.getPerson().getSurname(),
+        emailService.send(account.getEmail(), new Mail.PasswordRecovery(account.getPerson().getName() + " " + account.getPerson().getSurname(),
                 token.rawToken(),
                 token.expiresAt()
-        );
+        ));
     }
 }

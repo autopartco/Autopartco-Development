@@ -11,6 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.settings.SettingsQueries;
 import com.autopartco.backend.shared.config.AppProperties;
 
@@ -116,9 +117,9 @@ public class ReviewReminderJob {
             boolean wanted = settingsQueries.accountSettings(first.accountId()).notifications().reviewReminders();
             if (wanted) {
                 try {
-                    emailService.sendReviewReminder(first.email(), firstName(first.name()), first.orderNumber(),
+                    emailService.send(first.email(), new Mail.ReviewReminder(firstName(first.name()), first.orderNumber(),
                             ReviewInvitationService.absolute(appProperties, ReviewInvitationService.path(first.orderId())),
-                            ReviewInvitationService.absolute(appProperties, "/cuenta/preferencias"));
+                            ReviewInvitationService.absolute(appProperties, "/cuenta/preferencias")));
                     sent++;
                 } catch (RuntimeException failure) {
                     log.warn("Could not send review reminder ({})", failure.getClass().getSimpleName());

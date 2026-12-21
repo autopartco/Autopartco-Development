@@ -2,6 +2,7 @@ package com.autopartco.backend.marketplace.questions;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.shared.config.NotificationFailedException;
 
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -96,8 +97,7 @@ class QuestionNotificationTest {
                 path);
         verify(notifications).notify(branchStaff, NotificationKind.QUESTION, "Nueva pregunta sobre Filtro de aceite",
                 "¿Sirve para un Mazda 3 2015?", path);
-        verify(emailService).sendQuestionAsked("ventas@almacen.co", "Repuestos A", "Filtro de aceite",
-                "¿Sirve para un Mazda 3 2015?", "https://autopartco.co" + path);
+        verify(emailService).send("ventas@almacen.co", new Mail.QuestionAsked("Repuestos A", "Filtro de aceite", "¿Sirve para un Mazda 3 2015?", "https://autopartco.co" + path));
     }
 
     @Test
@@ -108,7 +108,7 @@ class QuestionNotificationTest {
 
         notifier.asked(questionId);
 
-        verify(emailService).sendQuestionAsked(eq("contacto@almacen.co"), any(), any(), any(), any());
+        verify(emailService).send(eq("contacto@almacen.co"), any(Mail.QuestionAsked.class));
     }
 
     @Test
@@ -131,12 +131,12 @@ class QuestionNotificationTest {
                 .notify(eq(owner), any(NotificationKind.class), anyString(), anyString(), anyString());
         when(settingsQueries.storeSettings(storeId)).thenReturn(settings(true, List.of("a@x.co", "b@x.co")));
         doThrow(new IllegalStateException("smtp")).when(emailService)
-                .sendQuestionAsked(eq("a@x.co"), any(), any(), any(), any());
+                .send(eq("a@x.co"), any(Mail.QuestionAsked.class));
 
         notifier.asked(questionId);
 
         verify(notifications).notify(eq(branchStaff), any(NotificationKind.class), anyString(), anyString(), anyString());
-        verify(emailService).sendQuestionAsked(eq("b@x.co"), any(), any(), any(), any());
+        verify(emailService).send(eq("b@x.co"), any(Mail.QuestionAsked.class));
     }
 
     @Test
@@ -172,8 +172,7 @@ class QuestionNotificationTest {
         String path = "/producto/" + productId + "?pregunta=" + questionId + "#preguntas";
         verify(notifications).notify(authorAccount, NotificationKind.ANSWER, "Respondieron tu pregunta",
                 "Repuestos A respondió tu pregunta sobre Filtro de aceite.", path);
-        verify(emailService).sendQuestionAnswered("ana@correo.co", "Ana", "Repuestos A", "Filtro de aceite",
-                "¿Sirve para un Mazda 3 2015?", "Sí, sirve.", "https://autopartco.co" + path);
+        verify(emailService).send("ana@correo.co", new Mail.QuestionAnswered("Ana", "Repuestos A", "Filtro de aceite", "¿Sirve para un Mazda 3 2015?", "Sí, sirve.", "https://autopartco.co" + path));
     }
 
     @Test
@@ -190,7 +189,7 @@ class QuestionNotificationTest {
         notifier.answered(questionId);
 
         verify(notifications).notify(eq(authorAccount), any(NotificationKind.class), anyString(), anyString(), eq(path));
-        verify(emailService).sendQuestionAnswered(any(), any(), any(), any(), any(), any(), any());
+        verify(emailService).send(any(), any(Mail.QuestionAnswered.class));
     }
 
     @Test
@@ -203,7 +202,7 @@ class QuestionNotificationTest {
         notifier.answered(questionId);
 
         verify(notifications).notify(eq(authorAccount), any(NotificationKind.class), anyString(), anyString(), anyString());
-        verify(emailService, never()).sendQuestionAnswered(any(), any(), any(), any(), any(), any(), any());
+        verify(emailService, never()).send(any(), any(Mail.QuestionAnswered.class));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.autopartco.backend.core.notification;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -19,9 +20,11 @@ class SellerSetupMailerTest {
 
         new SellerSetupMailer(emailService, properties).send("ana@example.com", "Ana");
 
-        ArgumentCaptor<String> link = ArgumentCaptor.forClass(String.class);
-        verify(emailService).sendSellerOnboarding(eq("ana@example.com"), eq("Ana"), link.capture());
-        org.junit.jupiter.api.Assertions.assertEquals("https://app.autopartco.test/seller/setup", link.getValue());
-        assertFalse(link.getValue().contains("?"));
+        ArgumentCaptor<Mail.SellerOnboarding> mail = ArgumentCaptor.forClass(Mail.SellerOnboarding.class);
+        verify(emailService).send(eq("ana@example.com"), mail.capture());
+        org.junit.jupiter.api.Assertions.assertEquals("Ana", mail.getValue().fullName());
+        org.junit.jupiter.api.Assertions.assertEquals("https://app.autopartco.test/seller/setup",
+                mail.getValue().setupLink());
+        assertFalse(mail.getValue().setupLink().contains("?"));
     }
 }

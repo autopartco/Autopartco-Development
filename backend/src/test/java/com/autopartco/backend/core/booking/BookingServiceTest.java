@@ -47,6 +47,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.audit.AuditService;
 import com.autopartco.backend.core.booking.internal.BookingCatalog;
 import com.autopartco.backend.core.booking.internal.BookingChanged;
@@ -476,9 +477,12 @@ class BookingServiceTest {
         verify(notifier.inApp).notify(eq(BookingFixtures.STAFF), eq(NotificationKind.ORDER_STATUS), anyString(),
                 anyString(), eq("/portal/" + STORE + "/citas?cita=" + BOOKING));
         ArgumentCaptor<String> to = ArgumentCaptor.forClass(String.class);
-        verify(notifier.email, org.mockito.Mockito.times(2)).sendBookingRequested(to.capture(), any(),
-                eq("https://autopartco.co/portal/" + STORE + "/citas?cita=" + BOOKING));
+        ArgumentCaptor<Mail> mail = ArgumentCaptor.forClass(Mail.class);
+        verify(notifier.email, org.mockito.Mockito.times(2)).send(to.capture(), mail.capture());
         assertThat(to.getAllValues()).containsExactly("citas@taller.co", "taller@correo.co");
+        assertThat(mail.getAllValues()).allSatisfy(sent -> assertThat(sent)
+                .isInstanceOfSatisfying(Mail.BookingRequested.class, requested -> assertThat(requested.portalLink())
+                        .isEqualTo("https://autopartco.co/portal/" + STORE + "/citas?cita=" + BOOKING)));
     }
 
     @Test
@@ -490,7 +494,7 @@ class BookingServiceTest {
         notifier.notifications.changed(new BookingChanged(BOOKING, null, BookingStatus.REQUESTED, null));
 
         verify(notifier.inApp).notify(eq(BookingFixtures.STAFF), any(), anyString(), anyString(), anyString());
-        verify(notifier.email, never()).sendBookingRequested(anyString(), any(), anyString());
+        verify(notifier.email, never()).send(anyString(), any(Mail.BookingRequested.class));
     }
 
     @Test
@@ -505,13 +509,16 @@ class BookingServiceTest {
 
         verify(notifier.inApp).notify(eq(BUYER), eq(NotificationKind.ORDER_STATUS),
                 eq("Tu solicitud de cita no fue aceptada"), anyString(), eq("/mis-citas/" + BOOKING));
-        ArgumentCaptor<EmailService.BookingMail> mail = ArgumentCaptor.forClass(EmailService.BookingMail.class);
-        verify(notifier.email).sendBookingUpdate(eq(BUYER_EMAIL), eq("Ana"), eq("Tu solicitud de cita no fue aceptada"),
-                anyString(), mail.capture(), eq("https://autopartco.co/mis-citas/" + BOOKING));
-        assertThat(mail.getValue().code()).isEqualTo("CT-7K3P9Q");
-        assertThat(mail.getValue().note()).isEqualTo("Sin repuestos");
-        assertThat(mail.getValue().when()).contains("17 de noviembre de 2026");
-        verify(notifier.email, never()).sendBookingRequested(anyString(), any(), anyString());
+        ArgumentCaptor<Mail.BookingUpdate> sent = ArgumentCaptor.forClass(Mail.BookingUpdate.class);
+        verify(notifier.email).send(eq(BUYER_EMAIL), sent.capture());
+        assertThat(sent.getValue().givenName()).isEqualTo("Ana");
+        assertThat(sent.getValue().title()).isEqualTo("Tu solicitud de cita no fue aceptada");
+        assertThat(sent.getValue().link()).isEqualTo("https://autopartco.co/mis-citas/" + BOOKING);
+        Mail.Booking mail = sent.getValue().booking();
+        assertThat(mail.code()).isEqualTo("CT-7K3P9Q");
+        assertThat(mail.note()).isEqualTo("Sin repuestos");
+        assertThat(mail.when()).contains("17 de noviembre de 2026");
+        verify(notifier.email, never()).send(anyString(), any(Mail.BookingRequested.class));
     }
 
     /** {@link BookingNotifications} con sus colaboradores simulados. */

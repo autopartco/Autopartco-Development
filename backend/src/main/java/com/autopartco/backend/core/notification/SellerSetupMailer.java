@@ -20,6 +20,6 @@ public class SellerSetupMailer {
                 .path("/seller/setup")
                 .build()
                 .toUriString();
-        emailService.sendSellerOnboarding(to, givenName, setupLink);
+        emailService.send(to, new Mail.SellerOnboarding(givenName, setupLink));
     }
 }

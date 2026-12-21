@@ -8,6 +8,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,8 +24,8 @@ class SecurityMailListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void on(TwoFactorCodeRequested event) {
         try {
-            emailService.sendTwoFactorCode(event.email(), event.fullName(), event.code(), event.purposeText(),
-                    event.validMinutes());
+            emailService.send(event.email(), new Mail.TwoFactorCode(event.fullName(), event.code(), event.purposeText(),
+                    event.validMinutes()));
         } catch (RuntimeException exception) {
             // Sin el objeto de la excepción: el mensaje del transporte puede incluir destinatario o código.
             log.error("Could not send two-factor code ({})", exception.getClass().getSimpleName());
@@ -35,7 +36,7 @@ class SecurityMailListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void on(LoginAlertRequested event) {
         try {
-            emailService.sendLoginAlert(event.email(), event.fullName(), event.when(), event.device(), event.maskedIp());
+            emailService.send(event.email(), new Mail.LoginAlert(event.fullName(), event.when(), event.device(), event.maskedIp()));
         } catch (RuntimeException exception) {
             log.error("Could not send login alert ({})", exception.getClass().getSimpleName());
         }
@@ -45,7 +46,7 @@ class SecurityMailListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void on(SecurityNoticeRequested event) {
         try {
-            emailService.sendSecurityNotice(event.email(), event.fullName(), event.title(), event.message());
+            emailService.send(event.email(), new Mail.SecurityNotice(event.fullName(), event.title(), event.message()));
         } catch (RuntimeException exception) {
             log.error("Could not send security notice ({})", exception.getClass().getSimpleName());
         }

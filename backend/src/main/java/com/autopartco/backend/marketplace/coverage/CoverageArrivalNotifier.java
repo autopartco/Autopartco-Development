@@ -14,6 +14,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.organization.CoverageQueries;
 import com.autopartco.backend.core.organization.CoverageQueries.VisibleBranch;
 import com.autopartco.backend.shared.config.AppProperties;
@@ -135,10 +136,10 @@ public class CoverageArrivalNotifier {
             return;
         }
         try {
-            emailService.sendCoverageArrived(claimed.get(), pending.placeLabel(), branch.storeName(),
+            emailService.send(claimed.get(), new Mail.CoverageArrived(pending.placeLabel(), branch.storeName(),
                     branch.city() == null ? "" : branch.city(),
                     BigDecimal.valueOf(pending.distanceKm()).setScale(1, RoundingMode.HALF_UP).doubleValue(),
-                    link("/tiendas/" + branch.storeId(), null), link("/avisos/baja", pending.unsubscribeToken().toString()));
+                    link("/tiendas/" + branch.storeId(), null), link("/avisos/baja", pending.unsubscribeToken().toString())));
         } catch (RuntimeException exception) {
             // Sin el objeto de la excepción: el mensaje del transporte puede incluir el destinatario.
             log.warn("Coverage arrival email failed ({})", exception.getClass().getSimpleName());
