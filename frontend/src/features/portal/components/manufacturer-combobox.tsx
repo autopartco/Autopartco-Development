@@ -2,18 +2,28 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox'
 import { CheckIcon, ChevronDownIcon, PlusIcon } from 'lucide-react'
 import { FieldShell } from '@/components/common/form-fields'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { getProductService } from '../api/product-service'
 import type { StoreManufacturer } from '../api/types'
+import {
+  CREATE_PREFIX,
+  LOAD_DELAY_MS,
+  MAX_OPTIONS,
+  NEW_PREFIX,
+  SIMILAR_FROM,
+  choiceKey,
+  cleanName,
+  newOpt,
+  normalize,
+  score,
+  toOpt,
+  type ManufacturerChoice,
+  type Opt,
+  type Similar,
+} from './manufacturer-combobox-model'
+import { OptionLabel, SimilarPanel } from './manufacturer-combobox-parts'
 
-/** Fabricante elegido: uno existente (`id`) o uno nuevo local (`newName`) que viaja con el producto. */
-export interface ManufacturerChoice {
-  id: string
-  newName: string
-  /** El usuario confirmó que el nombre nuevo no es ninguno de los parecidos. */
-  confirmed: boolean
-}
+export type { ManufacturerChoice } from './manufacturer-combobox-model'
+
 
 interface ManufacturerComboboxProps {
   id: string
@@ -30,55 +40,6 @@ interface ManufacturerComboboxProps {
   error?: string
   required?: boolean
   disabled?: boolean
-}
-
-interface Opt {
-  value: string
-  text: string
-  approved: boolean
-  isNew?: boolean
-  /** Fila «Agregar “texto”»: no es un fabricante, dispara la comprobación de parecidos. */
-  create?: boolean
-}
-
-interface Similar {
-  name: string
-  suggestions: { id: string; name: string }[]
-}
-
-const NEW_PREFIX = 'new:'
-const CREATE_PREFIX = 'create:'
-const SIMILAR_FROM = 0.6
-const MAX_OPTIONS = 50
-const LOAD_DELAY_MS = 250
-const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
-const cleanName = (value: string) => value.trim().replace(/\s+/g, ' ')
-const toOpt = (item: StoreManufacturer): Opt => ({ value: item.id, text: item.name, approved: item.approved })
-const newOpt = (name: string): Opt => ({ value: NEW_PREFIX + name, text: name, approved: false, isNew: true })
-const choiceKey = (choice: ManufacturerChoice) => choice.id || (choice.newName ? NEW_PREFIX + choice.newName : '')
-
-/** Coincidencia sin acentos ni mayúsculas; lo que devuelve el servidor (errores ortográficos) también cuenta. */
-function score(item: Opt, query: string, remote: Set<string> | undefined): number {
-  if (!query) return 1
-  const text = normalize(item.text)
-  if (text === query) return 4
-  if (text.startsWith(query)) return 3
-  const tokens = query.split(' ').filter(Boolean)
-  if (tokens.length > 0 && tokens.every((token) => text.includes(token))) return 2
-  return remote?.has(item.value) ? 1 : 0
-}
-
-function OptionLabel({ item }: { item: Opt }) {
-  return (
-    <>
-      <span className="min-w-0 flex-1 truncate">{item.text}</span>
-      {item.isNew ? (
-        <Badge variant="warning">Nuevo · pendiente de revisión</Badge>
-      ) : item.approved ? null : (
-        <Badge variant="neutral">Pendiente de revisión</Badge>
-      )}
-    </>
-  )
 }
 
 /**
@@ -297,40 +258,20 @@ export function ManufacturerCombobox({ id, storeId, options, value, onChange, on
             </p>
           ) : null}
           {similar ? (
-            <div ref={similarRef} tabIndex={-1} role="group" aria-labelledby={titleId} className="flex flex-col gap-2 rounded-md border border-ap-warning/40 bg-ap-warning-soft p-4 outline-none">
-              <p id={titleId} className="text-sm font-semibold text-ap-ink">
-                ¿Quisiste decir…?
-              </p>
-              <p className="text-sm text-ap-muted">Ya existen fabricantes con un nombre parecido a “{similar.name}”. Elige uno para no duplicarlo.</p>
-              <div className="flex flex-wrap gap-2">
-                {similar.suggestions.map((suggestion) => (
-                  <Button
-                    key={suggestion.id}
-                    type="button"
-                    variant="outline"
-                    className="h-11 px-4"
-                    onClick={() => {
-                      const item = known.get(suggestion.id) ?? { value: suggestion.id, text: suggestion.name, approved: true }
-                      setFetched((current) => ({ ...current, [item.value]: item }))
-                      commit(item)
-                    }}
-                  >
-                    {suggestion.name}
-                  </Button>
-                ))}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-11 px-4"
-                  onClick={() => {
-                    confirmedNames.current.add(normalize(similar.name))
-                    commit(newOpt(similar.name))
-                  }}
-                >
-                  No, crear “{similar.name}”
-                </Button>
-              </div>
-            </div>
+            <SimilarPanel
+              similar={similar}
+              titleId={titleId}
+              panelRef={similarRef}
+              onSuggestion={(suggestion) => {
+                const item = known.get(suggestion.id) ?? { value: suggestion.id, text: suggestion.name, approved: true }
+                setFetched((current) => ({ ...current, [item.value]: item }))
+                commit(item)
+              }}
+              onCreateNew={() => {
+                confirmedNames.current.add(normalize(similar.name))
+                commit(newOpt(similar.name))
+              }}
+            />
           ) : null}
         </>
       )}

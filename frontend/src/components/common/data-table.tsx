@@ -1,89 +1,25 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate } from 'react-router'
-import { ArrowDownIcon, Columns3Icon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
-import { RowActions, type RowAction } from '@/components/common/row-actions'
+import { useNavigate } from 'react-router'
+import { Columns3Icon } from 'lucide-react'
+import { DataTableHead } from '@/components/common/data-table-head'
+import { DataTablePagination } from '@/components/common/data-table-pagination'
+import { DataTableRows } from '@/components/common/data-table-rows'
+import {
+  collator,
+  INTERACTIVE,
+  LONG_TABLE_ROWS,
+  MAX_COLUMNS,
+  readHidden,
+  type DataColumn,
+  type DataTableProps,
+} from '@/components/common/data-table-types'
+import { RowActions } from '@/components/common/row-actions'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
-export interface DataColumn<T> {
-  id: string
-  header: string
-  cell: (row: T) => ReactNode
-  /** Celda que nombra la fila (`th scope="row"`). Una por tabla, normalmente la primera. */
-  rowHeader?: boolean
-  /** Con valor de orden, el encabezado es un botón que ordena en el cliente. */
-  sortValue?: (row: T) => string | number
-  align?: 'start' | 'end'
-  /** Columna de acciones: el encabezado se oculta visualmente pero se lee. */
-  actions?: boolean
-  className?: string
-  /** Oculta la columna al inicio; con más de 7 columnas el usuario la activa desde «Columnas». */
-  defaultHidden?: boolean
-}
-
-interface DataTableProps<T> {
-  /** Nombre de la tabla: lo leen los lectores de pantalla. */
-  caption: string
-  columns: DataColumn<T>[]
-  rows: T[]
-  getRowId: (row: T) => string
-  defaultSort?: { columnId: string; direction: 'asc' | 'desc' }
-  className?: string
-  /** Con valor, la tabla pagina en el cliente (controles «Anterior / Siguiente» bajo la tabla). */
-  pageSize?: number
-  /**
-   * Fila completa clicable (ratón/tacto). No sustituye al enlace de la fila: el destino accesible
-   * por teclado debe seguir siendo un `<a>` dentro de la fila. Los clics en enlaces, botones y
-   * campos de la fila no la activan.
-   */
-  onRowClick?: (row: T) => void
-  /** Clave de `localStorage` donde se recuerdan las columnas elegidas en «Columnas». */
-  columnsStorageKey?: string
-  /**
-   * Con valor, el selector «Columnas» se pinta dentro de este nodo (p. ej. al final de la `FilterBar`) en lugar
-   * de encima de la tabla. `null` = nodo aún no montado: no se pinta. Sin la prop, comportamiento por defecto.
-   */
-  columnsMenuContainer?: HTMLElement | null
-  /**
-   * Fila navegable: la primera celda (la de `rowHeader`, o la primera visible) se envuelve en un enlace real a este
-   * destino y el resto de la fila también navega (clic central o Ctrl/Cmd abren pestaña nueva). Sustituye a
-   * `onRowClick` cuando el clic lleva a un detalle; esa celda no debe traer ya su propio enlace.
-   */
-  rowHref?: (row: T) => string
-  /** Acciones de la fila en una última columna (`RowActions`: botones con 1–2, menú «⋯» con 3 o más). `null` = fila sin acciones. */
-  rowActions?: (row: T) => (RowAction | false | null | undefined)[] | null
-  /** Nombre del registro para «Acciones de <registro>». Por defecto, el id de la fila. */
-  rowLabel?: (row: T) => string
-  /** `compact`: filas de 40 px. Por defecto `comfortable`. */
-  density?: 'comfortable' | 'compact'
-  /**
-   * Encabezado fijo al desplazar. Por defecto `true`. Si la tabla cabe a lo ancho, queda fijo bajo la barra del
-   * portal; si necesita scroll horizontal y es larga, se desplaza dentro de su propia área con alto máximo.
-   */
-  stickyHeader?: boolean
-}
-
-/** Con más columnas que esto aparece el selector «Columnas». */
-const MAX_COLUMNS = 7
-
-function readHidden(key: string | undefined): Record<string, boolean> {
-  if (!key) return {}
-  try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? '{}')
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, boolean>) : {}
-  } catch {
-    return {}
-  }
-}
-
-const INTERACTIVE = 'a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[data-row-click-ignore]'
-
-/** Filas a partir de las cuales una tabla con scroll horizontal se desplaza también en vertical dentro de su área. */
-const LONG_TABLE_ROWS = 12
-
-const collator = new Intl.Collator('es-CO', { numeric: true, sensitivity: 'base' })
+export type { DataColumn }
 
 /**
  * Tabla de datos accesible: `caption`, `th scope`, `aria-sort` y orden en el cliente.
@@ -278,125 +214,24 @@ export function DataTable<T>({
         <caption id={captionId} className="sr-only">
           {caption}
         </caption>
-        <TableHeader className="@max-[40rem]:hidden">
-          <TableRow>
-            {shownColumns.map((column) => {
-              const active = sort?.columnId === column.id
-              const ariaSort = active ? (sort?.direction === 'asc' ? 'ascending' : 'descending') : column.sortValue ? 'none' : undefined
-              return (
-                <TableHead key={column.id} aria-sort={ariaSort} numeric={column.align === 'end'} className={cn(stickyClass, column.className)}>
-                  {column.actions ? (
-                    <span className="sr-only">{column.header}</span>
-                  ) : column.sortValue ? (
-                    <button
-                      type="button"
-                      onClick={() => toggle(column.id)}
-                      className={cn(
-                        '-mx-2 inline-flex h-9 items-center gap-1.5 rounded-md px-2 font-semibold hover:bg-ap-white hover:text-ap-ink pointer-coarse:h-11',
-                        column.align === 'end' && 'flex-row-reverse',
-                      )}
-                    >
-                      {column.header}
-                      {active ? (
-                        sort?.direction === 'asc' ? <ArrowUpIcon className="size-3.5" aria-hidden /> : <ArrowDownIcon className="size-3.5" aria-hidden />
-                      ) : (
-                        <ArrowUpDownIcon className="size-3.5 opacity-60" aria-hidden />
-                      )}
-                    </button>
-                  ) : (
-                    column.header
-                  )}
-                </TableHead>
-              )
-            })}
-          </TableRow>
-        </TableHeader>
-        <TableBody className="@max-[40rem]:block @max-[40rem]:space-y-3 @max-[40rem]:p-3">
-          {visible.map((row) => (
-            <TableRow
-              key={getRowId(row)}
-              onClick={clickable ? (event) => activateRow(event, row) : undefined}
-              onAuxClick={rowHref ? (event) => activateRow(event, row) : undefined}
-              className={cn(
-                clickable && 'cursor-pointer',
-                'hover:bg-ap-paper @max-[40rem]:mb-0 @max-[40rem]:block @max-[40rem]:overflow-hidden @max-[40rem]:rounded-lg @max-[40rem]:border @max-[40rem]:border-ap-line @max-[40rem]:hover:bg-transparent',
-              )}
-            >
-              {shownColumns.map((column) => {
-                const cellContent = column.cell(row)
-                const content =
-                  rowHref && column.id === linkColumnId ? (
-                    <Link to={rowHref(row)} className="inline-flex min-h-11 items-center font-semibold text-ap-ink underline-offset-4 hover:underline @max-[40rem]:min-h-0">
-                      {cellContent}
-                    </Link>
-                  ) : (
-                    cellContent
-                  )
-                const common = cn(
-                  density === 'compact' && 'py-2',
-                  column.align === 'end' && 'text-right tabular-nums @max-[40rem]:text-left',
-                  // Tarjeta: etiqueta a la izquierda, valor a la derecha.
-                  '@max-[40rem]:grid @max-[40rem]:grid-cols-[minmax(6rem,35%)_1fr] @max-[40rem]:items-center @max-[40rem]:gap-3 @max-[40rem]:border-b-0 @max-[40rem]:px-3 @max-[40rem]:py-2',
-                  !column.actions && "@max-[40rem]:before:text-xs @max-[40rem]:before:font-semibold @max-[40rem]:before:text-ap-muted @max-[40rem]:before:content-[attr(data-label)]",
-                  column.actions && '@max-[40rem]:grid-cols-1 @max-[40rem]:border-t @max-[40rem]:border-ap-line @max-[40rem]:bg-ap-paper',
-                  column.className,
-                )
-                return column.rowHeader ? (
-                  <TableHead
-                    key={column.id}
-                    scope="row"
-                    data-label={column.header}
-                    className={cn(
-                      'h-auto border-b border-ap-line bg-transparent text-sm font-semibold whitespace-normal text-ap-ink',
-                      common,
-                      '@max-[40rem]:grid-cols-1 @max-[40rem]:bg-ap-paper @max-[40rem]:before:hidden',
-                    )}
-                  >
-                    {content}
-                  </TableHead>
-                ) : (
-                  <TableCell key={column.id} data-label={column.header} className={common}>
-                    {content}
-                  </TableCell>
-                )
-              })}
-            </TableRow>
-          ))}
-        </TableBody>
+        <DataTableHead columns={shownColumns} sort={sort} stickyClass={stickyClass} onSort={toggle} />
+        <DataTableRows
+          rows={visible}
+          columns={shownColumns}
+          getRowId={getRowId}
+          clickable={clickable}
+          rowHref={rowHref}
+          linkColumnId={linkColumnId}
+          density={density}
+          onActivate={activateRow}
+        />
       </Table>
       <p className="sr-only" aria-live="polite">
         {sortedColumn ? `Tabla ordenada por ${sortedColumn.header}, ${sort?.direction === 'asc' ? 'ascendente' : 'descendente'}.` : ''}
       </p>
     </div>
     {pageSize && pages > 1 ? (
-      <nav aria-label={`Paginación: ${caption}`} className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p role="status" className="text-ap-muted tabular-nums">
-          Mostrando {current * pageSize + 1}–{Math.min((current + 1) * pageSize, sorted.length)} de {sorted.length}
-        </p>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setPage(current - 1)}
-            disabled={current === 0}
-            className="inline-flex h-11 items-center gap-1 rounded-md border border-input bg-ap-white px-3 font-semibold text-ap-graphite transition-colors hover:border-ap-graphite hover:bg-ap-paper disabled:pointer-events-none disabled:opacity-50"
-          >
-            <ChevronLeftIcon className="size-4" aria-hidden />
-            Anterior
-          </button>
-          <span className="px-1 text-ap-muted tabular-nums">
-            Página {current + 1} de {pages}
-          </span>
-          <button
-            type="button"
-            onClick={() => setPage(current + 1)}
-            disabled={current >= pages - 1}
-            className="inline-flex h-11 items-center gap-1 rounded-md border border-input bg-ap-white px-3 font-semibold text-ap-graphite transition-colors hover:border-ap-graphite hover:bg-ap-paper disabled:pointer-events-none disabled:opacity-50"
-          >
-            Siguiente
-            <ChevronRightIcon className="size-4" aria-hidden />
-          </button>
-        </div>
-      </nav>
+      <DataTablePagination caption={caption} current={current} pages={pages} pageSize={pageSize} total={sorted.length} onPage={setPage} />
     ) : null}
     </div>
   )

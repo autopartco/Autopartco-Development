@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import { Stepper, type StepperStep } from '@/components/common/stepper'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getProfile } from '@/features/account/api'
 import { loginPathFor } from '@/features/auth/lib/return-path'
 import { useSessionState } from '@/features/auth/hooks'
 import { useVehicleFilterLabel } from '@/features/marketplace/hooks'
 import { ApiError } from '@/lib/api'
-import { useAsync } from '@/lib/use-async'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { getBookingService } from '../../api/booking-service'
 import type { Booking, BookingRequestBody } from '../../api/booking-types'
@@ -23,30 +20,8 @@ import { EMPTY_DRAFT, validateDraft, type BookingDraft, type DraftErrors } from 
 import { DetailsStep } from './details-step'
 import { DoneStep } from './done-step'
 import { SlotStep } from './slot-step'
-
-type Phase = 'sede' | 'hora' | 'datos' | 'confirmar' | 'listo'
-
-const BOOKING_PARAMS = ['agendar', 'sede', 'dia', 'hora'] as const
-
-const PHASE_TITLE: Record<Phase, string> = {
-  sede: 'Elige la sede',
-  hora: 'Elige el día y la hora',
-  datos: 'Tu vehículo y tu contacto',
-  confirmar: 'Revisa y confirma',
-  listo: 'Cita solicitada',
-}
-
-function validStart(value: string | null): string | undefined {
-  return value && !Number.isNaN(new Date(value).getTime()) ? value : undefined
-}
-
-/** Teléfono del perfil para precargar el contacto; solo se pide con sesión y en los pasos que lo usan. */
-function useProfilePhone(enabled: boolean): { phone: string; loading: boolean } {
-  const result = useAsync(enabled ? 'portal:booking-profile-phone' : 'portal:booking-profile-off', () =>
-    enabled ? getProfile().then((profile) => profile.numberPhone ?? '').catch(() => '') : Promise.resolve(''),
-  )
-  return { phone: result.status === 'success' && !result.isStale ? (result.data ?? '') : '', loading: enabled && result.status === 'loading' }
-}
+import { BOOKING_PARAMS, PHASE_TITLE, useProfilePhone, validStart, type Phase } from './booking-flow-support'
+import { BookingFooter } from './booking-footer'
 
 /**
  * Agenda del comprador en un diálogo con pasos: sede (se omite con una sola), día y hora, vehículo y contacto, y
@@ -272,56 +247,20 @@ export function BookingFlow({ service }: { service: ServiceDetail }) {
           {phase === 'listo' && created ? <DoneStep booking={created} /> : null}
         </div>
 
-        <DialogFooter>
-          {phase === 'sede' ? (
-            <Button className="h-11 px-4" disabled={!branchId} onClick={() => setExplicit('hora')}>
-              Continuar
-            </Button>
-          ) : null}
-          {phase === 'hora' ? (
-            <>
-              {!single ? (
-                <Button variant="outline" className="h-11 px-4" onClick={() => setExplicit('sede')}>
-                  Atrás
-                </Button>
-              ) : null}
-              {startsAt && ready && !session ? (
-                <Link to={loginHref} className={buttonVariants({ className: 'h-11 px-4' })}>
-                  Ingresar para continuar
-                </Link>
-              ) : (
-                <Button className="h-11 px-4" disabled={!startsAt || !session} onClick={() => setExplicit('datos')}>
-                  Continuar
-                </Button>
-              )}
-            </>
-          ) : null}
-          {phase === 'datos' ? (
-            <>
-              <Button variant="outline" className="h-11 px-4" onClick={() => setExplicit('hora')}>
-                Atrás
-              </Button>
-              <Button className="h-11 px-4" onClick={goDetails}>
-                Continuar
-              </Button>
-            </>
-          ) : null}
-          {phase === 'confirmar' ? (
-            <>
-              <Button variant="outline" className="h-11 px-4" disabled={submit.pending} onClick={() => setExplicit('datos')}>
-                Atrás
-              </Button>
-              <Button className="h-11 px-4" loading={submit.pending} loadingText="Enviando…" onClick={() => void send()}>
-                Confirmar cita
-              </Button>
-            </>
-          ) : null}
-          {phase === 'listo' ? (
-            <Button variant="outline" className="h-11 px-4" onClick={close}>
-              Cerrar
-            </Button>
-          ) : null}
-        </DialogFooter>
+        <BookingFooter
+          phase={phase}
+          single={single}
+          branchId={branchId}
+          startsAt={startsAt}
+          ready={ready}
+          hasSession={!!session}
+          loginHref={loginHref}
+          sending={submit.pending}
+          onGo={setExplicit}
+          onDetails={goDetails}
+          onSend={() => void send()}
+          onClose={close}
+        />
       </DialogContent>
     </Dialog>
   )
