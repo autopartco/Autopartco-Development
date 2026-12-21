@@ -101,6 +101,44 @@ LOCAL_PLAN_ID = "56bcb7e1-7d86-49db-9fa5-0fcb5c421951"  # BUSINESS
 LOCAL_GUARD = ("DO $$ BEGIN IF current_database() <> 'autopartco' "
                "OR EXISTS (SELECT 1 FROM pg_namespace WHERE nspname IN ('auth', 'storage', 'supabase_functions')) "
                "THEN RAISE EXCEPTION 'La semilla --local solo se aplica a la BD de Docker (tools/local).'; END IF; END $$;\n")
+def load_reference(path):
+    """Ids de la BD local leídos del volcado de catálogos (15-reference.sql): los de arriba son los de Supabase y
+    cambian cuando se recrean las tablas de referencia."""
+    blocks, table, cols = {}, None, []
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if line.startswith("COPY public."):
+                table = line.split()[1].split(".")[1]
+                cols = [c.strip() for c in line[line.index("(") + 1:line.index(")")].split(",")]
+                blocks[table] = []
+            elif table and line == "\\.":
+                table = None
+            elif table:
+                blocks[table].append(dict(zip(cols, line.split("\t"))))
+
+    def by(table, key):
+        return {row[key]: row["id"] for row in blocks.get(table, [])}
+
+    states, types = by("states", "code"), by("types_accounts", "code")
+    methods, statuses = by("payment_methods", "code"), by("payment_statuses", "code")
+    cats, brands = by("categories", "code"), by("manufacturers", "name")
+    global CUSTOMER_TYPE, MANAGER_TYPE
+    for code in ST:
+        ST[code] = states[code]
+    CUSTOMER_TYPE, MANAGER_TYPE = types["CUSTOMER"], types["STORE_MANAGER"]
+    for code in CAT:
+        CAT[code] = cats[code]
+    for name in BRAND:
+        BRAND[name] = brands[name]
+    for code in PM:
+        PM[code] = methods["SIMULATED_CASH" if code == "CASH" else code]
+    for code in PS:
+        PS[code] = statuses[code]
+    CANCEL_REASONS[:] = [row["code"] for row in blocks.get("cancellation_reasons", [])
+                         if row.get("active") == "t" and row.get("requires_notes") == "f"]
+
+
 USER_STORE = {
     "id": "a0dc4773-bed1-4ed5-8e93-dc9fea2d3216", "name": "Almacen Test 1", "code": "AT1",
     "branches": [("df985cd1-7bf1-4ed1-85e3-f4d1700ad547", "Test Sucursal"),
@@ -439,6 +477,7 @@ def main():
     ap.add_argument("--upload", action="store_true", help="sube las imágenes a Supabase Storage y sale")
     ap.add_argument("--env-file", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".env"))
     ap.add_argument("--now", default="2026-11-05")
+    ap.add_argument("--reference", help="con --local: 15-reference.sql de tools/local/initdb, para tomar sus ids")
     ap.add_argument("--local", action="store_true",
                     help="BD local de Docker: sin el almacén del usuario, 3 almacenes listos para el portal")
     args = ap.parse_args()
@@ -446,8 +485,9 @@ def main():
         _ns[0] = LOCAL_NS  # ids propios: nunca coinciden con los sembrados en Supabase
         if args.scale == 1.0:
             args.scale = 0.37  # ~500 productos entre los 3 almacenes
-        if args.out_dir == ap.get_default("out_dir"):
-            ap.error("--local exige --out-dir (lo pasa tools/local/dump-schema.sh)")
+        if args.out_dir == ap.get_default("out_dir") or not args.reference:
+            ap.error("--local exige --out-dir y --reference (los pasa tools/local/dump-schema.sh)")
+        load_reference(args.reference)
 
     rng = random.Random(args.seed)
     sc = args.scale

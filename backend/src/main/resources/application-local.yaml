@@ -8,3 +8,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: none
+
+# En local el correo no es imprescindible: su chequeo no marca la app como caída si el SMTP del .env no responde.
+management:
+  health:
+    mail:
+      enabled: false

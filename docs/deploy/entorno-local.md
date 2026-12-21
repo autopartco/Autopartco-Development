@@ -23,7 +23,7 @@ El script escribe en `tools/local/initdb/`, una carpeta que no se versiona:
 | Archivo | Contenido |
 |---|---|
 | `00-extensions.sql` | Esquema `extensions` (`uuid-ossp`, `pgcrypto`, `pg_trgm`, `unaccent`) y los roles `anon`, `authenticated` y `service_role` de Supabase |
-| `10-schema.sql` | Estructura del esquema `public` (`pg_dump --schema-only`), sin datos |
+| `10-schema.sql` | Estructura de los esquemas de la app (`public`, `ml`, `analytics`, `tracking`, `privacy`, `autopartco_quality`) con `pg_dump --schema-only`, sin datos |
 | `15-reference.sql` | Catálogos sin datos personales: departamentos, municipios, categorías, marcas, vehículos, estados, permisos, planes |
 | `20-seed.sql` | Semilla sintética: 3 almacenes con 7 sucursales, ~500 productos, ~185 clientes y ~320 pedidos |
 
@@ -52,6 +52,7 @@ $env:SPRING_PROFILES_ACTIVE='local'; ./mvnw spring-boot:run
 - El perfil `local` (`application-local.yaml`) apunta a la BD de Docker con `ddl-auto: none`. Lo que el perfil no define se sigue leyendo del `.env` de la raíz.
 - Al arrancar, el indexador llena `search_listings`, así que la búsqueda funciona en cuanto termina.
 - La API queda en `http://localhost:8081/api/v1`.
+- En local, `/actuator/health` no comprueba el correo: si el SMTP del `.env` rechaza la conexión, la app sigue apareciendo como activa.
 
 ## 4. Frontend
 
