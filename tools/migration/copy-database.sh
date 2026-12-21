@@ -15,7 +15,19 @@ set -euo pipefail
 
 : "${SRC_DB_URL:?Define SRC_DB_URL (Session pooler de autopartco-dev)}"
 : "${DST_DB_URL:?Define DST_DB_URL (Session pooler del proyecto us-east-1)}"
+# Limpia lo que añade la terminal al pegar (marcas de pegado, espacios, \r) y exige una URL postgres://.
+clean_url() { printf '%s' "$1" | sed -e $'s/\e\\[20[01]~//g' -e 's/[[:space:]]//g'; }
+SRC_DB_URL="$(clean_url "$SRC_DB_URL")"; DST_DB_URL="$(clean_url "$DST_DB_URL")"
+for v in SRC_DB_URL DST_DB_URL; do
+  case "${!v}" in
+    postgres://*@*|postgresql://*@*) ;;
+    *) echo "$v no es una URL postgresql://usuario:clave@host:5432/postgres (¿se pegó otra cosa?)" >&2; exit 1 ;;
+  esac
+done
 [ "$SRC_DB_URL" != "$DST_DB_URL" ] || { echo "Origen y destino son la misma URL" >&2; exit 1; }
+host_of() { printf '%s' "${1##*@}" | cut -d/ -f1; }
+echo "Origen:  $(host_of "$SRC_DB_URL")  usuario $(printf '%s' "$SRC_DB_URL" | sed -E 's#^[a-z]+://([^:]+):.*#\1#')"
+echo "Destino: $(host_of "$DST_DB_URL")  usuario $(printf '%s' "$DST_DB_URL" | sed -E 's#^[a-z]+://([^:]+):.*#\1#')"
 
 image="postgres:17-alpine"
 schemas=(public tracking analytics ml privacy autopartco_quality supabase_migrations)
@@ -58,8 +70,23 @@ grant all on schema public to postgres;
 SQL
 fi
 
-log "1/5 Extensiones en el destino"
+log "1/5 Extensiones y roles de la app en el destino"
+# Roles de V202610151080__database_roles: NOLOGIN y sin contraseña; los GRANT del volcado los nombran.
 psql_on DST <<'SQL'
+do $$
+declare r text;
+begin
+  foreach r in array array['autopartco_migrator', 'autopartco_app', 'autopartco_analyst', 'autopartco_ml'] loop
+    if not exists (select 1 from pg_roles where rolname = r) then
+      execute format('create role %I nologin nosuperuser nocreatedb nocreaterole noinherit', r);
+    end if;
+  end loop;
+  execute format('grant connect on database %I to autopartco_app, autopartco_analyst, autopartco_ml, autopartco_migrator',
+                 current_database());
+end $$;
+alter role autopartco_ml inherit;
+grant autopartco_analyst to autopartco_ml;
+grant autopartco_migrator to current_user;
 create schema if not exists extensions;
 create extension if not exists "uuid-ossp" schema extensions;
 create extension if not exists pgcrypto schema extensions;
@@ -74,19 +101,32 @@ pg "pg_dump -Fc --no-owner $nflags -f /work/app.dump \"\$SRC\""
 log "   $(du -h "$work/app.dump" | cut -f1)"
 
 log "3/5 Restauración en el destino (4 hilos)"
-# `public` ya existe en el destino: se omite su CREATE SCHEMA y su COMMENT; se conservan sus GRANT.
-pg "pg_restore -l /work/app.dump | grep -vE ' SCHEMA - public | COMMENT - SCHEMA public ' > /work/toc.list"
+# `public` ya existe en el destino: se omite su CREATE SCHEMA y su COMMENT.
+# Los permisos van aparte: Supabase da por defecto permisos a anon/authenticated/service_role sobre todo objeto nuevo,
+# y pg_dump solo escribe los GRANT respecto al estado inicial del objeto. Se quitan esos permisos implícitos y luego
+# se aplican exactamente los del origen.
+pg "pg_restore -l /work/app.dump | grep -vE ' SCHEMA - public | COMMENT - SCHEMA public ' > /work/all.list"
+grep -E '^[0-9]+; [0-9]+ [0-9]+ (ACL|DEFAULT ACL) ' "$work/all.list" > "$work/acl.list" || true
+grep -vE '^[0-9]+; [0-9]+ [0-9]+ (ACL|DEFAULT ACL) ' "$work/all.list" > "$work/objects.list"
 set +e
-pg "pg_restore --no-owner -j 4 -L /work/toc.list -d \"\$DST\" /work/app.dump" 2> "$work/restore.log"
+pg "pg_restore --no-owner -j 4 -L /work/objects.list -d \"\$DST\" /work/app.dump" 2> "$work/restore.log"
+psql_on DST <<SQL
+select format('revoke all on all %s in schema %I from anon, authenticated, service_role', k, nspname)
+from pg_namespace cross join unnest(array['tables', 'sequences', 'functions']) k where nspname in ($app_list) \\gexec
+SQL
+pg "pg_restore --no-owner -L /work/acl.list -d \"\$DST\" /work/app.dump" 2>> "$work/restore.log"
 set -e
 errors="$(grep -c '^pg_restore: error' "$work/restore.log" || true)"
 if [ "$errors" != 0 ]; then
-  log "   pg_restore informó $errors errores:"
-  grep '^pg_restore: error' "$work/restore.log" | cut -c1-220 | sort | uniq -c | head -40
+  log "   pg_restore informó $errors errores (error y sentencia):"
+  grep -A1 '^pg_restore: error' "$work/restore.log" | grep -vE '^--$' | cut -c1-160 | paste - - | sort | uniq -c | head -40
 fi
 
 log "4/5 ANALYZE en el destino"
-echo 'analyze;' | psql_on DST
+psql_on DST <<SQL
+select format('analyze %I.%I', n.nspname, c.relname) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname in ($app_list) and c.relkind in ('r','p','m') \\gexec
+SQL
 
 log "5/5 Comparando origen y destino"
 compare_sql="$(cat <<SQL
@@ -105,7 +145,12 @@ union all select 'rls ' || n.nspname || '.' || c.relname || ' ' || c.relrowsecur
 union all select 'sequence ' || schemaname || '.' || sequencename || ' ' || coalesce(last_value::text, 'null')
   from pg_sequences where schemaname in ($app_list)
 union all select 'grants ' || table_schema || ' ' || grantee || ' ' || count(*) from information_schema.role_table_grants
-  where table_schema in ($app_list) and grantee in ('anon', 'authenticated', 'service_role') group by table_schema, grantee
+  where table_schema in ($app_list) and (grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC') or grantee like 'autopartco%')
+  group by table_schema, grantee
+union all select 'routine-grants ' || routine_schema || ' ' || grantee || ' ' || count(*) from information_schema.routine_privileges
+  where routine_schema in ($app_list) and (grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC') or grantee like 'autopartco%')
+  group by routine_schema, grantee
+union all select 'role ' || rolname || ' login=' || rolcanlogin || ' inherit=' || rolinherit from pg_roles where rolname like 'autopartco%'
 order by 1;
 SQL
 )"
