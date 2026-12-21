@@ -20,8 +20,15 @@ public class StaffInvitationPublicController {
     private final PreviewStaffInvitation previewStaffInvitation;
     private final AcceptStaffInvitation acceptStaffInvitation;
 
+    @PostMapping("/preview")
+    public StaffResponse.InvitationPreview preview(@Valid @RequestBody InvitationPreviewRequest request) {
+        return previewStaffInvitation.execute(request.token());
+    }
+
+    /** Enlaces enviados antes de S11 (token en la consulta). Retirar cuando venzan: 2027-01. */
+    @Deprecated(forRemoval = true)
     @GetMapping("/preview")
-    public StaffResponse.InvitationPreview preview(@RequestParam String token) {
+    public StaffResponse.InvitationPreview previewLegacy(@RequestParam String token) {
         return previewStaffInvitation.execute(token);
     }
 

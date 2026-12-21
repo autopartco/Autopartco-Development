@@ -27,7 +27,7 @@ export interface StaffService {
   assignBranches(storeId: string, memberId: string, branchIds: string[]): Promise<void>
   /** `PATCH /stores/{id}/staff/members/{id}/deactivate|reactivate` (reactivar ocupa cupo `USERS`). */
   setActive(storeId: string, memberId: string, active: boolean): Promise<void>
-  /** `GET /staff-invitations/preview?token=` (público). */
+  /** `POST /staff-invitations/preview` con el token en el cuerpo (público). */
   previewInvitation(token: string): Promise<StaffInvitationPreview>
   /** `POST /staff-invitations/accept` (público): `account` solo si el correo no tiene cuenta. */
   acceptInvitation(token: string, account?: StaffInvitationAccount): Promise<StaffInvitationAccepted>

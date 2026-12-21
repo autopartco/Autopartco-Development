@@ -98,7 +98,7 @@ public class EmailVerificationTokenService {
         return UriComponentsBuilder
                 .fromUriString(appProperties.frontendBaseUrl().replaceAll("/+$", ""))
                 .path("/verify-email")
-                .queryParam("token", rawToken)
+                .fragment("token=" + rawToken)
                 .build()
                 .toUriString();
     }

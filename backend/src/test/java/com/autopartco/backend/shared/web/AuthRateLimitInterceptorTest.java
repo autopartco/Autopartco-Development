@@ -108,6 +108,10 @@ class AuthRateLimitInterceptorTest {
         assertThat(AuthRateLimitInterceptor.group("POST", "/api/v1/auth/password-recovery/reset"))
                 .isEqualTo("recovery-reset");
         assertThat(AuthRateLimitInterceptor.group("GET", "/api/v1/auth/unlock")).isEqualTo("unlock-link");
+        assertThat(AuthRateLimitInterceptor.group("POST", "/api/v1/auth/unlock")).isEqualTo("unlock-link");
+        assertThat(AuthRateLimitInterceptor.group("POST", "/api/v1/auth/verify-email")).isEqualTo("verify-link");
+        assertThat(AuthRateLimitInterceptor.group("POST", "/api/v1/staff-invitations/preview")).isEqualTo("staff-preview");
+        assertThat(AuthRateLimitInterceptor.group("GET", "/api/v1/staff-invitations/preview")).isEqualTo("staff-preview");
         assertThat(AuthRateLimitInterceptor.group("POST", "/api/v1/me/store-applications")).isNull();
         assertThat(AuthRateLimitInterceptor.group("POST", "/api/v1/auth/logout")).isNull();
     }

@@ -103,7 +103,10 @@ export interface AuthService {
   socialLogin(provider: SocialProvider, token: string, registration?: SocialRegistration): Promise<Session>
   logout(): Promise<void>
   register(input: CustomerRegistration): Promise<RegistrationResult>
+  /** `POST /auth/verify-email` con el token del enlace en el cuerpo. */
   verifyEmail(token: string): Promise<VerifyEmailResult>
+  /** `POST /auth/unlock`: desbloquea la cuenta con el token del enlace del correo. Devuelve el mensaje del servidor. */
+  unlockAccount(token: string): Promise<string>
   /**
    * `POST /auth/verify-email/resend`: nuevo enlace y código (invalida los anteriores). La respuesta es la misma exista o
    * no la cuenta; `retryAfterSeconds` es la espera antes de volver a pedirlo (el backend limita a 5 por hora).

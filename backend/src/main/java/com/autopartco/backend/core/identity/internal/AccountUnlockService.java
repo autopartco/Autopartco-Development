@@ -9,7 +9,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import com.autopartco.backend.core.identity.web.UnlockAccountRequest;
 import com.autopartco.backend.core.identity.web.UnlockAccountResponse;
 import com.autopartco.backend.core.notification.EmailService;
-import com.autopartco.backend.shared.web.ApiPaths;
 import com.autopartco.backend.shared.config.AppProperties;
 import com.autopartco.backend.shared.error.BadRequestException;
 
@@ -56,10 +55,9 @@ public class AccountUnlockService {
         EmailVerificationTokenService.CreatedEmailVerificationToken token =
                 tokenService.createAccountUnlockToken(account);
         String link = UriComponentsBuilder
-                .fromUriString(appProperties.publicBaseUrl())
-                .path(ApiPaths.BASE)
-                .path("/auth/unlock")
-                .queryParam("token", token.rawToken())
+                .fromUriString(appProperties.frontendBaseUrl().replaceAll("/+$", ""))
+                .path("/desbloquear-cuenta")
+                .fragment("token=" + token.rawToken())
                 .build()
                 .toUriString();
 

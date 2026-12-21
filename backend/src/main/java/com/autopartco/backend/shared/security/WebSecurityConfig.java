@@ -78,10 +78,12 @@ public class WebSecurityConfig {
                 // operations.metrics: eventos de anuncios con token firmado (se ignoran los inválidos; límite por IP).
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/events/ads"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/refresh"),
+                new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/verify-email"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.BASE + "/auth/verify-email"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/verify-email/code"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/verify-email/resend"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/unlock/request"),
+                new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/unlock"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.BASE + "/auth/unlock"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/password-recovery/request"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/password-recovery/reset"),
@@ -90,6 +92,7 @@ public class WebSecurityConfig {
                 // storesuite.onboarding: solicitud de almacén (la configuración exige sesión: /me/store-applications).
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/store-applications"),
                 // storesuite.staff: invitaciones con token.
+                new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/staff-invitations/preview"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.BASE + "/staff-invitations/preview"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/staff-invitations/accept"),
                 // storesuite.subscription: catálogo de planes.

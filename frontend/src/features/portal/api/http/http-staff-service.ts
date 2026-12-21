@@ -1,4 +1,5 @@
 import { apiRequest } from '@/lib/api'
+import { withLegacyGet } from '@/lib/legacy-token-route'
 import type { StaffService } from '../staff-service'
 import type { Staff, StaffInvitation, StaffInvitationAccepted, StaffInvitationPreview, StaffRole } from '../types'
 import { authRequest } from '@/lib/auth-request'
@@ -31,7 +32,10 @@ export function createHttpStaffService(): StaffService {
       await authRequest(member(storeId, memberId, active ? '/reactivate' : '/deactivate'), { method: 'PATCH' })
     },
     previewInvitation: (token) =>
-      apiRequest<StaffInvitationPreview>(`/staff-invitations/preview?token=${encodeURIComponent(token)}`),
+      withLegacyGet(
+        () => apiRequest<StaffInvitationPreview>('/staff-invitations/preview', { method: 'POST', body: { token } }),
+        () => apiRequest<StaffInvitationPreview>(`/staff-invitations/preview?token=${encodeURIComponent(token)}`),
+      ),
     acceptInvitation: (token, account) =>
       apiRequest<StaffInvitationAccepted>('/staff-invitations/accept', { method: 'POST', body: { token, account } }),
   }
