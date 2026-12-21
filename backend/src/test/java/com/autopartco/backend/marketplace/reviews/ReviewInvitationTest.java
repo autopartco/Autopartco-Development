@@ -2,6 +2,7 @@ package com.autopartco.backend.marketplace.reviews;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.shared.config.NotificationFailedException;
 
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -68,8 +69,7 @@ class ReviewInvitationTest {
 
         assertThat(service.invite(orderId)).isTrue();
 
-        verify(emailService).sendReviewInvitation("ana@correo.co", "Ana", 1042,
-                "https://autopartco.co/cuenta/calificar?pedido=" + orderId);
+        verify(emailService).send("ana@correo.co", new Mail.ReviewInvitation("Ana", 1042, "https://autopartco.co/cuenta/calificar?pedido=" + orderId));
         verify(auditService).record(eq(accountId), eq("REVIEW_INVITATION_SENT"), eq("ORDER"), eq(orderId), anyMap());
     }
 
@@ -81,8 +81,7 @@ class ReviewInvitationTest {
         assertThat(service.invite(orderId)).isTrue();
         assertThat(service.invite(orderId)).isFalse();
 
-        verify(emailService, org.mockito.Mockito.times(1)).sendReviewInvitation(anyString(), anyString(), anyLong(),
-                anyString());
+        verify(emailService, org.mockito.Mockito.times(1)).send(anyString(), any(Mail.ReviewInvitation.class));
         verify(auditService, org.mockito.Mockito.times(1)).record(any(), anyString(), anyString(), any(), anyMap());
     }
 
@@ -92,7 +91,7 @@ class ReviewInvitationTest {
 
         assertThat(service.invite(orderId)).isFalse();
 
-        verify(emailService, never()).sendReviewInvitation(anyString(), anyString(), anyLong(), anyString());
+        verify(emailService, never()).send(anyString(), any(Mail.ReviewInvitation.class));
         verify(auditService, never()).record(any(), anyString(), anyString(), any(), anyMap());
     }
 
@@ -100,7 +99,7 @@ class ReviewInvitationTest {
     void aFailedSendIsNotMarkedSoTheNextDeliveryCanRetry() {
         deliveredOrder();
         doThrow(new org.springframework.mail.MailSendException("smtp")).when(emailService)
-                .sendReviewInvitation(anyString(), anyString(), anyLong(), anyString());
+                .send(anyString(), any(Mail.ReviewInvitation.class));
 
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.invite(orderId))
                 .isInstanceOf(org.springframework.mail.MailSendException.class);
@@ -150,9 +149,7 @@ class ReviewInvitationTest {
 
         assertThat(service.invite(orderId)).isTrue();
 
-        verify(emailService, org.mockito.Mockito.never()).sendReviewInvitation(
-                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyLong(),
-                org.mockito.ArgumentMatchers.any());
+        verify(emailService, org.mockito.Mockito.never()).send(org.mockito.ArgumentMatchers.any(), any(Mail.ReviewInvitation.class));
         verify(notifications).notify(eq(accountId), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
         verify(auditService).record(eq(accountId), eq("REVIEW_INVITATION_SENT"), eq("ORDER"), eq(orderId), anyMap());

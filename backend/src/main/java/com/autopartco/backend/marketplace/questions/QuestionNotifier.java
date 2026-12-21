@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.notification.NotificationKind;
 import com.autopartco.backend.core.notification.NotificationService;
 import com.autopartco.backend.core.settings.SettingsQueries;
@@ -73,7 +74,7 @@ public class QuestionNotifier {
         String link = absolute(path);
         for (String recipient : emails(row.storeId(), preferences.recipients())) {
             try {
-                emailService.sendQuestionAsked(recipient, row.storeName(), row.productName(), row.question(), link);
+                emailService.send(recipient, new Mail.QuestionAsked(row.storeName(), row.productName(), row.question(), link));
             } catch (RuntimeException failure) {
                 log.warn("Could not email question notification ({})", failure.getClass().getSimpleName());
             }
@@ -102,8 +103,8 @@ public class QuestionNotifier {
         if (!settingsQueries.accountSettings(to.accountId()).notifications().storeReplies()) {
             return;
         }
-        emailService.sendQuestionAnswered(to.email(), firstName(to.name()), row.storeName(), row.productName(),
-                row.question(), row.answer(), absolute(path));
+        emailService.send(to.email(), new Mail.QuestionAnswered(firstName(to.name()), row.storeName(), row.productName(),
+                row.question(), row.answer(), absolute(path)));
     }
 
     /** Destinatarios configurados o, sin ninguno, el correo del almacén; en minúsculas y sin repetir. */

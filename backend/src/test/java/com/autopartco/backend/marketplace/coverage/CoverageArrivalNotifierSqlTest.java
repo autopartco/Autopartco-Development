@@ -1,5 +1,6 @@
 package com.autopartco.backend.marketplace.coverage;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -33,6 +34,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.notification.EmailService;
 import com.autopartco.backend.core.organization.CoverageQueries;
 import com.autopartco.backend.marketplace.coverage.CoverageWaitlist.JoinRequest;
@@ -92,12 +94,13 @@ class CoverageArrivalNotifierSqlTest {
 
         notifier.onListingsChanged(ListingsChanged.ofBranch(branch));
 
-        ArgumentCaptor<String> storeLink = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> unsubscribeLink = ArgumentCaptor.forClass(String.class);
-        verify(email).sendCoverageArrived(eq("ana@correo.co"), eq("Montería, Córdoba"), eq("Repuestos El Sinú"),
-                eq("Montería"), anyDouble(), storeLink.capture(), unsubscribeLink.capture());
-        assertThat(storeLink.getValue()).isEqualTo("https://autopartco.co/tiendas/" + store);
-        assertThat(unsubscribeLink.getValue()).isEqualTo("https://autopartco.co/avisos/baja#token=" + token);
+        ArgumentCaptor<Mail.CoverageArrived> mail = ArgumentCaptor.forClass(Mail.CoverageArrived.class);
+        verify(email).send(eq("ana@correo.co"), mail.capture());
+        assertThat(mail.getValue().placeLabel()).isEqualTo("Montería, Córdoba");
+        assertThat(mail.getValue().storeName()).isEqualTo("Repuestos El Sinú");
+        assertThat(mail.getValue().city()).isEqualTo("Montería");
+        assertThat(mail.getValue().storeLink()).isEqualTo("https://autopartco.co/tiendas/" + store);
+        assertThat(mail.getValue().unsubscribeLink()).isEqualTo("https://autopartco.co/avisos/baja#token=" + token);
         Map<String, Object> saved = jdbc.queryForMap("select * from coverage_waitlist where id = ?", row);
         assertThat(saved.get("email")).isNull();
         assertThat(saved.get("notified_at")).isNotNull();
@@ -114,8 +117,7 @@ class CoverageArrivalNotifierSqlTest {
         notifier.onListingsChanged(ListingsChanged.ofBranch(branch));
         notifier.onListingsChanged(ListingsChanged.ofStore(store));
 
-        verify(email, times(1)).sendCoverageArrived(anyString(), anyString(), anyString(), anyString(), anyDouble(),
-                anyString(), anyString());
+        verify(email, times(1)).send(anyString(), any(Mail.CoverageArrived.class));
     }
 
     @Test
@@ -129,8 +131,7 @@ class CoverageArrivalNotifierSqlTest {
         notifier.onListingsChanged(new ListingsChanged(null, null, java.util.Set.of(far, hidden), null, false));
         notifier.onListingsChanged(ListingsChanged.ofEverything());
 
-        verify(email, never()).sendCoverageArrived(anyString(), anyString(), anyString(), anyString(), anyDouble(),
-                anyString(), anyString());
+        verify(email, never()).send(anyString(), any(Mail.CoverageArrived.class));
         assertThat(jdbc.queryForObject("select notified_at from coverage_waitlist where id = ?", Object.class, row))
                 .isNull();
     }
@@ -138,16 +139,14 @@ class CoverageArrivalNotifierSqlTest {
     @Test
     void failedEmailIsNotRetriedAndTheEmailIsStillForgotten() {
         UUID row = signUp("ana@correo.co");
-        doThrow(new IllegalStateException("smtp")).when(email).sendCoverageArrived(anyString(), anyString(),
-                anyString(), anyString(), anyDouble(), anyString(), anyString());
+        doThrow(new IllegalStateException("smtp")).when(email).send(anyString(), any(Mail.CoverageArrived.class));
         UUID store = CoverageTestSchema.store(jdbc, "Repuestos", "ACTIVE");
         UUID branch = CoverageTestSchema.branch(jdbc, store, "Montería", "8.7600", "-75.8700");
 
         notifier.onListingsChanged(ListingsChanged.ofBranch(branch));
         notifier.onListingsChanged(ListingsChanged.ofBranch(branch));
 
-        verify(email, times(1)).sendCoverageArrived(anyString(), anyString(), anyString(), anyString(), anyDouble(),
-                anyString(), anyString());
+        verify(email, times(1)).send(anyString(), any(Mail.CoverageArrived.class));
         assertThat(jdbc.queryForObject("select email from coverage_waitlist where id = ?", String.class, row)).isNull();
     }
 
@@ -179,9 +178,7 @@ class CoverageArrivalNotifierSqlTest {
             pool.shutdownNow();
         }
 
-        verify(shared, times(1)).sendCoverageArrived(eq("ana@correo.co"), anyString(), anyString(), anyString(),
-                anyDouble(), anyString(), anyString());
-        verify(shared, times(1)).sendCoverageArrived(eq("luis@correo.co"), anyString(), anyString(), anyString(),
-                anyDouble(), anyString(), anyString());
+        verify(shared, times(1)).send(eq("ana@correo.co"), any(Mail.CoverageArrived.class));
+        verify(shared, times(1)).send(eq("luis@correo.co"), any(Mail.CoverageArrived.class));
     }
 }

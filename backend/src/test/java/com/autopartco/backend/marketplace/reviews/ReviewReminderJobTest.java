@@ -18,6 +18,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.notification.EmailService;
 import com.autopartco.backend.core.settings.AccountSettings;
 import com.autopartco.backend.core.settings.SettingsQueries;
@@ -49,8 +50,7 @@ class ReviewReminderJobTest {
         int sent = job.process(1, List.of(sale(UUID.randomUUID()), sale(UUID.randomUUID())));
 
         assertThat(sent).isEqualTo(1);
-        verify(email).sendReviewReminder("ana@correo.co", "Ana", 1042L,
-                "https://autopartco.co/cuenta/calificar?pedido=" + orderId, "https://autopartco.co/cuenta/preferencias");
+        verify(email).send("ana@correo.co", new Mail.ReviewReminder("Ana", 1042L, "https://autopartco.co/cuenta/calificar?pedido=" + orderId, "https://autopartco.co/cuenta/preferencias"));
         verify(jdbc, times(2)).sql(org.mockito.ArgumentMatchers.contains("INSERT INTO review_reminders"));
     }
 
@@ -60,7 +60,7 @@ class ReviewReminderJobTest {
 
         assertThat(job.process(2, List.of(sale(UUID.randomUUID())))).isZero();
 
-        verify(email, never()).sendReviewReminder(any(), any(), anyLong(), any(), any());
+        verify(email, never()).send(any(), any(Mail.ReviewReminder.class));
         verify(jdbc).sql(org.mockito.ArgumentMatchers.contains("INSERT INTO review_reminders"));
     }
 
@@ -68,7 +68,7 @@ class ReviewReminderJobTest {
     void aFailedEmailIsNotMarkedSoTheNextRunRetries() {
         reminders(true);
         org.mockito.Mockito.doThrow(new IllegalStateException("smtp")).when(email)
-                .sendReviewReminder(anyString(), anyString(), anyLong(), anyString(), anyString());
+                .send(anyString(), any(Mail.ReviewReminder.class));
 
         assertThat(job.process(1, List.of(sale(UUID.randomUUID())))).isZero();
 
@@ -84,6 +84,6 @@ class ReviewReminderJobTest {
                 .contains("NOT EXISTS (SELECT 1 FROM product_reviews");
         assertThat(ReviewReminderJob.FIRST_DAYS).isEqualTo(3);
         assertThat(ReviewReminderJob.SECOND_DAYS).isEqualTo(10);
-        verify(email, never()).sendReviewReminder(any(), any(), anyLong(), any(), eq(""));
+        verify(email, never()).send(any(), any(Mail.ReviewReminder.class));
     }
 }
