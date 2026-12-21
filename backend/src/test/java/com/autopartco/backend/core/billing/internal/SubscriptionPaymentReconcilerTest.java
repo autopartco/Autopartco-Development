@@ -19,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import com.autopartco.backend.core.payments.WompiClient;
 import com.autopartco.backend.core.payments.WompiEnvironment;
 import com.autopartco.backend.core.payments.WompiEventRouter;
+import com.autopartco.backend.core.payments.WompiReconciler;
 import com.autopartco.backend.core.payments.WompiEventSource;
 import com.autopartco.backend.core.payments.WompiProperties;
 import com.autopartco.backend.core.payments.WompiTransaction;
@@ -36,7 +37,7 @@ class SubscriptionPaymentReconcilerTest {
     private WompiEventRouter eventRouter;
 
     private SubscriptionPaymentReconciler reconciler() {
-        return new SubscriptionPaymentReconciler(paymentRepository, wompiClient, eventRouter,
+        return new SubscriptionPaymentReconciler(paymentRepository, new WompiReconciler(wompiClient, eventRouter),
                 new WompiProperties(WompiEnvironment.PRODUCTION, null, null, null, null, null, null));
     }
 

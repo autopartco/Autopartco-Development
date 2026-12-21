@@ -35,6 +35,7 @@ import com.autopartco.backend.core.advertising.internal.AdWompiHandler;
 import com.autopartco.backend.core.payments.WompiClient;
 import com.autopartco.backend.core.payments.WompiEnvironment;
 import com.autopartco.backend.core.payments.WompiEventRouter;
+import com.autopartco.backend.core.payments.WompiReconciler;
 import com.autopartco.backend.core.payments.WompiEventSource;
 import com.autopartco.backend.core.payments.WompiProperties;
 import com.autopartco.backend.core.payments.WompiTransaction;
@@ -56,7 +57,7 @@ class AdPaymentReconciliationTest {
     private final AdWompiHandler handler = new AdWompiHandler(paymentRepository, campaignRepository, properties,
             mock(AdCandidateCache.class), Clock.fixed(NOW, ZoneOffset.UTC));
     private final AdPaymentReconciliation reconciliation = new AdPaymentReconciliation(paymentRepository, handler,
-            wompiClient, eventRouter, properties, TransactionOperations.withoutTransaction(),
+            new WompiReconciler(wompiClient, eventRouter), properties, TransactionOperations.withoutTransaction(),
             Clock.fixed(NOW, ZoneOffset.UTC));
     private final List<AdPayment> payments = new ArrayList<>();
 
