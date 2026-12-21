@@ -97,7 +97,7 @@ class CoverageArrivalNotifierSqlTest {
         verify(email).sendCoverageArrived(eq("ana@correo.co"), eq("Montería, Córdoba"), eq("Repuestos El Sinú"),
                 eq("Montería"), anyDouble(), storeLink.capture(), unsubscribeLink.capture());
         assertThat(storeLink.getValue()).isEqualTo("https://autopartco.co/tiendas/" + store);
-        assertThat(unsubscribeLink.getValue()).isEqualTo("https://autopartco.co/avisos/baja?token=" + token);
+        assertThat(unsubscribeLink.getValue()).isEqualTo("https://autopartco.co/avisos/baja#token=" + token);
         Map<String, Object> saved = jdbc.queryForMap("select * from coverage_waitlist where id = ?", row);
         assertThat(saved.get("email")).isNull();
         assertThat(saved.get("notified_at")).isNotNull();

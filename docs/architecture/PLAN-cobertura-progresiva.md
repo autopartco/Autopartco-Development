@@ -102,7 +102,7 @@ Configuración: `autopartco.coverage.radius-km: 30`.
 - Responde siempre `202` sin cuerpo (no revela si ya existía). Si ya hay una inscripción pendiente igual, no hace nada.
 - Si el punto ya está cubierto, `202` igual; el frontend no ofrece el formulario en ese caso.
 
-**`POST /api/v1/marketplace/coverage/waitlist/unsubscribe`** `{ "token": "uuid" }` → `204` (borra la fila; token inexistente también `204`). El enlace del correo apunta a la página del frontend `/avisos/baja?token=…`, que hace este POST (no se borran datos con un GET).
+**`POST /api/v1/marketplace/coverage/waitlist/unsubscribe`** `{ "token": "uuid" }` → `204` (borra la fila; token inexistente también `204`). El enlace del correo apunta a la página del frontend `/avisos/baja#token=…` (fragmento: no llega a servidores ni al Referer), que hace este POST al pulsar «Borrar mi solicitud» (no se borran datos con un GET).
 
 **Aviso automático** (`CoverageArrivalNotifier`)
 - `@TransactionalEventListener(AFTER_COMMIT)` + `@Async` sobre `ListingsChanged` con `branchIds` o `storeIds` (ignorar `everything`).
@@ -194,14 +194,14 @@ Textos base (ajustables, §21 economía de contenido):
 ### T3 — Lista de espera, baja y aviso automático · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `backend`
 - Toca: `marketplace/coverage/CoverageWaitlist.java`, entidad/repositorio, `CoverageArrivalNotifier.java`, `CoverageController` (POST waitlist y unsubscribe), `core/notification/EmailService.java` y `EmailTemplate` (`sendCoverageArrived`), límite por IP 5/h; pruebas `CoverageWaitlistTest`, `CoverageArrivalNotifierTest`.
-- Contexto: §3.2 y la tabla de T1. `ListingsChanged` está en `shared/events`; se publica en `BranchService` y `StoreApplications` al activar la tienda. Enlace de baja: `{frontendUrl}/avisos/baja?token=`.
+- Contexto: §3.2 y la tabla de T1. `ListingsChanged` está en `shared/events`; se publica en `BranchService` y `StoreApplications` al activar la tienda. Enlace de baja: `{frontendUrl}/avisos/baja#token=`.
 - Aceptación (pruebas con `-Dtest=` explícito):
   - Sin `consent` → 400. Inscripción duplicada → una sola fila. Siempre `202`.
   - Unsubscribe borra la fila; un token inexistente → `204`.
   - Al publicar una sede a ≤ 30 km se envía exactamente un correo por inscripción, se rellenan `notified_at`/`notified_branch_id` y el email queda en null.
   - Un segundo evento no reenvía. Una sede a > 30 km no avisa.
 
-### T4 — Servicio, hook y componentes de cobertura
+### T4 — Servicio, hook y componentes de cobertura · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `frontend`
 - Toca: `features/location/api/types.ts`, `coverage-service.ts` (http + mock), `hooks.ts` (`useCoverage`), `components/coverage-notice.tsx`, `components/waitlist-dialog.tsx`, página `/avisos/baja` y ruta en `app/router.tsx`.
 - Contexto: contratos de §3.3. Seguir `docs/design/AUTOPARTCO_DESIGN_SYSTEM.md` (§17, §20.15, §21). `MapArea` y `DEFAULT_MAP_AREA` están en `features/location`.

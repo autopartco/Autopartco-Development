@@ -70,3 +70,42 @@ export interface LocationService {
    */
   getMapBranches(area: MapArea): Promise<MapBranch[]>
 }
+
+/** Ciudad con sedes visibles (GET /marketplace/coverage). */
+export interface CoverageCity {
+  city: string
+  department: string
+  branches: number
+}
+
+export interface CoverageNearest {
+  city: string
+  department: string
+  distanceKm: number
+}
+
+/** Cobertura del marketplace: ciudades con sedes y, si se envió un punto, si hay una sede a `radiusKm` o menos. */
+export interface CoverageInfo {
+  radiusKm: number
+  cities: CoverageCity[]
+  point: { covered: boolean; nearest: CoverageNearest | null } | null
+}
+
+/** Inscripción «Avísame cuando lleguen»; el servidor redondea el punto a 0,01°. */
+export interface WaitlistRequest {
+  email: string
+  placeLabel: string
+  municipalityCode?: string
+  latitude: number
+  longitude: number
+  consent: true
+  consentVersion: string
+}
+
+export interface CoverageService {
+  getCoverage(point?: GeoPoint): Promise<CoverageInfo>
+  /** Siempre se resuelve si los datos son válidos: no revela si el correo ya estaba inscrito. */
+  joinWaitlist(request: WaitlistRequest): Promise<void>
+  /** Borra la inscripción del token; un token desconocido no es error. */
+  unsubscribe(token: string): Promise<void>
+}

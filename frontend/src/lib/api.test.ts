@@ -17,6 +17,12 @@ describe('apiRequest', () => {
     vi.unstubAllGlobals()
   })
 
+  it('acepta 202 sin cuerpo', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 202 }))
+
+    await expect(apiRequest('/marketplace/coverage/waitlist', { method: 'POST', body: {} })).resolves.toBeUndefined()
+  })
+
   it('envía JSON con el token y devuelve el cuerpo', async () => {
     fetchMock.mockResolvedValueOnce(json({ ok: true }))
 

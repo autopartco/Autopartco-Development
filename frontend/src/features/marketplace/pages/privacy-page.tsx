@@ -53,7 +53,7 @@ export default function PrivacyPage() {
         title="Privacidad y cookies"
         description="Qué datos usamos cuando compras repuestos, agendas servicios o buscas almacenes cerca de ti, para qué, qué derechos tienes y qué cookies usa el sitio."
       >
-        <p className="text-sm text-ap-muted">Última actualización: 15 de noviembre de 2026.</p>
+        <p className="text-sm text-ap-muted">Última actualización: 21 de diciembre de 2026.</p>
       </PageIntro>
 
       <div className="flex flex-col gap-8">
@@ -146,6 +146,15 @@ export default function PrivacyPage() {
               de mapas (Photon). Recibe el texto que escribes o la zona redondeada, no tu cuenta.
             </li>
           </ul>
+        </Section>
+
+        <Section id="avisos-cobertura" title="Avisos de cobertura">
+          <p>
+            Si pides que te avisemos cuando haya almacenes cerca, guardamos tu correo, el lugar que elegiste y su punto
+            redondeado a unos 1 km. Usamos el correo solo para enviarte un aviso y lo borramos después de enviarlo; el
+            lugar se conserva sin datos personales para saber dónde abrir. Puedes borrar la solicitud antes desde el
+            enlace del correo o escribiéndonos.
+          </p>
         </Section>
 
         <Section id="metricas" title="Estadísticas anónimas de visitas">

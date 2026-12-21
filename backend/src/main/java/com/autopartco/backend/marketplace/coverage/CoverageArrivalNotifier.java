@@ -147,7 +147,8 @@ public class CoverageArrivalNotifier {
         UriComponentsBuilder builder = UriComponentsBuilder
                 .fromUriString(appProperties.frontendBaseUrl().replaceAll("/+$", "") + path);
         if (token != null) {
-            builder.queryParam("token", token);
+            // En el fragmento (#token=): no llega a servidores, registros ni al Referer.
+            builder.fragment("token=" + token);
         }
         return builder.build().toUriString();
     }

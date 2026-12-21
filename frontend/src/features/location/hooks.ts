@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { invalidateAsync, useAsync } from '@/lib/use-async'
 import { getLocationService } from './api/location-service'
-import type { LocationService, MapArea } from './api/types'
+import { getCoverageService } from './api/coverage-service'
+import type { CoverageInfo, LocationService, MapArea } from './api/types'
+import { coveragePoint } from './lib/coverage'
 import { DEFAULT_MAP_AREA, getMapArea, subscribeMapArea } from './location-store'
 
 function useLocation<T>(key: string, run: (service: LocationService) => Promise<T>) {
@@ -64,4 +66,20 @@ export function useMapBranches() {
   // La clave es única por montaje: se descarta al desmontar para que la caché no crezca.
   useEffect(() => () => invalidateAsync(key), [key])
   return useLocation(key, (service) => service.getMapBranches(area))
+}
+
+export type CoverageStatus = 'unknown' | 'covered' | 'uncovered'
+
+/**
+ * Cobertura del área elegida. Mientras carga, o si falla, es `unknown`: nunca un aviso intermitente.
+ * La clave usa el punto redondeado a 0,01°, igual que la caché del servidor.
+ */
+export function useCoverage(area: MapArea): { status: CoverageStatus; info?: CoverageInfo; isLoading: boolean } {
+  const point = coveragePoint(area)
+  const rounded = point && { lat: Math.round(point.lat * 100) / 100, lng: Math.round(point.lng * 100) / 100 }
+  const key = rounded ? `coverage:${rounded.lat},${rounded.lng}` : 'coverage:-'
+  const result = useAsync(key, () => getCoverageService().then((service) => service.getCoverage(rounded)))
+  const info = result.isStale ? undefined : result.data
+  const status: CoverageStatus = !info?.point ? 'unknown' : info.point.covered ? 'covered' : 'uncovered'
+  return { status, info, isLoading: result.status === 'loading' }
 }
