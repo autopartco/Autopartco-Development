@@ -77,7 +77,7 @@ web_vitals_daily(day date, route text, device text, metric text, p75 numeric, sa
 
 ## 5. Tareas
 
-**T1 — Entorno local** · Sonnet · `arquitecto` + usuario
+**T1 — Entorno local** · Sonnet · `arquitecto` + usuario · **hecho en el repo** (`tools/local/`, perfil `local`, `generate_seed.py --local`, guía `docs/deploy/entorno-local.md`; falta que el usuario ejecute el volcado con la URL del pooler)
 Archivos: `tools/local/compose.yaml`, `tools/local/dump-schema.sh` (usa `pg_dump --schema-only` contra `autopartco-dev`, salida en `.gitignore`), `tools/local/seed/` (semilla sintética: 3 almacenes, 2 ciudades, 500 productos), `docs/deploy/entorno-local.md`. Instalar Docker y ejecutar el volcado requiere autorización.
 Aceptación: desde cero, `docker compose up` + `dump-schema.sh` + semilla deja el portal y el marketplace navegables en local con pagos sandbox.
 
@@ -93,7 +93,7 @@ Aceptación: `-Dtest=SecretBoxTest,OutboxDispatcherTest,FeatureFlagsTest,Schedul
 Aplicar en Supabase las tablas de §3 con RLS cerrado.
 Aceptación: `list_tables` las muestra; `get_advisors` sin alertas nuevas.
 
-**T5 — RUM y guion de recorrido** · Sonnet · `backend` (endpoint) → `frontend` (`lib/rum.ts`) → `arquitecto` (`tools/perf/`)
+**T5 — RUM y guion de recorrido** · Sonnet · `backend` (endpoint) → `frontend` (`lib/rum.ts`) → `arquitecto` (`tools/perf/`) · **RUM hecho** (`web_vitals_daily` en Supabase con columna `buckets`: histograma fijo para que el p75 sea exacto al sumar lotes de varias instancias; `POST /api/v1/rum`; `lib/rum.ts` sin dependencias). **Pendiente `tools/perf/`:** necesita instalar Playwright (autorización)
 Aceptación: tras navegar el recorrido en local aparecen filas en `web_vitals_daily`; `tools/perf` produce un informe por ruta con LCP/INP/CLS.
 
 **T6 — Migración us-east-1** · ver `docs/backlog/PLAN-migracion-us-east-1.md` (requiere autorización: servicio de pago y despliegue).

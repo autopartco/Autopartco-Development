@@ -1,0 +1,22 @@
+# Postgres local de Autopartco (T1 de PLAN-fundacion-v3). Guía: docs/deploy/entorno-local.md.
+# Al crear el volumen ejecuta, en orden, los .sql de ./initdb que genera dump-schema.sh (no se versionan).
+name: autopartco-local
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: autopartco
+      POSTGRES_USER: postgres
+      # Solo para esta BD local, que escucha únicamente en 127.0.0.1.
+      POSTGRES_PASSWORD: local
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d autopartco"]
+      interval: 5s
+      retries: 20
+volumes:
+  pgdata:

@@ -2,6 +2,9 @@ import { useSyncExternalStore } from 'react'
 import { RouterProvider } from 'react-router'
 import { router } from '@/app/router'
 import { PageFallback } from '@/app/shared/page-fallback'
+import { startRum } from '@/lib/rum'
+
+startRum(router)
 
 const subscribe = (listener: () => void) => router.subscribe(listener)
 const isReady = () => router.state.initialized
