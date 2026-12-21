@@ -1,31 +1,19 @@
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
+
 /**
  * Preguntas sobre un producto (`ProductQuestionController`). Las respondidas las ve cualquiera; las pendientes,
  * solo su autor (`mine`). El servidor decide qué se muestra y qué se acepta.
  */
 
-export interface QuestionAnswer {
-  text: string
-  answeredAt: string
-}
+/** Respuesta del almacén. */
+export type QuestionAnswer = Schemas['ProductQuestionResponseAnswer']
 
-export interface ProductQuestion {
-  id: string
-  question: string
-  /** «Ana P.»: nombre + inicial del apellido. */
-  author: string
-  createdAt: string
-  answer: QuestionAnswer | null
-  /** La hizo quien consulta. */
-  mine: boolean
-}
+/** `author`: «Ana P.» (nombre + inicial del apellido). `answer`: `null` si está pendiente (solo la ve su autor). `mine`: la hizo quien consulta. */
+export type ProductQuestion = Schemas['ProductQuestionResponse']
 
-export interface QuestionsPage {
-  items: ProductQuestion[]
-  page: number
-  size: number
-  total: number
-  totalPages: number
-}
+export type QuestionsPage = Schemas['PageResponseProductQuestionResponse']
 
 export interface QuestionsQuery {
   page: number

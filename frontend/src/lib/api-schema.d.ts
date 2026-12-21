@@ -3995,72 +3995,136 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        Accepted: {
-            email?: string;
-            roleName?: string;
-            /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
+        AccountManagementControllerDeletionRequestBody: {
+            currentPassword: string;
+            reason: string;
         };
-        AccountDetail: {
-            account?: components["schemas"]["AccountRow"];
-            /** Format: int64 */
-            failedLogins7d?: number;
-            logins?: components["schemas"]["LoginView"][];
-            phone?: string;
-            sessions?: components["schemas"]["SessionView"][];
-            stores?: components["schemas"]["StoreMembership"][];
-            twoFactor?: boolean;
+        AccountManagementControllerEmailChangeConfirmRequest: {
+            code: string;
+            /** Format: email */
+            newEmail: string;
         };
-        AccountDetails: {
-            /** Format: date */
-            dateBirth: string;
-            identification: string;
-            name: string;
-            numberPhone: string;
-            password: string;
-            surname: string;
+        AccountManagementControllerEmailChangeRequest: {
+            currentPassword: string;
+            /** Format: email */
+            newEmail: string;
         };
-        AccountRow: {
-            /** Format: int64 */
-            activeSessions?: number;
+        AccountManagementControllerPasswordChangeRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        AccountManagementControllerPasswordConfirmation: {
+            currentPassword: string;
+        };
+        AccountManagementServiceDeletionRequest: {
             /** Format: date-time */
-            createdAt?: string;
-            email?: string;
+            createdAt: string;
             /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            lastLoginAt?: string;
-            name?: string;
+            id: string;
+            reason: string;
+            status: string;
+        };
+        AccountManagementServiceEmailChangeRequested: {
             /** Format: int64 */
-            orders?: number;
-            state?: string;
-            type?: string;
+            codeValidMinutes: number;
+            /** Format: int64 */
+            retryAfterSeconds: number;
+            sent: boolean;
+        };
+        AccountManagementServiceLinkedIdentity: {
+            email: string;
+            /** Format: date-time */
+            linkedAt: string;
+            provider: string;
         };
         AccountSessionResponse: {
             /** Format: date-time */
-            createdAt?: string;
-            current?: boolean;
+            createdAt: string;
+            current: boolean;
             /** Format: date-time */
-            expiresAt?: string;
-            ipAddress?: string;
+            expiresAt: string;
+            ipAddress: string;
             /** Format: uuid */
-            sessionId?: string;
-            userAgent?: string;
+            sessionId: string;
+            userAgent: string;
         };
         AccountSettings: {
-            notifications?: components["schemas"]["Notifications"];
-            preferences?: components["schemas"]["Preferences"];
-            security?: components["schemas"]["Security"];
+            notifications: components["schemas"]["AccountSettingsNotifications"];
+            preferences: components["schemas"]["AccountSettingsPreferences"];
+            security: components["schemas"]["AccountSettingsSecurity"];
         };
-        ActionOption: {
-            action?: string;
-            entityType?: string;
+        AccountSettingsNotifications: {
+            marketing: boolean;
+            orderUpdates: boolean;
+            priceAlerts: boolean;
+            reviewReminders: boolean;
+            storeReplies: boolean;
         };
-        Actor: {
+        AccountSettingsPreferences: {
+            defaultCityCode: string;
+            theme: string;
+        };
+        AccountSettingsSecurity: {
+            loginAlerts: boolean;
+            twoFactor: components["schemas"]["AccountSettingsTwoFactor"];
+        };
+        AccountSettingsTwoFactor: {
+            enabled: boolean;
+            method: string;
+        };
+        AccountsAdminAccountDetail: {
+            account: components["schemas"]["AccountsAdminAccountRow"];
+            /** Format: int64 */
+            failedLogins7d: number;
+            logins: components["schemas"]["AccountsAdminLoginView"][];
+            phone: string;
+            sessions: components["schemas"]["AccountsAdminSessionView"][];
+            stores: components["schemas"]["AccountsAdminStoreMembership"][];
+            twoFactor: boolean;
+        };
+        AccountsAdminAccountRow: {
+            /** Format: int64 */
+            activeSessions: number;
+            /** Format: date-time */
+            createdAt: string;
+            email: string;
             /** Format: uuid */
-            accountId?: string;
-            email?: string;
+            id: string;
+            /** Format: date-time */
+            lastLoginAt: string;
+            name: string;
+            /** Format: int64 */
+            orders: number;
+            state: string;
+            type: string;
+        };
+        AccountsAdminLoginView: {
+            /** Format: date-time */
+            attemptedAt: string;
+            ipAddress: string;
+            successful: boolean;
+        };
+        AccountsAdminSessionView: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            ipAddress: string;
+            userAgent: string;
+        };
+        AccountsAdminStoreMembership: {
+            roles: string;
+            /** Format: uuid */
+            storeId: string;
+            storeName: string;
+        };
+        AdAdminControllerPricesRequest: {
+            prices: components["schemas"]["AdPriceUpdate"][];
+        };
+        AdAdminControllerRejectRequest: {
+            reason: string;
         };
         AdCampaignRequest: {
             /** Format: date */
@@ -4070,330 +4134,388 @@ export interface components {
             productIds: string[];
             /** Format: date */
             startsOn: string;
-            targeting?: components["schemas"]["AdTargeting"];
+            targeting: components["schemas"]["AdTargeting"];
         };
         AdCampaignView: {
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: int64 */
-            days?: number;
+            days: number;
             /** Format: date */
-            endsOn?: string;
+            endsOn: string;
             /** Format: uuid */
-            id?: string;
-            name?: string;
+            id: string;
+            name: string;
             /** Format: date-time */
-            paidAt?: string;
+            paidAt: string;
             /** @enum {string} */
-            pausedBy?: "STORE" | "ADMIN";
-            placements?: ("SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED")[];
-            productIds?: string[];
-            rejectedReason?: string;
-            requiresManualRefund?: boolean;
+            pausedBy: "STORE" | "ADMIN";
+            placements: ("SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED")[];
+            productIds: string[];
+            rejectedReason: string;
+            requiresManualRefund: boolean;
             /** Format: date */
-            startsOn?: string;
+            startsOn: string;
             /** @enum {string} */
-            status?: "DRAFT" | "PENDING_PAYMENT" | "SCHEDULED" | "ACTIVE" | "PAUSED" | "FINISHED" | "REJECTED" | "CANCELLED";
+            status: "DRAFT" | "PENDING_PAYMENT" | "SCHEDULED" | "ACTIVE" | "PAUSED" | "FINISHED" | "REJECTED" | "CANCELLED";
             /** Format: uuid */
-            storeId?: string;
-            targeting?: components["schemas"]["AdTargeting"];
-            totalPrice?: number;
+            storeId: string;
+            targeting: components["schemas"]["AdTargeting"];
+            totalPrice: number;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         AdCheckoutResponse: {
             /** Format: int64 */
-            amountInCents?: number;
+            amountInCents: number;
             /** Format: uuid */
-            campaignId?: string;
-            checkoutUrl?: string;
-            currency?: string;
-            reference?: string;
-        };
-        AdEventRequest: {
-            anonymousId?: string;
-            kind?: string;
-            token?: string;
-            tokens?: string[];
+            campaignId: string;
+            checkoutUrl: string;
+            currency: string;
+            reference: string;
         };
         AdPriceUpdate: {
-            active?: boolean;
+            active: boolean;
             dailyPrice: number;
             /** @enum {string} */
             placement: "SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED";
         };
         AdPriceView: {
-            active?: boolean;
-            dailyPrice?: number;
+            active: boolean;
+            dailyPrice: number;
             /** @enum {string} */
-            placement?: "SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED";
+            placement: "SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED";
         };
         AdStats: {
             /** Format: int64 */
-            addToCart?: number;
-            byPlacement?: components["schemas"]["ByPlacement"][];
-            byProduct?: components["schemas"]["ByProduct"][];
+            addToCart: number;
+            byPlacement: components["schemas"]["AdStatsByPlacement"][];
+            byProduct: components["schemas"]["AdStatsByProduct"][];
             /** Format: int64 */
-            clicks?: number;
-            cost?: number;
-            costPerClick?: number;
-            ctr?: number;
-            daily?: components["schemas"]["Daily"][];
+            clicks: number;
+            cost: number;
+            costPerClick: number;
+            ctr: number;
+            daily: components["schemas"]["AdStatsDaily"][];
             /** Format: date */
-            from?: string;
+            from: string;
             /** Format: int64 */
-            impressions?: number;
+            impressions: number;
             /** Format: int64 */
-            orders?: number;
+            orders: number;
             /** Format: int64 */
-            reach?: number;
-            revenue?: number;
-            roas?: number;
+            reach: number;
+            revenue: number;
+            roas: number;
             /** Format: date */
-            to?: string;
+            to: string;
             /** Format: int64 */
-            whatsappClicks?: number;
+            whatsappClicks: number;
+        };
+        AdStatsByPlacement: {
+            /** Format: int64 */
+            addToCart: number;
+            /** Format: int64 */
+            clicks: number;
+            ctr: number;
+            /** Format: int64 */
+            impressions: number;
+            /** Format: int64 */
+            orders: number;
+            /** @enum {string} */
+            placement: "SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED";
+            revenue: number;
+            /** Format: int64 */
+            whatsappClicks: number;
+        };
+        AdStatsByProduct: {
+            /** Format: int64 */
+            addToCart: number;
+            /** Format: int64 */
+            clicks: number;
+            ctr: number;
+            /** Format: int64 */
+            impressions: number;
+            /** Format: int64 */
+            orders: number;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            revenue: number;
+            /** Format: int64 */
+            whatsappClicks: number;
+        };
+        AdStatsDaily: {
+            /** Format: int64 */
+            addToCart: number;
+            /** Format: int64 */
+            clicks: number;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            impressions: number;
+            /** Format: int64 */
+            orders: number;
+            /** Format: int64 */
+            reach: number;
+            revenue: number;
+            /** Format: int64 */
+            whatsappClicks: number;
         };
         AdTargeting: {
-            categoryIds?: string[];
-            cityCodes?: string[];
-            keywords?: string[];
-            makeIds?: string[];
-            modelIds?: string[];
+            categoryIds: string[];
+            cityCodes: string[];
+            keywords: string[];
+            makeIds: string[];
+            modelIds: string[];
         };
         AddressLocationRequest: {
-            addressComplement?: string;
+            addressComplement: string;
             addressLine: string;
             city: string;
-            country?: string;
+            country: string;
             department: string;
-            latitude?: number;
-            longitude?: number;
-            postalCode?: string;
+            latitude: number;
+            longitude: number;
+            postalCode: string;
         };
-        AdminMe: {
-            email?: string;
-            permissions?: string[];
-            roleName?: string;
-            root?: boolean;
+        AdminMeControllerAdminMe: {
+            email: string;
+            permissions: string[];
+            roleName: string;
+            root: boolean;
         };
         AdminQuestion: {
-            answer?: components["schemas"]["QuestionAnswerView"];
-            author?: string;
+            answer: components["schemas"]["QuestionAnswerView"];
+            author: string;
             /** Format: date-time */
-            createdAt?: string;
-            hidden?: boolean;
+            createdAt: string;
+            hidden: boolean;
             /** Format: date-time */
-            hiddenAt?: string;
-            hiddenReason?: string;
+            hiddenAt: string;
+            hiddenReason: string;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: uuid */
-            productId?: string;
-            productName?: string;
-            question?: string;
+            productId: string;
+            productName: string;
+            question: string;
             /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
+            storeId: string;
+            storeName: string;
         };
         AdminReview: {
-            author?: string;
-            comment?: string;
+            author: string;
+            comment: string;
             /** Format: date-time */
-            createdAt?: string;
-            hidden?: boolean;
+            createdAt: string;
+            hidden: boolean;
             /** Format: date-time */
-            hiddenAt?: string;
-            hiddenReason?: string;
+            hiddenAt: string;
+            hiddenReason: string;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: uuid */
-            productId?: string;
-            productName?: string;
+            productId: string;
+            productName: string;
             /** Format: int32 */
-            rating?: number;
-            reply?: components["schemas"]["ReviewReplyView"];
+            rating: number;
+            reply: components["schemas"]["ReviewReplyView"];
             /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
+            storeId: string;
+            storeName: string;
             /** @enum {string} */
-            type?: "STORE" | "PRODUCT";
-        };
-        AdsResponse: {
-            items?: components["schemas"]["Item"][];
+            type: "STORE" | "PRODUCT";
         };
         AlertPreferenceRequest: {
-            email?: boolean;
-            inApp?: boolean;
-            threshold?: {
+            email: boolean;
+            inApp: boolean;
+            threshold: {
                 [key: string]: unknown;
             };
             type: string;
         };
         AlertPreferenceResponse: {
-            email?: boolean;
-            inApp?: boolean;
-            threshold?: {
+            email: boolean;
+            inApp: boolean;
+            threshold: {
                 [key: string]: unknown;
             };
-            type?: string;
+            type: string;
         };
         AlertResponse: {
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: uuid */
-            id?: string;
-            message?: string;
-            payload?: {
+            id: string;
+            message: string;
+            payload: {
                 [key: string]: unknown;
             };
             /** Format: date-time */
-            readAt?: string;
+            readAt: string;
             /** Format: date-time */
-            resolvedAt?: string;
-            severity?: string;
-            title?: string;
-            type?: string;
+            resolvedAt: string;
+            severity: string;
+            title: string;
+            type: string;
         };
         AlertSummaryResponse: {
             /** Format: int64 */
-            critical?: number;
+            critical: number;
             /** Format: int64 */
-            unread?: number;
+            unread: number;
         };
         AlertUpdateRequest: {
-            read?: boolean;
-            resolved?: boolean;
+            read: boolean;
+            resolved: boolean;
         };
-        Answer: {
+        AnomaliesAdminControllerOutcomeRequest: {
+            outcome: string;
+        };
+        AuditQueriesActionOption: {
+            action: string;
+            entityType: string;
+        };
+        AuditQueriesActor: {
+            /** Format: uuid */
+            accountId: string;
+            email: string;
+        };
+        AuditQueriesEntry: {
+            action: string;
+            actor: components["schemas"]["AuditQueriesActor"];
+            /** Format: uuid */
+            entityId: string;
+            entityType: string;
+            /** Format: uuid */
+            id: string;
+            ipAddress: string;
+            metadata: {
+                [key: string]: unknown;
+            };
             /** Format: date-time */
-            answeredAt?: string;
-            text?: string;
+            occurredAt: string;
         };
-        AspectStat: {
-            aspect?: string;
-            average?: number;
-            /** Format: int64 */
-            count?: number;
-        };
-        AspectSummary: {
-            aspect?: string;
-            average?: number;
-            /** Format: int64 */
-            count?: number;
-        };
-        Assessment: {
-            amount?: number;
-            /** Format: date-time */
-            assessedAt?: string;
+        AuditQueriesPage: {
+            items: components["schemas"]["AuditQueriesEntry"][];
             /** Format: int32 */
-            attemptNumber?: number;
-            customerEmail?: string;
-            decision?: string;
+            page: number;
+            /** Format: int32 */
+            size: number;
             /** Format: int64 */
-            id?: number;
-            model?: string;
-            modelVersion?: string;
-            /** Format: uuid */
-            orderId?: string;
-            /** Format: int64 */
-            orderNumber?: number;
-            outcome?: string;
-            /** Format: date-time */
-            outcomeAt?: string;
-            /** Format: date-time */
-            paymentCreatedAt?: string;
-            /** Format: uuid */
-            paymentId?: string;
-            paymentStatus?: string;
-            provider?: string;
-            reviewedBy?: string;
-            riskScore?: number;
-            stage?: string;
-            threshold?: number;
+            total: number;
+        };
+        AuditQueriesReport: {
+            page: components["schemas"]["AuditQueriesPage"];
         };
         Availability: {
-            days?: components["schemas"]["Day"][];
+            days: components["schemas"]["AvailabilityDay"][];
             /** Format: int32 */
-            slotMinutes?: number;
+            slotMinutes: number;
         };
-        Baseline: {
-            ordersPerDay?: number;
-            revenuePerDay?: number;
+        AvailabilityDay: {
+            /** Format: date */
+            date: string;
+            slots: components["schemas"]["AvailabilitySlot"][];
+        };
+        AvailabilitySlot: {
+            busy: boolean;
+            /** Format: date-time */
+            startsAt: string;
         };
         Booking: {
-            branch?: components["schemas"]["BranchRef"];
-            buyer?: components["schemas"]["Buyer"];
-            buyerNote?: string;
-            code?: string;
-            contactPhone?: string;
+            branch: components["schemas"]["BookingBranchRef"];
+            buyer?: components["schemas"]["BookingBuyer"];
+            buyerNote: string;
+            code: string;
+            contactPhone: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            endsAt?: string;
+            endsAt: string;
             /** Format: uuid */
-            id?: string;
-            promotion?: components["schemas"]["PromotionRef"];
+            id: string;
+            promotion: components["schemas"]["BookingPromotionRef"];
             /** Format: date-time */
-            proposedStartsAt?: string;
-            quotedPrice?: number;
-            service?: components["schemas"]["ServiceRef"];
+            proposedStartsAt: string;
+            quotedPrice: number;
+            service: components["schemas"]["BookingServiceRef"];
             /** Format: date-time */
-            startsAt?: string;
+            startsAt: string;
             /** @enum {string} */
-            status?: "REQUESTED" | "PROPOSED" | "CONFIRMED" | "CANCELLED_BY_BUYER" | "REJECTED" | "CANCELLED_BY_STORE" | "COMPLETED" | "NO_SHOW" | "EXPIRED";
-            store?: components["schemas"]["StoreRef"];
-            storeNote?: string;
-            vehicle?: components["schemas"]["BookingVehicle"];
+            status: "REQUESTED" | "PROPOSED" | "CONFIRMED" | "CANCELLED_BY_BUYER" | "REJECTED" | "CANCELLED_BY_STORE" | "COMPLETED" | "NO_SHOW" | "EXPIRED";
+            store: components["schemas"]["BookingStoreRef"];
+            storeNote: string;
+            vehicle: components["schemas"]["BookingVehicle"];
             /** Format: int64 */
-            version?: number;
+            version: number;
+        };
+        BookingBranchRef: {
+            address: string;
+            city: string;
+            department: string;
+            /** Format: uuid */
+            id: string;
+            latitude: number;
+            longitude: number;
+            name: string;
+            openingHours: {
+                [key: string]: unknown;
+            };
+            phone: string;
+            whatsapp: string;
+        };
+        BookingBuyer: {
+            name: string;
+            phone: string;
         };
         BookingDecision: {
-            note?: string;
+            note: string;
             /** Format: date-time */
-            startsAt?: string;
+            startsAt: string;
             /** Format: int64 */
-            version?: number;
+            version: number;
+        };
+        BookingPromotionRef: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            name: string;
         };
         BookingRequest: {
             /** Format: uuid */
             branchId: string;
-            contactPhone?: string;
-            note?: string;
+            contactPhone: string;
+            note: string;
             /** Format: uuid */
             serviceId: string;
             /** Format: date-time */
             startsAt: string;
-            vehicle?: components["schemas"]["BookingVehicle"];
+            vehicle: components["schemas"]["BookingVehicle"];
+        };
+        BookingServiceRef: {
+            /** @enum {string} */
+            category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
+            /** Format: uuid */
+            id: string;
+            imageUrl: string;
+            name: string;
+        };
+        BookingStoreRef: {
+            /** Format: uuid */
+            id: string;
+            logoUrl: string;
+            name: string;
         };
         BookingVehicle: {
             /** Format: uuid */
             makeId: string;
             /** Format: uuid */
             modelId: string;
-            plate?: string;
+            plate: string;
             /** Format: int32 */
-            year?: number;
-        };
-        Bookings: {
-            /** Format: int64 */
-            completed?: number;
-            /** Format: int64 */
-            confirmed?: number;
-            /** Format: int64 */
-            noShow?: number;
-            /** Format: int64 */
-            requested?: number;
-        };
-        Branch: {
-            address?: string;
-            city?: string;
-            /** Format: uuid */
-            id?: string;
-            latitude?: number;
-            longitude?: number;
-            name?: string;
-            openNow?: boolean;
+            year: number;
         };
         BranchCreateRequest: {
             location: components["schemas"]["BranchLocationRequest"];
@@ -4401,491 +4523,360 @@ export interface components {
             numberPhone: string;
         };
         BranchLocationRequest: {
-            addressComplement?: string;
+            addressComplement: string;
             addressLine: string;
-            approximate?: boolean;
+            approximate: boolean;
             city: string;
-            country?: string;
+            country: string;
             department: string;
-            latitude?: number;
-            longitude?: number;
-            postalCode?: string;
+            latitude: number;
+            longitude: number;
+            postalCode: string;
         };
         BranchLocationResponse: {
-            addressComplement?: string;
-            addressLine?: string;
-            approximate?: boolean;
-            city?: string;
-            country?: string;
-            department?: string;
+            addressComplement: string;
+            addressLine: string;
+            approximate: boolean;
+            city: string;
+            country: string;
+            department: string;
             /** Format: uuid */
-            id?: string;
-            latitude?: number;
-            longitude?: number;
-            postalCode?: string;
-        };
-        BranchRef: {
-            address?: string;
-            city?: string;
-            department?: string;
-            /** Format: uuid */
-            id?: string;
-            latitude?: number;
-            longitude?: number;
-            name?: string;
-            openingHours?: {
-                [key: string]: unknown;
-            };
-            phone?: string;
-            whatsapp?: string;
+            id: string;
+            latitude: number;
+            longitude: number;
+            postalCode: string;
         };
         BranchResponse: {
             /** Format: uuid */
-            id?: string;
-            location?: components["schemas"]["BranchLocationResponse"];
-            name?: string;
-            numberPhone?: string;
-            openingHours?: {
+            id: string;
+            location: components["schemas"]["BranchLocationResponse"];
+            name: string;
+            numberPhone: string;
+            openingHours: {
                 [key: string]: unknown;
             };
-            state?: string;
+            state: string;
             /** Format: uuid */
-            storeId?: string;
-            whatsapp?: string;
-        };
-        BranchRow: {
-            /** Format: uuid */
-            branchId?: string;
-            /** Format: int64 */
-            directionsClicks?: number;
-            name?: string;
-            /** Format: int64 */
-            whatsappClicks?: number;
-        };
-        BranchSales: {
-            /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
-            /** Format: int64 */
-            orders?: number;
-            revenue?: number;
-            /** Format: int64 */
-            units?: number;
+            storeId: string;
+            whatsapp: string;
         };
         BranchUpdateRequest: {
-            location?: components["schemas"]["BranchLocationRequest"];
-            name?: string;
-            numberPhone?: string;
-            openingHours?: {
+            location: components["schemas"]["BranchLocationRequest"];
+            name: string;
+            numberPhone: string;
+            openingHours: {
                 [key: string]: unknown;
             };
-            whatsapp?: string;
-        };
-        BranchView: {
-            active?: boolean;
-            /** Format: uuid */
-            id?: string;
-            municipality?: string;
-            name?: string;
+            whatsapp: string;
         };
         BulkProductRequest: {
             action: string;
             /** Format: uuid */
-            branchId?: string;
+            branchId: string;
             priceFieldsPresent?: boolean;
-            priceMode?: string;
+            priceMode: string;
             productIds: string[];
-            value?: number;
+            value: number;
         };
         BulkProductResult: {
             /** Format: int32 */
-            affected?: number;
-            skipped?: components["schemas"]["Skipped"][];
+            affected: number;
+            skipped: components["schemas"]["BulkProductResultSkipped"][];
+        };
+        BulkProductResultSkipped: {
+            code: string;
+            /** Format: uuid */
+            productId: string;
         };
         BusinessTypeImpact: {
             /** Format: int64 */
-            activeServices?: number;
+            activeServices: number;
             /** @enum {string} */
-            from?: "PARTS" | "SERVICES" | "BOTH";
-            profileIncomplete?: boolean;
+            from: "PARTS" | "SERVICES" | "BOTH";
+            profileIncomplete: boolean;
             /** Format: int64 */
-            publishedProducts?: number;
-            recommendBoth?: boolean;
+            publishedProducts: number;
+            recommendBoth: boolean;
             /** @enum {string} */
-            to?: "PARTS" | "SERVICES" | "BOTH";
+            to: "PARTS" | "SERVICES" | "BOTH";
             /** Format: int64 */
-            upcomingBookings?: number;
+            upcomingBookings: number;
         };
         BusinessTypeRequest: {
             businessType: string;
         };
-        Buyer: {
-            name?: string;
-            phone?: string;
-        };
         BuyerBenefit: {
             /** @enum {string} */
-            audience?: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
+            audience: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
             /** @enum {string} */
-            discountType?: "PERCENTAGE" | "FIXED_AMOUNT";
-            discountValue?: number;
+            discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+            discountValue: number;
             /** Format: date-time */
-            endsAt?: string;
-            name?: string;
+            endsAt: string;
+            name: string;
             /** Format: uuid */
-            promotionId?: string;
+            promotionId: string;
             /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
+            storeId: string;
+            storeName: string;
             /** Format: uuid */
-            targetId?: string;
+            targetId: string;
             /** @enum {string} */
-            targetType?: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
+            targetType: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
+        };
+        BuyerBookingControllerCancelRequest: {
+            reason: string;
         };
         BuyerOrderResponse: {
             /** Format: date-time */
-            createdAt?: string;
-            currency?: string;
-            deliveryAddress?: components["schemas"]["DeliveryAddress"];
+            createdAt: string;
+            currency: string;
+            deliveryAddress: components["schemas"]["BuyerOrderResponseDeliveryAddress"];
             /** Format: uuid */
-            orderId?: string;
+            orderId: string;
             /** Format: int64 */
-            orderNumber?: number;
-            payment?: components["schemas"]["Payment"];
-            sales?: components["schemas"]["Sale"][];
-            shippingTotal?: number;
-            status?: string;
-            subtotal?: number;
-            total?: number;
+            orderNumber: number;
+            payment: components["schemas"]["BuyerOrderResponsePayment"];
+            sales: components["schemas"]["BuyerOrderResponseSale"][];
+            shippingTotal: number;
+            status: string;
+            subtotal: number;
+            total: number;
+        };
+        BuyerOrderResponseDeliveryAddress: {
+            addressComplement: string;
+            addressLine: string;
+            city: string;
+            country: string;
+            department: string;
+            postalCode: string;
+        };
+        BuyerOrderResponseItem: {
+            imageUrl: string;
+            lineTotal: number;
+            name: string;
+            partNumber: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: int32 */
+            quantity: number;
+            unitPrice: number;
+        };
+        BuyerOrderResponsePayment: {
+            amount: number;
+            method: string;
+            methodName: string;
+            /** Format: date-time */
+            paidAt: string;
+            reference: string;
+            status: string;
+        };
+        BuyerOrderResponseSale: {
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            invoice: components["schemas"]["SaleInvoice"];
+            items: components["schemas"]["BuyerOrderResponseItem"][];
+            /** Format: uuid */
+            saleId: string;
+            shipment: components["schemas"]["BuyerOrderResponseShipment"];
+            shippingCost: number;
+            status: string;
+            /** Format: uuid */
+            storeId: string;
+            storeName: string;
+            subtotal: number;
+            total: number;
+        };
+        BuyerOrderResponseShipment: {
+            carrier: string;
+            /** Format: date-time */
+            deliveredAt: string;
+            events: components["schemas"]["BuyerOrderResponseShipmentEvent"][];
+            /** Format: date-time */
+            shippedAt: string;
+            status: string;
+            trackingNumber: string;
+        };
+        BuyerOrderResponseShipmentEvent: {
+            notes: string;
+            /** Format: date-time */
+            occurredAt: string;
+            status: string;
         };
         BuyerOrderSummary: {
             /** Format: date-time */
-            createdAt?: string;
-            currency?: string;
+            createdAt: string;
+            currency: string;
             /** Format: int32 */
-            itemCount?: number;
+            itemCount: number;
             /** Format: uuid */
-            orderId?: string;
+            orderId: string;
             /** Format: int64 */
-            orderNumber?: number;
-            sales?: components["schemas"]["SaleRef"][];
-            status?: string;
-            total?: number;
+            orderNumber: number;
+            sales: components["schemas"]["BuyerOrderSummarySaleRef"][];
+            status: string;
+            total: number;
         };
-        ByPlacement: {
-            /** Format: int64 */
-            addToCart?: number;
-            /** Format: int64 */
-            clicks?: number;
-            ctr?: number;
-            /** Format: int64 */
-            impressions?: number;
-            /** Format: int64 */
-            orders?: number;
-            /** @enum {string} */
-            placement?: "SEARCH_TOP" | "HOME_FEATURED" | "CATEGORY_TOP" | "PRODUCT_RELATED" | "MAP_FEATURED";
-            revenue?: number;
-            /** Format: int64 */
-            whatsappClicks?: number;
-        };
-        ByProduct: {
-            /** Format: int64 */
-            addToCart?: number;
-            /** Format: int64 */
-            clicks?: number;
-            ctr?: number;
-            /** Format: int64 */
-            impressions?: number;
-            /** Format: int64 */
-            orders?: number;
+        BuyerOrderSummarySaleRef: {
             /** Format: uuid */
-            productId?: string;
-            productName?: string;
-            revenue?: number;
-            /** Format: int64 */
-            whatsappClicks?: number;
-        };
-        CancelRequest: {
-            reason?: string;
-        };
-        Catalog: {
-            showExactStock?: boolean;
-        };
-        CategoryCount: {
-            /** @enum {string} */
-            category?: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            /** Format: int64 */
-            count?: number;
-        };
-        CategoryItem: {
-            /** @enum {string} */
-            category?: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            /** Format: int64 */
-            count?: number;
-            icon?: string;
-            label?: string;
-        };
-        CategoryOption: {
-            code?: string;
+            saleId: string;
+            status: string;
             /** Format: uuid */
-            id?: string;
+            storeId: string;
+            storeName: string;
         };
         CategoryRequest: {
             code: string;
         };
         CategoryResponse: {
-            code?: string;
+            code: string;
             /** Format: uuid */
-            id?: string;
-        };
-        CategorySales: {
-            categoryCode?: string;
-            /** Format: uuid */
-            categoryId?: string;
-            revenue?: number;
-            /** Format: int64 */
-            units?: number;
+            id: string;
         };
         CheckoutOptionsResponse: {
-            environment?: string;
-            methods?: components["schemas"]["Method"][];
-            provider?: string;
+            environment: string;
+            methods: components["schemas"]["CheckoutOptionsResponseMethod"][];
+            provider: string;
+        };
+        CheckoutOptionsResponseMethod: {
+            code: string;
+            name: string;
         };
         CheckoutRequest: {
             /** Format: int32 */
-            months?: number;
+            months: number;
             /** Format: uuid */
             planId: string;
         };
         CheckoutResponse: {
             /** Format: int64 */
-            amountInCents?: number;
-            checkoutUrl?: string;
-            currency?: string;
+            amountInCents: number;
+            checkoutUrl: string;
+            currency: string;
             /** Format: int32 */
-            prepaidMonths?: number;
-            reference?: string;
+            prepaidMonths: number;
+            reference: string;
         };
-        CityCount: {
-            code?: string;
-            /** Format: int64 */
-            count?: number;
-            name?: string;
-        };
-        CityView: {
+        CoverageControllerCityView: {
             /** Format: int32 */
-            branches?: number;
-            city?: string;
-            department?: string;
+            branches: number;
+            city: string;
+            department: string;
         };
-        ClickRequest: {
+        CoverageControllerCoverageResponse: {
+            cities: components["schemas"]["CoverageControllerCityView"][];
+            point: components["schemas"]["CoverageControllerPointView"];
             /** Format: int32 */
-            position: number;
-            /** Format: uuid */
-            productId: string;
-            /** Format: uuid */
-            searchId: string;
+            radiusKm: number;
         };
-        Contact: {
-            whatsappEnabled?: boolean;
-            whatsappMessage?: string;
-            whatsappServiceMessage?: string;
+        CoverageControllerNearestView: {
+            city: string;
+            department: string;
+            distanceKm: number;
         };
-        CoverageResponse: {
-            cities?: components["schemas"]["CityView"][];
-            point?: components["schemas"]["PointView"];
-            /** Format: int32 */
-            radiusKm?: number;
+        CoverageControllerPointView: {
+            covered: boolean;
+            nearest: components["schemas"]["CoverageControllerNearestView"];
         };
-        Customer: {
-            averageTicket?: number;
-            /** Format: int64 */
-            daysSinceLastOrder?: number;
-            /** Format: date-time */
-            firstOrderAt?: string;
-            /** Format: date-time */
-            lastOrderAt?: string;
-            name?: string;
-            /** Format: int64 */
-            orders?: number;
-            /** Format: uuid */
-            personId?: string;
-            revenue?: number;
-            /** @enum {string} */
-            segment?: "NEW" | "FREQUENT" | "AT_RISK" | "DORMANT" | "OCCASIONAL";
+        CoverageControllerUnsubscribeRequest: {
+            token: string;
+        };
+        CoverageWaitlistJoinRequest: {
+            consent: boolean;
+            consentVersion: string;
+            email: string;
+            latitude: number;
+            longitude: number;
+            municipalityCode: string;
+            placeLabel: string;
         };
         CustomerReport: {
             /** Format: date */
-            asOf?: string;
-            customers?: components["schemas"]["Customer"][];
-            segments?: components["schemas"]["SegmentSummary"][];
+            asOf: string;
+            customers: components["schemas"]["CustomerReportCustomer"][];
+            segments: components["schemas"]["CustomerReportSegmentSummary"][];
             /** Format: int32 */
-            windowDays?: number;
+            windowDays: number;
         };
-        Daily: {
+        CustomerReportCustomer: {
+            averageTicket: number;
             /** Format: int64 */
-            addToCart?: number;
+            daysSinceLastOrder: number;
+            /** Format: date-time */
+            firstOrderAt: string;
+            /** Format: date-time */
+            lastOrderAt: string;
+            name: string;
             /** Format: int64 */
-            clicks?: number;
-            /** Format: date */
-            day?: string;
+            orders: number;
+            /** Format: uuid */
+            personId: string;
+            revenue: number;
+            /** @enum {string} */
+            segment: "NEW" | "FREQUENT" | "AT_RISK" | "DORMANT" | "OCCASIONAL";
+        };
+        CustomerReportSegmentSummary: {
+            /** @enum {string} */
+            code: "NEW" | "FREQUENT" | "AT_RISK" | "DORMANT" | "OCCASIONAL";
             /** Format: int64 */
-            impressions?: number;
-            /** Format: int64 */
-            orders?: number;
-            /** Format: int64 */
-            reach?: number;
-            revenue?: number;
-            /** Format: int64 */
-            whatsappClicks?: number;
+            customers: number;
+            label: string;
+            revenue: number;
         };
         DashboardResponse: {
             /** Format: uuid */
-            branchId?: string;
-            capabilities?: string[];
+            branchId: string;
+            capabilities: string[];
             /** Format: int64 */
-            daysRemaining?: number;
-            inventory?: components["schemas"]["Inventory"];
+            daysRemaining: number;
+            inventory: components["schemas"]["DashboardResponseInventory"];
             /** Format: int32 */
-            maxBranches?: number;
+            maxBranches: number;
             /** Format: int32 */
-            maxProducts?: number;
+            maxProducts: number;
             /** Format: int32 */
-            maxUsers?: number;
+            maxUsers: number;
             /** Format: date-time */
-            paidThrough?: string;
-            plan?: components["schemas"]["PlanResponse"];
-            sales?: components["schemas"]["SalesSummary"];
-            selectedPlan?: components["schemas"]["PlanResponse"];
-            setupRequired?: boolean;
+            paidThrough: string;
+            plan: components["schemas"]["PlanResponse"];
+            sales: components["schemas"]["SalesSummary"];
+            selectedPlan: components["schemas"]["PlanResponse"];
+            setupRequired: boolean;
             /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
-            storeStatus?: string;
-            subscriptionExpired?: boolean;
+            storeId: string;
+            storeName: string;
+            storeStatus: string;
+            subscriptionExpired: boolean;
             /** @enum {string} */
-            subscriptionStatus?: "PENDING_SETUP" | "TRIALING" | "ACTIVE" | "EXPIRED";
+            subscriptionStatus: "PENDING_SETUP" | "TRIALING" | "ACTIVE" | "EXPIRED";
             /** Format: date-time */
-            trialEndsAt?: string;
-            usage?: components["schemas"]["Usage"];
+            trialEndsAt: string;
+            usage: components["schemas"]["DashboardResponseUsage"];
         };
-        Day: {
-            /** Format: date */
-            date?: string;
-            slots?: components["schemas"]["Slot"][];
-        };
-        DayRow: {
-            /** Format: date */
-            day?: string;
+        DashboardResponseInventory: {
             /** Format: int64 */
-            productViews?: number;
+            listings: number;
             /** Format: int64 */
-            profileViews?: number;
+            lowStock: number;
             /** Format: int64 */
-            whatsappClicks?: number;
+            outOfStock: number;
         };
-        DeletionRequest: {
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: uuid */
-            id?: string;
-            reason?: string;
-            status?: string;
-        };
-        DeletionRequestBody: {
-            currentPassword?: string;
-            reason?: string;
-        };
-        DeliveryAddress: {
-            addressComplement?: string;
-            addressLine?: string;
-            city?: string;
-            country?: string;
-            department?: string;
-            postalCode?: string;
-        };
-        DemandForecast: {
-            algorithm?: string;
-            /** Format: date-time */
-            generatedAt?: string;
-            /** Format: int32 */
-            horizonDays?: number;
-            items?: components["schemas"]["DemandItem"][];
-            modelVersion?: string;
-        };
-        DemandItem: {
-            /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
-            categoryCode?: string;
-            /** Format: uuid */
-            categoryId?: string;
-            expectedUnits?: number;
-            /** Format: int32 */
-            high?: number;
-            /** Format: int32 */
-            low?: number;
-            method?: string;
-        };
-        Document: {
-            contentType?: string;
-            filename?: string;
-            /** Format: uuid */
-            id?: string;
+        DashboardResponseUsage: {
             /** Format: int64 */
-            sizeBytes?: number;
-            /** @enum {string} */
-            type?: "IDENTITY_DOCUMENT" | "RUT" | "LEGAL_REPRESENTATIVE_ID" | "CERTIFICATE_OF_EXISTENCE";
-        };
-        EmailChangeConfirmRequest: {
-            code: string;
-            /** Format: email */
-            newEmail: string;
-        };
-        EmailChangeRequest: {
-            currentPassword?: string;
-            /** Format: email */
-            newEmail: string;
-        };
-        EmailChangeRequested: {
+            branches: number;
             /** Format: int64 */
-            codeValidMinutes?: number;
+            products: number;
             /** Format: int64 */
-            retryAfterSeconds?: number;
-            sent?: boolean;
+            users: number;
         };
-        Entry: {
-            action?: string;
-            actor?: components["schemas"]["Actor"];
+        FrequentlyBoughtControllerFrequentlyBoughtItem: {
+            image: string;
+            name: string;
+            price: number;
             /** Format: uuid */
-            entityId?: string;
-            entityType?: string;
-            /** Format: uuid */
-            id?: string;
-            ipAddress?: string;
-            metadata?: {
-                [key: string]: unknown;
-            };
-            /** Format: date-time */
-            occurredAt?: string;
-        };
-        Event: {
-            notes?: string;
-            /** Format: date-time */
-            occurredAt?: string;
-            status?: string;
-        };
-        Facets: {
-            categories?: components["schemas"]["CategoryCount"][];
-            cities?: components["schemas"]["CityCount"][];
-        };
-        FrequentlyBoughtItem: {
-            image?: string;
-            name?: string;
-            price?: number;
-            /** Format: uuid */
-            productId?: string;
-            reason?: string;
+            productId: string;
+            reason: string;
         };
         HideQuestionRequest: {
             reason: string;
@@ -4893,76 +4884,65 @@ export interface components {
         HideReviewRequest: {
             reason: string;
         };
-        HomeResponse: {
-            categories?: components["schemas"]["CategoryCount"][];
-            featured?: components["schemas"]["Item"][];
-            nearby?: components["schemas"]["Item"][];
-            popularSearches?: string[];
-            services?: components["schemas"]["Services"];
-            stats?: components["schemas"]["Stats"];
+        HomeFactsCategoryCount: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            productCount: number;
         };
-        Inventory: {
+        HomeFactsStats: {
             /** Format: int64 */
-            listings?: number;
+            cities: number;
             /** Format: int64 */
-            lowStock?: number;
+            products: number;
             /** Format: int64 */
-            outOfStock?: number;
+            stores: number;
+        };
+        HomeResponse: {
+            categories: components["schemas"]["HomeFactsCategoryCount"][];
+            featured: components["schemas"]["SearchResponseItem"][];
+            nearby: components["schemas"]["SearchResponseItem"][];
+            popularSearches: string[];
+            services: components["schemas"]["HomeResponseServices"];
+            stats: components["schemas"]["HomeFactsStats"];
+        };
+        HomeResponseServices: {
+            categories: components["schemas"]["ServiceBrowseControllerCategoryItem"][];
+            nearby: components["schemas"]["ServiceCard"][];
+            promoted: components["schemas"]["ServiceCard"][];
+        };
+        ImportInventoryCsvResult: {
+            errors: components["schemas"]["ImportInventoryCsvRowError"][];
+            /** Format: int32 */
+            rows: number;
+            /** Format: int32 */
+            updated: number;
+        };
+        ImportInventoryCsvRowError: {
+            code: string;
+            /** Format: int32 */
+            line: number;
+            message: string;
         };
         InvitationAcceptRequest: {
-            account?: components["schemas"]["AccountDetails"];
+            account: components["schemas"]["InvitationAcceptRequestAccountDetails"];
             token: string;
         };
-        InvitationPreview: {
-            accountCreationRequired?: boolean;
-            email?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-            permissionCodes?: string[];
-            roleCode?: string;
-            roleName?: string;
-            /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
+        InvitationAcceptRequestAccountDetails: {
+            /** Format: date */
+            dateBirth: string;
+            identification: string;
+            name: string;
+            numberPhone: string;
+            password: string;
+            surname: string;
         };
         InvitationPreviewRequest: {
             token: string;
         };
-        Item: {
-            /** Format: uuid */
-            inventoryId?: string;
-            partNumber?: string;
-            /** Format: uuid */
-            productId?: string;
-            productName?: string;
-            unitPrice?: number;
-            /** Format: int32 */
-            units?: number;
-        };
-        JoinRequest: {
-            consent?: boolean;
-            consentVersion?: string;
-            email?: string;
-            latitude?: number;
-            longitude?: number;
-            municipalityCode?: string;
-            placeLabel?: string;
-        };
         LinkTokenRequest: {
             token: string;
-        };
-        LinkedIdentity: {
-            email?: string;
-            /** Format: date-time */
-            linkedAt?: string;
-            provider?: string;
-        };
-        Listing: {
-            /** Format: uuid */
-            branchId: string;
-            price?: number;
-            /** Format: int32 */
-            quantity: number;
         };
         LoginRequest: {
             /** Format: email */
@@ -4970,835 +4950,1028 @@ export interface components {
             password: string;
         };
         LoginResponse: {
-            accessToken?: string;
+            accessToken: string;
             /** Format: uuid */
-            challengeId?: string;
+            challengeId: string;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string;
             /** Format: int64 */
-            expiresIn?: number;
-            refreshToken?: string;
-            tokenType?: string;
-            twoFactorRequired?: boolean;
-        };
-        LoginView: {
-            /** Format: date-time */
-            attemptedAt?: string;
-            ipAddress?: string;
-            successful?: boolean;
+            expiresIn: number;
+            refreshToken: string;
+            tokenType: string;
+            twoFactorRequired: boolean;
         };
         LogoutRequest: {
-            refreshToken?: string;
+            refreshToken: string;
         };
         LowStockResponse: {
             /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
+            branchId: string;
+            branchName: string;
             /** Format: int32 */
-            minStock?: number;
+            minStock: number;
             /** Format: uuid */
-            productId?: string;
-            productName?: string;
-            sku?: string;
+            productId: string;
+            productName: string;
+            sku: string;
             /** Format: int32 */
-            stock?: number;
-        };
-        ManufacturerOption: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
+            stock: number;
         };
         ManufacturerRequest: {
-            approved?: boolean;
-            name?: string;
+            approved: boolean;
+            name: string;
         };
         ManufacturerResponse: {
-            approved?: boolean;
+            approved: boolean;
             /** Format: uuid */
-            id?: string;
-            name?: string;
+            id: string;
+            name: string;
             /** Format: uuid */
-            suggestedByStoreId?: string;
+            suggestedByStoreId: string;
         };
         ManufacturerSearchResult: {
-            approved?: boolean;
+            approved: boolean;
             /** Format: uuid */
-            id?: string;
-            name?: string;
+            id: string;
+            name: string;
             /** Format: double */
-            similarity?: number;
+            similarity: number;
         };
         MapBranchView: {
-            adImpressionToken?: string;
-            area?: string;
+            adImpressionToken: string;
+            area: string;
             /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
-            city?: string;
-            department?: string;
-            distanceKm?: number;
-            latitude?: number;
-            longitude?: number;
-            recommended?: boolean;
+            branchId: string;
+            branchName: string;
+            city: string;
+            department: string;
+            distanceKm: number;
+            latitude: number;
+            longitude: number;
+            recommended: boolean;
             /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
+            storeId: string;
+            storeName: string;
         };
-        Member: {
-            /** Format: uuid */
-            accountId?: string;
-            accountState?: string;
-            active?: boolean;
-            /** Format: date-time */
-            createdAt?: string;
-            email?: string;
-            /** Format: date-time */
-            lastLoginAt?: string;
-            name?: string;
-            /** Format: uuid */
-            roleId?: string;
-            roleName?: string;
-        };
-        MemberView: {
-            email?: string;
-            name?: string;
-            roles?: string;
-            state?: string;
-        };
-        Method: {
-            code?: string;
-            name?: string;
+        MarketplaceAdsControllerAdsResponse: {
+            items: components["schemas"]["SearchResponseItem"][];
         };
         MinStockRequest: {
             /** Format: int32 */
-            minStock?: number;
+            minStock: number;
         };
-        ModelView: {
-            algorithm?: string;
-            baselineMetrics?: {
+        MlModelsAdminModelView: {
+            algorithm: string;
+            baselineMetrics: {
                 [key: string]: unknown;
             };
-            code?: string;
-            dataOrigin?: string;
+            code: string;
+            dataOrigin: string;
             /** Format: date-time */
-            deployedAt?: string;
-            description?: string;
+            deployedAt: string;
+            description: string;
             /** Format: int64 */
-            failedRunsLast7Days?: number;
-            hyperparameters?: {
+            failedRunsLast7Days: number;
+            hyperparameters: {
                 [key: string]: unknown;
             };
-            knownLimitations?: string;
+            knownLimitations: string;
             /** Format: date-time */
-            lastRunAt?: string;
+            lastRunAt: string;
             /** Format: int64 */
-            lastRunRows?: number;
-            lastRunStatus?: string;
-            metrics?: {
+            lastRunRows: number;
+            lastRunStatus: string;
+            metrics: {
                 [key: string]: unknown;
             };
-            role?: string;
+            role: string;
             /** Format: int64 */
-            runsLast7Days?: number;
-            status?: string;
-            targetEntity?: string;
-            task?: string;
-            trainFrom?: string;
-            trainTo?: string;
+            runsLast7Days: number;
+            status: string;
+            targetEntity: string;
+            task: string;
+            trainFrom: string;
+            trainTo: string;
             /** Format: date-time */
-            trainedAt?: string;
-            validationFrom?: string;
-            validationTo?: string;
-            version?: string;
+            trainedAt: string;
+            validationFrom: string;
+            validationTo: string;
+            version: string;
+        };
+        MlPredictionsDemandForecast: {
+            algorithm: string;
+            /** Format: date-time */
+            generatedAt: string;
+            /** Format: int32 */
+            horizonDays: number;
+            items: components["schemas"]["MlPredictionsDemandItem"][];
+            modelVersion: string;
+        };
+        MlPredictionsDemandItem: {
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            categoryCode: string;
+            /** Format: uuid */
+            categoryId: string;
+            expectedUnits: number;
+            /** Format: int32 */
+            high: number;
+            /** Format: int32 */
+            low: number;
+            method: string;
+        };
+        MlPredictionsStockoutItem: {
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            coverDays: number;
+            /** Format: uuid */
+            inventoryId: string;
+            level: string;
+            probability: number;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            sku: string;
+            /** Format: int32 */
+            stock: number;
+        };
+        MlPredictionsStockoutRisk: {
+            algorithm: string;
+            baseRate: number;
+            /** Format: date-time */
+            generatedAt: string;
+            /** Format: int32 */
+            horizonDays: number;
+            items: components["schemas"]["MlPredictionsStockoutItem"][];
+            minProbability: number;
+            modelVersion: string;
+        };
+        MlScoringJobsRescore: {
+            model: string;
+            /** Format: int64 */
+            rows: number;
+            status: string;
         };
         MovementReasonResponse: {
-            code?: string;
-            direction?: string;
-            label?: string;
+            code: string;
+            direction: string;
+            label: string;
         };
         MovementResponse: {
-            actorName?: string;
+            actorName: string;
             /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
+            branchId: string;
+            branchName: string;
             /** Format: uuid */
-            id?: string;
-            movementType?: string;
+            id: string;
+            movementType: string;
             /** Format: int32 */
-            newStock?: number;
-            notes?: string;
+            newStock: number;
+            notes: string;
             /** Format: date-time */
-            occurredAt?: string;
+            occurredAt: string;
             /** Format: int32 */
-            previousStock?: number;
+            previousStock: number;
             /** Format: uuid */
-            productId?: string;
-            productName?: string;
+            productId: string;
+            productName: string;
             /** Format: int32 */
-            quantity?: number;
-            reasonCode?: string;
-            reasonLabel?: string;
+            quantity: number;
+            reasonCode: string;
+            reasonLabel: string;
             /** Format: uuid */
-            referenceId?: string;
-            referenceType?: string;
-            sku?: string;
-        };
-        MunicipalityCount: {
-            municipalityCode?: string;
-            municipalityName?: string;
-            /** Format: int64 */
-            searches?: number;
-            /** Format: int64 */
-            unmet?: number;
+            referenceId: string;
+            referenceType: string;
+            sku: string;
         };
         MyStoreResponse: {
             /** @enum {string} */
-            applicationStatus?: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
-            businessName?: string;
-            isOwner?: boolean;
-            logoUrl?: string;
-            roleNames?: string[];
+            applicationStatus: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
+            businessName: string;
+            isOwner: boolean;
+            logoUrl: string;
+            roleNames: string[];
             /** Format: uuid */
-            storeId?: string;
-            storeWide?: boolean;
-            subscription?: components["schemas"]["MyStoreSubscription"];
+            storeId: string;
+            storeWide: boolean;
+            subscription: components["schemas"]["MyStoreResponseMyStoreSubscription"];
         };
-        MyStoreSubscription: {
-            planCode?: string;
-            planName?: string;
-            status?: string;
+        MyStoreResponseMyStoreSubscription: {
+            planCode: string;
+            planName: string;
+            status: string;
             /** Format: date-time */
-            validThrough?: string;
-        };
-        NearestView: {
-            city?: string;
-            department?: string;
-            distanceKm?: number;
-        };
-        NewMemberRequest: {
-            /** Format: date */
-            dateBirth: string;
-            /** Format: email */
-            email: string;
-            identification: string;
-            name: string;
-            numberPhone: string;
-            /** Format: uuid */
-            roleId: string;
-            surname: string;
-        };
-        NextMonth: {
-            expected?: number;
-            high?: number;
-            low?: number;
-            month?: string;
+            validThrough: string;
         };
         NotificationResponse: {
-            archived?: boolean;
+            archived: boolean;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** @enum {string} */
-            kind?: "ORDER_STATUS" | "QUESTION" | "ANSWER" | "REVIEW_REQUEST" | "REVIEW_REPLY" | "STORE_ALERT" | "ACCOUNT_SECURITY" | "SYSTEM";
-            link?: string;
-            message?: string;
-            read?: boolean;
-            title?: string;
+            kind: "ORDER_STATUS" | "QUESTION" | "ANSWER" | "REVIEW_REQUEST" | "REVIEW_REPLY" | "STORE_ALERT" | "ACCOUNT_SECURITY" | "SYSTEM";
+            link: string;
+            message: string;
+            read: boolean;
+            title: string;
         };
-        Notifications: {
-            lowStock?: boolean;
-            newBooking?: boolean;
-            newOrder?: boolean;
-            newReview?: boolean;
-            questions?: boolean;
-            recipients?: string[];
-            weeklyReport?: boolean;
-        };
-        OrderDetail: {
-            cancellationReason?: string;
-            /** Format: date-time */
-            cancelledAt?: string;
-            discountTotal?: number;
-            history?: components["schemas"]["StatusChange"][];
-            lines?: components["schemas"]["OrderLine"][];
-            order?: components["schemas"]["OrderRow"];
-            payments?: components["schemas"]["PaymentView"][];
-            sales?: components["schemas"]["SaleView"][];
-            shippingTotal?: number;
-            subtotal?: number;
-        };
-        OrderLine: {
-            branchName?: string;
-            discount?: number;
-            name?: string;
+        OnboardingStoreApplicationResponse: {
+            applicantEmail: string;
             /** Format: uuid */
-            productId?: string;
-            sku?: string;
-            storeName?: string;
-            unitPrice?: number;
-            /** Format: int32 */
-            units?: number;
+            applicationId: string;
+            businessEmail: string;
+            businessName: string;
+            /** Format: date-time */
+            createdAt: string;
+            documents: components["schemas"]["OnboardingStoreApplicationResponseDocument"][];
+            /** @enum {string} */
+            legalType: "NATURAL_PERSON" | "LEGAL_ENTITY";
+            nit: string;
+            plan: components["schemas"]["PlanResponse"];
+            reviewNotes: string;
+            /** Format: date-time */
+            reviewedAt: string;
+            selectedPlan: components["schemas"]["PlanResponse"];
+            /** @enum {string} */
+            status: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
+            /** Format: uuid */
+            storeId: string;
+        };
+        OnboardingStoreApplicationResponseDocument: {
+            contentType: string;
+            filename: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** @enum {string} */
+            type: "IDENTITY_DOCUMENT" | "RUT" | "LEGAL_REPRESENTATIVE_ID" | "CERTIFICATE_OF_EXISTENCE";
         };
         OrderPaymentSyncRequest: {
             transactionId: string;
         };
         OrderPaymentView: {
             /** Format: int64 */
-            amountInCents?: number;
-            checkoutUrl?: string;
-            currency?: string;
+            amountInCents: number;
+            checkoutUrl: string;
+            currency: string;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string;
             /** Format: uuid */
-            orderId?: string;
-            orderStatus?: string;
+            orderId: string;
+            orderStatus: string;
             /** Format: date-time */
-            paidAt?: string;
-            providerStatus?: string;
-            reference?: string;
-            status?: string;
+            paidAt: string;
+            providerStatus: string;
+            reference: string;
+            status: string;
         };
-        OrderRow: {
-            channel?: string;
-            customerEmail?: string;
-            customerName?: string;
+        OrdersAdminOrderDetail: {
+            cancellationReason: string;
+            /** Format: date-time */
+            cancelledAt: string;
+            discountTotal: number;
+            history: components["schemas"]["OrdersAdminStatusChange"][];
+            lines: components["schemas"]["OrdersAdminOrderLine"][];
+            order: components["schemas"]["OrdersAdminOrderRow"];
+            payments: components["schemas"]["OrdersAdminPaymentView"][];
+            sales: components["schemas"]["OrdersAdminSaleView"][];
+            shippingTotal: number;
+            subtotal: number;
+        };
+        OrdersAdminOrderLine: {
+            branchName: string;
+            discount: number;
+            name: string;
             /** Format: uuid */
-            id?: string;
+            productId: string;
+            sku: string;
+            storeName: string;
+            unitPrice: number;
+            /** Format: int32 */
+            units: number;
+        };
+        OrdersAdminOrderRow: {
+            channel: string;
+            customerEmail: string;
+            customerName: string;
+            /** Format: uuid */
+            id: string;
             /** Format: int64 */
-            orderNumber?: number;
-            paymentProvider?: string;
-            paymentStatus?: string;
+            orderNumber: number;
+            paymentProvider: string;
+            paymentStatus: string;
             /** Format: date-time */
-            placedAt?: string;
-            status?: string;
+            placedAt: string;
+            status: string;
             /** Format: int64 */
-            stores?: number;
-            total?: number;
+            stores: number;
+            total: number;
         };
-        OutcomeRequest: {
-            outcome?: string;
-        };
-        Page: {
-            items?: components["schemas"]["Entry"][];
+        OrdersAdminPaymentRow: {
+            amount: number;
             /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
+            attempt: number;
+            /** Format: date-time */
+            createdAt: string;
+            customerEmail: string;
+            failureCode: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string;
             /** Format: int64 */
-            total?: number;
+            orderNumber: number;
+            provider: string;
+            refunded: number;
+            riskDecision: string;
+            status: string;
         };
-        PageResponseAccountRow: {
-            items?: components["schemas"]["AccountRow"][];
+        OrdersAdminPaymentView: {
+            amount: number;
             /** Format: int32 */
-            page?: number;
+            attempt: number;
+            /** Format: date-time */
+            createdAt: string;
+            failureCode: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            paidAt: string;
+            provider: string;
+            refunded: number;
+            riskDecision: string;
+            riskScore: number;
+            status: string;
+        };
+        OrdersAdminSaleView: {
+            branchName: string;
+            cancellationReason: string;
+            /** Format: date-time */
+            cancelledAt: string;
+            /** Format: date-time */
+            confirmedAt: string;
+            fulfillmentType: string;
+            /** Format: uuid */
+            id: string;
+            status: string;
+            storeName: string;
+            total: number;
+        };
+        OrdersAdminStatusChange: {
+            actorType: string;
+            /** Format: date-time */
+            changedAt: string;
+            fromStatus: string;
+            reasonCode: string;
+            toStatus: string;
+        };
+        PageResponseAccountsAdminAccountRow: {
+            items: components["schemas"]["AccountsAdminAccountRow"][];
             /** Format: int32 */
-            size?: number;
+            page: number;
+            /** Format: int32 */
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseAdminQuestion: {
-            items?: components["schemas"]["AdminQuestion"][];
+            items: components["schemas"]["AdminQuestion"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseAdminReview: {
-            items?: components["schemas"]["AdminReview"][];
+            items: components["schemas"]["AdminReview"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
-        };
-        PageResponseAssessment: {
-            items?: components["schemas"]["Assessment"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            total?: number;
-            /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseBooking: {
-            items?: components["schemas"]["Booking"][];
+            items: components["schemas"]["Booking"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseBuyerOrderSummary: {
-            items?: components["schemas"]["BuyerOrderSummary"][];
+            items: components["schemas"]["BuyerOrderSummary"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
-        };
-        PageResponseCustomer: {
-            items?: components["schemas"]["Customer"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            total?: number;
-            /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseMovementResponse: {
-            items?: components["schemas"]["MovementResponse"][];
+            items: components["schemas"]["MovementResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseNotificationResponse: {
-            items?: components["schemas"]["NotificationResponse"][];
+            items: components["schemas"]["NotificationResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
-        PageResponseOrderRow: {
-            items?: components["schemas"]["OrderRow"][];
+        PageResponseOrdersAdminOrderRow: {
+            items: components["schemas"]["OrdersAdminOrderRow"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
-        PageResponsePaymentRow: {
-            items?: components["schemas"]["PaymentRow"][];
+        PageResponseOrdersAdminPaymentRow: {
+            items: components["schemas"]["OrdersAdminPaymentRow"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
+        };
+        PageResponsePaymentRiskAdminAssessment: {
+            items: components["schemas"]["PaymentRiskAdminAssessment"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponsePlatformCustomerReportCustomer: {
+            items: components["schemas"]["PlatformCustomerReportCustomer"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            totalPages: number;
         };
         PageResponsePortalQuestion: {
-            items?: components["schemas"]["PortalQuestion"][];
+            items: components["schemas"]["PortalQuestion"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponsePortalReview: {
-            items?: components["schemas"]["PortalReview"][];
+            items: components["schemas"]["PortalReview"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseProductQuestionResponse: {
-            items?: components["schemas"]["ProductQuestionResponse"][];
+            items: components["schemas"]["ProductQuestionResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseProductReviewResponse: {
-            items?: components["schemas"]["ProductReviewResponse"][];
+            items: components["schemas"]["ProductReviewResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
-        };
-        PageResponseStoreApplicationResponse: {
-            items?: components["schemas"]["StoreApplicationResponse"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            total?: number;
-            /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseStoreReviewResponse: {
-            items?: components["schemas"]["StoreReviewResponse"][];
+            items: components["schemas"]["StoreReviewResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
-        PageResponseStoreRow: {
-            items?: components["schemas"]["StoreRow"][];
+        PageResponseStoresAdminStoreRow: {
+            items: components["schemas"]["StoresAdminStoreRow"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
+        };
+        PageResponseStoreverificationStoreApplicationResponse: {
+            items: components["schemas"]["StoreverificationStoreApplicationResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            totalPages: number;
         };
         PageResponseTransferSummary: {
-            items?: components["schemas"]["TransferSummary"][];
+            items: components["schemas"]["TransferSummary"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            total?: number;
+            total: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
-        PageviewRequest: {
-            anonymousId?: string;
-            path?: string;
-            referrer?: string;
-        };
-        PairView: {
-            antecedent?: components["schemas"]["ProductRef"];
-            confidence?: number;
-            consequent?: components["schemas"]["ProductRef"];
-            lift?: number;
-            /** Format: int64 */
-            orders?: number;
-            support?: number;
-        };
-        PasswordChangeRequest: {
-            currentPassword: string;
-            newPassword: string;
-        };
-        PasswordConfirmation: {
-            currentPassword?: string;
+        ParsedQueryCorrection: {
+            from: string;
+            to: string;
         };
         PasswordRecoveryRequest: {
             /** Format: email */
             email: string;
         };
         PasswordRecoveryResponse: {
-            message?: string;
+            message: string;
         };
         PasswordResetRequest: {
             password: string;
             token: string;
         };
-        Payment: {
-            amount?: number;
-            method?: string;
-            methodName?: string;
+        PaymentRiskAdminAssessment: {
+            amount: number;
             /** Format: date-time */
-            paidAt?: string;
-            reference?: string;
-            status?: string;
-        };
-        PaymentRow: {
-            amount?: number;
+            assessedAt: string;
             /** Format: int32 */
-            attempt?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            customerEmail?: string;
-            failureCode?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            orderId?: string;
+            attemptNumber: number;
+            customerEmail: string;
+            decision: string;
             /** Format: int64 */
-            orderNumber?: number;
-            provider?: string;
-            refunded?: number;
-            riskDecision?: string;
-            status?: string;
-        };
-        PaymentSyncRequest: {
-            transactionId: string;
-        };
-        PaymentView: {
-            amount?: number;
-            /** Format: int32 */
-            attempt?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            failureCode?: string;
+            id: number;
+            model: string;
+            modelVersion: string;
             /** Format: uuid */
-            id?: string;
+            orderId: string;
+            /** Format: int64 */
+            orderNumber: number;
+            outcome: string;
             /** Format: date-time */
-            paidAt?: string;
-            provider?: string;
-            refunded?: number;
-            riskDecision?: string;
-            riskScore?: number;
-            status?: string;
+            outcomeAt: string;
+            /** Format: date-time */
+            paymentCreatedAt: string;
+            /** Format: uuid */
+            paymentId: string;
+            paymentStatus: string;
+            provider: string;
+            reviewedBy: string;
+            riskScore: number;
+            stage: string;
+            threshold: number;
+        };
+        PaymentRiskAdminSummary: {
+            averageScore: number;
+            /** Format: int32 */
+            days: number;
+            /** Format: int64 */
+            fraudConfirmed: number;
+            /** Format: int64 */
+            legit: number;
+            /** Format: int64 */
+            pendingReview: number;
+            /** Format: int64 */
+            review: number;
+            reviewAmount: number;
+            /** Format: int64 */
+            total: number;
         };
         PendingReview: {
             /** Format: date-time */
-            deliveredAt?: string;
+            deliveredAt: string;
             /** Format: uuid */
-            orderId?: string;
+            orderId: string;
             /** Format: int64 */
-            orderNumber?: number;
-            products?: components["schemas"]["Product"][];
-            store?: components["schemas"]["Store"];
+            orderNumber: number;
+            products: components["schemas"]["PendingReviewProduct"][];
+            store: components["schemas"]["PendingReviewStore"];
         };
-        Permission: {
-            code?: string;
-            description?: string;
+        PendingReviewProduct: {
+            image: string;
+            name: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: uuid */
+            reviewId: string;
+            reviewed: boolean;
+        };
+        PendingReviewStore: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            reviewId: string;
+            reviewed: boolean;
         };
         PersonAddressRequest: {
-            isDefault?: boolean;
+            isDefault: boolean;
             label: string;
             location: components["schemas"]["AddressLocationRequest"];
         };
         PersonAddressResponse: {
-            addressComplement?: string;
-            addressLine?: string;
-            city?: string;
-            country?: string;
-            department?: string;
+            addressComplement: string;
+            addressLine: string;
+            city: string;
+            country: string;
+            department: string;
             /** Format: uuid */
-            id?: string;
-            isDefault?: boolean;
-            label?: string;
-            latitude?: number;
-            longitude?: number;
-            postalCode?: string;
+            id: string;
+            isDefault: boolean;
+            label: string;
+            latitude: number;
+            longitude: number;
+            postalCode: string;
         };
         PlaceOrderRequest: {
             /** Format: uuid */
             addressId: string;
             /** Format: uuid */
-            anonymousId?: string;
+            anonymousId: string;
             /** Format: uuid */
             clientRequestId: string;
-            items: components["schemas"]["Item"][];
+            items: components["schemas"]["PlaceOrderRequestItem"][];
             paymentMethod: string;
-            simulatedOutcome?: string;
+            simulatedOutcome: string;
+        };
+        PlaceOrderRequestItem: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: int32 */
+            quantity: number;
         };
         PlanRequest: {
-            capabilities?: string[];
+            capabilities: string[];
             code: string;
             currency: string;
-            description?: string;
-            enabled?: boolean;
+            description: string;
+            enabled: boolean;
             features: string[];
             /** Format: int32 */
-            maxBranches?: number;
+            maxBranches: number;
             /** Format: int32 */
-            maxProducts?: number;
+            maxProducts: number;
             /** Format: int32 */
-            maxUsers?: number;
+            maxUsers: number;
             /** Format: int64 */
-            monthlyPriceCop?: number;
+            monthlyPriceCop: number;
             name: string;
-            recommended?: boolean;
+            recommended: boolean;
         };
         PlanResponse: {
-            capabilities?: string[];
-            code?: string;
-            currency?: string;
-            description?: string;
-            enabled?: boolean;
-            features?: string[];
+            capabilities: string[];
+            code: string;
+            currency: string;
+            description: string;
+            enabled: boolean;
+            features: string[];
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: int32 */
-            maxBranches?: number;
+            maxBranches: number;
             /** Format: int32 */
-            maxProducts?: number;
+            maxProducts: number;
             /** Format: int32 */
-            maxUsers?: number;
+            maxUsers: number;
             /** Format: int64 */
-            monthlyPriceCop?: number;
-            name?: string;
-            recommended?: boolean;
+            monthlyPriceCop: number;
+            name: string;
+            recommended: boolean;
         };
         PlatformCustomerReport: {
             /** Format: date */
-            asOf?: string;
-            page?: components["schemas"]["PageResponseCustomer"];
-            segments?: components["schemas"]["SegmentSummary"][];
+            asOf: string;
+            page: components["schemas"]["PageResponsePlatformCustomerReportCustomer"];
+            segments: components["schemas"]["CustomerReportSegmentSummary"][];
             /** Format: int32 */
-            windowDays?: number;
+            windowDays: number;
         };
-        PointView: {
-            covered?: boolean;
-            nearest?: components["schemas"]["NearestView"];
+        PlatformCustomerReportCustomer: {
+            averageTicket: number;
+            /** Format: int64 */
+            daysSinceLastOrder: number;
+            email: string;
+            /** Format: date-time */
+            lastOrderAt: string;
+            marketingEmail: boolean;
+            marketingWhatsapp: boolean;
+            name: string;
+            /** Format: int64 */
+            orders: number;
+            /** Format: uuid */
+            personId: string;
+            revenue: number;
+            /** @enum {string} */
+            segment: "NEW" | "FREQUENT" | "AT_RISK" | "DORMANT" | "OCCASIONAL";
+            /** Format: int64 */
+            stores: number;
+        };
+        PlatformStaffMember: {
+            /** Format: uuid */
+            accountId: string;
+            accountState: string;
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            email: string;
+            /** Format: date-time */
+            lastLoginAt: string;
+            name: string;
+            /** Format: uuid */
+            roleId: string;
+            roleName: string;
+        };
+        PlatformStaffPermission: {
+            code: string;
+            description: string;
+        };
+        PlatformStaffRole: {
+            code: string;
+            description: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            members: number;
+            name: string;
+            permissions: string[];
+            system: boolean;
+        };
+        PlatformStatsAccess: {
+            /** Format: int64 */
+            dau: number;
+            /** Format: int64 */
+            failedLogins: number;
+            /** Format: int64 */
+            logins: number;
+            /** Format: int64 */
+            mau: number;
+            series: {
+                [key: string]: unknown;
+            }[];
+            /** Format: int64 */
+            wau: number;
+        };
+        PlatformStatsAccounts: {
+            byType: components["schemas"]["PlatformStatsCount"][];
+            /** Format: int64 */
+            created: number;
+            /** Format: int64 */
+            locked: number;
+            series: {
+                [key: string]: unknown;
+            }[];
+            socialShare: components["schemas"]["PlatformStatsCount"][];
+            /** Format: int64 */
+            total: number;
+            verifiedRate: number;
+        };
+        PlatformStatsCommerce: {
+            /** Format: int64 */
+            activeStores: number;
+            averageTicket: number;
+            gmv: number;
+            mrr: number;
+            /** Format: int64 */
+            orders: number;
+            /** Format: int64 */
+            pendingApplications: number;
+            subscriptionsByPlan: components["schemas"]["PlatformStatsCount"][];
+        };
+        PlatformStatsCount: {
+            /** Format: int64 */
+            count: number;
+            key: string;
+        };
+        PlatformStatsReport: {
+            access: components["schemas"]["PlatformStatsAccess"];
+            accounts: components["schemas"]["PlatformStatsAccounts"];
+            commerce: components["schemas"]["PlatformStatsCommerce"];
+            /** Format: date */
+            from: string;
+            /** @enum {string} */
+            granularity: "DAY" | "WEEK" | "MONTH";
+            /** Format: date */
+            to: string;
+            traffic: components["schemas"]["PlatformStatsTraffic"];
+        };
+        PlatformStatsTraffic: {
+            devices: {
+                [key: string]: number;
+            };
+            referrers: components["schemas"]["PlatformStatsCount"][];
+            series: {
+                [key: string]: unknown;
+            }[];
+            topPaths: components["schemas"]["PlatformStatsCount"][];
+            /** Format: int64 */
+            uniqueVisitors: number;
+            /** Format: int64 */
+            visits: number;
         };
         PortalQuestion: {
-            answer?: components["schemas"]["QuestionAnswerView"];
-            author?: string;
+            answer: components["schemas"]["QuestionAnswerView"];
+            author: string;
             /** Format: date-time */
-            createdAt?: string;
-            hidden?: boolean;
+            createdAt: string;
+            hidden: boolean;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: uuid */
-            productId?: string;
-            productName?: string;
-            question?: string;
+            productId: string;
+            productName: string;
+            question: string;
         };
         PortalReview: {
-            aspects?: {
+            aspects: {
                 [key: string]: number;
             };
-            author?: string;
-            comment?: string;
+            author: string;
+            comment: string;
             /** Format: date-time */
-            createdAt?: string;
-            hidden?: boolean;
+            createdAt: string;
+            hidden: boolean;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: uuid */
-            productId?: string;
-            productName?: string;
+            productId: string;
+            productName: string;
             /** Format: int32 */
-            rating?: number;
-            reply?: components["schemas"]["ReviewReplyView"];
+            rating: number;
+            reply: components["schemas"]["ReviewReplyView"];
             /** @enum {string} */
-            type?: "STORE" | "PRODUCT";
+            type: "STORE" | "PRODUCT";
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         PortalReviewSummary: {
-            aspects?: components["schemas"]["AspectStat"][];
-            average?: number;
-            bottomProducts?: components["schemas"]["ProductRating"][];
+            aspects: components["schemas"]["PortalReviewSummaryAspectStat"][];
+            average: number;
+            bottomProducts: components["schemas"]["PortalReviewSummaryProductRating"][];
             /** Format: int64 */
-            count?: number;
-            distribution?: {
+            count: number;
+            distribution: {
                 [key: string]: number;
             };
-            highlights?: string[];
-            topProducts?: components["schemas"]["ProductRating"][];
+            highlights: string[];
+            topProducts: components["schemas"]["PortalReviewSummaryProductRating"][];
             /** Format: int64 */
-            unanswered?: number;
+            unanswered: number;
         };
-        Preferences: {
-            defaultCityCode?: string;
-            theme?: string;
+        PortalReviewSummaryAspectStat: {
+            aspect: string;
+            average: number;
+            /** Format: int64 */
+            count: number;
         };
-        PricesRequest: {
-            prices: components["schemas"]["AdPriceUpdate"][];
-        };
-        Product: {
-            abcClass?: string;
-            /** @enum {string} */
-            action?: "PROTECT_STOCK" | "NO_MOVEMENT" | "LIQUIDATE" | "REVIEW_PRICE" | "MAINTAIN";
-            avgDailyUnits?: number;
-            coverageDays?: number;
-            /** Format: int32 */
-            currentMinStock?: number;
-            name?: string;
+        PortalReviewSummaryProductRating: {
+            average: number;
+            /** Format: int64 */
+            count: number;
+            name: string;
             /** Format: uuid */
-            productId?: string;
-            revenue?: number;
-            sku?: string;
+            productId: string;
+        };
+        ProductAssociationsPairView: {
+            antecedent: components["schemas"]["ProductAssociationsProductRef"];
+            confidence: number;
+            consequent: components["schemas"]["ProductAssociationsProductRef"];
+            lift: number;
             /** Format: int64 */
-            stock?: number;
-            /** Format: int32 */
-            suggestedMinStock?: number;
-            /** Format: int64 */
-            units?: number;
-            xyzClass?: string;
+            orders: number;
+            support: number;
+        };
+        ProductAssociationsProductRef: {
+            name: string;
+            /** Format: uuid */
+            productId: string;
+        };
+        ProductAssociationsStoreReport: {
+            /** Format: date-time */
+            computedAt: string;
+            pairs: components["schemas"]["ProductAssociationsPairView"][];
+            source: string;
+            suggestedCombo: components["schemas"]["ProductAssociationsSuggestedCombo"];
+        };
+        ProductAssociationsSuggestedCombo: {
+            names: string[];
+            productIds: string[];
+            reason: string;
         };
         ProductCreateRequest: {
-            attributes?: {
+            attributes: {
                 [key: string]: unknown;
             };
             /** Format: uuid */
-            branchId?: string;
+            branchId: string;
             branchSelectionValid?: boolean;
             /** Format: uuid */
             categoryId: string;
-            confirmNewManufacturer?: boolean;
+            confirmNewManufacturer: boolean;
             description: string;
             listingBranchesDistinct?: boolean;
-            listings?: components["schemas"]["Listing"][];
+            listings: components["schemas"]["ProductCreateRequestListing"][];
             /** Format: int32 */
-            mainImageIndex?: number;
+            mainImageIndex: number;
             manufacturerChoiceValid?: boolean;
             /** Format: uuid */
-            manufacturerId?: string;
+            manufacturerId: string;
             name: string;
-            newManufacturerName?: string;
-            partNumber?: string;
-            price?: number;
+            newManufacturerName: string;
+            partNumber: string;
+            price: number;
             priceValid?: boolean;
-            publish?: boolean;
+            publish: boolean;
             /** Format: int32 */
-            quantity?: number;
-            sku?: string;
-            universal?: boolean;
-            vehicleRules?: components["schemas"]["VehicleRuleRequest"][];
+            quantity: number;
+            sku: string;
+            universal: boolean;
+            vehicleRules: components["schemas"]["VehicleRuleRequest"][];
         };
-        ProductForecast: {
-            expectedRevenue?: number;
-            expectedUnits?: number;
-            name?: string;
+        ProductCreateRequestListing: {
             /** Format: uuid */
-            productId?: string;
+            branchId: string;
+            price: number;
+            /** Format: int32 */
+            quantity: number;
         };
         ProductImageOrderRequest: {
             imageIds: string[];
         };
         ProductImageResponse: {
-            cardUrl?: string;
+            cardUrl: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: int32 */
-            displayOrder?: number;
+            displayOrder: number;
             /** Format: uuid */
-            id?: string;
-            isMain?: boolean;
-            thumbUrl?: string;
-            url?: string;
+            id: string;
+            isMain: boolean;
+            thumbUrl: string;
+            url: string;
         };
         ProductListingRequest: {
             /** Format: uuid */
@@ -5808,44 +5981,678 @@ export interface components {
             stock: number;
         };
         ProductOptionsResponse: {
-            categories?: components["schemas"]["CategoryOption"][];
-            manufacturers?: components["schemas"]["ManufacturerOption"][];
+            categories: components["schemas"]["ProductOptionsResponseCategoryOption"][];
+            manufacturers: components["schemas"]["ProductOptionsResponseManufacturerOption"][];
+        };
+        ProductOptionsResponseCategoryOption: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+        };
+        ProductOptionsResponseManufacturerOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         ProductPublicationRequest: {
             published: boolean;
         };
         ProductQuestionRequest: {
-            question?: string;
+            question: string;
         };
         ProductQuestionResponse: {
-            answer?: components["schemas"]["Answer"];
-            author?: string;
+            answer: components["schemas"]["ProductQuestionResponseAnswer"] | null;
+            author: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: uuid */
-            id?: string;
-            mine?: boolean;
-            question?: string;
+            id: string;
+            mine: boolean;
+            question: string;
         };
-        ProductRating: {
-            average?: number;
-            /** Format: int64 */
-            count?: number;
-            name?: string;
-            /** Format: uuid */
-            productId?: string;
-        };
-        ProductRef: {
-            name?: string;
-            /** Format: uuid */
-            productId?: string;
+        ProductQuestionResponseAnswer: {
+            /** Format: date-time */
+            answeredAt: string;
+            text: string;
         };
         ProductReport: {
-            products?: components["schemas"]["Product"][];
+            products: components["schemas"]["ProductReportProduct"][];
             /** Format: int32 */
-            windowDays?: number;
+            windowDays: number;
+        };
+        ProductReportProduct: {
+            abcClass: string;
+            /** @enum {string} */
+            action: "PROTECT_STOCK" | "NO_MOVEMENT" | "LIQUIDATE" | "REVIEW_PRICE" | "MAINTAIN";
+            avgDailyUnits: number;
+            coverageDays: number;
+            /** Format: int32 */
+            currentMinStock: number;
+            name: string;
+            /** Format: uuid */
+            productId: string;
+            revenue: number;
+            sku: string;
+            /** Format: int64 */
+            stock: number;
+            /** Format: int32 */
+            suggestedMinStock: number;
+            /** Format: int64 */
+            units: number;
+            xyzClass: string;
         };
         ProductResponse: {
+            /** @enum {string} */
+            appliedPromotionAudience: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
+            /** Format: uuid */
+            appliedPromotionId: string;
+            appliedPromotionName: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            /** Format: uuid */
+            categoryId: string;
+            description: string;
+            discountAmount: number;
+            effectivePrice: number;
+            /** Format: uuid */
+            id: string;
+            images: components["schemas"]["ProductImageResponse"][];
+            manufacturerApproved: boolean;
+            /** Format: uuid */
+            manufacturerId: string;
+            manufacturerName: string;
+            name: string;
+            partNumber: string;
+            photoCredit: string;
+            price: number;
+            /** Format: int32 */
+            quantity: number;
+            rating: number;
+            /** Format: int32 */
+            reviewCount: number;
+            sku: string;
+            state: string;
+            /** Format: uuid */
+            storeId: string;
+            universal: boolean;
+            vehicleRules: components["schemas"]["VehicleRuleResponse"][];
+        };
+        ProductReviewEligibility: {
+            /** Format: date-time */
+            editableUntil: string;
+            eligibleOrderIds: string[];
+            /** Format: uuid */
+            existingReviewId: string;
+        };
+        ProductReviewRequest: {
+            aspects: {
+                [key: string]: number;
+            };
+            comment: string;
+            /** Format: uuid */
+            orderId: string;
+            /** Format: int32 */
+            rating: number;
+        };
+        ProductReviewResponse: {
+            aspects: {
+                [key: string]: number;
+            };
+            author: string;
+            comment: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            rating: number;
+            reply: components["schemas"]["ReviewReply"];
+            /** Format: date-time */
+            updatedAt: string;
+            verified: boolean;
+        };
+        ProductUpdateRequest: {
+            attributes: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            categoryId: string;
+            confirmNewManufacturer: boolean;
+            description: string;
+            imageOrder: string[];
+            mainImage: string;
+            manufacturerChoiceValid?: boolean;
+            /** Format: uuid */
+            manufacturerId: string;
+            name: string;
+            newManufacturerName: string;
+            partNumber: string;
+            price: number;
+            publish: boolean;
+            /** Format: int32 */
+            quantity: number;
+            removeImageIds: string[];
+            sku: string;
+            universal: boolean;
+            vehicleRules: components["schemas"]["VehicleRuleRequest"][];
+        };
+        ProfileResponse: {
+            /** Format: uuid */
+            accountId: string;
+            dateBirth: string;
+            email: string;
+            identification: string;
+            name: string;
+            numberPhone: string;
+            passwordSet: boolean;
+            /** Format: uuid */
+            personId: string;
+            surname: string;
+        };
+        ProfileUpdateRequest: {
+            dateBirth: string;
+            identification: string;
+            name: string;
+            numberPhone: string;
+            surname: string;
+        };
+        PromotionResponse: {
+            attributeKey: string;
+            /** @enum {string} */
+            attributeOperator: "EQUALS" | "CONTAINS";
+            attributeValue: string;
+            /** @enum {string} */
+            audience: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
+            currentlyActive: boolean;
+            /** @enum {string} */
+            discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+            discountValue: number;
+            enabled: boolean;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            scope: "STORE" | "PLATFORM";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            storeId: string;
+            /** Format: uuid */
+            targetId: string;
+            targetKey: string;
+            /** @enum {string} */
+            targetType: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
+        };
+        PromotionResult: {
+            baseline: components["schemas"]["PromotionResultBaseline"];
+            /** Format: int64 */
+            buyers: number;
+            controlConversion: number;
+            exposedConversion: number;
+            /** Format: int64 */
+            exposures: number;
+            lift: number;
+            /** Format: int64 */
+            orders: number;
+            revenue: number;
+            status: string;
+            /** Format: int64 */
+            unitsSold: number;
+        };
+        PromotionResultBaseline: {
+            ordersPerDay: number;
+            revenuePerDay: number;
+        };
+        PromotionUpsertRequest: {
+            attributeKey: string;
+            /** @enum {string} */
+            attributeOperator: "EQUALS" | "CONTAINS";
+            attributeValue: string;
+            /** @enum {string} */
+            audience: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
+            /** @enum {string} */
+            discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+            discountValue: number;
+            enabled: boolean;
+            /** Format: date-time */
+            endsAt: string;
+            name: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            targetId: string;
+            targetKey: string;
+            /** @enum {string} */
+            targetType: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
+        };
+        PublicBranchesPublicBranch: {
+            address: string;
+            approximate: boolean;
+            city: string;
+            department: string;
+            /** Format: uuid */
+            id: string;
+            latitude: number;
+            longitude: number;
+            name: string;
+            openNow: boolean;
+            openingHours: {
+                [key: string]: unknown;
+            };
+            phone: string;
+            serviceIds: string[];
+            whatsapp: string;
+        };
+        PublicStoreSummary: {
+            businessName: string;
+            /** @enum {string} */
+            businessType: "PARTS" | "SERVICES" | "BOTH";
+            /** Format: uuid */
+            id: string;
+            state: string;
+        };
+        PublishedStoreProfilePublicContact: {
+            email: string;
+            facebook: string;
+            instagram: string;
+            phone: string;
+            tiktok: string;
+            website: string;
+            whatsapp: string;
+            x: string;
+            youtube: string;
+        };
+        QuestionAnswerRequest: {
+            text: string;
+        };
+        QuestionAnswerView: {
+            /** Format: date-time */
+            answeredAt: string;
+            text: string;
+        };
+        QuestionSummary: {
+            /** Format: int64 */
+            pending: number;
+        };
+        RefreshTokenRequest: {
+            refreshToken: string;
+        };
+        RegisterRequest: {
+            /** Format: date */
+            dateBirth: string;
+            /** Format: email */
+            email: string;
+            identification: string;
+            name: string;
+            numberPhone: string;
+            password: string;
+            surname: string;
+        };
+        RegisterResponse: {
+            /** Format: uuid */
+            accountId: string;
+            accountType: string;
+            email: string;
+            /** Format: uuid */
+            personId: string;
+            state: string;
+            verificationEmailSent: boolean;
+            /** Format: date-time */
+            verificationTokenExpiresAt: string;
+        };
+        ResendVerificationRequest: {
+            /** Format: email */
+            email: string;
+        };
+        ResendVerificationResponse: {
+            message: string;
+            /** Format: int32 */
+            retryAfterSeconds: number;
+        };
+        ReviewEligibility: {
+            /** Format: date-time */
+            editableUntil: string;
+            eligibleOrderIds: string[];
+            /** Format: uuid */
+            existingReviewId: string;
+        };
+        ReviewReply: {
+            /** Format: date-time */
+            repliedAt: string;
+            text: string;
+        };
+        ReviewReplyRequest: {
+            text: string;
+        };
+        ReviewReplyView: {
+            /** Format: date-time */
+            repliedAt: string;
+            text: string;
+        };
+        ReviewSummary: {
+            aspects: components["schemas"]["ReviewSummaryAspectSummary"][];
+            average: number;
+            /** Format: int64 */
+            count: number;
+            distribution: {
+                [key: string]: number;
+            };
+            highlights: string[];
+        };
+        ReviewSummaryAspectSummary: {
+            aspect: string;
+            average: number;
+            /** Format: int64 */
+            count: number;
+        };
+        ReviewUpdateRequest: {
+            aspects: {
+                [key: string]: number;
+            };
+            comment: string;
+            /** Format: int32 */
+            rating: number;
+        };
+        SaleDetailResponse: {
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            /** Format: date-time */
+            createdAt: string;
+            customerName: string;
+            deliveryAddress: components["schemas"]["SaleDetailResponseDeliveryAddress"];
+            invoice: components["schemas"]["SaleInvoice"];
+            items: components["schemas"]["SaleDetailResponseItem"][];
+            /** Format: uuid */
+            orderId: string;
+            /** Format: int64 */
+            orderNumber: number;
+            paymentMethod: string;
+            paymentStatus: string;
+            /** Format: uuid */
+            saleId: string;
+            shipment: components["schemas"]["SaleDetailResponseShipment"];
+            shippingCost: number;
+            status: string;
+            subtotal: number;
+            total: number;
+        };
+        SaleDetailResponseDeliveryAddress: {
+            addressComplement: string;
+            addressLine: string;
+            city: string;
+            country: string;
+            department: string;
+            postalCode: string;
+        };
+        SaleDetailResponseEvent: {
+            notes: string;
+            /** Format: date-time */
+            occurredAt: string;
+            status: string;
+        };
+        SaleDetailResponseItem: {
+            /** Format: uuid */
+            inventoryId: string;
+            partNumber: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            unitPrice: number;
+            /** Format: int32 */
+            units: number;
+        };
+        SaleDetailResponseShipment: {
+            carrier: string;
+            /** Format: date-time */
+            deliveredAt: string;
+            events: components["schemas"]["SaleDetailResponseEvent"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            shippedAt: string;
+            status: string;
+            trackingNumber: string;
+        };
+        SaleInvoice: {
+            fileName: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        SaleStatusRequest: {
+            status: string;
+        };
+        SaleSummaryResponse: {
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            /** Format: date-time */
+            createdAt: string;
+            customerName: string;
+            /** Format: int32 */
+            itemCount: number;
+            /** Format: uuid */
+            orderId: string;
+            /** Format: int64 */
+            orderNumber: number;
+            paymentStatus: string;
+            /** Format: uuid */
+            saleId: string;
+            shipmentStatus: string;
+            shippingCost: number;
+            status: string;
+            subtotal: number;
+            total: number;
+        };
+        SalesForecast: {
+            method: string;
+            nextMonth: components["schemas"]["SalesForecastNextMonth"];
+            status: string;
+            topProducts: components["schemas"]["SalesForecastProductForecast"][];
+            weekly: components["schemas"]["SalesForecastWeekPoint"][];
+            /** Format: int32 */
+            weeksAvailable: number;
+            /** Format: int32 */
+            weeksRequired: number;
+        };
+        SalesForecastNextMonth: {
+            expected: number;
+            high: number;
+            low: number;
+            month: string;
+        };
+        SalesForecastProductForecast: {
+            expectedRevenue: number;
+            expectedUnits: number;
+            name: string;
+            /** Format: uuid */
+            productId: string;
+        };
+        SalesForecastWeekPoint: {
+            actual: number;
+            forecast: number;
+            high: number;
+            low: number;
+            /** Format: date */
+            weekStart: string;
+        };
+        SalesReport: {
+            byBranch: components["schemas"]["SalesReportBranchSales"][];
+            byCategory: components["schemas"]["SalesReportCategorySales"][];
+            /** Format: date */
+            from: string;
+            /** @enum {string} */
+            granularity: "DAY" | "WEEK" | "MONTH";
+            previous: components["schemas"]["SalesReportTotals"];
+            series: components["schemas"]["SalesReportSeriesPoint"][];
+            /** Format: date */
+            to: string;
+            topProducts: components["schemas"]["SalesReportProductSales"][];
+            totals: components["schemas"]["SalesReportTotals"];
+        };
+        SalesReportBranchSales: {
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            /** Format: int64 */
+            orders: number;
+            revenue: number;
+            /** Format: int64 */
+            units: number;
+        };
+        SalesReportCategorySales: {
+            categoryCode: string;
+            /** Format: uuid */
+            categoryId: string;
+            revenue: number;
+            /** Format: int64 */
+            units: number;
+        };
+        SalesReportProductSales: {
+            name: string;
+            /** Format: uuid */
+            productId: string;
+            revenue: number;
+            sku: string;
+            /** Format: int64 */
+            units: number;
+        };
+        SalesReportSeriesPoint: {
+            /** Format: int64 */
+            orders: number;
+            /** Format: date */
+            periodStart: string;
+            revenue: number;
+            /** Format: int64 */
+            units: number;
+        };
+        SalesReportTotals: {
+            averageTicket: number;
+            cancellationRate: number;
+            /** Format: int64 */
+            cancelledOrders: number;
+            /** Format: int64 */
+            customers: number;
+            discounts: number;
+            /** Format: int64 */
+            orders: number;
+            revenue: number;
+            /** Format: int64 */
+            units: number;
+        };
+        SalesSummary: {
+            /** Format: int64 */
+            ordersThisMonth: number;
+            /** Format: int64 */
+            pendingOrders: number;
+            /** Format: int64 */
+            preparingOrders: number;
+            revenueThisMonth: number;
+        };
+        SearchClickControllerClickRequest: {
+            /** Format: int32 */
+            position: number;
+            /** Format: uuid */
+            productId: string;
+            /** Format: uuid */
+            searchId: string;
+        };
+        SearchInterpretation: {
+            cityCode: string;
+            cityName: string;
+            corrections: components["schemas"]["ParsedQueryCorrection"][];
+            /** Format: uuid */
+            makeId: string;
+            makeName: string;
+            /** Format: uuid */
+            modelId: string;
+            modelName: string;
+            reference: string;
+            /** @enum {string} */
+            relaxed: "NONE" | "VEHICLE";
+            /** @enum {string} */
+            serviceCategory: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
+            text: string;
+            /** Format: int32 */
+            year: number;
+        };
+        SearchReport: {
+            byMunicipality: components["schemas"]["SearchReportMunicipalityCount"][];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            topQueries: components["schemas"]["SearchReportQueryCount"][];
+            topUnmetQueries: components["schemas"]["SearchReportUnmetQuery"][];
+            topVehicles: components["schemas"]["SearchReportVehicleCount"][];
+            /** Format: int64 */
+            totalSearches: number;
+            unmetRate: number;
+            /** Format: int64 */
+            unmetSearches: number;
+        };
+        SearchReportMunicipalityCount: {
+            municipalityCode: string;
+            municipalityName: string;
+            /** Format: int64 */
+            searches: number;
+            /** Format: int64 */
+            unmet: number;
+        };
+        SearchReportQueryCount: {
+            query: string;
+            /** Format: int64 */
+            searches: number;
+            /** Format: int64 */
+            unmet: number;
+        };
+        SearchReportUnmetQuery: {
+            query: string;
+            /** Format: int64 */
+            searches: number;
+        };
+        SearchReportVehicleCount: {
+            /** Format: uuid */
+            makeId: string;
+            makeName: string;
+            /** Format: uuid */
+            modelId: string;
+            modelName: string;
+            /** Format: int64 */
+            searches: number;
+            /** Format: int64 */
+            unmet: number;
+            /** Format: int32 */
+            year: number;
+        };
+        SearchResponse: {
+            facets: components["schemas"]["SearchResultFacets"];
+            fuzzy: boolean;
+            interpreted: components["schemas"]["SearchInterpretation"];
+            items: components["schemas"]["SearchResponseItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: uuid */
+            searchId?: string;
+            services?: components["schemas"]["SearchResponseServices"];
+            /** Format: int32 */
+            size: number;
+            sponsored: components["schemas"]["SearchResponseItem"][];
+            stores?: components["schemas"]["SearchResponseStores"];
+            suggestedTab?: string;
+            /** Format: int64 */
+            total: number;
+        };
+        SearchResponseItem: {
+            adImpressionToken: string;
             /** @enum {string} */
             appliedPromotionAudience?: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
             /** Format: uuid */
@@ -5861,6 +6668,7 @@ export interface components {
             categoryId?: string;
             description?: string;
             discountAmount?: number;
+            distanceKm: number;
             effectivePrice?: number;
             /** Format: uuid */
             id?: string;
@@ -5879,618 +6687,139 @@ export interface components {
             /** Format: int32 */
             reviewCount?: number;
             sku?: string;
+            sponsored: boolean;
             state?: string;
             /** Format: uuid */
             storeId?: string;
             universal?: boolean;
             vehicleRules?: components["schemas"]["VehicleRuleResponse"][];
         };
-        ProductReviewEligibility: {
-            /** Format: date-time */
-            editableUntil?: string;
-            eligibleOrderIds?: string[];
-            /** Format: uuid */
-            existingReviewId?: string;
-        };
-        ProductReviewRequest: {
-            aspects?: {
-                [key: string]: number;
-            };
-            comment?: string;
-            /** Format: uuid */
-            orderId: string;
-            /** Format: int32 */
-            rating: number;
-        };
-        ProductReviewResponse: {
-            aspects?: {
-                [key: string]: number;
-            };
-            author?: string;
-            comment?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: int32 */
-            rating?: number;
-            reply?: components["schemas"]["ReviewReply"];
-            /** Format: date-time */
-            updatedAt?: string;
-            verified?: boolean;
-        };
-        ProductRow: {
-            name?: string;
-            /** Format: uuid */
-            productId?: string;
+        SearchResponseServices: {
+            items: components["schemas"]["ServiceCard"][];
             /** Format: int64 */
-            shares?: number;
+            total: number;
+        };
+        SearchResponseStores: {
+            items: components["schemas"]["StoreSearchItem"][];
             /** Format: int64 */
-            views?: number;
+            total: number;
+        };
+        SearchResultCityCount: {
+            code: string;
             /** Format: int64 */
-            visitors?: number;
-            /** Format: int64 */
-            whatsappClicks?: number;
-        };
-        ProductSales: {
-            name?: string;
-            /** Format: uuid */
-            productId?: string;
-            revenue?: number;
-            sku?: string;
-            /** Format: int64 */
-            units?: number;
-        };
-        ProductUpdateRequest: {
-            attributes?: {
-                [key: string]: unknown;
-            };
-            /** Format: uuid */
-            categoryId?: string;
-            confirmNewManufacturer?: boolean;
-            description?: string;
-            imageOrder?: string[];
-            mainImage?: string;
-            manufacturerChoiceValid?: boolean;
-            /** Format: uuid */
-            manufacturerId?: string;
-            name?: string;
-            newManufacturerName?: string;
-            partNumber?: string;
-            price?: number;
-            publish?: boolean;
-            /** Format: int32 */
-            quantity?: number;
-            removeImageIds?: string[];
-            sku?: string;
-            universal?: boolean;
-            vehicleRules?: components["schemas"]["VehicleRuleRequest"][];
-        };
-        Profile: {
-            featuredProductIds?: string[];
-            showBranchesMap?: boolean;
-            tagline?: string;
-        };
-        ProfileResponse: {
-            /** Format: uuid */
-            accountId?: string;
-            dateBirth?: string;
-            email?: string;
-            identification?: string;
-            name?: string;
-            numberPhone?: string;
-            passwordSet?: boolean;
-            /** Format: uuid */
-            personId?: string;
-            surname?: string;
-        };
-        ProfileUpdateRequest: {
-            dateBirth?: string;
-            identification?: string;
-            name?: string;
-            numberPhone?: string;
-            surname?: string;
-        };
-        Promotion: {
-            /** Format: date-time */
-            endsAt?: string;
-            /** Format: uuid */
-            id?: string;
-            label?: string;
-        };
-        PromotionRef: {
-            /** Format: uuid */
-            id?: string;
-            label?: string;
-            name?: string;
-        };
-        PromotionResponse: {
-            attributeKey?: string;
-            /** @enum {string} */
-            attributeOperator?: "EQUALS" | "CONTAINS";
-            attributeValue?: string;
-            /** @enum {string} */
-            audience?: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
-            currentlyActive?: boolean;
-            /** @enum {string} */
-            discountType?: "PERCENTAGE" | "FIXED_AMOUNT";
-            discountValue?: number;
-            enabled?: boolean;
-            /** Format: date-time */
-            endsAt?: string;
-            /** Format: uuid */
-            id?: string;
-            name?: string;
-            /** @enum {string} */
-            scope?: "STORE" | "PLATFORM";
-            /** Format: date-time */
-            startsAt?: string;
-            /** Format: uuid */
-            storeId?: string;
-            /** Format: uuid */
-            targetId?: string;
-            targetKey?: string;
-            /** @enum {string} */
-            targetType?: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
-        };
-        PromotionResult: {
-            baseline?: components["schemas"]["Baseline"];
-            /** Format: int64 */
-            buyers?: number;
-            controlConversion?: number;
-            exposedConversion?: number;
-            /** Format: int64 */
-            exposures?: number;
-            lift?: number;
-            /** Format: int64 */
-            orders?: number;
-            revenue?: number;
-            status?: string;
-            /** Format: int64 */
-            unitsSold?: number;
-        };
-        PromotionUpsertRequest: {
-            attributeKey?: string;
-            /** @enum {string} */
-            attributeOperator?: "EQUALS" | "CONTAINS";
-            attributeValue?: string;
-            /** @enum {string} */
-            audience?: "ALL" | "PLATFORM_FREQUENT" | "STORE_FREQUENT" | "STORE_AT_RISK" | "STORE_NEW" | "STORE_DORMANT";
-            /** @enum {string} */
-            discountType: "PERCENTAGE" | "FIXED_AMOUNT";
-            discountValue: number;
-            enabled?: boolean;
-            /** Format: date-time */
-            endsAt: string;
+            count: number;
             name: string;
-            /** Format: date-time */
-            startsAt: string;
+        };
+        SearchResultFacets: {
+            categories: components["schemas"]["SearchResultIdCount"][];
+            cities: components["schemas"]["SearchResultCityCount"][];
+            /** Format: int64 */
+            inStock: number;
+            manufacturers: components["schemas"]["SearchResultIdCount"][];
+            /** Format: int64 */
+            onSale: number;
+            price: components["schemas"]["SearchResultPriceRange"];
+        };
+        SearchResultIdCount: {
+            /** Format: int64 */
+            count: number;
             /** Format: uuid */
-            targetId?: string;
-            targetKey?: string;
-            /** @enum {string} */
-            targetType: "ALL" | "STORE" | "PRODUCT" | "CATEGORY" | "MANUFACTURER" | "ATTRIBUTE" | "SERVICE" | "SERVICE_CATEGORY";
-        };
-        PublicBranch: {
-            address?: string;
-            approximate?: boolean;
-            city?: string;
-            department?: string;
-            /** Format: uuid */
-            id?: string;
-            latitude?: number;
-            longitude?: number;
-            name?: string;
-            openNow?: boolean;
-            openingHours?: {
-                [key: string]: unknown;
-            };
-            phone?: string;
-            serviceIds?: string[];
-            whatsapp?: string;
-        };
-        PublicContact: {
-            email?: string;
-            facebook?: string;
-            instagram?: string;
-            phone?: string;
-            tiktok?: string;
-            website?: string;
-            whatsapp?: string;
-            x?: string;
-            youtube?: string;
-        };
-        PublicStoreSummary: {
-            businessName?: string;
-            /** @enum {string} */
-            businessType?: "PARTS" | "SERVICES" | "BOTH";
-            /** Format: uuid */
-            id?: string;
-            state?: string;
-        };
-        QueryCount: {
-            query?: string;
-            /** Format: int64 */
-            searches?: number;
-            /** Format: int64 */
-            unmet?: number;
-        };
-        QuestionAnswerRequest: {
-            text: string;
-        };
-        QuestionAnswerView: {
-            /** Format: date-time */
-            answeredAt?: string;
-            text?: string;
-        };
-        QuestionSummary: {
-            /** Format: int64 */
-            pending?: number;
-        };
-        Quota: {
-            /** Format: int32 */
-            limit?: number;
-            /** Format: int64 */
-            used?: number;
-        };
-        Rating: {
-            average?: number;
-            /** Format: int64 */
-            count?: number;
-        };
-        RefreshTokenRequest: {
-            refreshToken: string;
-        };
-        RegisterRequest: {
-            /** Format: date */
-            dateBirth: string;
-            /** Format: email */
-            email: string;
-            identification: string;
+            id: string;
             name: string;
-            numberPhone: string;
-            password: string;
-            surname: string;
         };
-        RegisterResponse: {
-            /** Format: uuid */
-            accountId?: string;
-            accountType?: string;
-            email?: string;
-            /** Format: uuid */
-            personId?: string;
-            state?: string;
-            verificationEmailSent?: boolean;
-            /** Format: date-time */
-            verificationTokenExpiresAt?: string;
-        };
-        Registration: {
-            /** Format: date */
-            dateBirth: string;
-            identification: string;
-            name?: string;
-            numberPhone: string;
-            surname?: string;
-        };
-        RejectRequest: {
-            reason: string;
-        };
-        Report: {
-            page?: components["schemas"]["Page"];
-        };
-        Rescore: {
-            model?: string;
-            /** Format: int64 */
-            rows?: number;
-            status?: string;
-        };
-        ResendVerificationRequest: {
-            /** Format: email */
-            email: string;
-        };
-        ResendVerificationResponse: {
-            message?: string;
-            /** Format: int32 */
-            retryAfterSeconds?: number;
-        };
-        Response: {
-            items?: components["schemas"]["StoreSearchItem"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            total?: number;
-        };
-        Result: {
-            errors?: components["schemas"]["RowError"][];
-            /** Format: int32 */
-            rows?: number;
-            /** Format: int32 */
-            updated?: number;
-        };
-        ReviewEligibility: {
-            /** Format: date-time */
-            editableUntil?: string;
-            eligibleOrderIds?: string[];
-            /** Format: uuid */
-            existingReviewId?: string;
-        };
-        ReviewReply: {
-            /** Format: date-time */
-            repliedAt?: string;
-            text?: string;
-        };
-        ReviewReplyRequest: {
-            text: string;
-        };
-        ReviewReplyView: {
-            /** Format: date-time */
-            repliedAt?: string;
-            text?: string;
-        };
-        ReviewSummary: {
-            aspects?: components["schemas"]["AspectSummary"][];
-            average?: number;
-            /** Format: int64 */
-            count?: number;
-            distribution?: {
-                [key: string]: number;
-            };
-            highlights?: string[];
-        };
-        ReviewUpdateRequest: {
-            aspects?: {
-                [key: string]: number;
-            };
-            comment?: string;
-            /** Format: int32 */
-            rating: number;
-        };
-        Reviewer: {
-            /** Format: uuid */
-            accountId?: string;
-            email?: string;
-            name?: string;
-        };
-        Role: {
-            code?: string;
-            description?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: int64 */
-            members?: number;
-            name?: string;
-            permissions?: string[];
-            system?: boolean;
-        };
-        RoleRequest: {
-            description?: string;
-            name: string;
-            permissions?: string[];
-        };
-        RowError: {
-            code?: string;
-            /** Format: int32 */
-            line?: number;
-            message?: string;
-        };
-        Sale: {
-            /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
-            invoice?: components["schemas"]["SaleInvoice"];
-            items?: components["schemas"]["Item"][];
-            /** Format: uuid */
-            saleId?: string;
-            shipment?: components["schemas"]["Shipment"];
-            shippingCost?: number;
-            status?: string;
-            /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
-            subtotal?: number;
-            total?: number;
-        };
-        SaleDetailResponse: {
-            /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            customerName?: string;
-            deliveryAddress?: components["schemas"]["DeliveryAddress"];
-            invoice?: components["schemas"]["SaleInvoice"];
-            items?: components["schemas"]["Item"][];
-            /** Format: uuid */
-            orderId?: string;
-            /** Format: int64 */
-            orderNumber?: number;
-            paymentMethod?: string;
-            paymentStatus?: string;
-            /** Format: uuid */
-            saleId?: string;
-            shipment?: components["schemas"]["Shipment"];
-            shippingCost?: number;
-            status?: string;
-            subtotal?: number;
-            total?: number;
-        };
-        SaleInvoice: {
-            fileName?: string;
-            /** Format: int64 */
-            sizeBytes?: number;
-            /** Format: date-time */
-            uploadedAt?: string;
-        };
-        SaleRef: {
-            /** Format: uuid */
-            saleId?: string;
-            status?: string;
-            /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
-        };
-        SaleStatusRequest: {
-            status: string;
-        };
-        SaleSummaryResponse: {
-            /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            customerName?: string;
-            /** Format: int32 */
-            itemCount?: number;
-            /** Format: uuid */
-            orderId?: string;
-            /** Format: int64 */
-            orderNumber?: number;
-            paymentStatus?: string;
-            /** Format: uuid */
-            saleId?: string;
-            shipmentStatus?: string;
-            shippingCost?: number;
-            status?: string;
-            subtotal?: number;
-            total?: number;
-        };
-        SaleView: {
-            branchName?: string;
-            cancellationReason?: string;
-            /** Format: date-time */
-            cancelledAt?: string;
-            /** Format: date-time */
-            confirmedAt?: string;
-            fulfillmentType?: string;
-            /** Format: uuid */
-            id?: string;
-            status?: string;
-            storeName?: string;
-            total?: number;
-        };
-        SalesForecast: {
-            method?: string;
-            nextMonth?: components["schemas"]["NextMonth"];
-            status?: string;
-            topProducts?: components["schemas"]["ProductForecast"][];
-            weekly?: components["schemas"]["WeekPoint"][];
-            /** Format: int32 */
-            weeksAvailable?: number;
-            /** Format: int32 */
-            weeksRequired?: number;
-        };
-        SalesReport: {
-            byBranch?: components["schemas"]["BranchSales"][];
-            byCategory?: components["schemas"]["CategorySales"][];
-            /** Format: date */
-            from?: string;
-            /** @enum {string} */
-            granularity?: "DAY" | "WEEK" | "MONTH";
-            previous?: components["schemas"]["Totals"];
-            series?: components["schemas"]["SeriesPoint"][];
-            /** Format: date */
-            to?: string;
-            topProducts?: components["schemas"]["ProductSales"][];
-            totals?: components["schemas"]["Totals"];
-        };
-        SalesSummary: {
-            /** Format: int64 */
-            ordersThisMonth?: number;
-            /** Format: int64 */
-            pendingOrders?: number;
-            /** Format: int64 */
-            preparingOrders?: number;
-            revenueThisMonth?: number;
-        };
-        SearchReport: {
-            byMunicipality?: components["schemas"]["MunicipalityCount"][];
-            /** Format: date */
-            from?: string;
-            /** Format: date */
-            to?: string;
-            topQueries?: components["schemas"]["QueryCount"][];
-            topUnmetQueries?: components["schemas"]["UnmetQuery"][];
-            topVehicles?: components["schemas"]["VehicleCount"][];
-            /** Format: int64 */
-            totalSearches?: number;
-            unmetRate?: number;
-            /** Format: int64 */
-            unmetSearches?: number;
-        };
-        SearchResponse: {
-            facets?: components["schemas"]["Facets"];
-            items?: components["schemas"]["ServiceCard"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-            /** Format: int64 */
-            total?: number;
-        };
-        Security: {
-            requireStaffTwoFactor?: boolean;
-        };
-        SegmentSummary: {
-            /** @enum {string} */
-            code?: "NEW" | "FREQUENT" | "AT_RISK" | "DORMANT" | "OCCASIONAL";
-            /** Format: int64 */
-            customers?: number;
-            label?: string;
-            revenue?: number;
+        SearchResultPriceRange: {
+            max: number;
+            min: number;
         };
         SellerSignupRequest: {
             account: components["schemas"]["RegisterRequest"];
             /** @enum {string} */
             legalType: "NATURAL_PERSON" | "LEGAL_ENTITY";
             /** Format: uuid */
-            planId?: string;
+            planId: string;
             store: components["schemas"]["StoreRegistrationRequest"];
         };
         SellerSignupResponse: {
-            account?: components["schemas"]["RegisterResponse"];
+            account: components["schemas"]["RegisterResponse"];
             /** Format: uuid */
-            applicationId?: string;
+            applicationId: string;
             /** @enum {string} */
-            applicationStatus?: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
-            planCode?: string;
-            store?: components["schemas"]["StoreResponse"];
+            applicationStatus: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
+            planCode: string;
+            store: components["schemas"]["StoreResponse"];
         };
-        SeriesPoint: {
+        ServiceBrowseControllerCategoryItem: {
+            /** @enum {string} */
+            category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
             /** Format: int64 */
-            orders?: number;
-            /** Format: date */
-            periodStart?: string;
-            revenue?: number;
+            count: number;
+            icon: string;
+            label: string;
+        };
+        ServiceBrowseControllerSearchResponse: {
+            facets: components["schemas"]["ServiceBrowseControllerSearchResponseFacets"];
+            items: components["schemas"]["ServiceCard"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
             /** Format: int64 */
-            units?: number;
+            total: number;
+        };
+        ServiceBrowseControllerSearchResponseFacets: {
+            categories: components["schemas"]["ServiceSearchResultCategoryCount"][];
+            cities: components["schemas"]["SearchResultCityCount"][];
         };
         ServiceCard: {
-            basePriceFrom?: number;
-            bookingEnabled?: boolean;
-            branch?: components["schemas"]["Branch"];
+            basePriceFrom: number;
+            bookingEnabled: boolean;
+            branch: components["schemas"]["ServiceCardBranch"];
             /** @enum {string} */
-            category?: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            distanceKm?: number;
+            category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
+            distanceKm: number;
             /** Format: int32 */
-            durationMinutes?: number;
+            durationMinutes: number;
             /** Format: uuid */
-            id?: string;
-            imageUrl?: string;
-            name?: string;
-            priceFrom?: number;
-            promotion?: components["schemas"]["Promotion"];
-            store?: components["schemas"]["Store"];
+            id: string;
+            imageUrl: string;
+            name: string;
+            priceFrom: number;
+            promotion: components["schemas"]["ServiceCardPromotion"];
+            store: components["schemas"]["ServiceCardStore"];
+        };
+        ServiceCardBranch: {
+            address: string;
+            city: string;
+            /** Format: uuid */
+            id: string;
+            latitude: number;
+            longitude: number;
+            name: string;
+            openNow: boolean;
+        };
+        ServiceCardPromotion: {
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            label: string;
+        };
+        ServiceCardStore: {
+            businessType: string;
+            /** Format: uuid */
+            id: string;
+            logoUrl: string;
+            name: string;
+            rating: number;
         };
         ServiceDetail: {
             basePriceFrom?: number;
             bookingEnabled?: boolean;
-            branch?: components["schemas"]["Branch"];
-            branches?: components["schemas"]["PublicBranch"][];
+            branch?: components["schemas"]["ServiceCardBranch"];
+            branches: components["schemas"]["PublicBranchesPublicBranch"][];
             /** @enum {string} */
             category?: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            description?: string;
+            description: string;
             distanceKm?: number;
             /** Format: int32 */
             durationMinutes?: number;
@@ -6499,123 +6828,89 @@ export interface components {
             imageUrl?: string;
             name?: string;
             priceFrom?: number;
-            promotion?: components["schemas"]["Promotion"];
-            related?: components["schemas"]["ServiceCard"][];
-            store?: components["schemas"]["Store"];
-            whatsappEnabled?: boolean;
-            whatsappServiceMessage?: string;
+            promotion?: components["schemas"]["ServiceCardPromotion"];
+            related: components["schemas"]["ServiceCard"][];
+            store?: components["schemas"]["ServiceCardStore"];
+            whatsappEnabled: boolean;
+            whatsappServiceMessage: string;
         };
-        ServiceRef: {
+        ServiceSearchResultCategoryCount: {
             /** @enum {string} */
-            category?: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            /** Format: uuid */
-            id?: string;
-            imageUrl?: string;
-            name?: string;
-        };
-        ServiceRow: {
+            category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
             /** Format: int64 */
-            bookings?: number;
-            /** Format: int64 */
-            directionsClicks?: number;
-            name?: string;
-            /** Format: uuid */
-            serviceId?: string;
-            /** Format: int64 */
-            views?: number;
-            /** Format: int64 */
-            whatsappClicks?: number;
-        };
-        Services: {
-            items?: components["schemas"]["ServiceCard"][];
-            /** Format: int64 */
-            total?: number;
-        };
-        SessionView: {
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-            /** Format: uuid */
-            id?: string;
-            ipAddress?: string;
-            userAgent?: string;
-        };
-        Shipment: {
-            carrier?: string;
-            /** Format: date-time */
-            deliveredAt?: string;
-            events?: components["schemas"]["Event"][];
-            /** Format: uuid */
-            id?: string;
-            /** Format: date-time */
-            shippedAt?: string;
-            status?: string;
-            trackingNumber?: string;
+            count: number;
         };
         ShipmentCreateRequest: {
             carrier: string;
             trackingNumber: string;
         };
         ShipmentStatusRequest: {
-            notes?: string;
+            notes: string;
             status: string;
         };
         SimulatedPaymentRequest: {
             /** Format: uuid */
             clientRequestId: string;
             /** Format: int32 */
-            months?: number;
+            months: number;
             /** Format: uuid */
             planId: string;
             /** @enum {string} */
             simulatedOutcome: "APPROVED" | "REJECTED";
         };
         SimulatedPaymentResponse: {
-            payment?: components["schemas"]["SubscriptionPaymentView"];
-            subscription?: components["schemas"]["SubscriptionResponse"];
-        };
-        Skipped: {
-            code?: string;
-            /** Format: uuid */
-            productId?: string;
-        };
-        Slot: {
-            busy?: boolean;
-            /** Format: date-time */
-            startsAt?: string;
+            payment: components["schemas"]["SubscriptionPaymentView"];
+            subscription: components["schemas"]["SubscriptionResponse"];
         };
         SocialLoginRequest: {
-            registration?: components["schemas"]["Registration"];
+            registration: components["schemas"]["SocialLoginRequestRegistration"];
             token: string;
         };
-        SourceRow: {
-            /** Format: int64 */
-            shares?: number;
-            /** @enum {string} */
-            source?: "WHATSAPP" | "FACEBOOK" | "INSTAGRAM" | "TIKTOK" | "X" | "TELEGRAM" | "CHATGPT" | "OTHER_AI" | "GOOGLE" | "OTHER_SEARCH" | "COPY_LINK" | "INTERNAL" | "DIRECT" | "OTHER";
-            /** Format: int64 */
-            views?: number;
-            /** Format: int64 */
-            visitors?: number;
-            /** Format: int64 */
-            whatsappClicks?: number;
+        SocialLoginRequestRegistration: {
+            /** Format: date */
+            dateBirth: string;
+            identification: string;
+            name: string;
+            numberPhone: string;
+            surname: string;
+        };
+        StaffAdminControllerNewMemberRequest: {
+            /** Format: date */
+            dateBirth: string;
+            /** Format: email */
+            email: string;
+            identification: string;
+            name: string;
+            numberPhone: string;
+            /** Format: uuid */
+            roleId: string;
+            surname: string;
+        };
+        StaffAdminControllerRoleRequest: {
+            description: string;
+            name: string;
+            permissions: string[];
+        };
+        StaffAdminControllerUpdateMemberRequest: {
+            active: boolean;
+            /** Format: uuid */
+            roleId: string;
         };
         StaffBranchesRequest: {
             branchIds: string[];
         };
         StaffInvitationResponse: {
             /** Format: date-time */
-            createdAt?: string;
-            email?: string;
-            expired?: boolean;
+            createdAt: string;
+            email: string;
+            expired: boolean;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string;
             /** Format: uuid */
-            id?: string;
-            permissionCodes?: string[];
-            roleCode?: string;
-            roleName?: string;
+            id: string;
+            permissionCodes: string[];
+            roleCode: string;
+            roleName: string;
         };
         StaffInviteRequest: {
             /** Format: email */
@@ -6623,41 +6918,58 @@ export interface components {
             roleCode: string;
         };
         StaffResponse: {
-            invitations?: components["schemas"]["StaffInvitationResponse"][];
-            members?: components["schemas"]["Member"][];
+            invitations: components["schemas"]["StaffInvitationResponse"][];
+            members: components["schemas"]["StaffResponseMember"][];
             /** Format: uuid */
-            storeId?: string;
+            storeId: string;
+        };
+        StaffResponseAccepted: {
+            email: string;
+            roleName: string;
+            /** Format: uuid */
+            storeId: string;
+            storeName: string;
+        };
+        StaffResponseInvitationPreview: {
+            accountCreationRequired: boolean;
+            email: string;
+            /** Format: date-time */
+            expiresAt: string;
+            permissionCodes: string[];
+            roleCode: string;
+            roleName: string;
+            /** Format: uuid */
+            storeId: string;
+            storeName: string;
+        };
+        StaffResponseMember: {
+            branchIds: string[];
+            email: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            owner: boolean;
+            permissionCodes: string[];
+            roleCode: string;
+            roleNames: string[];
+            status: string;
+            storeWide: boolean;
+            surname: string;
         };
         StaffRoleRequest: {
             roleCode: string;
         };
         StaffRoleResponse: {
-            code?: string;
-            description?: string;
-            name?: string;
-            permissionCodes?: string[];
-        };
-        Stats: {
-            /** Format: int64 */
-            cities?: number;
-            /** Format: int64 */
-            products?: number;
-            /** Format: int64 */
-            stores?: number;
-        };
-        StatusChange: {
-            actorType?: string;
-            /** Format: date-time */
-            changedAt?: string;
-            fromStatus?: string;
-            reasonCode?: string;
-            toStatus?: string;
+            code: string;
+            description: string;
+            name: string;
+            permissionCodes: string[];
         };
         StockAdjustmentRequest: {
             /** Format: uuid */
             branchId: string;
             mode: string;
-            notes?: string;
+            notes: string;
             /** Format: uuid */
             productId: string;
             /** Format: int32 */
@@ -6665,520 +6977,596 @@ export interface components {
             reasonCode: string;
             set?: boolean;
         };
-        StockoutItem: {
-            /** Format: uuid */
-            branchId?: string;
-            branchName?: string;
-            coverDays?: number;
-            /** Format: uuid */
-            inventoryId?: string;
-            level?: string;
-            probability?: number;
-            /** Format: uuid */
-            productId?: string;
-            productName?: string;
-            sku?: string;
-            /** Format: int32 */
-            stock?: number;
-        };
-        StockoutRisk: {
-            algorithm?: string;
-            baseRate?: number;
-            /** Format: date-time */
-            generatedAt?: string;
-            /** Format: int32 */
-            horizonDays?: number;
-            items?: components["schemas"]["StockoutItem"][];
-            minProbability?: number;
-            modelVersion?: string;
-        };
-        Store: {
-            businessType?: string;
-            /** Format: uuid */
-            id?: string;
-            logoUrl?: string;
-            name?: string;
-            rating?: number;
+        StoreAdsControllerPaymentSyncRequest: {
+            transactionId: string;
         };
         StoreApplicationCreatedResponse: {
             /** Format: uuid */
-            applicationId?: string;
-            planCode?: string;
+            applicationId: string;
+            planCode: string;
             /** @enum {string} */
-            status?: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
+            status: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
             /** Format: uuid */
-            storeId?: string;
+            storeId: string;
         };
         StoreApplicationRequest: {
             /** @enum {string} */
             legalType: "NATURAL_PERSON" | "LEGAL_ENTITY";
             /** Format: uuid */
-            planId?: string;
+            planId: string;
             store: components["schemas"]["StoreRegistrationRequest"];
         };
-        StoreApplicationResponse: {
-            applicantEmail?: string;
+        StoreApplicationResponseReviewer: {
             /** Format: uuid */
-            applicationId?: string;
-            businessEmail?: string;
-            businessName?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            documents?: components["schemas"]["Document"][];
-            /** @enum {string} */
-            legalType?: "NATURAL_PERSON" | "LEGAL_ENTITY";
-            nit?: string;
-            plan?: components["schemas"]["PlanResponse"];
-            reviewNotes?: string;
-            /** Format: date-time */
-            reviewedAt?: string;
-            reviewer?: components["schemas"]["Reviewer"];
-            selectedPlan?: components["schemas"]["PlanResponse"];
-            /** @enum {string} */
-            status?: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
-            /** Format: uuid */
-            storeId?: string;
+            accountId: string;
+            email: string;
+            name: string;
         };
         StoreApplicationReviewRequest: {
-            approved?: boolean;
-            notes?: string;
-        };
-        StoreDetail: {
-            branches?: components["schemas"]["BranchView"][];
-            /** Format: int64 */
-            openQuestions?: number;
-            /** Format: int64 */
-            publishedProducts?: number;
-            ratingAverage?: number;
-            /** Format: int64 */
-            ratingCount?: number;
-            /** Format: int64 */
-            stockouts?: number;
-            store?: components["schemas"]["StoreRow"];
-            team?: components["schemas"]["MemberView"][];
+            approved: boolean;
+            notes: string;
         };
         StoreManufacturerRequest: {
-            confirmNew?: boolean;
+            confirmNew: boolean;
             name: string;
         };
         StoreManufacturerResponse: {
-            approved?: boolean;
+            approved: boolean;
             /** Format: uuid */
-            id?: string;
-            name?: string;
-        };
-        StoreMembership: {
-            roles?: string;
-            /** Format: uuid */
-            storeId?: string;
-            storeName?: string;
+            id: string;
+            name: string;
         };
         StoreProductDetail: {
-            attributes?: {
+            attributes: {
                 [key: string]: unknown;
             };
             /** Format: uuid */
-            categoryId?: string;
-            description?: string;
+            categoryId: string;
+            description: string;
             /** Format: uuid */
-            id?: string;
-            images?: components["schemas"]["ProductImageResponse"][];
-            listings?: components["schemas"]["Listing"][];
-            manufacturerApproved?: boolean;
+            id: string;
+            images: components["schemas"]["ProductImageResponse"][];
+            listings: components["schemas"]["StoreProductDetailListing"][];
+            manufacturerApproved: boolean;
             /** Format: uuid */
-            manufacturerId?: string;
-            manufacturerName?: string;
-            name?: string;
-            partNumber?: string;
-            sku?: string;
-            state?: string;
+            manufacturerId: string;
+            manufacturerName: string;
+            name: string;
+            partNumber: string;
+            sku: string;
+            state: string;
             /** Format: uuid */
-            storeId?: string;
-            universal?: boolean;
-            vehicleRules?: components["schemas"]["VehicleRuleResponse"][];
+            storeId: string;
+            universal: boolean;
+            vehicleRules: components["schemas"]["VehicleRuleResponse"][];
+        };
+        StoreProductDetailListing: {
+            appliedPromotionName: string;
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            branchState: string;
+            effectivePrice: number;
+            /** Format: uuid */
+            inventoryId: string;
+            price: number;
+            /** Format: int32 */
+            stock: number;
         };
         StoreProfileResponse: {
-            bannerUrl?: string;
-            businessEmail?: string;
-            businessName?: string;
+            bannerUrl: string;
+            businessEmail: string;
+            businessName: string;
             /** @enum {string} */
-            businessType?: "PARTS" | "SERVICES" | "BOTH";
-            description?: string;
+            businessType: "PARTS" | "SERVICES" | "BOTH";
+            description: string;
             /** Format: uuid */
-            id?: string;
-            logoUrl?: string;
-            nit?: string;
-            publicProfile?: components["schemas"]["PublicContact"];
-            state?: string;
+            id: string;
+            logoUrl: string;
+            nit: string;
+            publicProfile: components["schemas"]["PublishedStoreProfilePublicContact"];
+            state: string;
         };
         StorePublicContactRequest: {
             /** Format: email */
-            email?: string;
-            facebook?: string;
-            instagram?: string;
-            phone?: string;
-            tiktok?: string;
-            website?: string;
-            whatsapp?: string;
-            x?: string;
-            youtube?: string;
+            email: string;
+            facebook: string;
+            instagram: string;
+            phone: string;
+            tiktok: string;
+            website: string;
+            whatsapp: string;
+            x: string;
+            youtube: string;
         };
         StorePublicProfile: {
-            bannerUrl?: string;
+            bannerUrl: string;
             /** Format: int32 */
-            branchCount?: number;
+            branchCount: number;
             /** @enum {string} */
-            businessType?: "PARTS" | "SERVICES" | "BOTH";
-            cities?: string[];
-            contact?: components["schemas"]["PublicContact"];
-            description?: string;
-            featuredProductIds?: string[];
+            businessType: "PARTS" | "SERVICES" | "BOTH";
+            cities: string[];
+            contact: components["schemas"]["PublishedStoreProfilePublicContact"];
+            description: string;
+            featuredProductIds: string[];
             /** Format: uuid */
-            id?: string;
-            logoUrl?: string;
+            id: string;
+            logoUrl: string;
             /** Format: date */
-            memberSince?: string;
-            name?: string;
+            memberSince: string;
+            name: string;
             /** Format: int64 */
-            publishedProducts?: number;
-            rating?: components["schemas"]["StoreRating"];
-            services?: components["schemas"]["StoreServiceItem"][];
-            tagline?: string;
-            verified?: boolean;
-            whatsappEnabled?: boolean;
-            whatsappMessage?: string;
-            whatsappServiceMessage?: string;
+            publishedProducts: number;
+            rating: components["schemas"]["StoreRating"];
+            services: components["schemas"]["StoreServiceItem"][];
+            tagline: string;
+            verified: boolean;
+            whatsappEnabled: boolean;
+            whatsappMessage: string;
+            whatsappServiceMessage: string;
         };
         StoreRating: {
-            average?: number;
+            average: number;
             /** Format: int64 */
-            count?: number;
-        };
-        StoreRef: {
-            /** Format: uuid */
-            id?: string;
-            logoUrl?: string;
-            name?: string;
+            count: number;
         };
         StoreRegistrationRequest: {
             /** Format: email */
             businessEmail: string;
             businessName: string;
             /** @enum {string} */
-            businessType?: "PARTS" | "SERVICES" | "BOTH";
+            businessType: "PARTS" | "SERVICES" | "BOTH";
             nit: string;
         };
-        StoreReport: {
-            /** Format: date-time */
-            computedAt?: string;
-            pairs?: components["schemas"]["PairView"][];
-            source?: string;
-            suggestedCombo?: components["schemas"]["SuggestedCombo"];
-        };
         StoreResponse: {
-            businessEmail?: string;
-            businessName?: string;
+            businessEmail: string;
+            businessName: string;
             /** @enum {string} */
-            businessType?: "PARTS" | "SERVICES" | "BOTH";
+            businessType: "PARTS" | "SERVICES" | "BOTH";
             /** Format: uuid */
-            id?: string;
-            nit?: string;
-            state?: string;
+            id: string;
+            nit: string;
+            state: string;
         };
         StoreReviewRequest: {
-            aspects?: {
+            aspects: {
                 [key: string]: number;
             };
-            comment?: string;
+            comment: string;
             /** Format: uuid */
             orderId: string;
             /** Format: int32 */
             rating: number;
         };
         StoreReviewResponse: {
-            aspects?: {
+            aspects: {
                 [key: string]: number;
             };
-            author?: string;
-            authorName?: string;
-            comment?: string;
+            author: string;
+            authorName: string;
+            comment: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: int32 */
-            rating?: number;
-            reply?: components["schemas"]["ReviewReply"];
+            rating: number;
+            reply: components["schemas"]["ReviewReply"];
             /** Format: date-time */
-            updatedAt?: string;
-            verified?: boolean;
+            updatedAt: string;
+            verified: boolean;
         };
-        StoreRow: {
-            applicationStatus?: string;
+        StoreSearchControllerResponse: {
+            items: components["schemas"]["StoreSearchItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
             /** Format: int64 */
-            branches?: number;
-            businessEmail?: string;
-            businessName?: string;
-            businessType?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: uuid */
-            id?: string;
-            nit?: string;
-            /** Format: int64 */
-            orders30d?: number;
-            /** Format: date-time */
-            paidThrough?: string;
-            planName?: string;
-            /** Format: int64 */
-            products?: number;
-            revenue30d?: number;
-            state?: string;
-            /** Format: date-time */
-            trialEndsAt?: string;
+            total: number;
         };
         StoreSearchItem: {
             /** Format: int64 */
-            activeServices?: number;
+            activeServices: number;
             /** Format: int32 */
-            branchCount?: number;
+            branchCount: number;
             /** @enum {string} */
-            businessType?: "PARTS" | "SERVICES" | "BOTH";
-            cities?: string[];
-            description?: string;
+            businessType: "PARTS" | "SERVICES" | "BOTH";
+            cities: string[];
+            description: string;
             /** Format: uuid */
-            id?: string;
-            logoUrl?: string;
-            name?: string;
+            id: string;
+            logoUrl: string;
+            name: string;
             /** Format: int64 */
-            publishedProducts?: number;
-            rating?: components["schemas"]["Rating"];
+            publishedProducts: number;
+            rating: components["schemas"]["StoreSearchItemRating"];
+        };
+        StoreSearchItemRating: {
+            average: number;
+            /** Format: int64 */
+            count: number;
         };
         StoreServiceItem: {
-            basePriceFrom?: number;
-            bookingEnabled?: boolean;
-            branchIds?: string[];
-            /** @enum {string} */
-            category?: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            description?: string;
-            /** Format: int32 */
-            durationMinutes?: number;
-            /** Format: uuid */
-            id?: string;
-            imageUrl?: string;
-            name?: string;
-            priceFrom?: number;
-            promotion?: components["schemas"]["Promotion"];
-        };
-        StoreServiceRequest: {
-            active?: boolean;
-            bookingEnabled?: boolean;
-            branchIds?: string[];
+            basePriceFrom: number;
+            bookingEnabled: boolean;
+            branchIds: string[];
             /** @enum {string} */
             category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            description?: string;
+            description: string;
             /** Format: int32 */
-            durationMinutes?: number;
+            durationMinutes: number;
+            /** Format: uuid */
+            id: string;
+            imageUrl: string;
             name: string;
-            priceFrom?: number;
+            priceFrom: number;
+            promotion: components["schemas"]["ServiceCardPromotion"];
+        };
+        StoreServiceRequest: {
+            active: boolean;
+            bookingEnabled: boolean;
+            branchIds: string[];
+            /** @enum {string} */
+            category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
+            description: string;
             /** Format: int32 */
-            slotMinutes?: number;
+            durationMinutes: number;
+            name: string;
+            priceFrom: number;
             /** Format: int32 */
-            sortOrder?: number;
+            slotMinutes: number;
+            /** Format: int32 */
+            sortOrder: number;
             /** Format: int64 */
-            version?: number;
+            version: number;
         };
         StoreServiceView: {
-            active?: boolean;
-            bookingEnabled?: boolean;
-            branchIds?: string[];
+            active: boolean;
+            bookingEnabled: boolean;
+            branchIds: string[];
             /** @enum {string} */
-            category?: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
-            description?: string;
+            category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
+            description: string;
             /** Format: int32 */
-            durationMinutes?: number;
+            durationMinutes: number;
             /** Format: uuid */
-            id?: string;
-            imageUrl?: string;
-            name?: string;
-            priceFrom?: number;
+            id: string;
+            imageUrl: string;
+            name: string;
+            priceFrom: number;
             /** Format: int32 */
-            slotMinutes?: number;
+            slotMinutes: number;
             /** Format: int32 */
-            sortOrder?: number;
+            sortOrder: number;
             /** Format: int64 */
-            version?: number;
+            version: number;
         };
         StoreSettings: {
-            catalog?: components["schemas"]["Catalog"];
-            contact?: components["schemas"]["Contact"];
-            notifications?: components["schemas"]["Notifications"];
-            profile?: components["schemas"]["Profile"];
-            security?: components["schemas"]["Security"];
+            catalog: components["schemas"]["StoreSettingsCatalog"];
+            contact: components["schemas"]["StoreSettingsContact"];
+            notifications: components["schemas"]["StoreSettingsNotifications"];
+            profile: components["schemas"]["StoreSettingsProfile"];
+            security: components["schemas"]["StoreSettingsSecurity"];
+        };
+        StoreSettingsCatalog: {
+            showExactStock: boolean;
+        };
+        StoreSettingsContact: {
+            whatsappEnabled: boolean;
+            whatsappMessage: string;
+            whatsappServiceMessage: string;
+        };
+        StoreSettingsNotifications: {
+            lowStock: boolean;
+            newBooking: boolean;
+            newOrder: boolean;
+            newReview: boolean;
+            questions: boolean;
+            recipients: string[];
+            weeklyReport: boolean;
+        };
+        StoreSettingsProfile: {
+            featuredProductIds: string[];
+            showBranchesMap: boolean;
+            tagline: string;
+        };
+        StoreSettingsSecurity: {
+            requireStaffTwoFactor: boolean;
         };
         StoreSetupResponse: {
-            authentication?: components["schemas"]["LoginResponse"];
-            recommendedPlan?: components["schemas"]["PlanResponse"];
-            status?: string;
+            authentication: components["schemas"]["LoginResponse"];
+            recommendedPlan: components["schemas"]["PlanResponse"];
+            status: string;
             /** Format: uuid */
-            storeId?: string;
+            storeId: string;
             /** Format: date-time */
-            trialEndsAt?: string;
+            trialEndsAt: string;
         };
         StoreStatusResponse: {
-            state?: string;
+            state: string;
             /** Format: uuid */
-            storeId?: string;
+            storeId: string;
         };
         StoreUpdateRequest: {
             /** Format: email */
-            businessEmail?: string;
-            businessName?: string;
+            businessEmail: string;
+            businessName: string;
             /** @enum {string} */
-            businessType?: "PARTS" | "SERVICES" | "BOTH";
-            description?: string;
-            nit?: string;
-            publicProfile?: components["schemas"]["StorePublicContactRequest"];
+            businessType: "PARTS" | "SERVICES" | "BOTH";
+            description: string;
+            nit: string;
+            publicProfile: components["schemas"]["StorePublicContactRequest"];
+        };
+        StoresAdminBranchView: {
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            municipality: string;
+            name: string;
+        };
+        StoresAdminMemberView: {
+            email: string;
+            name: string;
+            roles: string;
+            state: string;
+        };
+        StoresAdminStoreDetail: {
+            branches: components["schemas"]["StoresAdminBranchView"][];
+            /** Format: int64 */
+            openQuestions: number;
+            /** Format: int64 */
+            publishedProducts: number;
+            ratingAverage: number;
+            /** Format: int64 */
+            ratingCount: number;
+            /** Format: int64 */
+            stockouts: number;
+            store: components["schemas"]["StoresAdminStoreRow"];
+            team: components["schemas"]["StoresAdminMemberView"][];
+        };
+        StoresAdminStoreRow: {
+            applicationStatus: string;
+            /** Format: int64 */
+            branches: number;
+            businessEmail: string;
+            businessName: string;
+            businessType: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            nit: string;
+            /** Format: int64 */
+            orders30d: number;
+            /** Format: date-time */
+            paidThrough: string;
+            planName: string;
+            /** Format: int64 */
+            products: number;
+            revenue30d: number;
+            state: string;
+            /** Format: date-time */
+            trialEndsAt: string;
+        };
+        StoreverificationStoreApplicationResponse: {
+            applicantEmail: string;
+            /** Format: uuid */
+            applicationId: string;
+            businessEmail: string;
+            businessName: string;
+            /** Format: date-time */
+            createdAt: string;
+            documents: components["schemas"]["StoreverificationStoreApplicationResponseDocument"][];
+            /** @enum {string} */
+            legalType: "NATURAL_PERSON" | "LEGAL_ENTITY";
+            nit: string;
+            plan: components["schemas"]["PlanResponse"];
+            reviewNotes: string;
+            /** Format: date-time */
+            reviewedAt: string;
+            reviewer: components["schemas"]["StoreApplicationResponseReviewer"];
+            selectedPlan: components["schemas"]["PlanResponse"];
+            /** @enum {string} */
+            status: "PENDING_REVIEW" | "CONFIGURATION_PENDING" | "REJECTED" | "ACTIVE";
+            /** Format: uuid */
+            storeId: string;
+        };
+        StoreverificationStoreApplicationResponseDocument: {
+            contentType: string;
+            filename: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** @enum {string} */
+            type: "IDENTITY_DOCUMENT" | "RUT" | "LEGAL_REPRESENTATIVE_ID" | "CERTIFICATE_OF_EXISTENCE";
         };
         SubscriptionPaymentSyncRequest: {
             transactionId: string;
         };
         SubscriptionPaymentView: {
             /** Format: int64 */
-            amountCop?: number;
+            amountCop: number;
             /** Format: date-time */
-            createdAt?: string;
-            currency?: string;
+            createdAt: string;
+            currency: string;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: int32 */
-            months?: number;
+            months: number;
             /** Format: date-time */
-            paidAt?: string;
+            paidAt: string;
             /** Format: date-time */
-            periodEndsAt?: string;
+            periodEndsAt: string;
             /** Format: date-time */
-            periodStartsAt?: string;
-            planCode?: string;
-            planName?: string;
-            provider?: string;
-            reference?: string;
-            status?: string;
+            periodStartsAt: string;
+            planCode: string;
+            planName: string;
+            provider: string;
+            reference: string;
+            status: string;
         };
         SubscriptionResponse: {
-            canManage?: boolean;
-            capabilities?: string[];
+            canManage: boolean;
+            capabilities: string[];
             /** Format: int64 */
-            daysRemaining?: number;
+            daysRemaining: number;
             /** Format: date-time */
-            paidThrough?: string;
+            paidThrough: string;
             /** @enum {string} */
-            paymentMode?: "SIMULATED" | "WOMPI" | "NONE";
-            plan?: components["schemas"]["PlanResponse"];
-            planChangeAllowed?: boolean;
-            selectedPlan?: components["schemas"]["PlanResponse"];
+            paymentMode: "SIMULATED" | "WOMPI" | "NONE";
+            plan: components["schemas"]["PlanResponse"];
+            planChangeAllowed: boolean;
+            selectedPlan: components["schemas"]["PlanResponse"];
             /** @enum {string} */
-            status?: "PENDING_SETUP" | "TRIALING" | "ACTIVE" | "EXPIRED";
+            status: "PENDING_SETUP" | "TRIALING" | "ACTIVE" | "EXPIRED";
             /** Format: uuid */
-            storeId?: string;
+            storeId: string;
             /** Format: date-time */
-            trialEndsAt?: string;
+            trialEndsAt: string;
             /** Format: date-time */
-            trialStartsAt?: string;
-            usage?: components["schemas"]["Usage"];
+            trialStartsAt: string;
+            usage: components["schemas"]["SubscriptionResponseUsage"];
             /** Format: date-time */
-            validThrough?: string;
+            validThrough: string;
         };
-        SuggestedCombo: {
-            names?: string[];
-            productIds?: string[];
-            reason?: string;
-        };
-        Summary: {
-            averageScore?: number;
+        SubscriptionResponseQuota: {
             /** Format: int32 */
-            days?: number;
+            limit: number;
             /** Format: int64 */
-            fraudConfirmed?: number;
-            /** Format: int64 */
-            legit?: number;
-            /** Format: int64 */
-            pendingReview?: number;
-            /** Format: int64 */
-            review?: number;
-            reviewAmount?: number;
-            /** Format: int64 */
-            total?: number;
+            used: number;
         };
-        Totals: {
-            averageTicket?: number;
-            cancellationRate?: number;
-            /** Format: int64 */
-            cancelledOrders?: number;
-            /** Format: int64 */
-            customers?: number;
-            discounts?: number;
-            /** Format: int64 */
-            orders?: number;
-            revenue?: number;
-            /** Format: int64 */
-            units?: number;
+        SubscriptionResponseUsage: {
+            branches: components["schemas"]["SubscriptionResponseQuota"];
+            products: components["schemas"]["SubscriptionResponseQuota"];
+            users: components["schemas"]["SubscriptionResponseQuota"];
+        };
+        SuggestionsResult: {
+            products: components["schemas"]["ProductResponse"][];
+            serviceCategories: ("MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER")[];
+            services: components["schemas"]["SuggestionsServiceSuggestion"][];
+            stores: components["schemas"]["SuggestionsStoreSuggestion"][];
+            suggestions: components["schemas"]["SuggestionsSuggestion"][];
+        };
+        SuggestionsServiceSuggestion: {
+            /** @enum {string} */
+            category: "MECHANICS" | "ELECTRICAL" | "ALIGNMENT_BALANCING" | "TIRES" | "LUBRICATION" | "BODY_PAINT" | "INSTALLATION" | "DIAGNOSTICS" | "AC" | "OTHER";
+            /** Format: uuid */
+            id: string;
+            name: string;
+            storeName: string;
+        };
+        SuggestionsStoreSuggestion: {
+            city: string;
+            /** Format: uuid */
+            id: string;
+            logoUrl: string;
+            name: string;
+        };
+        SuggestionsSuggestion: {
+            kind: string;
+            term: string;
+        };
+        TrafficControllerAdEventRequest: {
+            anonymousId: string;
+            kind: string;
+            token: string;
+            tokens: string[];
+        };
+        TrafficControllerPageviewRequest: {
+            anonymousId: string;
+            path: string;
+            referrer: string;
+        };
+        TrafficControllerVisibilityRequest: {
+            anonymousId: string;
+            /** Format: uuid */
+            branchId: string;
+            channel: string;
+            kind: string;
+            /** Format: uuid */
+            productId: string;
+            ref: string;
+            referrer: string;
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: uuid */
+            storeId: string;
+            utmSource: string;
         };
         TransferRequest: {
             /** Format: uuid */
             fromBranchId: string;
-            idempotencyKey?: string;
-            items?: components["schemas"]["Item"][];
+            idempotencyKey: string;
+            items: components["schemas"]["TransferRequestItem"][];
             mode: string;
-            notes?: string;
+            notes: string;
             /** Format: uuid */
             toBranchId: string;
         };
+        TransferRequestItem: {
+            /** Format: uuid */
+            productId: string;
+            /** Format: int32 */
+            quantity: number;
+        };
         TransferResponse: {
-            actorName?: string;
+            actorName: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: uuid */
-            fromBranchId?: string;
-            fromBranchName?: string;
+            fromBranchId: string;
+            fromBranchName: string;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: int32 */
-            itemCount?: number;
-            items?: components["schemas"]["Item"][];
-            mode?: string;
-            notes?: string;
+            itemCount: number;
+            items: components["schemas"]["TransferResponseItem"][];
+            mode: string;
+            notes: string;
             /** Format: uuid */
-            toBranchId?: string;
-            toBranchName?: string;
+            toBranchId: string;
+            toBranchName: string;
             /** Format: int32 */
-            totalUnits?: number;
+            totalUnits: number;
+        };
+        TransferResponseItem: {
+            /** Format: int32 */
+            fromStock: number;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            toStock: number;
         };
         TransferSummary: {
-            actorName?: string;
+            actorName: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: uuid */
-            fromBranchId?: string;
-            fromBranchName?: string;
+            fromBranchId: string;
+            fromBranchName: string;
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: int32 */
-            itemCount?: number;
-            mode?: string;
-            notes?: string;
+            itemCount: number;
+            mode: string;
+            notes: string;
             /** Format: uuid */
-            toBranchId?: string;
-            toBranchName?: string;
+            toBranchId: string;
+            toBranchName: string;
             /** Format: int32 */
-            totalUnits?: number;
+            totalUnits: number;
         };
         TwoFactorChallengeRequest: {
             /** Format: uuid */
             challengeId: string;
         };
         TwoFactorConfirmRequest: {
-            action?: string;
+            action: string;
             code: string;
         };
         TwoFactorDisableRequest: {
@@ -7191,88 +7579,56 @@ export interface components {
         };
         TwoFactorResendResponse: {
             /** Format: uuid */
-            challengeId?: string;
+            challengeId: string;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string;
             /** Format: int64 */
-            retryAfterSeconds?: number;
+            retryAfterSeconds: number;
         };
         TwoFactorSetupRequest: {
-            action?: string;
+            action: string;
         };
         TwoFactorSetupResponse: {
             /** Format: int64 */
-            codeValidMinutes?: number;
+            codeValidMinutes: number;
             /** Format: int64 */
-            retryAfterSeconds?: number;
-            sent?: boolean;
+            retryAfterSeconds: number;
+            sent: boolean;
         };
         TwoFactorStatusResponse: {
-            enabled?: boolean;
-            method?: string;
+            enabled: boolean;
+            method: string;
         };
         UnlockAccountRequest: {
             /** Format: email */
             email: string;
         };
         UnlockAccountResponse: {
-            message?: string;
-        };
-        UnmetQuery: {
-            query?: string;
-            /** Format: int64 */
-            searches?: number;
-        };
-        UnsubscribeRequest: {
-            token?: string;
-        };
-        UpdateMemberRequest: {
-            active?: boolean;
-            /** Format: uuid */
-            roleId?: string;
-        };
-        Usage: {
-            branches?: components["schemas"]["Quota"];
-            products?: components["schemas"]["Quota"];
-            users?: components["schemas"]["Quota"];
-        };
-        VehicleCount: {
-            /** Format: uuid */
-            makeId?: string;
-            makeName?: string;
-            /** Format: uuid */
-            modelId?: string;
-            modelName?: string;
-            /** Format: int64 */
-            searches?: number;
-            /** Format: int64 */
-            unmet?: number;
-            /** Format: int32 */
-            year?: number;
+            message: string;
         };
         VehicleOption: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
+            id: string;
+            name: string;
         };
         VehicleRuleRequest: {
             /** Format: uuid */
             makeId: string;
             /** Format: uuid */
-            modelId?: string;
+            modelId: string;
             /** Format: uuid */
-            versionId?: string;
+            versionId: string;
         };
         VehicleRuleResponse: {
             /** Format: uuid */
-            makeId?: string;
-            makeName?: string;
+            makeId: string;
+            makeName: string;
             /** Format: uuid */
-            modelId?: string;
-            modelName?: string;
+            modelId: string;
+            modelName: string;
             /** Format: uuid */
-            versionId?: string;
-            versionLabel?: string;
+            versionId: string;
+            versionLabel: string;
         };
         VerifyEmailCodeRequest: {
             code: string;
@@ -7281,67 +7637,110 @@ export interface components {
         };
         VerifyEmailResponse: {
             /** Format: uuid */
-            accountId?: string;
-            email?: string;
-            message?: string;
-            state?: string;
+            accountId: string;
+            email: string;
+            message: string;
+            state: string;
         };
         VersionOption: {
             /** Format: uuid */
-            id?: string;
-            label?: string;
+            id: string;
+            label: string;
         };
         VisibilityReport: {
-            bookings?: components["schemas"]["Bookings"];
-            byBranch?: components["schemas"]["BranchRow"][];
-            bySource?: components["schemas"]["SourceRow"][];
-            daily?: components["schemas"]["DayRow"][];
+            bookings: components["schemas"]["VisibilityReportBookings"];
+            byBranch: components["schemas"]["VisibilityReportBranchRow"][];
+            bySource: components["schemas"]["VisibilityReportSourceRow"][];
+            daily: components["schemas"]["VisibilityReportDayRow"][];
             /** Format: int64 */
-            directionsClicks?: number;
+            directionsClicks: number;
             /** Format: date */
-            from?: string;
+            from: string;
             /** Format: int64 */
-            productViews?: number;
+            productViews: number;
             /** Format: int64 */
-            productVisitors?: number;
+            productVisitors: number;
             /** Format: int64 */
-            profileViews?: number;
+            profileViews: number;
             /** Format: int64 */
-            profileVisitors?: number;
+            profileVisitors: number;
             /** Format: int64 */
-            serviceViews?: number;
+            serviceViews: number;
             /** Format: int64 */
-            shares?: number;
+            shares: number;
             /** Format: date */
-            to?: string;
-            topProducts?: components["schemas"]["ProductRow"][];
-            topServices?: components["schemas"]["ServiceRow"][];
+            to: string;
+            topProducts: components["schemas"]["VisibilityReportProductRow"][];
+            topServices: components["schemas"]["VisibilityReportServiceRow"][];
             /** Format: int64 */
-            whatsappClicks?: number;
+            whatsappClicks: number;
         };
-        VisibilityRequest: {
-            anonymousId?: string;
-            /** Format: uuid */
-            branchId?: string;
-            channel?: string;
-            kind?: string;
-            /** Format: uuid */
-            productId?: string;
-            ref?: string;
-            referrer?: string;
-            /** Format: uuid */
-            serviceId?: string;
-            /** Format: uuid */
-            storeId?: string;
-            utmSource?: string;
+        VisibilityReportBookings: {
+            /** Format: int64 */
+            completed: number;
+            /** Format: int64 */
+            confirmed: number;
+            /** Format: int64 */
+            noShow: number;
+            /** Format: int64 */
+            requested: number;
         };
-        WeekPoint: {
-            actual?: number;
-            forecast?: number;
-            high?: number;
-            low?: number;
+        VisibilityReportBranchRow: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: int64 */
+            directionsClicks: number;
+            name: string;
+            /** Format: int64 */
+            whatsappClicks: number;
+        };
+        VisibilityReportDayRow: {
             /** Format: date */
-            weekStart?: string;
+            day: string;
+            /** Format: int64 */
+            productViews: number;
+            /** Format: int64 */
+            profileViews: number;
+            /** Format: int64 */
+            whatsappClicks: number;
+        };
+        VisibilityReportProductRow: {
+            name: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: int64 */
+            shares: number;
+            /** Format: int64 */
+            views: number;
+            /** Format: int64 */
+            visitors: number;
+            /** Format: int64 */
+            whatsappClicks: number;
+        };
+        VisibilityReportServiceRow: {
+            /** Format: int64 */
+            bookings: number;
+            /** Format: int64 */
+            directionsClicks: number;
+            name: string;
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: int64 */
+            views: number;
+            /** Format: int64 */
+            whatsappClicks: number;
+        };
+        VisibilityReportSourceRow: {
+            /** Format: int64 */
+            shares: number;
+            /** @enum {string} */
+            source: "WHATSAPP" | "FACEBOOK" | "INSTAGRAM" | "TIKTOK" | "X" | "TELEGRAM" | "CHATGPT" | "OTHER_AI" | "GOOGLE" | "OTHER_SEARCH" | "COPY_LINK" | "INTERNAL" | "DIRECT" | "OTHER";
+            /** Format: int64 */
+            views: number;
+            /** Format: int64 */
+            visitors: number;
+            /** Format: int64 */
+            whatsappClicks: number;
         };
     };
     responses: never;
@@ -7511,7 +7910,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageResponseAccountRow"];
+                    "application/json": components["schemas"]["PageResponseAccountsAdminAccountRow"];
                 };
             };
         };
@@ -7533,7 +7932,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccountDetail"];
+                    "application/json": components["schemas"]["AccountsAdminAccountDetail"];
                 };
             };
         };
@@ -7654,7 +8053,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RejectRequest"];
+                "application/json": components["schemas"]["AdAdminControllerRejectRequest"];
             };
         };
         responses: {
@@ -7720,7 +8119,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PricesRequest"];
+                "application/json": components["schemas"]["AdAdminControllerPricesRequest"];
             };
         };
         responses: {
@@ -7778,7 +8177,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Report"];
+                    "application/json": components["schemas"]["PlatformStatsReport"];
                 };
             };
         };
@@ -7829,7 +8228,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Report"];
+                    "application/json": components["schemas"]["AuditQueriesReport"];
                 };
             };
         };
@@ -7849,7 +8248,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActionOption"][];
+                    "application/json": components["schemas"]["AuditQueriesActionOption"][];
                 };
             };
         };
@@ -8049,7 +8448,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminMe"];
+                    "application/json": components["schemas"]["AdminMeControllerAdminMe"];
                 };
             };
         };
@@ -8069,7 +8468,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModelView"][];
+                    "application/json": components["schemas"]["MlModelsAdminModelView"][];
                 };
             };
         };
@@ -8091,7 +8490,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Rescore"];
+                    "application/json": components["schemas"]["MlScoringJobsRescore"];
                 };
             };
         };
@@ -8116,7 +8515,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageResponseOrderRow"];
+                    "application/json": components["schemas"]["PageResponseOrdersAdminOrderRow"];
                 };
             };
         };
@@ -8138,7 +8537,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderDetail"];
+                    "application/json": components["schemas"]["OrdersAdminOrderDetail"];
                 };
             };
         };
@@ -8164,7 +8563,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageResponseAssessment"];
+                    "application/json": components["schemas"]["PageResponsePaymentRiskAdminAssessment"];
                 };
             };
         };
@@ -8184,7 +8583,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Summary"];
+                    "application/json": components["schemas"]["PaymentRiskAdminSummary"];
                 };
             };
         };
@@ -8200,7 +8599,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OutcomeRequest"];
+                "application/json": components["schemas"]["AnomaliesAdminControllerOutcomeRequest"];
             };
         };
         responses: {
@@ -8234,7 +8633,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageResponsePaymentRow"];
+                    "application/json": components["schemas"]["PageResponseOrdersAdminPaymentRow"];
                 };
             };
         };
@@ -8621,7 +9020,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Member"][];
+                    "application/json": components["schemas"]["PlatformStaffMember"][];
                 };
             };
         };
@@ -8635,7 +9034,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NewMemberRequest"];
+                "application/json": components["schemas"]["StaffAdminControllerNewMemberRequest"];
             };
         };
         responses: {
@@ -8645,7 +9044,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Member"];
+                    "application/json": components["schemas"]["PlatformStaffMember"];
                 };
             };
         };
@@ -8665,7 +9064,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Permission"][];
+                    "application/json": components["schemas"]["PlatformStaffPermission"][];
                 };
             };
         };
@@ -8685,7 +9084,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Role"][];
+                    "application/json": components["schemas"]["PlatformStaffRole"][];
                 };
             };
         };
@@ -8699,7 +9098,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RoleRequest"];
+                "application/json": components["schemas"]["StaffAdminControllerRoleRequest"];
             };
         };
         responses: {
@@ -8709,7 +9108,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Role"];
+                    "application/json": components["schemas"]["PlatformStaffRole"];
                 };
             };
         };
@@ -8725,7 +9124,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RoleRequest"];
+                "application/json": components["schemas"]["StaffAdminControllerRoleRequest"];
             };
         };
         responses: {
@@ -8735,7 +9134,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Role"];
+                    "application/json": components["schemas"]["PlatformStaffRole"];
                 };
             };
         };
@@ -8791,7 +9190,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateMemberRequest"];
+                "application/json": components["schemas"]["StaffAdminControllerUpdateMemberRequest"];
             };
         };
         responses: {
@@ -8801,7 +9200,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Member"];
+                    "application/json": components["schemas"]["PlatformStaffMember"];
                 };
             };
         };
@@ -8825,7 +9224,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageResponseStoreApplicationResponse"];
+                    "application/json": components["schemas"]["PageResponseStoreverificationStoreApplicationResponse"];
                 };
             };
         };
@@ -8845,7 +9244,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreApplicationResponse"][];
+                    "application/json": components["schemas"]["StoreverificationStoreApplicationResponse"][];
                 };
             };
         };
@@ -8894,7 +9293,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreApplicationResponse"];
+                    "application/json": components["schemas"]["StoreverificationStoreApplicationResponse"];
                 };
             };
         };
@@ -8919,7 +9318,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageResponseStoreRow"];
+                    "application/json": components["schemas"]["PageResponseStoresAdminStoreRow"];
                 };
             };
         };
@@ -8941,7 +9340,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreDetail"];
+                    "application/json": components["schemas"]["StoresAdminStoreDetail"];
                 };
             };
         };
@@ -9457,7 +9856,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["CancelRequest"];
+                "application/json": components["schemas"]["BuyerBookingControllerCancelRequest"];
             };
         };
         responses: {
@@ -9481,7 +9880,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdEventRequest"];
+                "application/json": components["schemas"]["TrafficControllerAdEventRequest"];
             };
         };
         responses: {
@@ -9503,7 +9902,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PageviewRequest"];
+                "application/json": components["schemas"]["TrafficControllerPageviewRequest"];
             };
         };
         responses: {
@@ -9525,7 +9924,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["VisibilityRequest"];
+                "application/json": components["schemas"]["TrafficControllerVisibilityRequest"];
             };
         };
         responses: {
@@ -9559,7 +9958,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdsResponse"];
+                    "application/json": components["schemas"]["MarketplaceAdsControllerAdsResponse"];
                 };
             };
         };
@@ -9630,7 +10029,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CoverageResponse"];
+                    "application/json": components["schemas"]["CoverageControllerCoverageResponse"];
                 };
             };
         };
@@ -9644,7 +10043,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["JoinRequest"];
+                "application/json": components["schemas"]["CoverageWaitlistJoinRequest"];
             };
         };
         responses: {
@@ -9666,7 +10065,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["UnsubscribeRequest"];
+                "application/json": components["schemas"]["CoverageControllerUnsubscribeRequest"];
             };
         };
         responses: {
@@ -9784,7 +10183,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CategoryOption"][];
+                    "application/json": components["schemas"]["ProductOptionsResponseCategoryOption"][];
                 };
             };
         };
@@ -9804,7 +10203,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ManufacturerOption"][];
+                    "application/json": components["schemas"]["ProductOptionsResponseManufacturerOption"][];
                 };
             };
         };
@@ -9880,7 +10279,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FrequentlyBoughtItem"][];
+                    "application/json": components["schemas"]["FrequentlyBoughtControllerFrequentlyBoughtItem"][];
                 };
             };
         };
@@ -10184,7 +10583,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ClickRequest"];
+                "application/json": components["schemas"]["SearchClickControllerClickRequest"];
             };
         };
         responses: {
@@ -10216,7 +10615,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Result"];
+                    "application/json": components["schemas"]["SuggestionsResult"];
                 };
             };
         };
@@ -10238,7 +10637,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CategoryItem"][];
+                    "application/json": components["schemas"]["ServiceBrowseControllerCategoryItem"][];
                 };
             };
         };
@@ -10275,7 +10674,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SearchResponse"];
+                    "application/json": components["schemas"]["ServiceBrowseControllerSearchResponse"];
                 };
             };
         };
@@ -10374,7 +10773,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Response"];
+                    "application/json": components["schemas"]["StoreSearchControllerResponse"];
                 };
             };
         };
@@ -10418,7 +10817,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublicBranch"][];
+                    "application/json": components["schemas"]["PublicBranchesPublicBranch"][];
                 };
             };
         };
@@ -10807,7 +11206,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeletionRequest"];
+                    "application/json": components["schemas"]["AccountManagementServiceDeletionRequest"];
                 };
             };
         };
@@ -10821,7 +11220,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DeletionRequestBody"];
+                "application/json": components["schemas"]["AccountManagementControllerDeletionRequestBody"];
             };
         };
         responses: {
@@ -10831,7 +11230,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeletionRequest"];
+                    "application/json": components["schemas"]["AccountManagementServiceDeletionRequest"];
                 };
             };
         };
@@ -10863,7 +11262,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EmailChangeRequest"];
+                "application/json": components["schemas"]["AccountManagementControllerEmailChangeRequest"];
             };
         };
         responses: {
@@ -10873,7 +11272,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmailChangeRequested"];
+                    "application/json": components["schemas"]["AccountManagementServiceEmailChangeRequested"];
                 };
             };
         };
@@ -10887,7 +11286,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EmailChangeConfirmRequest"];
+                "application/json": components["schemas"]["AccountManagementControllerEmailChangeConfirmRequest"];
             };
         };
         responses: {
@@ -10915,7 +11314,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LinkedIdentity"][];
+                    "application/json": components["schemas"]["AccountManagementServiceLinkedIdentity"][];
                 };
             };
         };
@@ -10931,7 +11330,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PasswordConfirmation"];
+                "application/json": components["schemas"]["AccountManagementControllerPasswordConfirmation"];
             };
         };
         responses: {
@@ -11215,7 +11614,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PasswordChangeRequest"];
+                "application/json": components["schemas"]["AccountManagementControllerPasswordChangeRequest"];
             };
         };
         responses: {
@@ -11327,7 +11726,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreApplicationResponse"][];
+                    "application/json": components["schemas"]["OnboardingStoreApplicationResponse"][];
                 };
             };
         };
@@ -11519,7 +11918,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Accepted"];
+                    "application/json": components["schemas"]["StaffResponseAccepted"];
                 };
             };
         };
@@ -11541,7 +11940,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InvitationPreview"];
+                    "application/json": components["schemas"]["StaffResponseInvitationPreview"];
                 };
             };
         };
@@ -11565,7 +11964,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InvitationPreview"];
+                    "application/json": components["schemas"]["StaffResponseInvitationPreview"];
                 };
             };
         };
@@ -11832,7 +12231,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PaymentSyncRequest"];
+                "application/json": components["schemas"]["StoreAdsControllerPaymentSyncRequest"];
             };
         };
         responses: {
@@ -12056,7 +12455,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreReport"];
+                    "application/json": components["schemas"]["ProductAssociationsStoreReport"];
                 };
             };
         };
@@ -12104,7 +12503,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DemandForecast"];
+                    "application/json": components["schemas"]["MlPredictionsDemandForecast"];
                 };
             };
         };
@@ -12201,7 +12600,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StockoutRisk"];
+                    "application/json": components["schemas"]["MlPredictionsStockoutRisk"];
                 };
             };
         };
@@ -12798,7 +13197,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Result"];
+                    "application/json": components["schemas"]["ImportInventoryCsvResult"];
                 };
             };
         };

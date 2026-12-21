@@ -21,21 +21,25 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import com.autopartco.backend.support.CoreSchema;
+import com.autopartco.backend.support.OpenApiNormalizer;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Contrato OpenAPI versionado (ADR 0013). Genera la especificación con springdoc y la compara con
  * {@code docs/api/openapi.json}; si difiere, falla. Para regenerarla:
- * {@code ./mvnw test -Dtest=OpenApiContractTest -Dopenapi.write=true}. En ejecución springdoc está desactivado.
+ * {@code ./mvnw test -Dtest=OpenApiContractTest -Dopenapi.write=true}. En ejecución springdoc está desactivado. Los nombres
+ * y los campos obligatorios los fija {@link OpenApiNormalizer}.
  */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(properties = {
 		"spring.jpa.hibernate.ddl-auto=none",
 		"spring.modulith.events.jdbc.schema-initialization.enabled=true",
-		"springdoc.api-docs.enabled=true"
+		"springdoc.api-docs.enabled=true",
+		"springdoc.use-fqn=true"
 })
 @ActiveProfiles("test")
 class OpenApiContractTest {
@@ -66,7 +70,9 @@ class OpenApiContractTest {
 
 		ObjectMapper json = new ObjectMapper();
 		JsonNode spec = json.readTree(raw);
-		((tools.jackson.databind.node.ObjectNode) spec).remove("servers");
+		ObjectNode root = (ObjectNode) spec;
+		root.remove("servers");
+		OpenApiNormalizer.normalize(root);
 		String generated = json.writer(SerializationFeature.INDENT_OUTPUT).writeValueAsString(spec)
 				.replace("\r\n", "\n") + "\n";
 
