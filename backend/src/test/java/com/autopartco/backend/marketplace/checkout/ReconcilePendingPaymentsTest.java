@@ -18,6 +18,7 @@ import com.autopartco.backend.core.order.OrderPayments;
 import com.autopartco.backend.core.payments.WompiClient;
 import com.autopartco.backend.core.payments.WompiEnvironment;
 import com.autopartco.backend.core.payments.WompiEventRouter;
+import com.autopartco.backend.core.payments.WompiReconciler;
 import com.autopartco.backend.core.payments.WompiEventSource;
 import com.autopartco.backend.core.payments.WompiTransaction;
 import com.autopartco.backend.core.payments.WompiUnavailableException;
@@ -32,7 +33,7 @@ class ReconcilePendingPaymentsTest {
     private WompiEventRouter eventRouter;
 
     private ReconcilePendingPayments job() {
-        return new ReconcilePendingPayments(orderPayments, wompiClient, eventRouter,
+        return new ReconcilePendingPayments(orderPayments, new WompiReconciler(wompiClient, eventRouter),
                 MarketplaceWompiHandlerTest.settings(WompiEnvironment.SANDBOX),
                 TransactionOperations.withoutTransaction());
     }

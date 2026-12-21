@@ -10,12 +10,9 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import com.autopartco.backend.core.payments.WompiClient;
-import com.autopartco.backend.core.payments.WompiEventRouter;
 import com.autopartco.backend.core.payments.WompiEventSource;
 import com.autopartco.backend.core.payments.WompiProperties;
-import com.autopartco.backend.core.payments.WompiTransaction;
-import com.autopartco.backend.core.payments.WompiUnavailableException;
+import com.autopartco.backend.core.payments.WompiReconciler;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,8 +20,8 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Conciliación de pagos de suscripción Wompi PENDING (ADR 0004 §2.8): cada 5 min consulta
  * {@code GET /v1/transactions?reference=} para los pagos con más de 2 min y menos de 24 h, fuera de cualquier
- * transacción, y aplica los resultados finales con {@link WompiEventSource#RECONCILIATION} por el router (que bloquea
- * la fila en {@link SubscriptionWompiHandler}). No hay vencimiento: el pago de suscripción no reserva nada. Se apaga
+ * transacción, y aplica los resultados finales con {@link WompiReconciler} (el handler
+ * {@link SubscriptionWompiHandler} bloquea la fila). No hay vencimiento: el pago de suscripción no reserva nada. Se apaga
  * con {@code app.billing.payment-reconciliation-enabled=false}.
  */
 @Slf4j
@@ -38,8 +35,7 @@ class SubscriptionPaymentReconciler {
     static final int BATCH_SIZE = 50;
 
     private final SubscriptionPaymentRepository paymentRepository;
-    private final WompiClient wompiClient;
-    private final WompiEventRouter eventRouter;
+    private final WompiReconciler reconciler;
     private final WompiProperties wompiProperties;
 
     @SchedulerLock(name = "SubscriptionPaymentReconciler.run", lockAtMostFor = "PT4M", lockAtLeastFor = "PT30S")
@@ -64,28 +60,6 @@ class SubscriptionPaymentReconciler {
                 now.minus(MAX_AGE),
                 now.minus(MIN_AGE),
                 PageRequest.of(0, BATCH_SIZE));
-        int applied = 0;
-        for (String reference : references) {
-            List<WompiTransaction> found;
-            try {
-                found = wompiClient.findTransactionsByReference(reference);
-            } catch (WompiUnavailableException exception) {
-                log.warn("Wompi subscription reconciliation stopped: {}", exception.getMessage());
-                return applied;
-            }
-            for (WompiTransaction transaction : found) {
-                if (!reference.equals(transaction.reference()) || transaction.pending()) {
-                    continue;
-                }
-                try {
-                    eventRouter.apply(transaction, WompiEventSource.RECONCILIATION);
-                    applied++;
-                } catch (RuntimeException exception) {
-                    log.error("Wompi reconciliation failed for reference {} transaction {}",
-                            reference, transaction.id(), exception);
-                }
-            }
-        }
-        return applied;
+        return reconciler.reconcile(references.stream().map(WompiReconciler.Candidate::of).toList());
     }
 }
