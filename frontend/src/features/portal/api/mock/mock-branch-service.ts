@@ -30,6 +30,7 @@ export function createMockBranchService(): BranchService {
         numberPhone: input.numberPhone,
         state: 'ACTIVE',
         location: {
+          id: newId('location'),
           addressLine: input.location.addressLine,
           addressComplement: input.location.addressComplement ?? null,
           city: input.location.city,
@@ -41,6 +42,7 @@ export function createMockBranchService(): BranchService {
           approximate: input.location.approximate ?? false,
         },
         openingHours: input.openingHours ?? null,
+        whatsapp: null,
       }
       store.branches.push(branch)
       return structuredClone(branch)

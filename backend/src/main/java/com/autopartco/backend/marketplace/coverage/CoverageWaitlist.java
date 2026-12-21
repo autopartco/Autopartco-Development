@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.shared.error.BadRequestException;
 import com.autopartco.backend.shared.location.ColombiaBounds;
@@ -42,7 +43,7 @@ public class CoverageWaitlist {
     static final String DELETE_SQL = "delete from coverage_waitlist where unsubscribe_token = :token";
 
     /** Lo que llega del formulario; se valida aquí. */
-    public record JoinRequest(String email, String placeLabel, String municipalityCode, BigDecimal latitude,
+    public record JoinRequest(String email, String placeLabel, @Nullable String municipalityCode, BigDecimal latitude,
             BigDecimal longitude, Boolean consent, String consentVersion) {
     }
 

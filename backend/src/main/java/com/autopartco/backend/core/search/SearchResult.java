@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.catalog.ProductResponse;
 
 /**
@@ -67,6 +69,6 @@ public record SearchResult(
     public record CityCount(String code, String name, long count) {
     }
 
-    public record PriceRange(BigDecimal min, BigDecimal max) {
+    public record PriceRange(@Nullable BigDecimal min, @Nullable BigDecimal max) {
     }
 }

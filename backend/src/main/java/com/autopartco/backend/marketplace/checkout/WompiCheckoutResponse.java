@@ -3,6 +3,8 @@ package com.autopartco.backend.marketplace.checkout;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Respuesta de {@code POST /api/v1/marketplace/orders} con el proveedor WOMPI (contrato {@code payments-wompi.md}
  * §2.2). La misma forma sirve para el inicio (202) y para la repetición (200).
@@ -19,8 +21,8 @@ public record WompiCheckoutResponse(UUID orderId, long orderNumber, String statu
             String reference,
             long amountInCents,
             String currency,
-            String checkoutUrl,
-            LocalDateTime expiresAt
+            @Nullable String checkoutUrl,
+            @Nullable LocalDateTime expiresAt
     ) {
     }
 }

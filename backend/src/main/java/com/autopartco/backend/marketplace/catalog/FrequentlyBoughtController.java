@@ -9,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.core.analytics.ProductAssociations;
 import com.autopartco.backend.core.catalog.ListingCache;
@@ -32,7 +33,7 @@ public class FrequentlyBoughtController {
     private final BuyerContexts buyerContexts;
 
     /** Producto recomendado con el precio efectivo del comprador. {@code reason}: ORDERS, COMPATIBILITY o CATEGORY. */
-    public record FrequentlyBoughtItem(UUID productId, String name, BigDecimal price, String image, String reason) {
+    public record FrequentlyBoughtItem(UUID productId, String name, BigDecimal price, @Nullable String image, String reason) {
     }
 
     /**

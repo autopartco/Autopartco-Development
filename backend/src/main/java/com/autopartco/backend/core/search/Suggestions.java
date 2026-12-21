@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.core.catalog.ProductResponse;
 import com.autopartco.backend.core.organization.ServiceCategory;
@@ -126,7 +127,7 @@ public class Suggestions {
     }
 
     /** Almacén publicado sugerido; {@code city} es la primera ciudad de sus sucursales activas o {@code null}. */
-    public record StoreSuggestion(UUID id, String name, String logoUrl, String city) {
+    public record StoreSuggestion(UUID id, String name, @Nullable String logoUrl, @Nullable String city) {
     }
 
     /**

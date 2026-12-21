@@ -5,6 +5,10 @@
  * `ProfileResponse` (`GET /me/profile`).
  */
 
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
+
 export interface SessionUser {
   name: string
   email: string
@@ -22,9 +26,8 @@ export interface Session {
 }
 
 /** Desafío de verificación en dos pasos: hay que enviar el código que llegó al correo (`POST /auth/login/two-factor`). */
-export interface TwoFactorChallenge {
-  challengeId: string
-  /** ISO; vencimiento del código. */
+export type TwoFactorChallenge = Omit<Schemas['TwoFactorResendResponse'], 'retryAfterSeconds' | 'expiresAt'> & {
+  /** ISO; vencimiento del código. `LoginResponse` puede no traerlo (null). */
   expiresAt: string | null
 }
 
@@ -42,47 +45,21 @@ export class TwoFactorRequiredError extends Error {
   }
 }
 
-export interface LoginInput {
-  email: string
-  password: string
-}
+export type LoginInput = Schemas['LoginRequest']
 
 /** Igual a `RegisterRequest`. `dateBirth` en formato `AAAA-MM-DD` (`LocalDate`). */
-export interface CustomerRegistration {
-  name: string
-  surname: string
-  identification: string
-  dateBirth: string
-  numberPhone: string
-  email: string
-  password: string
-}
+export type CustomerRegistration = Schemas['RegisterRequest']
 
-/** Lo que la UI usa de `RegisterResponse`. */
-export interface RegistrationResult {
-  email: string
-  verificationEmailSent: boolean
-  /** `verificationTokenExpiresAt` (hora local del servidor, sin zona). */
-  verificationExpiresAt?: string
-}
+/** `verificationTokenExpiresAt` va en hora local del servidor, sin zona. */
+export type RegistrationResult = Schemas['RegisterResponse']
 
-export interface VerifyEmailResult {
-  email: string
-  message: string
-}
+export type VerifyEmailResult = Schemas['VerifyEmailResponse']
 
 /** Proveedores de ingreso social (`POST /auth/social/{provider}`). */
 export type SocialProvider = 'google' | 'facebook'
 
 /** Datos que pide el alta con proveedor social (`SocialLoginRequest.Registration`). */
-export interface SocialRegistration {
-  name?: string
-  surname?: string
-  identification: string
-  /** `AAAA-MM-DD`. */
-  dateBirth: string
-  numberPhone: string
-}
+export type SocialRegistration = Schemas['SocialLoginRequestRegistration']
 
 /** `details` de 409 `SOCIAL_REGISTRATION_REQUIRED`: datos del proveedor para prellenar. */
 export interface SocialPrefill {
@@ -111,11 +88,11 @@ export interface AuthService {
    * `POST /auth/verify-email/resend`: nuevo enlace y código (invalida los anteriores). La respuesta es la misma exista o
    * no la cuenta; `retryAfterSeconds` es la espera antes de volver a pedirlo (el backend limita a 5 por hora).
    */
-  resendVerification(email: string): Promise<{ message: string; retryAfterSeconds: number }>
+  resendVerification(email: string): Promise<Schemas['ResendVerificationResponse']>
   /** Valida el código 2FA del desafío y abre la sesión. */
   verifyTwoFactor(challengeId: string, code: string): Promise<Session>
   /** Pide otro código 2FA: devuelve un desafío nuevo (el anterior deja de servir) y la espera para volver a pedirlo. */
-  resendTwoFactor(challengeId: string): Promise<TwoFactorChallenge & { retryAfterSeconds: number }>
+  resendTwoFactor(challengeId: string): Promise<Schemas['TwoFactorResendResponse']>
   /** Devuelve el mensaje del servidor (es el mismo exista o no la cuenta). */
   requestPasswordRecovery(email: string): Promise<string>
   resetPassword(token: string, password: string): Promise<string>

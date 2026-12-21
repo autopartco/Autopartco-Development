@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Reporte de ventas de un almacén en un rango. {@code orders} cuenta ventas válidas; {@code revenue} suma
  * {@code sales.total}; {@code cancellationRate} es la fracción (0 a 1, 4 decimales) de canceladas sobre válidas más
@@ -42,6 +44,6 @@ public record SalesReport(
     public record CategorySales(UUID categoryId, String categoryCode, BigDecimal revenue, long units) {
     }
 
-    public record ProductSales(UUID productId, String name, String sku, BigDecimal revenue, long units) {
+    public record ProductSales(UUID productId, String name, @Nullable String sku, BigDecimal revenue, long units) {
     }
 }

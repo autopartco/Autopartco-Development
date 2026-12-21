@@ -3,6 +3,8 @@ package com.autopartco.backend.core.settings;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Configuración del almacén ({@code store.configuration}) con valores por defecto. No incluye {@code description} ni
  * {@code publicProfile} (perfil del almacén), que siguen en la misma columna y no se tocan desde aquí.
@@ -25,7 +27,7 @@ public record StoreSettings(
         }
     }
 
-    public record Profile(boolean showBranchesMap, List<UUID> featuredProductIds, String tagline) {
+    public record Profile(boolean showBranchesMap, List<UUID> featuredProductIds, @Nullable String tagline) {
         public Profile {
             featuredProductIds = featuredProductIds == null ? List.of() : List.copyOf(featuredProductIds);
         }

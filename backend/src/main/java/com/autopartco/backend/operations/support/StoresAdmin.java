@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,19 +24,19 @@ import lombok.AllArgsConstructor;
 public class StoresAdmin {
     private final JdbcClient jdbc;
 
-    public record StoreRow(UUID id, String businessName, String nit, String businessEmail, String state,
-            String businessType, OffsetDateTime createdAt, String planName, String applicationStatus,
-            OffsetDateTime trialEndsAt, OffsetDateTime paidThrough, long branches, long products, long orders30d,
+    public record StoreRow(UUID id, String businessName, String nit, String businessEmail, @Nullable String state,
+            String businessType, OffsetDateTime createdAt, @Nullable String planName, @Nullable String applicationStatus,
+            @Nullable OffsetDateTime trialEndsAt, @Nullable OffsetDateTime paidThrough, long branches, long products, long orders30d,
             BigDecimal revenue30d) {
     }
 
-    public record BranchView(UUID id, String name, String municipality, boolean active) {
+    public record BranchView(UUID id, String name, @Nullable String municipality, boolean active) {
     }
 
-    public record MemberView(String name, String email, String roles, String state) {
+    public record MemberView(String name, @Nullable String email, @Nullable String roles, @Nullable String state) {
     }
 
-    public record StoreDetail(StoreRow store, BigDecimal ratingAverage, long ratingCount, long openQuestions,
+    public record StoreDetail(StoreRow store, @Nullable BigDecimal ratingAverage, long ratingCount, long openQuestions,
             long publishedProducts, long stockouts, List<BranchView> branches, List<MemberView> team) {
     }
 

@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,36 +25,36 @@ import lombok.AllArgsConstructor;
 public class OrdersAdmin {
     private final JdbcClient jdbc;
 
-    public record OrderRow(UUID id, long orderNumber, OffsetDateTime placedAt, String status, String channel,
-            BigDecimal total, String customerEmail, String customerName, long stores, String paymentStatus,
-            String paymentProvider) {
+    public record OrderRow(UUID id, long orderNumber, OffsetDateTime placedAt, String status, @Nullable String channel,
+            BigDecimal total, @Nullable String customerEmail, @Nullable String customerName, long stores, @Nullable String paymentStatus,
+            @Nullable String paymentProvider) {
     }
 
-    public record OrderLine(UUID productId, String name, String sku, int units, BigDecimal unitPrice,
-            BigDecimal discount, String storeName, String branchName) {
+    public record OrderLine(@Nullable UUID productId, String name, @Nullable String sku, int units, BigDecimal unitPrice,
+            BigDecimal discount, @Nullable String storeName, @Nullable String branchName) {
     }
 
     public record SaleView(UUID id, String storeName, String branchName, String status, BigDecimal total,
-            String fulfillmentType, OffsetDateTime confirmedAt, OffsetDateTime cancelledAt, String cancellationReason) {
+            @Nullable String fulfillmentType, @Nullable OffsetDateTime confirmedAt, @Nullable OffsetDateTime cancelledAt, @Nullable String cancellationReason) {
     }
 
     public record PaymentView(UUID id, String status, String provider, BigDecimal amount, BigDecimal refunded,
-            int attempt, OffsetDateTime createdAt, OffsetDateTime paidAt, String failureCode, String riskDecision,
-            BigDecimal riskScore) {
+            int attempt, OffsetDateTime createdAt, @Nullable OffsetDateTime paidAt, @Nullable String failureCode, @Nullable String riskDecision,
+            @Nullable BigDecimal riskScore) {
     }
 
-    public record StatusChange(OffsetDateTime changedAt, String fromStatus, String toStatus, String actorType,
-            String reasonCode) {
+    public record StatusChange(OffsetDateTime changedAt, @Nullable String fromStatus, String toStatus, @Nullable String actorType,
+            @Nullable String reasonCode) {
     }
 
     public record OrderDetail(OrderRow order, BigDecimal subtotal, BigDecimal discountTotal, BigDecimal shippingTotal,
-            OffsetDateTime cancelledAt, String cancellationReason, List<OrderLine> lines, List<SaleView> sales,
+            @Nullable OffsetDateTime cancelledAt, @Nullable String cancellationReason, List<OrderLine> lines, List<SaleView> sales,
             List<PaymentView> payments, List<StatusChange> history) {
     }
 
     public record PaymentRow(UUID id, OffsetDateTime createdAt, String status, String provider, BigDecimal amount,
-            BigDecimal refunded, int attempt, String failureCode, UUID orderId, long orderNumber,
-            String customerEmail, String riskDecision) {
+            BigDecimal refunded, int attempt, @Nullable String failureCode, UUID orderId, long orderNumber,
+            @Nullable String customerEmail, @Nullable String riskDecision) {
     }
 
     private static final String ORDER_FROM = """

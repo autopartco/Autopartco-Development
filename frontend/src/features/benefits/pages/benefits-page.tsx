@@ -25,6 +25,8 @@ const TARGET_TEXT: Record<Benefit['targetType'], string> = {
   CATEGORY: 'en una categoría de repuestos',
   MANUFACTURER: 'en una marca de repuestos',
   ATTRIBUTE: 'en repuestos seleccionados',
+  SERVICE: 'en un servicio seleccionado',
+  SERVICE_CATEGORY: 'en una categoría de servicios',
 }
 
 /** Por qué recibes este beneficio, dicho al comprador. */

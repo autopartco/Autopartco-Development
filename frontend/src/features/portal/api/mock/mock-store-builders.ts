@@ -36,6 +36,7 @@ export function buildStoreA(): MockStore {
       applicationStatus: 'ACTIVE',
       isOwner: true,
       roleNames: ['Propietario'],
+      storeWide: true,
     },
     permissions: ALL_PERMISSIONS,
     profile: {
@@ -47,6 +48,8 @@ export function buildStoreA(): MockStore {
       description: 'Repuestos para carros asiáticos y europeos con más de 15 años en la Calle 30.',
       logoUrl: null,
       bannerUrl: null,
+      businessType: 'PARTS',
+      publicProfile: { email: null, facebook: null, instagram: null, phone: null, tiktok: null, website: null, whatsapp: null, x: null, youtube: null },
     },
     plan: TRY_PLAN,
     selectedPlan: null,
@@ -58,9 +61,9 @@ export function buildStoreA(): MockStore {
     orders,
     branches: [branchA],
     members: [
-      { id: 'm-1', name: 'Marta', surname: 'Quintero', email: 'marta@repuestoslala30.co', status: 'ACTIVE', roleNames: ['Propietario'], permissionCodes: ALL_PERMISSIONS, roleCode: 'OWNER', owner: true },
-      { id: 'm-2', name: 'Julián', surname: 'Ortiz', email: 'julian@repuestoslala30.co', status: 'ACTIVE', roleNames: ['Ventas y pedidos'], permissionCodes: ['BRANCH_READ', 'ORDER_READ', 'ORDER_UPDATE', 'PRODUCT_READ', 'PROMOTION_READ', 'SHIPMENT_UPDATE', 'STORE_READ'], roleCode: 'SALES', owner: false },
-      { id: 'm-3', name: 'Sandra', surname: 'Bedoya', email: 'sandra@repuestoslala30.co', status: 'INACTIVE', roleNames: ['Inventario y productos'], permissionCodes: ['BRANCH_READ', 'INVENTORY_ADJUST', 'PRODUCT_READ', 'PRODUCT_UPDATE', 'STORE_READ'], roleCode: 'INVENTORY', owner: false },
+      { id: 'm-1', name: 'Marta', surname: 'Quintero', email: 'marta@repuestoslala30.co', status: 'ACTIVE', roleNames: ['Propietario'], permissionCodes: ALL_PERMISSIONS, roleCode: 'OWNER', owner: true, branchIds: [], storeWide: true },
+      { id: 'm-2', name: 'Julián', surname: 'Ortiz', email: 'julian@repuestoslala30.co', status: 'ACTIVE', roleNames: ['Ventas y pedidos'], permissionCodes: ['BRANCH_READ', 'ORDER_READ', 'ORDER_UPDATE', 'PRODUCT_READ', 'PROMOTION_READ', 'SHIPMENT_UPDATE', 'STORE_READ'], roleCode: 'SALES', owner: false, branchIds: [], storeWide: true },
+      { id: 'm-3', name: 'Sandra', surname: 'Bedoya', email: 'sandra@repuestoslala30.co', status: 'INACTIVE', roleNames: ['Inventario y productos'], permissionCodes: ['BRANCH_READ', 'INVENTORY_ADJUST', 'PRODUCT_READ', 'PRODUCT_UPDATE', 'STORE_READ'], roleCode: 'INVENTORY', owner: false, branchIds: [], storeWide: true },
     ],
     invitations: [],
   }
@@ -77,6 +80,7 @@ export function buildStoreB(): MockStore {
       applicationStatus: 'ACTIVE',
       isOwner: false,
       roleNames: ['Administrador'],
+      storeWide: true,
     },
     permissions: ['STORE_READ', 'BRANCH_READ', 'PRODUCT_READ', 'PRODUCT_CREATE', 'PRODUCT_UPDATE', 'PRODUCT_PUBLISH', 'INVENTORY_ADJUST', 'ORDER_READ', 'ORDER_UPDATE', 'COLLABORATOR_READ'],
     profile: {
@@ -88,6 +92,8 @@ export function buildStoreB(): MockStore {
       description: null,
       logoUrl: null,
       bannerUrl: null,
+      businessType: 'PARTS',
+      publicProfile: { email: null, facebook: null, instagram: null, phone: null, tiktok: null, website: null, whatsapp: null, x: null, youtube: null },
     },
     plan: TRY_PLAN,
     selectedPlan: MOCK_PLANS[1] ?? null,
@@ -99,8 +105,8 @@ export function buildStoreB(): MockStore {
     orders: [],
     branches: [branchRow],
     members: [
-      { id: 'm-9', name: 'Ricardo', surname: 'Herrera', email: 'ricardo@frenosnorte.co', status: 'ACTIVE', roleNames: ['Propietario'], permissionCodes: ALL_PERMISSIONS, roleCode: 'OWNER', owner: true },
-      { id: 'm-10', name: 'Paola', surname: 'Duque', email: 'paola@frenosnorte.co', status: 'ACTIVE', roleNames: ['Administrador'], permissionCodes: ['STORE_READ', 'PRODUCT_READ'], roleCode: null, owner: false },
+      { id: 'm-9', name: 'Ricardo', surname: 'Herrera', email: 'ricardo@frenosnorte.co', status: 'ACTIVE', roleNames: ['Propietario'], permissionCodes: ALL_PERMISSIONS, roleCode: 'OWNER', owner: true, branchIds: [], storeWide: true },
+      { id: 'm-10', name: 'Paola', surname: 'Duque', email: 'paola@frenosnorte.co', status: 'ACTIVE', roleNames: ['Administrador'], permissionCodes: ['STORE_READ', 'PRODUCT_READ'], roleCode: null, owner: false, branchIds: [], storeWide: true },
     ],
     invitations: [],
   }
@@ -115,6 +121,7 @@ export function buildStoreC(): MockStore {
       applicationStatus: 'PENDING_REVIEW',
       isOwner: true,
       roleNames: ['Propietario'],
+      storeWide: true,
     },
     permissions: [],
     profile: {
@@ -126,6 +133,8 @@ export function buildStoreC(): MockStore {
       description: null,
       logoUrl: null,
       bannerUrl: null,
+      businessType: 'PARTS',
+      publicProfile: { email: null, facebook: null, instagram: null, phone: null, tiktok: null, website: null, whatsapp: null, x: null, youtube: null },
     },
     plan: TRY_PLAN,
     selectedPlan: null,

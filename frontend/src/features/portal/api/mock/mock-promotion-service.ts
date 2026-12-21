@@ -18,7 +18,7 @@ function withPhase(promotion: Promotion): Promotion {
 function seed(store: MockStore): Promotion[] {
   const storeId = store.summary.storeId
   const row = store.products[0]
-  const base = { scope: 'STORE' as const, storeId, targetType: 'STORE' as const, targetId: null, attributeKey: null, attributeValue: null, attributeOperator: null, enabled: true, currentlyActive: false }
+  const base = { scope: 'STORE' as const, storeId, targetType: 'STORE' as const, targetId: null, targetKey: null, attributeKey: null, attributeValue: null, attributeOperator: null, enabled: true, currentlyActive: false }
   const items: Promotion[] = [
     { ...base, id: newId('promo'), name: 'Semana del mecánico', discountType: 'PERCENTAGE', discountValue: 10, startsAt: iso(-10), endsAt: iso(20), audience: 'ALL' },
     { ...base, id: newId('promo'), name: 'Gracias por volver a comprar', discountType: 'PERCENTAGE', discountValue: 8, startsAt: iso(-45), endsAt: iso(15), audience: 'STORE_FREQUENT' },
@@ -62,6 +62,7 @@ function fromInput(storeId: string, id: string, input: PromotionInput): Promotio
     name: input.name,
     targetType: input.targetType,
     targetId: input.targetId ?? null,
+    targetKey: input.targetKey ?? null,
     attributeKey: input.attributeKey ?? null,
     attributeValue: input.attributeValue ?? null,
     attributeOperator: input.attributeOperator ?? null,

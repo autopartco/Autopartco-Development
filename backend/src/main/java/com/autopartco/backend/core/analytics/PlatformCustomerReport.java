@@ -6,6 +6,8 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.shared.web.PageResponse;
 
 /**
@@ -22,7 +24,7 @@ public record PlatformCustomerReport(
     public record Customer(
             UUID personId,
             String name,
-            String email,
+            @Nullable String email,
             long orders,
             long stores,
             BigDecimal revenue,

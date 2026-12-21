@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.pricing.PromotionAudience;
 import com.autopartco.backend.core.pricing.PromotionDiscountType;
 import com.autopartco.backend.core.pricing.PromotionTargetType;
@@ -16,12 +18,12 @@ public record BuyerBenefit(
         UUID promotionId,
         String name,
         PromotionAudience audience,
-        UUID storeId,
-        String storeName,
+        @Nullable UUID storeId,
+        @Nullable String storeName,
         PromotionDiscountType discountType,
         BigDecimal discountValue,
         PromotionTargetType targetType,
-        UUID targetId,
+        @Nullable UUID targetId,
         OffsetDateTime endsAt
 ) {
 }

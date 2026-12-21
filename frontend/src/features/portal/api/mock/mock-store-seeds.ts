@@ -80,7 +80,10 @@ export function branch(id: string, storeId: string, name: string, phone: string,
       postalCode: null,
       latitude: null,
       longitude: null,
+      approximate: false,
     },
+    openingHours: null,
+    whatsapp: null,
   }
 }
 
@@ -114,6 +117,11 @@ export function product(storeId: string, branchId: string, branchName: string, i
     effectivePrice: seed.price - discount,
     discountAmount: discount,
     appliedPromotionName: discount ? 'Semana del mecánico' : null,
+    appliedPromotionId: null,
+    appliedPromotionAudience: null,
+    photoCredit: null,
+    rating: null,
+    reviewCount: 0,
     quantity: seed.qty,
     manufacturerId: seed.man,
     categoryId: seed.cat,
@@ -210,6 +218,7 @@ export function order(
     shipment: options.shipment ?? null,
     items,
     deliveryAddress: { addressLine: address, addressComplement: null, city, department, country: 'Colombia', postalCode: null },
+    invoice: null,
   }
 }
 

@@ -1,22 +1,10 @@
+import type { components } from '@/lib/api-schema'
 import type { Page } from '@/features/portal/api/types'
 
 /** Moderación de preguntas de producto (`QuestionAdminController`, solo ROOT; cada acción queda en auditoría). */
 
-export interface AdminQuestion {
-  id: string
-  question: string
-  /** «Ana P.»: nombre + inicial del apellido (nunca el correo). */
-  author: string
-  createdAt: string
-  answer: { text: string; answeredAt: string } | null
-  storeId: string
-  storeName: string
-  productId: string
-  productName: string
-  hidden: boolean
-  hiddenAt: string | null
-  hiddenReason: string | null
-}
+/** `author`: «Ana P.» (nombre + inicial del apellido, nunca el correo). */
+export type AdminQuestion = components['schemas']['AdminQuestion']
 
 export interface AdminQuestionQuery {
   /** `undefined` = visibles y ocultas. */

@@ -1,4 +1,7 @@
 import type { Review, ReviewTarget } from '@/features/marketplace/api/types'
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
 
 /**
  * Contrato de reseñas del comprador (`PendingReviewsController`, `ProductReviewController`, `StoreReviewController`).
@@ -6,24 +9,10 @@ import type { Review, ReviewTarget } from '@/features/marketplace/api/types'
  */
 
 /** `GET /account/reviews/pending`: algo por calificar de un pedido entregado. */
-export interface PendingReview {
-  orderId: string
-  orderNumber: number
-  deliveredAt: string
-  /** `reviewId`: reseña vigente del almacén en este pedido, para editarla. */
-  store: { id: string; name: string; reviewed: boolean; reviewId?: string | null }
-  products: PendingProduct[]
-}
+export type PendingReview = Schemas['PendingReview']
 
-export interface PendingProduct {
-  productId: string
-  name: string
-  /** Miniatura de la imagen principal. */
-  image: string | null
-  reviewed: boolean
-  /** Reseña vigente del producto, para editarla. */
-  reviewId?: string | null
-}
+/** `image`: miniatura de la imagen principal. `reviewId`: reseña vigente, para editarla. */
+export type PendingProduct = Schemas['PendingReviewProduct']
 
 /** Lo que el comprador escribe. `aspects`: código de categoría → 1–5, solo las que puntuó. */
 export interface ReviewDraft {

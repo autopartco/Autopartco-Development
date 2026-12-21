@@ -13,6 +13,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Alta o reemplazo de un servicio del almacén. {@code priceFrom} en COP ({@code null} = «a cotizar»). {@code active}
  * solo se lee en el PUT (si falta conserva el valor). {@code version} es opcional en el PUT: si no coincide con la
@@ -29,28 +31,28 @@ public record StoreServiceRequest(
 
         @Size(max = 1000, message = "La descripción no puede superar 1000 caracteres.")
         @Pattern(regexp = "^[^<>]*$", message = "La descripción no puede contener HTML.")
-        String description,
+        @Nullable String description,
 
         @DecimalMin(value = "0", message = "El precio no puede ser negativo.")
         @Digits(integer = 12, fraction = 2, message = "El precio admite hasta 2 decimales.")
-        BigDecimal priceFrom,
+        @Nullable BigDecimal priceFrom,
 
         @Min(value = 5, message = "La duración mínima es de 5 minutos.")
         @Max(value = 10080, message = "La duración máxima es de 10080 minutos.")
-        Integer durationMinutes,
+        @Nullable Integer durationMinutes,
 
         @Size(max = 100, message = "Demasiadas sucursales.")
-        List<@NotNull UUID> branchIds,
+        @Nullable List<@NotNull UUID> branchIds,
 
-        Integer sortOrder,
-        Boolean active,
-        Long version,
+        @Nullable Integer sortOrder,
+        @Nullable Boolean active,
+        @Nullable Long version,
 
         /** Agenda en línea; si falta conserva el valor (alta: activa). */
-        Boolean bookingEnabled,
+        @Nullable Boolean bookingEnabled,
 
         /** Duración de la franja de agenda (30, 60, 90, 120, 180 o 240); si falta conserva el valor (alta: 60). */
-        Integer slotMinutes
+        @Nullable Integer slotMinutes
 ) {
     public static final java.util.Set<Integer> SLOT_MINUTES = java.util.Set.of(30, 60, 90, 120, 180, 240);
 

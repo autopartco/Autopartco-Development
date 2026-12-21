@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 public record SaleDetailResponse(
         UUID saleId,
         UUID orderId,
@@ -17,19 +19,19 @@ public record SaleDetailResponse(
         BigDecimal total,
         LocalDateTime createdAt,
         String customerName,
-        String paymentStatus,
-        String paymentMethod,
-        Shipment shipment,
+        @Nullable String paymentStatus,
+        @Nullable String paymentMethod,
+        @Nullable Shipment shipment,
         List<Item> items,
-        DeliveryAddress deliveryAddress,
+        @Nullable DeliveryAddress deliveryAddress,
         /** Factura adjunta; {@code null} si el almacén no la ha subido. */
-        SaleInvoice invoice
+        @Nullable SaleInvoice invoice
 ) {
     public record Item(
             UUID inventoryId,
             UUID productId,
             String productName,
-            String partNumber,
+            @Nullable String partNumber,
             int units,
             BigDecimal unitPrice
     ) {
@@ -40,26 +42,26 @@ public record SaleDetailResponse(
             String carrier,
             String trackingNumber,
             String status,
-            LocalDateTime shippedAt,
-            LocalDateTime deliveredAt,
+            @Nullable LocalDateTime shippedAt,
+            @Nullable LocalDateTime deliveredAt,
             List<Event> events
     ) {
     }
 
     public record Event(
             String status,
-            String notes,
+            @Nullable String notes,
             LocalDateTime occurredAt
     ) {
     }
 
     public record DeliveryAddress(
             String addressLine,
-            String addressComplement,
+            @Nullable String addressComplement,
             String city,
             String department,
             String country,
-            String postalCode
+            @Nullable String postalCode
     ) {
     }
 }

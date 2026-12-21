@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.organization.BusinessType;
 import com.autopartco.backend.core.organization.PublicStoreService;
 import com.autopartco.backend.core.pricing.ServicePricing;
@@ -19,16 +21,16 @@ import com.autopartco.backend.marketplace.reviews.StoreRating;
 public record StorePublicProfile(
         UUID id,
         String name,
-        String description,
-        String logoUrl,
-        String bannerUrl,
+        @Nullable String description,
+        @Nullable String logoUrl,
+        @Nullable String bannerUrl,
         List<String> cities,
         int branchCount,
-        LocalDate memberSince,
+        @Nullable LocalDate memberSince,
         StoreRating rating,
         long publishedProducts,
         PublishedStoreProfile.PublicContact contact,
-        String tagline,
+        @Nullable String tagline,
         boolean verified,
         boolean whatsappEnabled,
         String whatsappMessage,

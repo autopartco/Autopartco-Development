@@ -20,7 +20,7 @@ export function visibilityOf(dataset: MockDataset, storeId: string, from: Date, 
   for (let index = 0; index < days; index += 1) {
     const day = addDays(from, index)
     const rand = prng(hashOf(`${storeId}:${ymd(day)}`))
-    daily.push({ day: ymd(day), profileViews: Math.round(rand() * 14), productViews: Math.round(10 + rand() * 45) })
+    daily.push({ day: ymd(day), profileViews: Math.round(rand() * 14), productViews: Math.round(10 + rand() * 45), whatsappClicks: 0 })
   }
   const profileViews = daily.reduce((sum, row) => sum + row.profileViews, 0)
   const productViews = daily.reduce((sum, row) => sum + row.productViews, 0)
@@ -30,6 +30,7 @@ export function visibilityOf(dataset: MockDataset, storeId: string, from: Date, 
     source,
     views: Math.round(views * weight),
     visitors: Math.round(views * weight * 0.7),
+    whatsappClicks: 0,
     shares: source === 'INTERNAL' || source === 'DIRECT' || source === 'GOOGLE' || source === 'CHATGPT' || source === 'OTHER' ? 0 : Math.round(shares * weight * 2),
   }))
   const rand = prng(hashOf(`${storeId}:top`))
@@ -37,7 +38,7 @@ export function visibilityOf(dataset: MockDataset, storeId: string, from: Date, 
     .slice(0, 8)
     .map((item) => {
       const itemViews = Math.round(productViews * (0.04 + rand() * 0.12))
-      return { productId: item.productId, name: item.name, views: itemViews, visitors: Math.round(itemViews * 0.72), shares: Math.round(itemViews * 0.04) }
+      return { productId: item.productId, name: item.name, views: itemViews, visitors: Math.round(itemViews * 0.72), shares: Math.round(itemViews * 0.04), whatsappClicks: 0 }
     })
     .toSorted((a, b) => b.views - a.views)
   return {
@@ -51,6 +52,12 @@ export function visibilityOf(dataset: MockDataset, storeId: string, from: Date, 
     bySource,
     topProducts,
     daily,
+    byBranch: [],
+    whatsappClicks: 0,
+    directionsClicks: 0,
+    serviceViews: 0,
+    topServices: [],
+    bookings: { requested: 0, confirmed: 0, completed: 0, noShow: 0 },
   }
 }
 

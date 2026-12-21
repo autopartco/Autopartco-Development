@@ -3,6 +3,8 @@ package com.autopartco.backend.core.organization;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Sede para el mapa de cobertura del marketplace. Solo datos públicos: sin teléfono ni dirección exacta
  * ({@code area} es el complemento de la dirección, p. ej. el barrio). {@code distanceKm} es {@code null} si la
@@ -14,14 +16,14 @@ public record MapBranchView(
         String storeName,
         UUID branchId,
         String branchName,
-        String area,
+        @Nullable String area,
         String city,
         String department,
         BigDecimal latitude,
         BigDecimal longitude,
-        BigDecimal distanceKm,
+        @Nullable BigDecimal distanceKm,
         boolean recommended,
-        String adImpressionToken) {
+        @Nullable String adImpressionToken) {
 
     /** Copia marcada como recomendada con el token de impresión de su campaña. */
     public MapBranchView recommendedWith(String token) {

@@ -12,22 +12,24 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import org.jspecify.annotations.Nullable;
+
 public record PromotionUpsertRequest(
         @NotBlank @Size(max = 120) String name,
         @NotNull PromotionTargetType targetType,
-        UUID targetId,
-        @Size(max = 100) String attributeKey,
-        @Size(max = 255) String attributeValue,
-        PromotionAttributeOperator attributeOperator,
+        @Nullable UUID targetId,
+        @Size(max = 100) @Nullable String attributeKey,
+        @Size(max = 255) @Nullable String attributeValue,
+        @Nullable PromotionAttributeOperator attributeOperator,
         @NotNull PromotionDiscountType discountType,
         @NotNull @DecimalMin(value = "0.01") @Digits(integer = 10, fraction = 2) BigDecimal discountValue,
         @NotNull OffsetDateTime startsAt,
         @NotNull OffsetDateTime endsAt,
-        Boolean enabled,
+        @Nullable Boolean enabled,
         /** Opcional; sin valor, {@code ALL}. */
-        PromotionAudience audience,
+        @Nullable PromotionAudience audience,
         /** Categoría de servicio ({@code ServiceCategory}) en {@code SERVICE_CATEGORY}; nula en los demás tipos. */
-        @Size(max = 30) String targetKey
+        @Size(max = 30) @Nullable String targetKey
 ) {
     /** Sin {@code targetKey} (todos los destinos salvo {@code SERVICE_CATEGORY}). */
     public PromotionUpsertRequest(String name, PromotionTargetType targetType, UUID targetId, String attributeKey,

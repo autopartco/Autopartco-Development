@@ -1,43 +1,27 @@
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
+
 /**
  * Contratos de la consola ROOT (`/api/v1/admin/**`, solo `ROLE_ROOT`):
  * `PlanAdminController` y `CatalogAdminController` (las promociones van por `admin-promotion-service`).
  * La interfaz solo muestra; el servidor valida y autoriza cada petición.
  */
 
-/** `core.billing.PlanResponse`. */
-export interface AdminPlan {
-  id: string
-  code: string
-  name: string
-  description: string | null
-  monthlyPriceCop: number
-  currency: string
-  features: string[]
-  recommended: boolean
-  enabled: boolean
-  /** `null` = ilimitado. */
-  maxBranches: number | null
-  maxProducts: number | null
-  maxUsers: number | null
-  capabilities: string[]
-}
+/** `core.billing.PlanResponse`. Los límites `null` significan ilimitado. */
+export type AdminPlan = Schemas['PlanResponse']
 
-/** `core.billing.PlanRequest` (POST crea, PUT reemplaza). */
+/**
+ * `core.billing.PlanRequest` (POST crea, PUT reemplaza). El formulario siempre envía todos los campos, por eso es
+ * `AdminPlan` sin `id` (compatible con el esquema de la petición, que deja varios opcionales).
+ */
 export type PlanInput = Omit<AdminPlan, 'id'>
 
 /** `core.catalog.CategoryResponse`. */
-export interface AdminCategory {
-  id: string
-  code: string
-}
+export type AdminCategory = Schemas['CategoryResponse']
 
 /** `core.catalog.ManufacturerResponse`. `suggestedByStoreId` = lo propuso un almacén. */
-export interface AdminManufacturer {
-  id: string
-  name: string
-  approved: boolean
-  suggestedByStoreId: string | null
-}
+export type AdminManufacturer = Schemas['ManufacturerResponse']
 
 export interface AdminOpsService {
   readonly simulated: boolean

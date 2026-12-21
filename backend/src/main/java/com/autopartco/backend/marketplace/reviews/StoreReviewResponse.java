@@ -4,6 +4,8 @@ import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Reseña pública de almacén. {@code author} (y {@code authorName}, que se conserva por compatibilidad) es nombre +
  * inicial del apellido («Ana P.»); nunca el nombre completo ni el correo. {@code verified} siempre es {@code true}.
@@ -12,14 +14,14 @@ import java.util.UUID;
 public record StoreReviewResponse(
         UUID id,
         int rating,
-        String comment,
+        @Nullable String comment,
         Map<String, Integer> aspects,
         String author,
         String authorName,
         boolean verified,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
-        ReviewReply reply
+        @Nullable ReviewReply reply
 ) {
     public StoreReviewResponse {
         aspects = aspects == null ? Map.of() : java.util.Collections.unmodifiableMap(

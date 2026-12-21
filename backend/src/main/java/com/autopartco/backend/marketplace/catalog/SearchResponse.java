@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.catalog.ProductResponse;
 import com.autopartco.backend.core.search.SearchInterpretation;
 import com.autopartco.backend.core.search.SearchResult;
@@ -24,8 +26,8 @@ public record SearchResponse(
         int size,
         long total,
         boolean fuzzy,
-        SearchInterpretation interpreted,
-        SearchResult.Facets facets,
+        @Nullable SearchInterpretation interpreted,
+        SearchResult.@Nullable Facets facets,
         List<Item> sponsored,
         @JsonInclude(JsonInclude.Include.NON_NULL) Services services,
         @JsonInclude(JsonInclude.Include.NON_NULL) String suggestedTab,
@@ -68,9 +70,9 @@ public record SearchResponse(
     /** {@link ProductResponse} con sus campos al mismo nivel, más distancia y datos de anuncio. */
     public record Item(
             @JsonUnwrapped ProductResponse listing,
-            BigDecimal distanceKm,
+            @Nullable BigDecimal distanceKm,
             boolean sponsored,
-            String adImpressionToken
+            @Nullable String adImpressionToken
     ) {
         /** Toda tarjeta pública (búsqueda, inicio, anuncios) sale sin metadatos internos de carga. */
         public Item {

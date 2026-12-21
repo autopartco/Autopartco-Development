@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.organization.StaffMember;
 
 public record StaffResponse(
@@ -19,7 +21,7 @@ public record StaffResponse(
             String status,
             List<String> roleNames,
             List<String> permissionCodes,
-            String roleCode,
+            @Nullable String roleCode,
             boolean owner,
             List<UUID> branchIds,
             boolean storeWide

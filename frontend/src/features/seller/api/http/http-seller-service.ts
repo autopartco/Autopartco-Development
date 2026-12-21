@@ -1,41 +1,21 @@
 import { apiRequest } from '@/lib/api'
+import type { components } from '@/lib/api-schema'
 import { authRequest } from '@/lib/auth-request'
 import type { SellerApplicationService, SellerDocumentKey, StoreApplicationStatus, StoreRegistration } from '../types'
 
-/** `SellerSignupResponse` (storesuite/onboarding). Solo los campos que usa la UI. */
-interface SellerSignupResponseDto {
-  account: { email: string; verificationEmailSent: boolean }
-  store: { businessName: string }
-  applicationId: string
-  applicationStatus: StoreApplicationStatus
-  planCode: string | null
-}
+type Schemas = components['schemas']
+
+/** `SellerSignupResponse` (storesuite/onboarding). */
+type SellerSignupResponseDto = Schemas['SellerSignupResponse']
 
 /** `StoreApplicationCreatedResponse`. */
-interface StoreApplicationCreatedDto {
-  applicationId: string
-  storeId: string
-  status: StoreApplicationStatus
-  planCode: string | null
-}
+type StoreApplicationCreatedDto = Schemas['StoreApplicationCreatedResponse']
 
-/** `storesuite.onboarding.StoreApplicationResponse`. Solo los campos que usa la UI. */
-interface StoreApplicationDto {
-  applicationId: string
-  storeId: string
-  businessName: string
-  status: StoreApplicationStatus
-  reviewNotes: string | null
-  createdAt: string
-  reviewedAt: string | null
-}
+/** `storesuite.onboarding.StoreApplicationResponse`. */
+type StoreApplicationDto = Schemas['OnboardingStoreApplicationResponse']
 
-/** `StoreSetupResponse` (storesuite/onboarding). Solo los campos que usa la UI. */
-interface StoreSetupDto {
-  storeId: string
-  status: StoreApplicationStatus
-  trialEndsAt: string | null
-}
+/** `StoreSetupResponse` (storesuite/onboarding). El esquema tipa `status` como `string`; el servidor emite un `StoreApplicationStatus`. */
+type StoreSetupDto = Omit<Schemas['StoreSetupResponse'], 'status'> & { status: StoreApplicationStatus }
 
 /**
  * Cuerpo multipart: la parte `request` va como JSON con su propio Content-Type para que
@@ -84,22 +64,16 @@ export function createHttpSellerApplicationService(): SellerApplicationService {
         businessName: dto.store.businessName,
         verificationEmailSent: dto.account.verificationEmailSent,
         status: dto.applicationStatus,
-        planCode: dto.planCode ?? undefined,
+        planCode: dto.planCode,
       }
     },
 
     async applyAsCurrentUser(input) {
       const request = { store: trimStore(input.store), legalType: input.legalType }
-      const dto = await authRequest<StoreApplicationCreatedDto>('/me/store-applications', {
+      return authRequest<StoreApplicationCreatedDto>('/me/store-applications', {
         method: 'POST',
         body: multipart(request, input.documents),
       })
-      return {
-        applicationId: dto.applicationId,
-        storeId: dto.storeId,
-        status: dto.status,
-        planCode: dto.planCode ?? undefined,
-      }
     },
 
     async completeSetupAuthenticated(applicationId, input) {

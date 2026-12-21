@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.core.organization.PublicBranches;
 import com.autopartco.backend.core.organization.PublicBranches.PublicBranch;
@@ -59,7 +60,7 @@ public class ServiceBrowseController {
     }
 
     /** {@code facets} es nulo si no se pidieron ({@code facets=false} o página distinta de la primera). */
-    public record SearchResponse(List<ServiceCard> items, int page, int size, long total, Facets facets) {
+    public record SearchResponse(List<ServiceCard> items, int page, int size, long total, @Nullable Facets facets) {
         public record Facets(List<ServiceSearchResult.CategoryCount> categories,
                 List<com.autopartco.backend.core.search.SearchResult.CityCount> cities) {
         }

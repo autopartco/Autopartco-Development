@@ -186,22 +186,30 @@ export default function OrderDetailPage() {
             <dl className="flex flex-col divide-y divide-ap-line border-y border-ap-line text-sm">
               <Row label="Subtotal" value={formatCOP(order.subtotal)} spaced />
               <Row label="Envío" value={order.shippingTotal > 0 ? formatCOP(order.shippingTotal) : 'Sin costo'} spaced />
-              <Row label="Método" value={order.payment.methodName} spaced />
-              <Row label="Fecha" value={formatOrderDate(order.payment.paidAt ?? order.createdAt)} spaced />
-              <Row label="Referencia" value={<span className="ap-ref break-all">{order.payment.reference}</span>} spaced />
+              {order.payment ? (
+                <>
+                  <Row label="Método" value={order.payment.methodName} spaced />
+                  <Row label="Fecha" value={formatOrderDate(order.payment.paidAt ?? order.createdAt)} spaced />
+                  <Row label="Referencia" value={<span className="ap-ref break-all">{order.payment.reference}</span>} spaced />
+                </>
+              ) : (
+                <Row label="Fecha" value={formatOrderDate(order.createdAt)} spaced />
+              )}
             </dl>
           </section>
 
-          <section className="flex flex-col gap-2 border-t border-ap-line pt-5">
-            <h2 className="text-block-title text-ap-ink">Entrega en</h2>
-            <address className="text-sm not-italic text-ap-ink">
-              {order.deliveryAddress.addressLine}
-              {order.deliveryAddress.addressComplement ? `, ${order.deliveryAddress.addressComplement}` : ''}
-              <br />
-              {order.deliveryAddress.city}, {order.deliveryAddress.department}
-              {order.deliveryAddress.postalCode ? ` · ${order.deliveryAddress.postalCode}` : ''}
-            </address>
-          </section>
+          {order.deliveryAddress ? (
+            <section className="flex flex-col gap-2 border-t border-ap-line pt-5">
+              <h2 className="text-block-title text-ap-ink">Entrega en</h2>
+              <address className="text-sm not-italic text-ap-ink">
+                {order.deliveryAddress.addressLine}
+                {order.deliveryAddress.addressComplement ? `, ${order.deliveryAddress.addressComplement}` : ''}
+                <br />
+                {order.deliveryAddress.city}, {order.deliveryAddress.department}
+                {order.deliveryAddress.postalCode ? ` · ${order.deliveryAddress.postalCode}` : ''}
+              </address>
+            </section>
+          ) : null}
 
           {unpaid ? null : <ReceiptButton orderId={order.orderId} />}
           <Button variant="outline" nativeButton={false} render={<Link to={ordersPath()} />}>

@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,12 +41,12 @@ public class PlatformStaff {
     public record Permission(String code, String description) {
     }
 
-    public record Role(UUID id, String code, String name, String description, boolean system, List<String> permissions,
+    public record Role(UUID id, String code, String name, @Nullable String description, boolean system, List<String> permissions,
             long members) {
     }
 
-    public record Member(UUID accountId, String email, String name, UUID roleId, String roleName, boolean active,
-            String accountState, OffsetDateTime createdAt, OffsetDateTime lastLoginAt) {
+    public record Member(UUID accountId, String email, @Nullable String name, UUID roleId, String roleName, boolean active,
+            String accountState, OffsetDateTime createdAt, @Nullable OffsetDateTime lastLoginAt) {
     }
 
     public record NewMember(String email, String name, String surname, String identification, LocalDate dateBirth,

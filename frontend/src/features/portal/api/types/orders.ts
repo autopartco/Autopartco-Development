@@ -1,90 +1,34 @@
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
+
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'REJECTED'
 export type ShipmentStatus = 'PREPARING' | 'DISPATCHED' | 'IN_TRANSIT' | 'OUT_FOR_DELIVERY' | 'DELIVERED'
 
-/** `SaleSummaryResponse`. */
-export interface OrderSummary {
-  saleId: string
-  orderId: string
-  orderNumber: number
-  branchId: string
-  branchName: string
+/** `SaleSummaryResponse` (el contrato tipa `status` como texto; el frontend lo acota a `OrderStatus`). */
+export type OrderSummary = Omit<Schemas['SaleSummaryResponse'], 'status'> & { status: OrderStatus }
+
+export type OrderItem = Schemas['SaleDetailResponseItem']
+
+export type OrderShipment = Omit<Schemas['SaleDetailResponseShipment'], 'status'> & { status: ShipmentStatus }
+
+/** `SaleDetailResponse`. `invoice`: factura en PDF adjunta; `null` si aún no se subió. */
+export type OrderDetail = Omit<Schemas['SaleDetailResponse'], 'status' | 'shipment'> & {
   status: OrderStatus
-  subtotal: number
-  shippingCost: number
-  total: number
-  createdAt: string
-  customerName: string | null
-  paymentStatus: string | null
-  shipmentStatus: string | null
-  itemCount: number
-}
-
-export interface OrderItem {
-  inventoryId: string
-  productId: string
-  productName: string
-  partNumber: string | null
-  units: number
-  unitPrice: number
-}
-
-export interface OrderShipment {
-  id: string
-  carrier: string
-  trackingNumber: string
-  status: ShipmentStatus
-  shippedAt: string | null
-  deliveredAt: string | null
-  events: { status: string; notes: string | null; occurredAt: string }[]
-}
-
-/** `SaleDetailResponse`. */
-export interface OrderDetail {
-  saleId: string
-  orderId: string
-  orderNumber: number
-  branchId: string
-  branchName: string
-  status: OrderStatus
-  subtotal: number
-  shippingCost: number
-  total: number
-  createdAt: string
-  customerName: string | null
-  paymentStatus: string | null
-  paymentMethod: string | null
   shipment: OrderShipment | null
-  items: OrderItem[]
-  deliveryAddress: {
-    addressLine: string
-    addressComplement: string | null
-    city: string
-    department: string
-    country: string | null
-    postalCode: string | null
-  } | null
-  /** Factura en PDF adjunta; `null` si aún no se subió. */
-  invoice?: SaleInvoice | null
 }
 
 /** `SaleInvoice`. */
-export interface SaleInvoice {
-  fileName: string
-  sizeBytes: number
-  uploadedAt: string
-}
+export type SaleInvoice = Schemas['SaleInvoice']
 
 /** `SaleStatusRequest`: solo estos tres destinos existen en el API. */
 export type OrderStatusTarget = 'CONFIRMED' | 'PREPARING' | 'CANCELLED'
 
 /** `ShipmentCreateRequest`. */
-export interface ShipmentCreateInput {
-  carrier: string
-  trackingNumber: string
-}
+export type ShipmentCreateInput = Schemas['ShipmentCreateRequest']
 
-/** `ShipmentStatusRequest`. */
-export interface ShipmentStatusInput {
+/** `ShipmentStatusRequest` (el contrato exige `notes`; el frontend lo deja opcional). */
+export type ShipmentStatusInput = Omit<Schemas['ShipmentStatusRequest'], 'status' | 'notes'> & {
   status: Exclude<ShipmentStatus, 'PREPARING'>
   notes?: string
 }

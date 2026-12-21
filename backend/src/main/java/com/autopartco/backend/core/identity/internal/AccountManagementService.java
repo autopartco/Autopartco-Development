@@ -15,6 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.core.audit.AuditService;
 import com.autopartco.backend.core.identity.AccountConfigurations;
@@ -54,13 +55,13 @@ public class AccountManagementService {
     private final NotificationService notificationService;
     private final JdbcTemplate jdbcTemplate;
 
-    public record LinkedIdentity(String provider, String email, LocalDateTime linkedAt) {
+    public record LinkedIdentity(String provider, @Nullable String email, LocalDateTime linkedAt) {
     }
 
     public record EmailChangeRequested(boolean sent, long retryAfterSeconds, long codeValidMinutes) {
     }
 
-    public record DeletionRequest(UUID id, String status, String reason, LocalDateTime createdAt) {
+    public record DeletionRequest(UUID id, String status, @Nullable String reason, LocalDateTime createdAt) {
     }
 
     // ------------------------------------------------------------------ contraseña
