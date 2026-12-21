@@ -37,7 +37,7 @@ OBSERVE_SECONDS="${OBSERVE_SECONDS:-60}"
 BASE=/opt/autopartco
 BIN="$BASE/bin"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SSH_OPTS=(-o BatchMode=yes -o "StrictHostKeyChecking=${SSH_STRICT:-accept-new}" -o ServerAliveInterval=15)
+SSH_OPTS=(-o BatchMode=yes -o "StrictHostKeyChecking=${SSH_STRICT:-accept-new}" -o ServerAliveInterval=15 -o ConnectTimeout=20)
 if [ "$VPS_USER" = "root" ]; then
   UPSTREAM="$BIN/upstream.sh"
 else
@@ -238,9 +238,20 @@ git rev-parse --verify -q "$REF" >/dev/null || { echo "REF no existe: $REF" >&2;
 SHA="$(git rev-parse --short "$REF")"
 log "Desplegando $REF ($SHA) en $VPS_HOST"
 
-if [ "$(DRY_VALUE=yes remote_q "test -f $BASE/active-slot && echo yes || echo no")" != "yes" ]; then
-  legacy_deploy
-fi
+# Un fallo de SSH no es «no hay active-slot»: se reintenta y, si sigue sin respuesta clara, se aborta sin tocar nada.
+# Antes, un SSH caído llevaba al despliegue con reinicio (con corte) en cuanto la conexión volvía.
+MODE=""
+for attempt in 1 2 3; do
+  MODE="$(DRY_VALUE=yes remote_q "test -f $BASE/active-slot && echo yes || echo no" || true)"
+  case "$MODE" in yes|no) break ;; esac
+  log "Sin respuesta del VPS por SSH (intento $attempt/3)"
+  [ "$attempt" -lt 3 ] && sleep 20
+done
+case "$MODE" in
+  yes) ;;
+  no) legacy_deploy ;;
+  *) echo "ERROR: no hay conexión SSH con el VPS; no se cambió nada." >&2; exit 1 ;;
+esac
 
 load_image "autopartco-backend:$SHA"
 bluegreen_deploy "autopartco-backend:$SHA"
