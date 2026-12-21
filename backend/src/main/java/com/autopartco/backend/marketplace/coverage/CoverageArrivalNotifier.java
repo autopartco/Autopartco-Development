@@ -3,6 +3,7 @@ package com.autopartco.backend.marketplace.coverage;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -24,7 +25,7 @@ import lombok.extern.slf4j.Slf4j;
  * Avisa a la lista de espera cuando una sede visible queda a {@code radiusKm} o menos (v2.19). Escucha
  * {@link ListingsChanged} tras el commit, en el pool de avisos; ignora los eventos sin sedes ni almacenes (catálogo,
  * {@code everything}). La única puerta contra reenvíos es {@code UPDATE … WHERE notified_at IS NULL}: el correo sale
- * solo si esa fila la marcó este hilo, y luego el correo se borra (Ley 1581: finalidad cumplida). Un fallo de envío no
+ * solo si esa fila la marcó este hilo, y la misma sentencia borra el correo (Ley 1581: finalidad cumplida). Un fallo de envío no
  * se reintenta: queda en el log sin el destinatario.
  */
 @Component
@@ -36,8 +37,8 @@ public class CoverageArrivalNotifier {
 
     /** Pendientes a ≤ radio: caja previa (usa el índice parcial) y luego haversine exacto. */
     static final String PENDING_NEAR_SQL = """
-            select id, email, place_label, unsubscribe_token, distance_km from (
-              select w.id, w.email, w.place_label, w.unsubscribe_token,
+            select id, place_label, unsubscribe_token, distance_km from (
+              select w.id, w.place_label, w.unsubscribe_token,
                      2 * 6371 * asin(sqrt(least(1.0,
                          power(sin(radians((w.latitude - :lat) / 2)), 2)
                          + cos(radians(:lat)) * cos(radians(w.latitude))
@@ -51,14 +52,18 @@ public class CoverageArrivalNotifier {
             order by distance_km
             """;
 
+    /**
+     * Marca y borra el correo en la misma sentencia y devuelve el correo anterior: solo un hilo obtiene fila, y no hay
+     * ventana en que la fila quede avisada con el correo guardado.
+     */
     static final String CLAIM_SQL = """
-            update coverage_waitlist set notified_at = now(), notified_branch_id = :branchId
-            where id = :id and notified_at is null
+            update coverage_waitlist w set notified_at = now(), notified_branch_id = :branchId, email = null
+            from (select id, email from coverage_waitlist where id = :id and notified_at is null for update) old
+            where w.id = old.id
+            returning old.email
             """;
 
-    static final String ANONYMIZE_SQL = "update coverage_waitlist set email = null where id = :id";
-
-    record Pending(UUID id, String email, String placeLabel, UUID unsubscribeToken, double distanceKm) {
+    record Pending(UUID id, String placeLabel, UUID unsubscribeToken, double distanceKm) {
     }
 
     private final JdbcClient jdbcClient;
@@ -114,32 +119,29 @@ public class CoverageArrivalNotifier {
                 .param("west", lng.subtract(BigDecimal.valueOf(dLng)))
                 .param("east", lng.add(BigDecimal.valueOf(dLng)))
                 .param("radius", radius)
-                .query((rs, row) -> new Pending(rs.getObject("id", UUID.class), rs.getString("email"),
-                        rs.getString("place_label"), rs.getObject("unsubscribe_token", UUID.class),
+                .query((rs, row) -> new Pending(rs.getObject("id", UUID.class), rs.getString("place_label"),
+                        rs.getObject("unsubscribe_token", UUID.class),
                         rs.getDouble("distance_km")))
                 .list();
     }
 
     private void notifyOne(VisibleBranch branch, Pending pending) {
-        int claimed = jdbcClient.sql(CLAIM_SQL)
+        Optional<String> claimed = jdbcClient.sql(CLAIM_SQL)
                 .param("branchId", branch.branchId())
                 .param("id", pending.id())
-                .update();
-        if (claimed != 1) {
+                .query(String.class)
+                .optional();
+        if (claimed.isEmpty()) {
             return;
         }
         try {
-            if (pending.email() != null) {
-                emailService.sendCoverageArrived(pending.email(), pending.placeLabel(), branch.storeName(),
-                        branch.city() == null ? "" : branch.city(),
-                        BigDecimal.valueOf(pending.distanceKm()).setScale(1, RoundingMode.HALF_UP).doubleValue(),
-                        link("/tiendas/" + branch.storeId(), null), link("/avisos/baja", pending.unsubscribeToken().toString()));
-            }
+            emailService.sendCoverageArrived(claimed.get(), pending.placeLabel(), branch.storeName(),
+                    branch.city() == null ? "" : branch.city(),
+                    BigDecimal.valueOf(pending.distanceKm()).setScale(1, RoundingMode.HALF_UP).doubleValue(),
+                    link("/tiendas/" + branch.storeId(), null), link("/avisos/baja", pending.unsubscribeToken().toString()));
         } catch (RuntimeException exception) {
             // Sin el objeto de la excepción: el mensaje del transporte puede incluir el destinatario.
             log.warn("Coverage arrival email failed ({})", exception.getClass().getSimpleName());
-        } finally {
-            jdbcClient.sql(ANONYMIZE_SQL).param("id", pending.id()).update();
         }
     }
 

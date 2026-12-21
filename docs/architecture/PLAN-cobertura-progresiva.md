@@ -219,7 +219,7 @@ Textos base (ajustables, §21 economía de contenido):
   - En la búsqueda con radio en Montería aparece el aviso, y "Ver resultados en todo el país" quita el radio.
   - Sin errores en la consola.
 
-### T6 — QA y seguridad
+### T6 — QA y seguridad · hecho 2026-12-21
 - Modelo: Opus · Agente: `qa-seguridad`
 - Toca: solo lectura; diff de la rama.
 - Contexto: endpoints públicos con datos personales (Ley 1581).
@@ -232,6 +232,18 @@ Textos base (ajustables, §21 economía de contenido):
   - no hay reenvíos en eventos repetidos o concurrentes;
   - no se exponen sedes de tiendas no publicadas;
   - las pruebas de T2/T3 pasan con `-Dtest=`.
+
+Resultado (2026-12-21), sobre el diff de la rama:
+- Límites por IP efectivos: confirmado. `ClientIp` solo acepta `CF-Connecting-IP` desde proxies de confianza. Límites: GET 60/min, alta 5/h y baja 30/min. Prueba del sexto alta → 429.
+- Ningún correo se revela: confirmado. El alta responde siempre 202 con datos válidos (duplicado o punto ya cubierto incluidos); la baja responde siempre 204.
+- Punto redondeado en el servidor: confirmado (`CoverageService.round`, 0,01°), con prueba.
+- Sin borrado por GET: confirmado. La baja es un POST que se lanza al pulsar el botón; el token viaja en `#token=`.
+- Email anonimizado: confirmado y endurecido. Marcar y borrar el correo es una sola sentencia (`UPDATE … RETURNING`), así que no queda ninguna fila avisada con el correo guardado.
+- Sin reenvíos: confirmado con eventos repetidos y con 6 hilos concurrentes.
+- Sedes no publicadas: no se exponen (`PUBLISHED_FROM_SQL`); hay prueba con un almacén INACTIVE.
+- Pruebas `-Dtest=`: pasan (Coverage*, WebSecurityConfigTest, ModularityTests, BeanConstructorsTest, CacheConfigTest, BranchMapQueriesTest, EmailTemplateStyleTest, ScheduledLockRuleTest).
+- Endurecido: el lugar rechaza enlaces, `@` y caracteres de control, porque va en el asunto de un correo dirigido a una dirección no verificada.
+- Riesgo residual aceptado: sin doble opt-in, alguien puede inscribir un correo ajeno. Lo mitigan el envío único, el límite de 5/h y el enlace de baja.
 
 ## 6. Riesgos y verificación
 

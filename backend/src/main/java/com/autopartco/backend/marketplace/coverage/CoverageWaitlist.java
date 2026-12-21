@@ -27,6 +27,8 @@ public class CoverageWaitlist {
     static final int MAX_CONSENT_VERSION = 20;
     static final Pattern EMAIL = Pattern.compile("^[^\\s@]{1,64}@[^\\s@]+\\.[^\\s@]{2,}$");
     static final Pattern CONTROL = Pattern.compile("\\p{Cntrl}");
+    /** El lugar va en el asunto de un correo a una dirección no verificada: sin enlaces ni direcciones. */
+    static final Pattern LINK_LIKE = Pattern.compile("(?i)(://|www\\.|@|\\.(com|co|net|org|io|xyz|info|me|ly)\\b)");
     static final Pattern MUNICIPALITY = Pattern.compile("^[0-9]{5}$");
     static final Pattern CONSENT_VERSION = Pattern.compile("^[0-9A-Za-z._-]{1,20}$");
 
@@ -67,7 +69,8 @@ public class CoverageWaitlist {
         }
         String email = normalizeEmail(request.email());
         String place = request.placeLabel() == null ? "" : request.placeLabel().strip();
-        if (place.isEmpty() || place.length() > MAX_PLACE || CONTROL.matcher(place).find()) {
+        if (place.isEmpty() || place.length() > MAX_PLACE || CONTROL.matcher(place).find()
+                || LINK_LIKE.matcher(place).find()) {
             throw new BadRequestException("WAITLIST_PLACE_INVALID", "Indica el lugar (hasta " + MAX_PLACE + " caracteres).");
         }
         String municipality = blankToNull(request.municipalityCode());

@@ -101,6 +101,18 @@ class CoverageWaitlistSqlTest {
     }
 
     @Test
+    void placeWithLinksIsRejected() {
+        for (String place : new String[] {"Gana en https://x.y", "visita www.premio.com", "premio.co gratis", "a@b"}) {
+            assertThatThrownBy(() -> waitlist.join(new JoinRequest("ana@correo.co", place, null, new BigDecimal("8.75"),
+                    new BigDecimal("-75.88"), true, "2026-12")))
+                    .hasFieldOrPropertyWithValue("code", "WAITLIST_PLACE_INVALID");
+        }
+        waitlist.join(new JoinRequest("ana@correo.co", "Bogotá D.C., Sta. Marta", null, new BigDecimal("8.75"),
+                new BigDecimal("-75.88"), true, "2026-12"));
+        assertThat(rows()).isEqualTo(1);
+    }
+
+    @Test
     void pointAlreadyCoveredIsAcceptedButNotStored() {
         CoverageTestSchema.branch(jdbc, CoverageTestSchema.store(jdbc, "Repuestos", "ACTIVE"), "Montería",
                 "8.7600", "-75.8800");
