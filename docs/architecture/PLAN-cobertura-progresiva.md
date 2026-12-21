@@ -37,7 +37,13 @@ No entra:
 
 ## 3. Contratos
 
-### 3.1 BD (aplicar en Supabase `autopartco-dev`; no se escribe SQL en el repo)
+### 3.1 BD (aplicar en Supabase; no se escribe SQL en el repo)
+
+> **Aplicado el 2026-12-21** en el proyecto `Production` (`jtzysdjircncvodgqaht`) como `public.coverage_waitlist`
+> (no existe el esquema `marketplace`; sedes = `public.branches`, `on delete set null`). Además del SQL de abajo:
+> `check` de rangos (email ≤ 254, DIVIPOLA de 5 dígitos, punto dentro de Colombia, email solo nulo tras avisar),
+> índice por `notified_branch_id`, `revoke all` a `anon`/`authenticated` y `select, insert, update, delete` a
+> `autopartco_app`. RLS activo sin políticas.
 
 ```sql
 create table marketplace.coverage_waitlist (
@@ -173,7 +179,7 @@ Textos base (ajustables, §21 economía de contenido):
 
 ## 5. Tareas
 
-### T1 — Tabla `coverage_waitlist`
+### T1 — Tabla `coverage_waitlist` · hecho 2026-12-21
 - Modelo: Haiku · Agente: `database`
 - Toca: Supabase `autopartco-dev` (MCP `apply_migration`); nada en el repo.
 - Contexto: el SQL de §3.1 de `docs/architecture/PLAN-cobertura-progresiva.md`. Revisar con `list_tables` el esquema real de `marketplace` y el nombre de la tabla de sedes antes de aplicar.
