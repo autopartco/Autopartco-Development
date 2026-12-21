@@ -188,7 +188,8 @@ rsa:
   public-key: ${RSA_PUBLIC_KEY_PATH:classpath:certs/pub.pem}
   private-key: ${RSA_PRIVATE_KEY_PATH:classpath:certs/pri.pem}
 
-# Contrato OpenAPI (ADR 0013): nunca se sirve; OpenApiContractTest lo activa para escribir docs/api/openapi.json.
+# Contrato OpenAPI (ADR 0013): springdoc solo está en el classpath de pruebas; OpenApiContractTest lo activa para
+# escribir docs/api/openapi.json. En ejecución no existe.
 springdoc:
   api-docs:
     enabled: false

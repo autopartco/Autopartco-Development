@@ -3,8 +3,8 @@ import { getAnonymousSessionId } from '@/lib/anonymous-session'
 
 /**
  * Eventos de anuncios (`POST /events/ads`). Sin datos personales: solo el token firmado que entregó el
- * servidor y el id anónimo del navegador (el mismo de `/events/visibility`). Nunca bloquea ni reintenta;
- * no envía nada sin servidor. El servidor ignora tokens alterados y aplica el tope de frecuencia.
+ * servidor y el id anónimo del navegador (el mismo de `/events/visibility`). Nunca bloquea ni reintenta:
+ * si la petición falla, se descarta en silencio. El servidor ignora tokens alterados y aplica el tope de frecuencia.
  */
 const BATCH_DELAY_MS = 400
 const MAX_BATCH = 24
