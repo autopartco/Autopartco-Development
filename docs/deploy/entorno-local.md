@@ -58,7 +58,7 @@ $env:SPRING_PROFILES_ACTIVE='local'; ./mvnw spring-boot:run
 
 ```powershell
 cd frontend
-$env:VITE_MARKETPLACE_DATA_SOURCE='http'; $env:VITE_API_BASE_URL='http://localhost:8081/api/v1'; npm run dev
+$env:VITE_API_BASE_URL='http://localhost:8081/api/v1'; npm run dev
 ```
 
 CORS ya permite `localhost:5173` y `5174` por defecto (`app.cors.allowed-origins`), salvo que el `.env` lo cambie.

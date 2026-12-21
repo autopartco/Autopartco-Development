@@ -12,8 +12,7 @@ cd frontend && npm run dev  # en otra terminal → http://localhost:5173
 ```
 
 - El backend importa `../.env` (`application.yaml`) y Vite lo lee con `envDir: '..'` (`frontend/vite.config.ts`).
-- Por defecto corre **como producción** (`SPRING_PROFILES_ACTIVE=prod`, frontend con fuente `http`) contra la BD local. Para depurar con `ddl-auto: update` y trazas de error, cambia a `dev`.
-- Para UI sin backend: `VITE_MARKETPLACE_DATA_SOURCE=mock`.
+- Por defecto corre **como producción** (`SPRING_PROFILES_ACTIVE=prod`; el frontend usa siempre la API) contra la BD local. Para depurar con `ddl-auto: update` y trazas de error, cambia a `dev`.
 - Spring no convierte `SPRING_PROFILES_ACTIVE` de un archivo importado en perfil por sí solo; `application.yaml` lo hace con `spring.profiles.active: ${SPRING_PROFILES_ACTIVE:dev}`.
 
 ## 2. Producción
@@ -38,7 +37,6 @@ El perfil `prod` (`application-prod.yaml`) aplica `ddl-auto: none`, CORS obligat
 | `APP_CORS_ALLOWED_ORIGINS` | Orígenes del frontend (obligatorio con `prod`) | `http://localhost:5173` | dominio real, sin comodines |
 | `AUTH_COOKIE_SECURE` | Cookie del refresh token | `false` (sin HTTPS) | `true` |
 | `APP_CHECKOUT_SIMULATED_PAYMENTS_ENABLED`, `SIMULATED_PAYMENTS_ENABLED` | Pagos simulados | `true` | `false` (**obligatorio**: `WompiConfigurationValidator` lo exige con el perfil `prod`) |
-| `VITE_MARKETPLACE_DATA_SOURCE` | Origen de datos del frontend | `http` (o `mock`) | `http` (**obligatorio**) |
 | `VITE_API_BASE_URL` | API con prefijo de versión | `http://localhost:8081/api/v1` | `https://…/api/v1` |
 
 ## 4. Lista de verificación antes de publicar en producción

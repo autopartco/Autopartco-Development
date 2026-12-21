@@ -1,9 +1,6 @@
 /**
  * Cliente HTTP mínimo para la API de Autopartco (cuentas y solicitudes de almacén).
- * La fuente de datos es la misma variable que usa el marketplace: con `mock`, las
- * pantallas usan servicios simulados y no llaman al servidor.
  */
-export const DATA_SOURCE: 'mock' | 'http' = import.meta.env.VITE_MARKETPLACE_DATA_SOURCE === 'http' ? 'http' : 'mock'
 
 /** Incluye el prefijo `ApiPaths.BASE` (`/api/v1`). Solo es una URL pública: no hay secretos en el cliente. */
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
@@ -187,9 +184,4 @@ export function detailText(error: ApiError, key: string): string | undefined {
   if (!details || typeof details !== 'object') return undefined
   const value = (details as Record<string, unknown>)[key]
   return typeof value === 'string' ? value : undefined
-}
-
-/** Espera simulada para los servicios `mock` (deja ver los estados de carga). */
-export function simulateLatency(ms = 650): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, ms))
 }

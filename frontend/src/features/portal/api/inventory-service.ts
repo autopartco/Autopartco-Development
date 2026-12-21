@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type {
   CsvImportResult,
   DownloadedFile,
@@ -49,8 +48,6 @@ let servicePromise: Promise<InventoryService> | undefined
 
 export function getInventoryService(): Promise<InventoryService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-inventory-service').then((module) => module.createHttpInventoryService())
-      : import('./mock/mock-inventory-service').then((module) => module.createMockInventoryService())
+    import('./http/http-inventory-service').then((module) => module.createHttpInventoryService())
   return servicePromise
 }

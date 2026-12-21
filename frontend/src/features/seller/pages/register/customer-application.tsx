@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { FormAlert } from '@/components/common/form-fields'
 import { Button } from '@/components/ui/button'
-import { SimulatedNotice, AuthShell } from '@/features/auth/components/auth-shell'
+import { AuthShell } from '@/features/auth/components/auth-shell'
 import { invalidateAsync } from '@/lib/use-async'
 import { getSellerApplicationService } from '../../api/seller-service'
 import { SELLER_CACHE_PREFIX } from '../../hooks'
@@ -69,7 +69,6 @@ export function CustomerApplication({ email }: { email: string }) {
           <Button variant="outline" nativeButton={false} render={<Link to="/" />}>
             Ir al inicio
           </Button>
-          <SimulatedNotice />
         </div>
       </AuthShell>
     )

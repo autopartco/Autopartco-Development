@@ -11,7 +11,7 @@ import { SELLER_SETUP_PATH } from '@/features/seller/hooks'
 import { getAuthService } from '../api/auth-service'
 import { accountKindOf } from '../lib/account-menu-items'
 import { loginDestination } from '../lib/login-destination'
-import { AuthShell, SimulatedNotice } from '../components/auth-shell'
+import { AuthShell } from '../components/auth-shell'
 import { ResendVerification } from '../components/resend-verification'
 import { SocialLogin } from '../components/social-login'
 import { TwoFactorStep } from '../components/two-factor-step'
@@ -186,7 +186,6 @@ export default function LoginPage() {
             Crear cuenta
           </Link>
         </p>
-        <SimulatedNotice />
       </form>
       </>
       )}

@@ -1,4 +1,4 @@
-import { API_BASE_URL, DATA_SOURCE } from './api'
+import { API_BASE_URL } from './api'
 
 /**
  * RUM: Web Vitals de una de cada diez visitas (`POST /rum`), para medir lo que vive el cliente real. Envía la
@@ -68,7 +68,7 @@ function observe(type: string, onEntries: (entries: PerformanceEntry[]) => void,
 }
 
 export function startRum(router: RouterLike, random: () => number = Math.random): void {
-  if (DATA_SOURCE !== 'http' || typeof PerformanceObserver === 'undefined' || random() >= RUM_SAMPLE_RATE) return
+  if (typeof PerformanceObserver === 'undefined' || random() >= RUM_SAMPLE_RATE) return
 
   const metrics: Metrics = {}
   const shifts: { startTime: number; value: number; hadRecentInput: boolean }[] = []

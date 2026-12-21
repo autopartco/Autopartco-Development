@@ -3,20 +3,19 @@ import { LoaderCircleIcon } from 'lucide-react'
 import { FormAlert, TextField } from '@/components/common/form-fields'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { ApiError, DATA_SOURCE } from '@/lib/api'
+import { ApiError } from '@/lib/api'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { getAuthService } from '../api/auth-service'
 import { TwoFactorRequiredError, type Session, type SocialPrefill, type SocialProvider, type SocialRegistration, type TwoFactorChallenge } from '../api/types'
 import { TwoFactorStep } from './two-factor-step'
 import { FACEBOOK_APP_ID, GOOGLE_CLIENT_ID, facebookAccessToken, preloadFacebook, renderGoogleButton } from '../lib/social-sdk'
 
-const SIMULATED = DATA_SOURCE !== 'http'
-const showGoogle = SIMULATED || GOOGLE_CLIENT_ID !== ''
+const showGoogle = GOOGLE_CLIENT_ID !== ''
 // Facebook desactivado por ahora: no se muestra aunque exista VITE_FACEBOOK_APP_ID. Para reactivarlo, poner `true`.
 const FACEBOOK_ENABLED = false
-const showFacebook = FACEBOOK_ENABLED && (SIMULATED || FACEBOOK_APP_ID !== '')
+const showFacebook = FACEBOOK_ENABLED && FACEBOOK_APP_ID !== ''
 
-// Al menos un proveedor configurado (o datos simulados).
+// Al menos un proveedor configurado.
 const socialLoginAvailable = showGoogle || showFacebook
 
 function FacebookIcon() {
@@ -27,15 +26,7 @@ function FacebookIcon() {
   )
 }
 
-function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="size-5">
-      <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12Z" />
-    </svg>
-  )
-}
-
-/** Botón oficial de Google (o uno simulado sin credenciales). */
+/** Botón oficial de Google. */
 function GoogleButton({ mode, disabled, onToken }: { mode: 'login' | 'register'; disabled: boolean; onToken: (token: string) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
@@ -44,18 +35,10 @@ function GoogleButton({ mode, disabled, onToken }: { mode: 'login' | 'register';
     callback.current = onToken
   })
   useEffect(() => {
-    if (SIMULATED || !ref.current) return
+    if (!ref.current) return
     renderGoogleButton(ref.current, (token) => callback.current(token), mode === 'register' ? 'signup_with' : 'continue_with').catch(() => setFailed(true))
   }, [mode])
 
-  if (SIMULATED) {
-    return (
-      <Button type="button" variant="outline" className="h-11 w-full gap-2" loading={disabled} loadingText="Conectando con Google…" onClick={() => onToken('mock-google-token')}>
-        <GoogleIcon />
-        Continuar con Google
-      </Button>
-    )
-  }
   if (failed) return <p className="text-sm text-ap-muted">No pudimos cargar el botón de Google. Recarga la página o ingresa con tu correo.</p>
   return <div ref={ref} className={disabled ? 'pointer-events-none flex min-h-11 w-full justify-center opacity-60' : 'flex min-h-11 w-full justify-center'} />
 }
@@ -84,7 +67,7 @@ export function SocialLogin({ mode, onSession }: SocialLoginProps) {
   const busy = exchange.pending
 
   useEffect(() => {
-    if (showFacebook && !SIMULATED) preloadFacebook()
+    if (showFacebook) preloadFacebook()
   }, [])
 
   async function signIn(provider: SocialProvider, token: string) {
@@ -118,7 +101,7 @@ export function SocialLogin({ mode, onSession }: SocialLoginProps) {
 
   async function withFacebook() {
     setError(undefined)
-    const token = SIMULATED ? 'mock-facebook-token' : await facebookAccessToken().catch(() => undefined)
+    const token = await facebookAccessToken().catch(() => undefined)
     if (token) await signIn('facebook', token)
   }
 

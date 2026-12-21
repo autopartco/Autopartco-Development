@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import { preloadAsync } from '@/lib/use-async'
 import { getSession } from '@/features/auth/session-store'
 import { getBranchService } from '../api/branch-service'
@@ -114,7 +113,6 @@ export function prefetchPortalLanding(pathname: string): void {
   const target = parsePortalPath(pathname)
   if (!target) return
   preloadPortalSection(target.section)
-  if (DATA_SOURCE !== 'http') return
   if (getSession()) {
     ignore(warmPortalData(target.storeId, target.section))
     return
