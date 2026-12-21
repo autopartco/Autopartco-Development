@@ -39,6 +39,7 @@ import com.autopartco.backend.core.search.SearchService;
 import com.autopartco.backend.core.search.SearchSort;
 import com.autopartco.backend.marketplace.benefits.BuyerContexts;
 import com.autopartco.backend.shared.error.BadRequestException;
+import com.autopartco.backend.shared.web.Paging;
 
 class ProductBrowseControllerSearchLogTest {
     private final ListingQueries listingQueries = mock(ListingQueries.class);
@@ -46,7 +47,7 @@ class ProductBrowseControllerSearchLogTest {
     private final BuyerContexts buyerContexts = mock(BuyerContexts.class);
     private final PromotionExposureRecorder exposureRecorder = mock(PromotionExposureRecorder.class);
     private final BranchService branchService = mock(BranchService.class);
-    /** Por defecto el índice no está listo ({@code indexReady()=false}): se usa la consulta anterior. */
+    /** El listado siempre sale del motor de búsqueda (B10: sin la consulta anterior en memoria). */
     private final SearchService searchService = mock(SearchService.class);
     private final ProductBrowseController controller =
             new ProductBrowseController(new ListingCache(listingQueries), searchLog, buyerContexts, exposureRecorder,
@@ -67,8 +68,7 @@ class ProductBrowseControllerSearchLogTest {
         ProductResponse frequentPrice = listing("Pastillas", brakes, promotion, PromotionAudience.PLATFORM_FREQUENT);
         ProductResponse generalPrice = listing("Filtro", brakes, UUID.randomUUID(), PromotionAudience.ALL);
         ProductResponse noPromotion = listing("Bujía", brakes);
-        when(listingQueries.publishedListings(any(), eq(buyer)))
-                .thenReturn(List.of(frequentPrice, generalPrice, noPromotion));
+        engineReturns(frequentPrice, generalPrice, noPromotion);
 
         List<ProductResponse> result = controller.published(null, null, null, null, null, null, null, null, null, null,
                 new UsernamePasswordAuthenticationToken("a@b.co", null, AuthorityUtils.NO_AUTHORITIES)).getBody();
@@ -84,8 +84,7 @@ class ProductBrowseControllerSearchLogTest {
 
     @Test
     void anonymousBuyerNeverRecordsExposures() {
-        when(listingQueries.publishedListings(any())).thenReturn(List.of(
-                listing("Pastillas", brakes, UUID.randomUUID(), PromotionAudience.ALL)));
+        engineReturns(listing("Pastillas", brakes, UUID.randomUUID(), PromotionAudience.ALL));
 
         controller.published(null, null, null, null, null, null, null, null, null, null, null);
 
@@ -107,12 +106,12 @@ class ProductBrowseControllerSearchLogTest {
     }
 
     @Test
-    void filtersByTextAndCategoryAndRecordsResultCount() {
-        when(listingQueries.publishedListings(any())).thenReturn(List.of(
-                listing("Pastillas de freno Mazdá", brakes), listing("Filtro de aceite", UUID.randomUUID())));
+    void recordsTheSearchWithTheEngineTotal() {
+        engineReturns(listing("Pastillas de freno Mazdá", brakes));
 
-        List<ProductResponse> result = controller.published(null, null, null, " PASTILLAS mazda", brakes, null, null, null, null, "sess",
-                new UsernamePasswordAuthenticationToken("a@b.co", null, AuthorityUtils.NO_AUTHORITIES)).getBody();
+        List<ProductResponse> result = controller.published(null, null, null, " PASTILLAS mazda", brakes, null, null,
+                null, null, "sess", new UsernamePasswordAuthenticationToken("a@b.co", null,
+                        AuthorityUtils.NO_AUTHORITIES)).getBody();
 
         assertThat(result).extracting(ProductResponse::name).containsExactly("Pastillas de freno Mazdá");
         ArgumentCaptor<MarketplaceSearch> search = ArgumentCaptor.forClass(MarketplaceSearch.class);
@@ -125,7 +124,7 @@ class ProductBrowseControllerSearchLogTest {
 
     @Test
     void searchLogFailureDoesNotBreakTheCatalog() {
-        when(listingQueries.publishedListings(any())).thenReturn(List.of(listing("Filtro", brakes)));
+        engineReturns(listing("Filtro", brakes));
         doThrow(new IllegalStateException("fallo")).when(searchLog).record(any());
 
         List<ProductResponse> result = controller.published(UUID.randomUUID(), null, null, null, null, null, null, null, null, null,
@@ -137,62 +136,12 @@ class ProductBrowseControllerSearchLogTest {
 
     @Test
     void anonymousIsNotAuthenticated() {
-        when(listingQueries.publishedListings(any())).thenReturn(List.of());
+        engineReturns();
         controller.published(null, null, null, "filtro", null, null, null, null, null, null, null);
         ArgumentCaptor<MarketplaceSearch> search = ArgumentCaptor.forClass(MarketplaceSearch.class);
         verify(searchLog).record(search.capture());
         assertThat(search.getValue().authenticated()).isFalse();
         assertThat(search.getValue().resultsCount()).isZero();
-    }
-
-    @Test
-    void generalPriceIsCachedButSegmentedBuyerNeverUsesTheSharedCache() {
-        when(listingQueries.publishedListings(any())).thenReturn(List.of(listing("Filtro", brakes)));
-        controller.published(null, null, null, null, null, null, null, null, null, null, null);
-        controller.published(null, null, null, null, null, null, null, null, null, null, null);
-        verify(listingQueries, org.mockito.Mockito.times(1)).publishedListings(any());
-
-        BuyerContext buyer = new BuyerContext(UUID.randomUUID(), Set.of("FREQUENT"), Map.of());
-        when(buyerContexts.forBrowsing(any())).thenReturn(buyer);
-        when(listingQueries.publishedListings(any(), eq(buyer))).thenReturn(List.of(listing("Bujía", brakes)));
-        List<ProductResponse> result = controller.published(null, null, null, null, null, null, null, null, null, null,
-                new UsernamePasswordAuthenticationToken("a@b.co", null, AuthorityUtils.NO_AUTHORITIES)).getBody();
-
-        assertThat(result).extracting(ProductResponse::name).containsExactly("Bujía");
-        verify(listingQueries).publishedListings(any(), eq(buyer));
-    }
-
-    @Test
-    void branchFilterRunsBeforeCheapestPerProductSoTheRequestedBranchIsKept() {
-        UUID store = UUID.randomUUID();
-        UUID mainBranch = UUID.randomUUID();
-        UUID otherBranch = UUID.randomUUID();
-        UUID product = UUID.randomUUID();
-        when(branchService.isInStore(store, mainBranch)).thenReturn(true);
-        when(listingQueries.publishedListings(any())).thenReturn(List.of(
-                inBranch(product, store, otherBranch, "5"), inBranch(product, store, mainBranch, "9")));
-
-        List<ProductResponse> result = controller.published(null, null, null, null, null, store, mainBranch, null,
-                null, null, null).getBody();
-
-        assertThat(result).singleElement().satisfies(listing -> {
-            assertThat(listing.branchId()).isEqualTo(mainBranch);
-            assertThat(listing.price()).isEqualByComparingTo("9");
-        });
-    }
-
-    @Test
-    void withoutBranchTheCheapestListingPerProductWins() {
-        UUID store = UUID.randomUUID();
-        UUID product = UUID.randomUUID();
-        UUID cheap = UUID.randomUUID();
-        when(listingQueries.publishedListings(any())).thenReturn(List.of(
-                inBranch(product, store, UUID.randomUUID(), "9"), inBranch(product, store, cheap, "5")));
-
-        List<ProductResponse> result = controller.published(null, null, null, null, null, store, null, null, null,
-                null, null).getBody();
-
-        assertThat(result).singleElement().satisfies(listing -> assertThat(listing.branchId()).isEqualTo(cheap));
     }
 
     @Test
@@ -206,11 +155,11 @@ class ProductBrowseControllerSearchLogTest {
                         error -> assertThat(error.getCode()).isEqualTo("BRANCH_NOT_IN_STORE"));
         assertThatThrownBy(() -> controller.published(null, null, null, null, null, null, foreignBranch, null, null,
                 null, null)).isInstanceOf(BadRequestException.class);
-        verify(listingQueries, never()).publishedListings(any());
+        verify(searchService, never()).catalog(any(), any());
     }
 
     @Test
-    void withIndexReadyUsesTheSearchEngineWithoutInterpretationAndKeepsTheContract() {
+    void usesTheSearchEngineWithoutInterpretationAndKeepsTheContract() {
         UUID person = UUID.randomUUID();
         UUID promotion = UUID.randomUUID();
         UUID store = UUID.randomUUID();
@@ -218,7 +167,6 @@ class ProductBrowseControllerSearchLogTest {
         BuyerContext buyer = new BuyerContext(person, Set.of("FREQUENT"), Map.of());
         when(buyerContexts.forBrowsing(any())).thenReturn(buyer);
         when(branchService.isInStore(store, branch)).thenReturn(true);
-        when(searchService.indexReady()).thenReturn(true);
         ProductResponse hit = listing("Pastillas", brakes, promotion, PromotionAudience.PLATFORM_FREQUENT);
         when(searchService.catalog(any(), eq(buyer))).thenReturn(new SearchResult(
                 List.of(new SearchResult.Hit(hit, null)), 1, 1, 7, false, null, null));
@@ -246,26 +194,27 @@ class ProductBrowseControllerSearchLogTest {
     }
 
     @Test
-    void withIndexReadyAndNoTextOrPagingReturnsTheWholeListByName() {
-        when(searchService.indexReady()).thenReturn(true);
+    void withoutPagingReturnsTheFirstPageOfTheMaximumSizeByName() {
         ProductResponse hit = listing("Filtro", brakes);
         when(searchService.catalog(any(), any())).thenReturn(new SearchResult(
-                List.of(new SearchResult.Hit(hit, null)), 0, SearchService.MAX_CATALOG_SIZE, 1, false, null, null));
+                List.of(new SearchResult.Hit(hit, null)), 0, Paging.MAX_SIZE, 250, false, null, null));
 
         var response = controller.published(null, null, null, null, null, null, null, null, null, null, null);
 
         assertThat(response.getBody()).containsExactly(hit);
-        assertThat(response.getHeaders().getFirst("X-Total-Count")).isNull();
+        assertThat(response.getHeaders().getFirst("X-Total-Count")).isEqualTo("250");
+        assertThat(response.getHeaders().getFirst("X-Total-Pages")).isEqualTo("3");
         ArgumentCaptor<SearchQuery> query = ArgumentCaptor.forClass(SearchQuery.class);
         verify(searchService).catalog(query.capture(), any());
         assertThat(query.getValue().sort()).isEqualTo(SearchSort.NAME);
-        assertThat(query.getValue().size()).isEqualTo(SearchService.MAX_CATALOG_SIZE);
+        assertThat(query.getValue().page()).isZero();
+        assertThat(query.getValue().size()).isEqualTo(Paging.MAX_SIZE);
     }
 
-    private static ProductResponse inBranch(UUID product, UUID store, UUID branch, String price) {
-        return new ProductResponse(product, store, branch, "Sede", "Pastillas", "SKU", null, null,
-                new BigDecimal(price), new BigDecimal(price), BigDecimal.ZERO, null, 1, null, null, false, null,
-                "ACTIVE", false, Map.of(), List.of(), List.of());
+    private void engineReturns(ProductResponse... listings) {
+        when(searchService.catalog(any(), any())).thenReturn(new SearchResult(
+                java.util.Arrays.stream(listings).map(listing -> new SearchResult.Hit(listing, null)).toList(), 0,
+                Paging.MAX_SIZE, listings.length, false, null, null));
     }
 
     private static ProductResponse listing(String name, UUID categoryId) {

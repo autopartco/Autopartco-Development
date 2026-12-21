@@ -44,11 +44,12 @@ class StoreProductControllerMultipartTest {
 
     private final CreateProduct createProduct = mock(CreateProduct.class);
     private final UpdateProduct updateProduct = mock(UpdateProduct.class);
+    private final ListStoreProducts listStoreProducts = mock(ListStoreProducts.class);
     private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
-        StoreProductController controller = new StoreProductController(mock(ListStoreProducts.class), createProduct,
+        StoreProductController controller = new StoreProductController(listStoreProducts, createProduct,
                 updateProduct, mock(PublishProduct.class), mock(DeleteProduct.class), mock(GetStoreProduct.class),
                 mock(AddProductListing.class), mock(RemoveProductListing.class), mock(BulkProductAction.class));
         mvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalExceptionHandler()).build();
@@ -67,6 +68,21 @@ class StoreProductControllerMultipartTest {
                 {"branchId":"%s","name":"Filtro","description":"Filtro de aceite","price":45000,"quantity":0,
                  "categoryId":"%s",%s,"vehicleRules":[{"makeId":"%s"}],"mainImageIndex":1,"publish":true}
                 """.formatted(BRANCH, UUID.randomUUID(), manufacturer, MAKE);
+    }
+
+    @Test
+    void sinPaginaDevuelveLaPrimeraDeTamanoMaximo() throws Exception {
+        org.mockito.Mockito.when(listStoreProducts.executePage(STORE, "staff@example.com", 0, 100))
+                .thenReturn(new com.autopartco.backend.core.catalog.ListingQueries.StoreListingsPage(
+                        java.util.List.of(), 250));
+
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(BASE + "/products")
+                        .principal(AUTH))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("X-Total-Pages", "3"));
+
+        verify(listStoreProducts).executePage(STORE, "staff@example.com", 0, 100);
     }
 
     @Test

@@ -63,11 +63,8 @@ public class StoreProductController {
             @RequestParam(required = false) Integer size,
             Authentication authentication
     ) {
-        if (!Paging.requested(page, size)) {
-            return ResponseEntity.ok(listStoreProducts.execute(storeId, authentication.getName()));
-        }
         int p = Paging.page(page);
-        int s = Paging.size(size);
+        int s = Paging.size(page, size);
         var result = listStoreProducts.executePage(storeId, authentication.getName(), p, s);
         return Paging.of(result.items(), result.total(), p, s);
     }

@@ -16,27 +16,19 @@ public final class Paging {
     private Paging() {
     }
 
-    public static boolean requested(Integer page, Integer size) {
-        return page != null || size != null;
-    }
-
     public static int page(Integer page) {
         return page == null ? 0 : Math.max(0, page);
     }
 
-    public static int size(Integer size) {
-        return size == null ? DEFAULT_SIZE : Math.min(MAX_SIZE, Math.max(1, size));
-    }
-
-    /** Pagina en memoria una lista ya completa (p. ej. la del catálogo cacheado). */
-    public static <T> ResponseEntity<List<T>> slice(List<T> all, Integer page, Integer size) {
-        if (!requested(page, size)) {
-            return ResponseEntity.ok(all);
+    /**
+     * Tamaño de página: el pedido acotado a {@link #MAX_SIZE}. Sin {@code page} ni {@code size} es {@link #MAX_SIZE}
+     * (B10: ningún listado devuelve más; quien necesita todo pide las páginas siguientes con {@code X-Total-Pages}).
+     */
+    public static int size(Integer page, Integer size) {
+        if (size == null) {
+            return page == null ? MAX_SIZE : DEFAULT_SIZE;
         }
-        int p = page(page);
-        int s = size(size);
-        int from = (int) Math.min((long) p * s, all.size());
-        return of(all.subList(from, Math.min(from + s, all.size())), all.size(), p, s);
+        return Math.min(MAX_SIZE, Math.max(1, size));
     }
 
     /** Respuesta con la página ya cargada y el total de elementos. */
