@@ -27,7 +27,7 @@ import lombok.AllArgsConstructor;
  * delta distinto de cero. Al terminar restaura el valor anterior del ajuste para no silenciar otros triggers
  * puente de la misma transacción (historial de precios).
  *
- * <p>El checkout ({@link StockService#decrementIfAvailable}) y la devolución por vencimiento
+ * <p>El checkout ({@link StockService#decrementAllIfAvailable}) y la devolución por vencimiento
  * ({@link StockService#returnStock}) no pasan por aquí.</p>
  */
 @Service

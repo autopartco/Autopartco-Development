@@ -3,7 +3,11 @@ package com.autopartco.backend.core.order;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -13,6 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.sql.DataSource;
 
@@ -43,6 +48,7 @@ class OrderSqlTest {
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(CoreSchema.IMAGE);
 
     static CoreSchema db;
+    static DataSource dataSource;
     static JdbcTemplate jdbc;
     static TransactionTemplate tx;
     static OrderPlacement placement;
@@ -56,7 +62,7 @@ class OrderSqlTest {
 
     @BeforeAll
     static void prepare() {
-        DataSource dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
+        dataSource = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
                 POSTGRES.getPassword());
         db = CoreSchema.load(dataSource);
         jdbc = db.jdbc();
@@ -134,6 +140,88 @@ class OrderSqlTest {
                 Integer.class, orderId, anonymous)).isEqualTo(OrderPlacement.AD_ATTRIBUTION_WINDOW_DAYS);
         assertThat(placement.findByPaymentReference(order.paymentReference()))
                 .hasValueSatisfying(owner -> assertThat(owner.personId()).isEqualTo(person));
+    }
+
+    @Test
+    void aCartOfAnySizeIsWrittenInFourStatements() {
+        UUID person = UUID.randomUUID();
+        UUID secondProduct = db.product(store, "Disco de embrague", db.manufacturer("LuK"), db.category("FRENOS"),
+                "ACTIVE", false);
+        UUID secondListing = db.inventory(branch, secondProduct, 10, "80000.50");
+        UUID promotion = UUID.randomUUID();
+        NewOrder.NewSale first = new NewOrder.NewSale(branch, new BigDecimal("580000.50"), new BigDecimal("0.00"),
+                new BigDecimal("580000.50"), List.of(
+                        new NewOrder.NewLine(listing, product, 2, new BigDecimal("250000.00"), promotion),
+                        new NewOrder.NewLine(secondListing, secondProduct, 1, new BigDecimal("80000.50"))));
+        NewOrder order = new NewOrder(person, address(), "SIMULATED_CARD", "SIM-" + UUID.randomUUID(),
+                List.of(first, sale(otherBranch, otherListing, 3, "260000", "0")), null);
+        AtomicInteger statements = new AtomicInteger();
+        OrderPlacement counted = new OrderPlacement(JdbcClient.create(counting(dataSource, statements)));
+
+        UUID orderId = counted.placeApproved(order);
+
+        assertThat(statements).hasValue(4);
+        assertThat(jdbc.queryForList("""
+                select sa.branch_id, d.product_id, d.units, d.unit_price, d.promotion_id
+                from order_details d join sales sa on sa.id = d.sale_id
+                where d.order_id = ? order by sa.branch_id = ? desc, d.unit_price desc""", orderId, branch))
+                .extracting(row -> List.of(row.get("branch_id"), row.get("product_id"), row.get("units"),
+                        ((BigDecimal) row.get("unit_price")).toPlainString(),
+                        String.valueOf(row.get("promotion_id"))))
+                .containsExactly(
+                        List.of(branch, product, 2, "250000.00", promotion.toString()),
+                        List.of(branch, secondProduct, 1, "80000.50", "null"),
+                        List.of(otherBranch, product, 3, "260000.00", "null"));
+        assertThat(jdbc.queryForObject("select sum(total) from sales where order_id = ?", BigDecimal.class, orderId))
+                .isEqualByComparingTo("1360000.50");
+        assertThat(jdbc.queryForObject("select amount from payments where order_id = ?", BigDecimal.class, orderId))
+                .isEqualByComparingTo("1360000.50");
+        assertThat(jdbc.queryForObject("select message from payment_events e join payments p on p.id = e.payment_id"
+                + " where p.order_id = ?", String.class, orderId)).isEqualTo(OrderPlacement.PAYMENT_EVENT_MESSAGE);
+        assertThat(jdbc.queryForObject("select count(*) from order_attributions where order_id = ?", Long.class,
+                orderId)).isZero();
+    }
+
+    @Test
+    void aRepeatedPaymentReferenceRollsBackTheWholeOrder() {
+        UUID person = UUID.randomUUID();
+        String reference = "SIM-" + UUID.randomUUID();
+        placement.placeApproved(new NewOrder(UUID.randomUUID(), address(), "SIMULATED_CARD", reference,
+                List.of(sale(branch, listing, 1, "250000", "0")), null));
+
+        assertThatThrownBy(() -> tx.executeWithoutResult(status -> placement.placeApproved(new NewOrder(person,
+                address(), "SIMULATED_CARD", reference, List.of(sale(branch, listing, 1, "250000", "0")), null))))
+                .isInstanceOf(DuplicateKeyException.class);
+        assertThat(jdbc.queryForObject("select count(*) from orders where person_id = ?", Long.class, person))
+                .isZero();
+    }
+
+    /** Cuenta las sentencias preparadas sobre {@code dataSource}. */
+    private static DataSource counting(DataSource dataSource, AtomicInteger statements) {
+        return (DataSource) Proxy.newProxyInstance(DataSource.class.getClassLoader(),
+                new Class<?>[] {DataSource.class}, (proxy, method, args) -> {
+                    Object result = invoke(dataSource, method, args);
+                    if (!(result instanceof Connection connection)) {
+                        return result;
+                    }
+                    return Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                            new Class<?>[] {Connection.class}, (cProxy, cMethod, cArgs) -> {
+                                if (cMethod.getName().equals("prepareStatement")
+                                        || cMethod.getName().equals("createStatement")
+                                        || cMethod.getName().equals("prepareCall")) {
+                                    statements.incrementAndGet();
+                                }
+                                return invoke(connection, cMethod, cArgs);
+                            });
+                });
+    }
+
+    private static Object invoke(Object target, Method method, Object[] args) throws Throwable {
+        try {
+            return method.invoke(target, args);
+        } catch (InvocationTargetException exception) {
+            throw exception.getCause();
+        }
     }
 
     @Test

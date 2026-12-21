@@ -3,6 +3,7 @@ package com.autopartco.backend.core.inventory;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -125,6 +126,62 @@ class StockServiceSqlTest {
         assertThat(first.get(10, TimeUnit.SECONDS)).isPresent();
         assertThat(second.get(10, TimeUnit.SECONDS)).isEmpty();
         assertThat(db.stock(listing)).isZero();
+    }
+
+    @Test
+    void decrementsTheWholeCartInOneStatementAndSkipsTheShortLines() {
+        db.jdbc().update("update inventory set deleted_at = now() where id = ?", otherListing);
+        UUID third = db.inventory(otherBranch, product, 1, "47000");
+        List<StockService.StockRequest> cart = List.of(
+                new StockService.StockRequest(branch, product, 2),
+                new StockService.StockRequest(otherBranch, product, 2),
+                new StockService.StockRequest(otherBranch, otherProduct, 1));
+
+        Map<StockService.ListingRef, StockDecrement> applied = stock.decrementAllIfAvailable(cart);
+
+        assertThat(applied).containsOnlyKeys(new StockService.ListingRef(branch, product));
+        assertThat(applied.get(new StockService.ListingRef(branch, product))).satisfies(value -> {
+            assertThat(value.inventoryId()).isEqualTo(listing);
+            assertThat(value.newStock()).isEqualTo(1);
+            assertThat(value.price()).isEqualByComparingTo("45000");
+        });
+        assertThat(db.stock(listing)).isEqualTo(1);
+        assertThat(db.stock(third)).isEqualTo(1);
+        assertThat(db.stock(otherListing)).isEqualTo(2);
+        assertThat(stock.availableStocks(cart)).containsExactlyInAnyOrderEntriesOf(Map.of(
+                new StockService.ListingRef(branch, product), 1,
+                new StockService.ListingRef(otherBranch, product), 1));
+        assertThat(stock.decrementAllIfAvailable(List.of())).isEmpty();
+    }
+
+    @Test
+    void onlyOneOfTwoConcurrentCartsGetsTheLastUnit() throws Exception {
+        db.jdbc().update("update inventory set stock = 1 where id = ?", listing);
+        List<StockService.StockRequest> cart = List.of(new StockService.StockRequest(branch, product, 1),
+                new StockService.StockRequest(otherBranch, otherProduct, 1));
+        CountDownLatch firstDecremented = new CountDownLatch(1);
+        CountDownLatch releaseFirst = new CountDownLatch(1);
+
+        CompletableFuture<Map<StockService.ListingRef, StockDecrement>> first = CompletableFuture.supplyAsync(
+                () -> tx.execute(status -> {
+                    Map<StockService.ListingRef, StockDecrement> result = stock.decrementAllIfAvailable(cart);
+                    firstDecremented.countDown();
+                    await(releaseFirst);
+                    return result;
+                }));
+        assertThat(firstDecremented.await(10, TimeUnit.SECONDS)).isTrue();
+
+        CompletableFuture<Map<StockService.ListingRef, StockDecrement>> second = CompletableFuture.supplyAsync(
+                () -> tx.execute(status -> stock.decrementAllIfAvailable(cart)));
+        assertThat(waitForLockWait()).as("el segundo carrito espera el bloqueo de las filas").isTrue();
+        assertThat(second).isNotDone();
+
+        releaseFirst.countDown();
+        assertThat(first.get(10, TimeUnit.SECONDS)).hasSize(2);
+        assertThat(second.get(10, TimeUnit.SECONDS)).containsOnlyKeys(new StockService.ListingRef(otherBranch,
+                otherProduct));
+        assertThat(db.stock(listing)).isZero();
+        assertThat(db.stock(otherListing)).isZero();
     }
 
     /** {@code true} cuando otra conexión queda esperando un bloqueo de fila (la segunda compra). */
