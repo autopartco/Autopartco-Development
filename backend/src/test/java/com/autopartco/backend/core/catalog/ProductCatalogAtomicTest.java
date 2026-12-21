@@ -96,7 +96,8 @@ class ProductCatalogAtomicTest {
         TransactionSynchronizationManager.setActualTransactionActive(true);
         TransactionSynchronizationManager.initSynchronization();
         ProductImages images = new ProductImages(productRepository, productImageRepository,
-                new ProductImageValidator(), imageMapper, storageService);
+                new ProductImageValidator(), imageMapper, storageService, event -> {
+                });
         catalog = new ProductCatalog(productRepository, manufacturerRepository, categoryRepository, stateRepository,
                 branchService, stockService, images, listingQueries, vehicleRules,
                 new StoreManufacturers(manufacturerRepository), event -> { });

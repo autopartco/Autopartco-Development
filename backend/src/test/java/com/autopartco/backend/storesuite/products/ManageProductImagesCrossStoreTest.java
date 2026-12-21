@@ -61,7 +61,8 @@ class ManageProductImagesCrossStoreTest {
 
     private ManageProductImages useCase() {
         ProductImages images = new ProductImages(
-                productRepository, productImageRepository, new ProductImageValidator(), imageMapper, storageService);
+                productRepository, productImageRepository, new ProductImageValidator(), imageMapper, storageService, event -> {
+                });
         return new ManageProductImages(storeAccess, storeService, images, new ProductImageUploads(images,
                 org.mockito.Mockito.mock(org.springframework.transaction.PlatformTransactionManager.class)));
     }

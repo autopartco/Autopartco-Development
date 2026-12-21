@@ -127,7 +127,6 @@ public class StockService {
      */
     @Transactional
     public void createListing(UUID branchId, UUID productId, Integer stock, BigDecimal price) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         events.publishEvent(ListingsChanged.ofProduct(productId));
         Inventory saved = inventoryRepository.saveAndFlush(Inventory.builder()
                 .branchId(branchId)
@@ -145,7 +144,6 @@ public class StockService {
      */
     @Transactional
     public void updateListing(UUID branchId, UUID productId, BigDecimal price, Integer stock) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         events.publishEvent(ListingsChanged.ofProduct(productId));
         Inventory inventory = DataAccessUtils.singleResult(inventoryRepository.findListings(branchId, productId));
         if (inventory == null) {
@@ -162,7 +160,6 @@ public class StockService {
      */
     @Transactional
     public void setPrice(UUID inventoryId, BigDecimal price) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         events.publishEvent(ListingsChanged.ofInventory(List.of(inventoryId)));
         if (inventoryRepository.updatePrice(inventoryId, price) == 0) {
             throw new NotFoundException("LISTING_NOT_FOUND", "El producto no está listado en esa sucursal.");
@@ -172,7 +169,6 @@ public class StockService {
     /** Borrado lógico de todos los listados del producto. */
     @Transactional
     public void removeAllForProduct(UUID productId) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         events.publishEvent(ListingsChanged.ofProduct(productId));
         inventoryRepository.softDeleteAllForProduct(productId);
     }
@@ -183,7 +179,6 @@ public class StockService {
      */
     @Transactional
     public Optional<StockDecrement> decrementIfAvailable(UUID branchId, UUID productId, int units) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         if (units < 1) {
             throw new IllegalArgumentException("units must be >= 1");
         }
@@ -208,7 +203,6 @@ public class StockService {
      */
     @Transactional
     public void returnStock(List<StockReturn> returns) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         if (returns == null || returns.isEmpty()) {
             return;
         }
@@ -244,7 +238,6 @@ public class StockService {
                 throw new IllegalArgumentException("units must be >= 1");
             }
         }
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         events.publishEvent(ListingsChanged.ofProducts(requests.stream().map(StockRequest::productId).toList()));
         Map<ListingRef, StockDecrement> decrements = new HashMap<>();
         jdbcClient.sql(DECREMENT_ALL_SQL)
@@ -306,7 +299,6 @@ public class StockService {
      */
     @Transactional
     public void addListing(UUID branchId, UUID productId, Integer stock, BigDecimal price) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         events.publishEvent(ListingsChanged.ofProduct(productId));
         if (!inventoryRepository.findListings(branchId, productId).isEmpty()) {
             throw new ConflictException("LISTING_ALREADY_EXISTS", "El producto ya está listado en esa sucursal.");
@@ -325,7 +317,6 @@ public class StockService {
     /** Borrado lógico del listado del producto en la sucursal; sin listado, {@code LISTING_NOT_FOUND}. */
     @Transactional
     public void removeListing(UUID storeId, UUID branchId, UUID productId) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         events.publishEvent(ListingsChanged.ofProduct(productId));
         if (inventoryRepository.softDeleteListing(storeId, branchId, productId) == 0) {
             throw new NotFoundException("LISTING_NOT_FOUND", "El producto no está listado en esa sucursal.");

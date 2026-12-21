@@ -31,7 +31,7 @@ class HomeServiceServicesTest {
     private final HomeFacts facts = mock(HomeFacts.class);
     private final SearchService searchService = mock(SearchService.class);
     private final ServiceSearchService serviceSearch = mock(ServiceSearchService.class);
-    private final HomeService home = new HomeService(facts, searchService, new InMemoryHomeCache(), serviceSearch);
+    private final HomeService home = new HomeService(facts, searchService, new SharedHomeCache(com.autopartco.backend.shared.cache.ResilientCacheManager.local()), serviceSearch);
 
     private final ServiceHit nearby = hit("Alineación", null);
     private final ServiceHit promoted = hit("Cambio de aceite", new ServicePrice.Applied(UUID.randomUUID(), "Aceite",

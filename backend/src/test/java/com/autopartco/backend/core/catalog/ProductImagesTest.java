@@ -70,7 +70,9 @@ class ProductImagesTest {
                 productImageRepository,
                 new ProductImageValidator(),
                 imageMapper,
-                storageService
+                storageService,
+                event -> {
+                }
         );
         // Cada operación bloquea el producto acotado por almacén (antes, ProductService#getOwnedProductForUpdate).
         org.mockito.Mockito.lenient().when(productRepository.lockOwned(STORE_ID, PRODUCT_ID))
