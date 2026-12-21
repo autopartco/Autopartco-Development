@@ -185,7 +185,7 @@ Textos base (ajustables, §21 economía de contenido):
 - Contexto: el SQL de §3.1 de `docs/architecture/PLAN-cobertura-progresiva.md`. Revisar con `list_tables` el esquema real de `marketplace` y el nombre de la tabla de sedes antes de aplicar.
 - Aceptación: la tabla, el índice único parcial y el índice parcial existen; RLS activo sin políticas; `get_advisors` (security) sin avisos nuevos.
 
-### T2 — Endpoint `GET /marketplace/coverage`
+### T2 — Endpoint `GET /marketplace/coverage` · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `backend`
 - Toca: `core/organization/CoverageQueries.java` (nuevo), `marketplace/coverage/CoverageController.java` (nuevo), `application.yml` (`autopartco.coverage.radius-km`), configuración de seguridad (ruta pública), límite por IP, caché Caffeine; prueba `CoverageControllerTest`.
 - Contexto: reutilizar los filtros de publicación de `BranchMapQueries` y `StoreService.published()`. Contrato en §3.2.

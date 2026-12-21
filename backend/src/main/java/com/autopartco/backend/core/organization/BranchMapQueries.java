@@ -27,7 +27,8 @@ import lombok.AllArgsConstructor;
 public class BranchMapQueries {
     static final int MAX_LIMIT = 200;
 
-    static final String FROM_SQL = """
+    /** Sedes visibles en el marketplace: activas, de un almacén publicado, con coordenadas y sin borrado lógico. */
+    static final String PUBLISHED_FROM_SQL = """
             from branches b
             join store s on s.id = b.store_id and s.deleted_at is null
             join states ss on ss.id = s.state and ss.deleted_at is null and ss.code = :activeCode
@@ -35,6 +36,9 @@ public class BranchMapQueries {
             join locations l on l.id = b.location_id and l.deleted_at is null
             where b.deleted_at is null
               and l.latitude is not null and l.longitude is not null
+            """;
+
+    static final String FROM_SQL = PUBLISHED_FROM_SQL + """
               and l.latitude between :south and :north
               and l.longitude between :west and :east
             """;

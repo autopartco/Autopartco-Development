@@ -101,6 +101,7 @@ public class WebSecurityConfig {
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/stores"),
                 // marketplace: sedes para el mapa de cobertura (solo coordenadas de sede, sin datos de contacto).
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/branches/map"),
+                new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/coverage"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/stores/*"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/stores/*/brand/*"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/stores/*/reviews"),
