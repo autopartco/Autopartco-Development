@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '@/lib/utils'
-import { CHART_COLOR } from '../lib/chart-palette'
+import { CHART_COLOR } from '@/lib/chart-palette'
 
 export interface SparkPoint {
   label: string

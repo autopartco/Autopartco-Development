@@ -11,7 +11,7 @@ import { clearCart, removeCartLines, setCartLineQuantity, useCartLines } from '@
 import { checkoutPath } from '@/features/checkout/lib/paths'
 import { productPath } from '@/features/marketplace/lib/paths'
 import { formatCOP, pluralize } from '@/lib/format'
-import { ConfirmDialog } from '@/features/portal/components/confirm-dialog'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { QuantityStepper } from '../components/quantity-stepper'
 
 const CRUMBS = [{ label: 'Inicio', to: '/' }, { label: 'Carrito' }]

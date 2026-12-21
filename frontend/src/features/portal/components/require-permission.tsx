@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/common/states'
 import type { StorePermission } from '../api/types'
 import { usePortal } from '../context'
 import { canOpenSection, firstAllowedSection } from '../lib/sections'
-import { ListSkeleton } from './list-skeleton'
+import { ListSkeleton } from '@/components/common/list-skeleton'
 
 /**
  * Guarda de una sección del portal: si la persona no tiene el permiso, la lleva a la primera

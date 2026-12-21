@@ -1,7 +1,8 @@
 import type { ReviewSummary } from '@/features/marketplace/api/types'
 import type { PortalProductRating, PortalReview, ReviewPortalService } from '../review-types'
 import type { Page } from '../types'
-import { portalRequest, storePath } from './portal-http'
+import { authRequest } from '@/lib/auth-request'
+import { storePath } from './portal-http'
 
 /** `PortalReviewSummary` tal como lo envía el servidor. */
 interface SummaryDto {
@@ -36,10 +37,10 @@ export function createHttpReviewPortalService(): ReviewPortalService {
       if (query.type) params.set('type', query.type)
       if (query.replied !== undefined) params.set('replied', String(query.replied))
       if (query.stars !== undefined) params.set('stars', String(query.stars))
-      return portalRequest<Page<PortalReview>>(storePath(storeId, `/reviews?${params}`))
+      return authRequest<Page<PortalReview>>(storePath(storeId, `/reviews?${params}`))
     },
     async summary(storeId) {
-      const dto = await portalRequest<SummaryDto>(storePath(storeId, '/reviews/summary'))
+      const dto = await authRequest<SummaryDto>(storePath(storeId, '/reviews/summary'))
       return {
         summary: toSummary(dto),
         unanswered: dto.unanswered ?? 0,
@@ -48,9 +49,9 @@ export function createHttpReviewPortalService(): ReviewPortalService {
       }
     },
     reply: (storeId, type, reviewId, text) =>
-      portalRequest<PortalReview>(storePath(storeId, `/reviews/${type}/${id(reviewId)}/reply`), { method: 'PUT', body: { text } }),
+      authRequest<PortalReview>(storePath(storeId, `/reviews/${type}/${id(reviewId)}/reply`), { method: 'PUT', body: { text } }),
     async removeReply(storeId, type, reviewId) {
-      await portalRequest<void>(storePath(storeId, `/reviews/${type}/${id(reviewId)}/reply`), { method: 'DELETE' })
+      await authRequest<void>(storePath(storeId, `/reviews/${type}/${id(reviewId)}/reply`), { method: 'DELETE' })
     },
   }
 }

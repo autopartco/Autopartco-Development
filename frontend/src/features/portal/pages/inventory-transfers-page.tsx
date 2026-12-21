@@ -14,20 +14,20 @@ import { formatNumber, formatShortDateTime, pluralize } from '@/lib/format'
 import { getInventoryService } from '../api/inventory-service'
 import { getProductService } from '../api/product-service'
 import type { StockTransfer, StockTransferSummary, TransferInput } from '../api/types'
-import { ConfirmDialog } from '../components/confirm-dialog'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { FilterBar } from '../components/filter-bar'
-import { SelectField, TextAreaField } from '../components/form-controls'
+import { SelectField, TextAreaField } from '@/components/common/form-controls'
 import { InventoryTabs, MIN_BRANCHES_TO_TRANSFER, TransfersRequirement } from '../components/inventory-tabs'
-import { PageHeader } from '../components/page-header'
+import { PageHeader } from '@/components/common/workspace-header'
 import { QueryBoundary, QueryError } from '../components/query-boundary'
-import { SearchField } from '../components/search-field'
-import { ServerPager } from '../components/server-pager'
-import { StatusBadge } from '../components/status-badge'
+import { SearchField } from '@/components/common/search-field'
+import { ServerPager } from '@/components/common/server-pager'
+import { StatusBadge } from '@/components/common/status-badge'
 import { usePortal } from '../context'
 import { focusMain, useActiveBranches, useStoreQuery } from '../hooks'
 import { actorLabel, inventoryErrorMessage } from '../lib/inventory'
 import { formatDateTime } from '../lib/labels'
-import { normalizeText } from '../lib/fuzzy'
+import { normalizeText } from '@/lib/fuzzy'
 
 type UiMode = 'ALL' | 'SELECTION' | 'ONE'
 
@@ -302,9 +302,24 @@ function TransferDetail({ transferId }: { transferId: string }) {
     <QueryBoundary result={result} what="la transferencia">
       {(transfer: StockTransfer) => (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-ap-ink">
-            <time dateTime={transfer.createdAt} className="tabular-nums">{formatDateTime(transfer.createdAt)}</time> · {MODE_LABEL[transfer.mode]} · {pluralize(transfer.totalUnits, 'unidad', 'unidades')} · {actorLabel(transfer.actorName)}
-          </p>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-xs text-ap-muted">Fecha</dt>
+              <dd className="text-ap-ink"><time dateTime={transfer.createdAt} className="tabular-nums">{formatDateTime(transfer.createdAt)}</time></dd>
+            </div>
+            <div>
+              <dt className="text-xs text-ap-muted">Modo</dt>
+              <dd className="text-ap-ink">{MODE_LABEL[transfer.mode]}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-ap-muted">Unidades</dt>
+              <dd className="ap-num text-ap-ink">{pluralize(transfer.totalUnits, 'unidad', 'unidades')}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-ap-muted">Responsable</dt>
+              <dd className="text-ap-ink">{actorLabel(transfer.actorName)}</dd>
+            </div>
+          </dl>
           {transfer.notes ? <p className="rounded-md border border-ap-line bg-ap-paper p-3 text-sm text-ap-ink">{transfer.notes}</p> : null}
           <div className="max-h-80 overflow-auto rounded-lg border border-ap-line" tabIndex={0} role="region" aria-label={`Productos movidos (${transfer.items.length})`}>
             <Table>

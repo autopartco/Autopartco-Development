@@ -1,6 +1,6 @@
 import { formatNumber } from '@/lib/format'
 import type { SalesAnalytics, SalesFunnelStage } from '../api/types'
-import { CHART_BG } from '../lib/chart-palette'
+import { CHART_BG } from '@/lib/chart-palette'
 
 const STAGE_LABEL: Record<SalesFunnelStage, string> = {
   RECEIVED: 'Recibidos',

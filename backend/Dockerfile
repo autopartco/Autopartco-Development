@@ -1,9 +1,10 @@
 # Imagen de producción del backend (Railway, Render, Fly.io, Cloud Run...).
 # Contexto de build: backend/  ->  docker build -t autopartco-backend backend
 # Java 26 (pom.xml): los buildpacks automáticos aún no lo detectan, por eso se usa Docker.
+# Imágenes fijadas por digest (S10); Dependabot (.github/dependabot.yml) propone las actualizaciones.
 
 # --- Etapa 1: compilar el jar ---
-FROM eclipse-temurin:26-jdk AS build
+FROM eclipse-temurin:26-jdk@sha256:a45ef8c9f6304700665c5a5ac7250122e951831593bfa95859c295aea67f7d16 AS build
 WORKDIR /app
 
 # Wrapper y pom primero: las dependencias quedan en caché mientras no cambie el pom.
@@ -19,7 +20,7 @@ RUN ./mvnw -B -q package -DskipTests \
     && cp target/*.jar app.jar
 
 # --- Etapa 2: solo el runtime ---
-FROM eclipse-temurin:26-jre
+FROM eclipse-temurin:26-jre@sha256:0dbf52b3861a84e2a19c503245504e5a71a5f071ccb9c48997efd4a3454a52b7
 WORKDIR /app
 
 RUN groupadd --system app && useradd --system --gid app --home /app app

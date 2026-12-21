@@ -5,10 +5,14 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
@@ -216,6 +220,41 @@ public class GlobalExceptionHandler {
                         "No se pudo procesar la imagen.",
                         null
                 )));
+    }
+
+    /** Ruta inexistente: respuesta 404 sin registrar un error del servidor. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(new ApiError("NOT_FOUND", "El recurso solicitado no existe.", null)));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException exception) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(new ErrorResponse(new ApiError(
+                        "METHOD_NOT_ALLOWED", "Método HTTP no admitido para este recurso.", null)));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingParameter(MissingServletRequestParameterException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(new ApiError(
+                        "MISSING_PARAMETER",
+                        "Falta el parámetro «" + exception.getParameterName() + "».",
+                        null
+                )));
+    }
+
+    /** Violación de unicidad o integridad no anticipada (p. ej. carrera entre dos altas). */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException exception) {
+        // El detalle del motor puede incluir valores de la fila (correo, documento): solo a debug.
+        log.warn("Data integrity violation ({})", exception.getMostSpecificCause().getClass().getSimpleName());
+        log.debug("Data integrity violation detail", exception);
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(new ApiError(
+                        "DATA_CONFLICT", "La operación entra en conflicto con datos existentes.", null)));
     }
 
     @ExceptionHandler(Exception.class)

@@ -7,7 +7,7 @@ import { getProductService } from './api/product-service'
 import { getPortalService } from './api/portal-service'
 import type { Branch, BusinessType, ProductRow } from './api/types'
 import { usePortal } from './context'
-import { actionErrorMessage, publishBlockers } from './lib/errors'
+import { actionErrorMessage, publishBlockers } from '@/lib/errors'
 
 /** Consulta con caché en memoria acotada a la tienda actual (`portal:{storeId}:{name}`). */
 export function useStoreQuery<T>(name: string, fetcher: (storeId: string) => Promise<T>): AsyncResult<T> {
@@ -44,6 +44,18 @@ export function useBranchSearchParam(name = 'sucursal'): string {
   const value = params.get(name)
   if (value === null) return branchId ?? ''
   return value === ALL_BRANCHES_PARAM ? '' : value
+}
+
+/**
+ * Sucursal de un reporte de analítica: como {@link useBranchSearchParam}, pero quien no ve todo el almacén (S7) y
+ * tiene varias sucursales ve una a la vez (la primera si no eligió ninguna); el servidor no suma varias.
+ */
+export function useReportBranchParam(name = 'sucursal'): string {
+  const { storeWide, activeBranches } = usePortal()
+  const value = useBranchSearchParam(name)
+  // Siempre una sucursal explícita: el servidor cuenta también las asignadas inactivas.
+  if (value || storeWide) return value
+  return activeBranches[0]?.id ?? ''
 }
 
 /**

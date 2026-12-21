@@ -14,7 +14,7 @@ import com.autopartco.backend.core.payments.WompiEventSource;
 import com.autopartco.backend.core.payments.WompiProperties;
 import com.autopartco.backend.core.payments.WompiTransaction;
 import com.autopartco.backend.core.payments.WompiTransactionHandler;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import lombok.extern.slf4j.Slf4j;
 

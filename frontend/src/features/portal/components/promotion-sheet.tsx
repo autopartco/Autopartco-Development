@@ -21,11 +21,11 @@ import type {
   PromotionInput,
   PromotionTargetType,
 } from '../api/promotion-types'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { focusById, parseAmount } from '../lib/forms'
 import type { PromotionConfig } from '../lib/promotion-config'
 import { AUDIENCE_HINT, AUDIENCE_LABEL, fromLocalInput, TARGET_LABEL, toLocalInput } from '../lib/promotions'
-import { SelectField } from './form-controls'
+import { SelectField } from '@/components/common/form-controls'
 
 const FIELDS = ['name', 'audience', 'targetType', 'targetId', 'targetKey', 'attributeKey', 'attributeValue', 'discountValue', 'startsAt', 'endsAt'] as const
 const fieldId = (field: string) => `promocion-${field}`

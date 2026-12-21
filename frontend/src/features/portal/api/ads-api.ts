@@ -1,4 +1,5 @@
-import { portalRequest, storePath } from './http/portal-http'
+import { authRequest } from '@/lib/auth-request'
+import { storePath } from './http/portal-http'
 
 /** Ubicaciones de anuncio (`AdPlacement`). */
 export type AdPlacement = 'SEARCH_TOP' | 'HOME_FEATURED' | 'CATEGORY_TOP' | 'PRODUCT_RELATED' | 'MAP_FEATURED'
@@ -109,25 +110,25 @@ const base = (storeId: string, suffix = '') => storePath(storeId, `/ads${suffix}
 const enc = encodeURIComponent
 
 export const adsApi = {
-  prices: (storeId: string) => portalRequest<AdPlacementPrice[]>(base(storeId, '/prices')),
+  prices: (storeId: string) => authRequest<AdPlacementPrice[]>(base(storeId, '/prices')),
   list: (storeId: string, status?: AdCampaignStatus) =>
-    portalRequest<AdCampaign[]>(base(storeId, `/campaigns${status ? `?status=${enc(status)}` : ''}`)),
-  get: (storeId: string, id: string) => portalRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}`)),
-  create: (storeId: string, input: AdCampaignInput) => portalRequest<AdCampaign>(base(storeId, '/campaigns'), { method: 'POST', body: input }),
+    authRequest<AdCampaign[]>(base(storeId, `/campaigns${status ? `?status=${enc(status)}` : ''}`)),
+  get: (storeId: string, id: string) => authRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}`)),
+  create: (storeId: string, input: AdCampaignInput) => authRequest<AdCampaign>(base(storeId, '/campaigns'), { method: 'POST', body: input }),
   update: (storeId: string, id: string, input: AdCampaignInput) =>
-    portalRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}`), { method: 'PUT', body: input }),
-  remove: (storeId: string, id: string) => portalRequest<void>(base(storeId, `/campaigns/${enc(id)}`), { method: 'DELETE' }),
-  checkout: (storeId: string, id: string) => portalRequest<AdCheckout>(base(storeId, `/campaigns/${enc(id)}/checkout`), { method: 'POST' }),
+    authRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}`), { method: 'PUT', body: input }),
+  remove: (storeId: string, id: string) => authRequest<void>(base(storeId, `/campaigns/${enc(id)}`), { method: 'DELETE' }),
+  checkout: (storeId: string, id: string) => authRequest<AdCheckout>(base(storeId, `/campaigns/${enc(id)}/checkout`), { method: 'POST' }),
   syncPayment: (storeId: string, id: string, transactionId: string) =>
-    portalRequest<unknown>(base(storeId, `/campaigns/${enc(id)}/payment/sync`), { method: 'POST', body: { transactionId } }),
-  pause: (storeId: string, id: string) => portalRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}/pause`), { method: 'POST' }),
-  resume: (storeId: string, id: string) => portalRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}/resume`), { method: 'POST' }),
-  cancel: (storeId: string, id: string) => portalRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}/cancel`), { method: 'POST' }),
+    authRequest<unknown>(base(storeId, `/campaigns/${enc(id)}/payment/sync`), { method: 'POST', body: { transactionId } }),
+  pause: (storeId: string, id: string) => authRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}/pause`), { method: 'POST' }),
+  resume: (storeId: string, id: string) => authRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}/resume`), { method: 'POST' }),
+  cancel: (storeId: string, id: string) => authRequest<AdCampaign>(base(storeId, `/campaigns/${enc(id)}/cancel`), { method: 'POST' }),
   stats: (storeId: string, id: string, from?: string, to?: string) => {
     const query = new URLSearchParams()
     if (from) query.set('from', from)
     if (to) query.set('to', to)
     const text = query.toString()
-    return portalRequest<AdStats>(base(storeId, `/campaigns/${enc(id)}/stats${text ? `?${text}` : ''}`))
+    return authRequest<AdStats>(base(storeId, `/campaigns/${enc(id)}/stats${text ? `?${text}` : ''}`))
   },
 }

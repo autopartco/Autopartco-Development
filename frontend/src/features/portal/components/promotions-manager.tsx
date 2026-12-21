@@ -10,11 +10,11 @@ import type { Promotion, PromotionAudience } from '../api/promotion-types'
 import { formatDate } from '../lib/labels'
 import type { PromotionConfig } from '../lib/promotion-config'
 import { AUDIENCE_LABEL, discountText, phaseOf, PHASE_LABEL, TARGET_LABEL } from '../lib/promotions'
-import { ConfirmDialog } from './confirm-dialog'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { PromotionResultsSheet } from './promotion-results-sheet'
 import { PromotionSheet } from './promotion-sheet'
 import { QueryBoundary } from './query-boundary'
-import { StatusBadge } from './status-badge'
+import { StatusBadge } from '@/components/common/status-badge'
 
 interface PromotionsManagerProps {
   config: PromotionConfig

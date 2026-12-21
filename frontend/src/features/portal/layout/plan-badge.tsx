@@ -3,7 +3,7 @@ import { HelpHint } from '@/components/common/help-hint'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePortal } from '../context'
 import { formatDays, SUBSCRIPTION_STATUS_TONE } from '../lib/labels'
-import { StatusBadge } from '../components/status-badge'
+import { StatusBadge } from '@/components/common/status-badge'
 
 /** Insignia del plan en la barra superior: nombre y días restantes; lleva a "Plan y suscripción". */
 export function PlanBadge() {

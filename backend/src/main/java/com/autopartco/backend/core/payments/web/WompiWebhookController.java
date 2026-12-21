@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.autopartco.backend.core.payments.internal.WompiSignatureException;
 import com.autopartco.backend.core.payments.internal.WompiWebhookIngest;
 import com.autopartco.backend.shared.web.ApiPaths;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,8 +24,8 @@ import lombok.extern.slf4j.Slf4j;
  *   <li>200 sin cuerpo: aplicado, duplicado o inaplicable (registrado para revisión).</li>
  *   <li>500 sin cuerpo: error interno; la transacción se revierte y Wompi reintenta.</li>
  * </ul>
- * El cuerpo llega como texto y se lee con el {@link ObjectMapper} de Jackson 2 ({@code shared.config.JacksonConfig}):
- * los convertidores HTTP de Spring Boot 4 usan Jackson 3 y no saben construir un {@link JsonNode} de Jackson 2.
+ * El cuerpo llega como texto y se lee con el {@link ObjectMapper} de la aplicación: así un JSON mal formado responde
+ * 400 controlado en lugar de fallar en los convertidores HTTP.
  */
 @RestController
 @RequestMapping(ApiPaths.BASE + "/webhooks/wompi")
@@ -57,7 +57,7 @@ public class WompiWebhookController {
         JsonNode payload;
         try {
             payload = objectMapper.readTree(body);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new WompiSignatureException("Event body is not valid JSON.");
         }
         if (payload == null || !payload.isObject()) {

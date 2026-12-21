@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { CheckIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { formatDate } from '@/features/portal/lib/labels'
+import { formatDate } from '@/lib/format'
 import { useSellerCta, type SellerState } from '../hooks'
 
 const BENEFITS = [

@@ -4,7 +4,7 @@ import { invalidateAsync } from '@/lib/use-async'
 import { getAlertService } from '../api/alert-service'
 import type { AlertPatch, StoreAlert } from '../api/alert-types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from './errors'
+import { actionErrorMessage } from '@/lib/errors'
 
 /** Marcar leída o resolver una alerta; descarta alertas y contador en memoria (los hooks montados recargan solos). */
 export function useAlertActions() {

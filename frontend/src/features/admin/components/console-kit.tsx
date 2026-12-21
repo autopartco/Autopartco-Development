@@ -2,8 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { SearchField } from '@/features/portal/components/search-field'
-import { StatusBadge } from '@/features/portal/components/status-badge'
+import { SearchField } from '@/components/common/search-field'
+import { StatusBadge } from '@/components/common/status-badge'
 import type { Tone } from '../lib/console-labels'
 
 /** Búsqueda de texto que se aplica al enviar o al salir del campo (no en cada tecla: cada búsqueda va al servidor). */

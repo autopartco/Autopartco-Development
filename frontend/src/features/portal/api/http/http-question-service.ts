@@ -1,6 +1,7 @@
 import type { PortalQuestion, QuestionPortalService } from '../question-types'
 import type { Page } from '../types'
-import { portalRequest, storePath } from './portal-http'
+import { authRequest } from '@/lib/auth-request'
+import { storePath } from './portal-http'
 
 const id = (value: string) => encodeURIComponent(value)
 
@@ -11,16 +12,16 @@ export function createHttpQuestionPortalService(): QuestionPortalService {
       const params = new URLSearchParams({ page: String(query.page) })
       if (query.answered !== undefined) params.set('answered', String(query.answered))
       if (query.branchId) params.set('branchId', query.branchId)
-      return portalRequest<Page<PortalQuestion>>(storePath(storeId, `/questions?${params}`))
+      return authRequest<Page<PortalQuestion>>(storePath(storeId, `/questions?${params}`))
     },
     async pendingCount(storeId) {
-      const dto = await portalRequest<{ pending: number }>(storePath(storeId, '/questions/summary'))
+      const dto = await authRequest<{ pending: number }>(storePath(storeId, '/questions/summary'))
       return dto.pending ?? 0
     },
     answer: (storeId, questionId, text) =>
-      portalRequest<PortalQuestion>(storePath(storeId, `/questions/${id(questionId)}/answer`), { method: 'PUT', body: { text } }),
+      authRequest<PortalQuestion>(storePath(storeId, `/questions/${id(questionId)}/answer`), { method: 'PUT', body: { text } }),
     async removeAnswer(storeId, questionId) {
-      await portalRequest<void>(storePath(storeId, `/questions/${id(questionId)}/answer`), { method: 'DELETE' })
+      await authRequest<void>(storePath(storeId, `/questions/${id(questionId)}/answer`), { method: 'DELETE' })
     },
   }
 }

@@ -13,23 +13,45 @@ export const MOCK_STAFF_ROLES: StaffRole[] = [
       'ALERT_MANAGE', 'ANALYTICS_READ', 'BRANCH_CREATE', 'BRANCH_DELETE', 'BRANCH_READ', 'BRANCH_UPDATE', 'COLLABORATOR_MANAGE',
       'COLLABORATOR_READ', 'INVENTORY_ADJUST', 'INVENTORY_TRANSFER', 'ORDER_READ', 'ORDER_UPDATE', 'PRODUCT_CREATE', 'PRODUCT_DELETE',
       'PRODUCT_IMAGE_MANAGE', 'PRODUCT_PUBLISH', 'PRODUCT_READ', 'PRODUCT_UPDATE', 'PROMOTION_CREATE', 'PROMOTION_DELETE',
-      'PROMOTION_READ', 'PROMOTION_UPDATE', 'SHIPMENT_UPDATE', 'STORE_READ', 'STORE_UPDATE',
+      'PROMOTION_READ', 'PROMOTION_UPDATE', 'SHIPMENT_UPDATE', 'STORE_READ', 'STORE_UPDATE', 'BOOKING_READ', 'BOOKING_MANAGE',
+      'QUESTION_ANSWER', 'REVIEW_REPLY', 'SERVICE_MANAGE', 'AD_MANAGE',
     ],
   },
   {
     code: 'SALES',
     name: 'Ventas y pedidos',
-    description: 'Atiende pedidos y envíos; consulta productos, existencias y promociones.',
-    permissionCodes: ['BRANCH_READ', 'ORDER_READ', 'ORDER_UPDATE', 'PRODUCT_READ', 'PROMOTION_READ', 'SHIPMENT_UPDATE', 'STORE_READ'],
+    description: 'Atiende pedidos, envíos, citas de servicio y preguntas de productos; consulta productos, existencias y promociones.',
+    permissionCodes: ['BOOKING_MANAGE', 'BOOKING_READ', 'BRANCH_READ', 'ORDER_READ', 'ORDER_UPDATE', 'PRODUCT_READ', 'PROMOTION_READ', 'QUESTION_ANSWER', 'SHIPMENT_UPDATE', 'STORE_READ'],
   },
   {
     code: 'INVENTORY',
     name: 'Inventario y productos',
-    description: 'Crea y publica productos, ajusta existencias y transfiere entre sucursales.',
+    description: 'Crea y publica productos, ajusta existencias, transfiere entre sucursales y responde preguntas de productos.',
     permissionCodes: [
       'BRANCH_READ', 'INVENTORY_ADJUST', 'INVENTORY_TRANSFER', 'PRODUCT_CREATE', 'PRODUCT_DELETE', 'PRODUCT_IMAGE_MANAGE',
-      'PRODUCT_PUBLISH', 'PRODUCT_READ', 'PRODUCT_UPDATE', 'STORE_READ',
+      'PRODUCT_PUBLISH', 'PRODUCT_READ', 'PRODUCT_UPDATE', 'QUESTION_ANSWER', 'STORE_READ',
     ],
+  },
+  {
+    code: 'SUPPORT',
+    name: 'Atención al cliente',
+    description: 'Responde preguntas y reseñas; consulta pedidos, citas y productos.',
+    permissionCodes: ['BOOKING_READ', 'BRANCH_READ', 'ORDER_READ', 'PRODUCT_READ', 'QUESTION_ANSWER', 'REVIEW_REPLY', 'STORE_READ'],
+  },
+  {
+    code: 'MARKETING',
+    name: 'Marketing y promociones',
+    description: 'Crea promociones y campañas de publicidad, ve los reportes y responde preguntas y reseñas.',
+    permissionCodes: [
+      'AD_MANAGE', 'ANALYTICS_READ', 'BRANCH_READ', 'PRODUCT_READ', 'PROMOTION_CREATE', 'PROMOTION_DELETE', 'PROMOTION_READ',
+      'PROMOTION_UPDATE', 'QUESTION_ANSWER', 'REVIEW_REPLY', 'STORE_READ',
+    ],
+  },
+  {
+    code: 'WORKSHOP',
+    name: 'Taller y servicios',
+    description: 'Gestiona los servicios del taller y atiende sus citas; responde preguntas de productos.',
+    permissionCodes: ['BOOKING_MANAGE', 'BOOKING_READ', 'BRANCH_READ', 'PRODUCT_READ', 'QUESTION_ANSWER', 'SERVICE_MANAGE', 'STORE_READ'],
   },
   {
     code: 'VIEWER',
@@ -56,7 +78,12 @@ export function createMockStaffService(): StaffService {
       await simulateNetwork()
       const store = getStore(storeId)
       requirePermission(store, 'COLLABORATOR_READ')
-      return { storeId, members: structuredClone(store.members), invitations: structuredClone(store.invitations) }
+      const members = structuredClone(store.members).map((member) => ({
+        ...member,
+        branchIds: member.branchIds ?? [],
+        storeWide: member.storeWide ?? (member.owner || member.roleCode === 'ADMIN'),
+      }))
+      return { storeId, members, invitations: structuredClone(store.invitations) }
     },
 
     async roles(storeId) {
@@ -117,6 +144,18 @@ export function createMockStaffService(): StaffService {
       requirePermission(store, 'COLLABORATOR_MANAGE')
       if (!store.invitations.some((candidate) => candidate.id === invitationId)) throw notFound()
       store.invitations = store.invitations.filter((candidate) => candidate.id !== invitationId)
+    },
+
+    async assignBranches(storeId, memberId, branchIds) {
+      await simulateNetwork(400)
+      const store = getStore(storeId)
+      requirePermission(store, 'COLLABORATOR_MANAGE')
+      const member = store.members.find((candidate) => candidate.id === memberId)
+      if (!member) throw new ApiError('No se encontró el colaborador en este almacén.', { status: 404, code: 'SELLER_COLLABORATOR_NOT_FOUND' })
+      if (branchIds.some((id) => !store.branches.some((branch) => branch.id === id))) {
+        throw new ApiError('Alguna sucursal no pertenece a este almacén.', { status: 400, code: 'BRANCH_NOT_IN_STORE' })
+      }
+      member.branchIds = [...new Set(branchIds)]
     },
 
     async changeRole(storeId, memberId, roleCode) {

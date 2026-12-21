@@ -8,10 +8,10 @@ import { SELLER_APPLICATION_PATH, SELLER_SETUP_PATH, useSellerCta } from '@/feat
 import { useAsync } from '@/lib/use-async'
 import { getPortalService } from '../api/portal-service'
 import type { MyStore, StoreApplicationStatus } from '../api/types'
-import { ListSkeleton } from '../components/list-skeleton'
+import { ListSkeleton } from '@/components/common/list-skeleton'
 import { QueryError } from '../components/query-boundary'
-import { StatusBadge } from '../components/status-badge'
-import { PageHeader } from '../components/page-header'
+import { StatusBadge } from '@/components/common/status-badge'
+import { PageHeader } from '@/components/common/workspace-header'
 import { PortalHeader } from '../layout/portal-header'
 import { formatDate, SUBSCRIPTION_STATUS_LABEL, SUBSCRIPTION_STATUS_TONE, type Tone } from '../lib/labels'
 

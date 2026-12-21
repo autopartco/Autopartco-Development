@@ -35,7 +35,7 @@ public class AccountLookup {
 
     @Transactional(readOnly = true)
     public Optional<AccountRef> findById(UUID accountId) {
-        return accountRepository.findById(accountId).map(AccountLookup::toRef);
+        return accountRepository.findRefById(accountId).map(AccountLookup::toRef);
     }
 
     /** Cuentas por ID en una sola consulta; los ID inexistentes no aparecen en el mapa. */

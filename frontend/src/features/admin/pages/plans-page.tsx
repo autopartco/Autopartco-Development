@@ -7,9 +7,9 @@ import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatCOP, formatNumber } from '@/lib/format'
-import { ConfirmDialog } from '@/features/portal/components/confirm-dialog'
-import { TextAreaField } from '@/features/portal/components/form-controls'
-import { StatusBadge } from '@/features/portal/components/status-badge'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
+import { TextAreaField } from '@/components/common/form-controls'
+import { StatusBadge } from '@/components/common/status-badge'
 import { CAPABILITY_LABEL } from '@/features/portal/lib/labels'
 import { getAdminOpsService } from '../api/admin-ops-service'
 import type { AdminPlan, PlanInput } from '../api/ops-types'
@@ -200,12 +200,9 @@ export default function AdminPlansPage() {
       ),
     },
     { id: 'precio', header: 'Precio mensual', align: 'end', sortValue: (row) => row.monthlyPriceCop, cell: (row) => <span className="ap-price text-ap-ink">{row.monthlyPriceCop === 0 ? 'Gratis' : formatCOP(row.monthlyPriceCop)}</span> },
-    {
-      id: 'limites',
-      header: 'Sucursales · productos · usuarios',
-      className: 'hidden md:table-cell',
-      cell: (row) => <span className="ap-ref text-ap-ink">{`${limit(row.maxBranches)} · ${limit(row.maxProducts)} · ${limit(row.maxUsers)}`}</span>,
-    },
+    { id: 'sucursales', header: 'Sucursales', align: 'end', className: 'hidden md:table-cell', cell: (row) => <span className="ap-num text-ap-ink">{limit(row.maxBranches)}</span> },
+    { id: 'productos', header: 'Productos', align: 'end', className: 'hidden md:table-cell', cell: (row) => <span className="ap-num text-ap-ink">{limit(row.maxProducts)}</span> },
+    { id: 'usuarios', header: 'Usuarios', align: 'end', className: 'hidden md:table-cell', cell: (row) => <span className="ap-num text-ap-ink">{limit(row.maxUsers)}</span> },
     { id: 'funciones', header: 'Funciones', align: 'end', className: 'hidden lg:table-cell', sortValue: (row) => row.capabilities.length, cell: (row) => <span className="ap-num">{row.capabilities.length}</span> },
     {
       id: 'estado',

@@ -74,6 +74,20 @@ final class EmailTemplate {
         return "<p style=\"margin:16px 0 0;font-size:13px;line-height:19px;color:" + MUTED + ";\">" + html + "</p>";
     }
 
+    /** Correo «Ya hay almacenes cerca»: aviso único de la lista de espera de cobertura. */
+    static String coverageArrived(String placeLabel, String storeName, String city, String km, String storeLink,
+            String unsubscribeLink) {
+        return layout("Ya hay almacenes cerca de " + placeLabel,
+                paragraph("Hola,")
+                        + paragraph("Nos pediste que te avisáramos cuando hubiera almacenes Autopartco cerca de "
+                                + escape(placeLabel) + ". Ya hay uno: <strong>" + escape(storeName) + "</strong>, en "
+                                + escape(city) + ", a " + escape(km) + " km.")
+                        + button("Ver el almacén", storeLink)
+                        + note("Este es el único aviso que te enviaremos por esta solicitud y ya borramos tu correo de "
+                                + "la lista. Si no lo pediste, ignora este mensaje. Para borrar también el lugar que "
+                                + "dejaste: " + escape(unsubscribeLink)));
+    }
+
     /** Correo «¿Cómo te fue con tu pedido?»: invitación a calificar un pedido entregado. */
     static String reviewInvitation(String givenName, long orderNumber, String reviewLink) {
         return layout("¿Cómo te fue con tu pedido?",

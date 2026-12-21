@@ -1,14 +1,6 @@
-import { apiRequest, ApiError } from '@/lib/api'
+import { authRequest } from '@/lib/auth-request'
 import { getAnonymousSessionId } from '@/lib/anonymous-session'
-import { getAuthService } from '@/features/auth/api/auth-service'
 import type { BuyerOrderDto, CheckoutOptionsDto, CheckoutService, OrderPaymentDto, PlaceOrderRequestDto, WompiCheckoutDto } from '../types'
-
-/** Token de la sesión, o 401 sin llamar al servidor (el checkout exige sesión). */
-export async function requireAccessToken(): Promise<string> {
-  const token = await (await getAuthService()).getAccessToken()
-  if (!token) throw new ApiError('Tu sesión venció. Ingresa de nuevo para continuar.', { status: 401, code: 'UNAUTHORIZED' })
-  return token
-}
 
 /**
  * La respuesta de WOMPI (`202`/`200`) trae `payment.checkoutUrl` y no trae `sales`; la de SIMULATED
@@ -29,12 +21,10 @@ export function createHttpCheckoutService(): CheckoutService {
   return {
     simulated: false,
     async options() {
-      const token = await requireAccessToken()
-      return apiRequest<CheckoutOptionsDto>('/marketplace/checkout-options', { token })
+      return authRequest<CheckoutOptionsDto>('/marketplace/checkout-options')
     },
     async placeOrder(input: PlaceOrderRequestDto) {
-      const token = await requireAccessToken()
-      const body = await apiRequest<BuyerOrderDto | WompiCheckoutDto>('/marketplace/orders', {
+      const body = await authRequest<BuyerOrderDto | WompiCheckoutDto>('/marketplace/orders', {
         method: 'POST',
         body: {
           clientRequestId: input.clientRequestId,
@@ -44,17 +34,14 @@ export function createHttpCheckoutService(): CheckoutService {
           anonymousId: getAnonymousSessionId(),
           items: input.items.map(({ productId, branchId, quantity }) => ({ productId, branchId, quantity })),
         },
-        token,
       })
       return isWompiCheckout(body) ? { kind: 'redirect', checkout: body } : { kind: 'receipt', order: body }
     },
     async paymentStatus(orderId) {
-      const token = await requireAccessToken()
-      return apiRequest<OrderPaymentDto>(paymentPath(orderId), { token })
+      return authRequest<OrderPaymentDto>(paymentPath(orderId))
     },
     async syncPayment(orderId, transactionId) {
-      const token = await requireAccessToken()
-      return apiRequest<OrderPaymentDto>(`${paymentPath(orderId)}/sync`, { method: 'POST', body: { transactionId }, token })
+      return authRequest<OrderPaymentDto>(`${paymentPath(orderId)}/sync`, { method: 'POST', body: { transactionId } })
     },
   }
 }

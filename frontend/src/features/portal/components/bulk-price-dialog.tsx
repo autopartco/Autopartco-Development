@@ -6,9 +6,9 @@ import { ApiError } from '@/lib/api'
 import { formatCOP } from '@/lib/format'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import type { ProductBulkPriceMode } from '../api/types'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { CopField } from './cop-field'
-import { SelectField } from './form-controls'
+import { SelectField } from '@/components/common/form-controls'
 
 export interface BulkPriceInput {
   branchId: string

@@ -33,7 +33,6 @@ import com.autopartco.backend.core.pricing.PriceCalculator;
 import com.autopartco.backend.core.pricing.PriceQuote;
 import com.autopartco.backend.core.pricing.PricingSubject;
 import com.autopartco.backend.core.pricing.PromotionRule;
-import com.autopartco.backend.core.vehicle.CompatibilityService;
 import com.autopartco.backend.shared.error.NotFoundException;
 
 import lombok.AllArgsConstructor;
@@ -221,7 +220,6 @@ public class ListingQueries {
     private final ProductImageMapper productImageMapper;
     private final ManufacturerRepository manufacturerRepository;
     private final CategoryRepository categoryRepository;
-    private final CompatibilityService compatibilityService;
     private final ProductVehicleRules vehicleRules;
     private final PriceCalculator priceCalculator;
 
@@ -490,19 +488,6 @@ public class ListingQueries {
     public List<ProductOptionsResponse.CategoryOption> categories() {
         return categoryRepository.findAllByOrderByCodeAsc().stream()
                 .map(item -> new ProductOptionsResponse.CategoryOption(item.getId(), item.getCode()))
-                .toList();
-    }
-
-    /**
-     * Lista completa de la tabla {@code compatibilities}. Obsoleta: los productos ya no se asocian a compatibilidades
-     * sino a reglas de vehículo; se conserva solo para clientes antiguos hasta retirar la tabla.
-     */
-    @Deprecated
-    @Transactional(readOnly = true)
-    public List<ProductOptionsResponse.CompatibilityOption> compatibilities() {
-        return compatibilityService.options().stream()
-                .map(item -> new ProductOptionsResponse.CompatibilityOption(
-                        item.id(), item.make(), item.model(), item.version()))
                 .toList();
     }
 

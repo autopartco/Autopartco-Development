@@ -3,7 +3,7 @@ import type { Page } from './types'
 
 /**
  * Reseñas del almacén y de sus productos en el portal (`StoreReviewsController`): lectura con `STORE_READ`,
- * respuesta con `STORE_UPDATE`.
+ * respuesta con `REVIEW_REPLY`.
  */
 
 /** En las rutas va en minúsculas; en las respuestas, el nombre del enum. */

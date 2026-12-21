@@ -1,4 +1,4 @@
-import type { Tone } from '@/features/portal/lib/labels'
+import type { Tone } from '@/components/common/status-badge'
 
 /** Estados de pedido y venta que devuelve el servidor, en español. Un código desconocido se muestra tal cual. */
 const STATUS: Record<string, { label: string; tone: Tone }> = {

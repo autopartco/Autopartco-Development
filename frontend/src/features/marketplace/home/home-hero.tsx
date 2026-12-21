@@ -2,6 +2,9 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BadgeCheckIcon, MessageSquareTextIcon, ShieldCheckIcon } from 'lucide-react'
 import { Container } from '@/components/common/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
+import { CoverageNotice } from '@/features/location/components/coverage-notice'
+import { LocationPicker } from '@/features/location/components/location-picker'
+import { useCoverage, useMapArea } from '@/features/location/hooks'
 import { SearchBox } from '../components/search/search-box'
 import { VehiclePicker, type VehicleValue } from '../components/vehicle-picker'
 import { useCapabilities } from '../hooks'
@@ -41,6 +44,19 @@ function DeferredCoverageMap() {
     <Suspense fallback={<MapPlaceholder />}>
       <CoverageMap />
     </Suspense>
+  )
+}
+
+/** Columna de cobertura: el mapa; sin almacenes cerca, el aviso en su lugar; sin ubicación, la invitación encima. */
+function CoverageColumn() {
+  const area = useMapArea()
+  const { status } = useCoverage(area)
+  if (status === 'uncovered') return <CoverageNotice variant="panel" area={area} />
+  return (
+    <div className="flex min-w-0 flex-col gap-3 self-start">
+      <CoverageNotice variant="panel" area={area} picker={<LocationPicker tone="light" />} />
+      <DeferredCoverageMap />
+    </div>
   )
 }
 
@@ -107,7 +123,7 @@ export function HomeHero() {
               </fieldset>
             ) : null}
           </div>
-          <DeferredCoverageMap />
+          <CoverageColumn />
         </div>
       </Container>
     </section>

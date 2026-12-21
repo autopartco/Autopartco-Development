@@ -1,7 +1,11 @@
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router'
 import { Container } from '@/components/common/page-header'
 import { Button } from '@/components/ui/button'
-import { SearchBox } from '../components/search/search-box'
+
+// Diferido: la página de error de la raíz (`app/shared/route-error`) usa este contenido y no debe meter el buscador en
+// la entrada inicial de todas las apps.
+const SearchBox = lazy(() => import('../components/search/search-box').then((module) => ({ default: module.SearchBox })))
 
 interface NotFoundContentProps {
   title?: string
@@ -19,7 +23,9 @@ export function NotFoundContent({
       <p className="ap-index">Error / 404</p>
       <h1 className="max-w-3xl text-page-title text-ap-ink">{title}</h1>
       <p className="max-w-prose text-ap-muted sm:text-lg">{description}</p>
-      <SearchBox className="max-w-xl" />
+      <Suspense fallback={<div className="h-12 w-full max-w-xl" aria-hidden />}>
+        <SearchBox className="max-w-xl" />
+      </Suspense>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" className="px-5" nativeButton={false} render={<Link to="/" />}>
           Ir al inicio

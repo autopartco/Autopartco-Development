@@ -1,4 +1,4 @@
-import { portalRequest } from '@/features/portal/api/http/portal-http'
+import { authRequest } from '@/lib/auth-request'
 import type { AdminInsightsService, AuditActionOption, AuditReport, PlatformStatsReport } from '../insights-types'
 
 function query(params: Record<string, string | number | undefined>): string {
@@ -11,8 +11,8 @@ function query(params: Record<string, string | number | undefined>): string {
 
 export function createHttpAdminInsightsService(): AdminInsightsService {
   return {
-    audit: (filter) => portalRequest<AuditReport>(`/admin/audit?${query({ ...filter })}`),
-    auditActions: () => portalRequest<AuditActionOption[]>('/admin/audit/actions'),
-    platformStats: (range) => portalRequest<PlatformStatsReport>(`/admin/analytics/platform?${query({ ...range })}`),
+    audit: (filter) => authRequest<AuditReport>(`/admin/audit?${query({ ...filter })}`),
+    auditActions: () => authRequest<AuditActionOption[]>('/admin/audit/actions'),
+    platformStats: (range) => authRequest<PlatformStatsReport>(`/admin/analytics/platform?${query({ ...range })}`),
   }
 }

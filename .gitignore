@@ -8,11 +8,17 @@
 **/build/
 **/target/
 **/coverage/
+# Paquete Java de cobertura geográfica (v2.19), no informes de cobertura de pruebas.
+!backend/src/main/java/**/coverage/
+!backend/src/test/java/**/coverage/
 **/.vite/
 
 # Graphify generated cache (keep graph.json and manifest.json versioned)
-graphify-out/cache/
-graphify-out/.graphify_analysis.json
+# Grafo de graphify: solo de uso local, nunca en el repo.
+graphify-out/
+
+# Salida de Eclipse/VS Code Java
+backend/bin/
 
 .idea/
 .vscode/
@@ -30,3 +36,5 @@ tools/seed/out/
 # Entorno de entrenamiento de modelos
 ml/.venv/
 **/__pycache__/
+# BD local: volcado del esquema y semilla generados por tools/local/dump-schema.sh.
+tools/local/initdb/

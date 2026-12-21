@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
+import { useLinkToken } from '@/lib/use-link-token'
 import { CheckCircle2Icon } from 'lucide-react'
 import { FormAlert, PasswordField, TextField } from '@/components/common/form-fields'
 import { focusFirstError } from '../lib/account'
@@ -28,11 +29,10 @@ function useFocusOnChange<T extends HTMLElement>(key: unknown) {
 /**
  * `/recuperar-contrasena`. El correo de recuperación trae un código (token) en texto,
  * no un enlace (`EmailService.sendPasswordRecovery`), así que el paso 2 lo pide a mano.
- * Si llega `?token=` en la URL, se precarga.
+ * Si llega `#token=` o `?token=` en la URL, se precarga y se quita de la barra.
  */
 export default function PasswordRecoveryPage() {
-  const [searchParams] = useSearchParams()
-  const urlToken = searchParams.get('token') ?? ''
+  const urlToken = useLinkToken()
   const [step, setStep] = useState<Step>(urlToken ? 'reset' : 'request')
   const [notice, setNotice] = useState<string>()
   const [errors, setErrors] = useState<FieldErrors>({})

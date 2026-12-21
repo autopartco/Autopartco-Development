@@ -179,6 +179,12 @@ export function createMockAuthService(): AuthService {
       return { email: 'cliente@ejemplo.co', message: 'Correo verificado correctamente.' }
     },
 
+    async unlockAccount(token) {
+      await simulateLatency()
+      if (token === 'vencido') expired()
+      return 'Tu cuenta quedó desbloqueada. Ya puedes ingresar.'
+    },
+
     async resendVerification() {
       await simulateLatency()
       return { message: 'Si la cuenta existe y no está verificada, te enviamos un correo.', retryAfterSeconds: 60 }

@@ -13,6 +13,7 @@ import com.autopartco.backend.core.organization.internal.Collaborator;
 import com.autopartco.backend.core.organization.internal.CollaboratorRepository;
 import com.autopartco.backend.core.organization.internal.StoreRepository;
 import com.autopartco.backend.core.organization.internal.StoreRoleRepository;
+import com.autopartco.backend.shared.error.BadRequestException;
 import com.autopartco.backend.shared.error.ConflictException;
 import com.autopartco.backend.shared.error.NotFoundException;
 import com.autopartco.backend.shared.persistence.State;
@@ -51,7 +52,15 @@ public class StaffDirectory {
                        state.code AS status,
                        COALESCE(string_agg(DISTINCT role.name, ',' ORDER BY role.name), '') AS role_names,
                        COALESCE(string_agg(DISTINCT role.code, ',' ORDER BY role.code), '') AS role_codes,
-                       COALESCE(string_agg(DISTINCT permission.code, ',' ORDER BY permission.code), '') AS permissions
+                       COALESCE(string_agg(DISTINCT permission.code, ',' ORDER BY permission.code), '') AS permissions,
+                       ARRAY(SELECT link.branch_id
+                             FROM branches_collaborators link
+                             JOIN branches branch ON branch.id = link.branch_id
+                                                 AND branch.deleted_at IS NULL
+                                                 AND branch.store_id = collaborator.collab_store_id
+                             WHERE link.collaborator_id = collaborator.id
+                               AND link.deleted_at IS NULL
+                             ORDER BY link.branch_id) AS branch_ids
                 FROM collaborators collaborator
                 JOIN persons person ON person.id = collaborator.person_id
                 JOIN accounts account ON account.id_person = person.id
@@ -71,7 +80,8 @@ public class StaffDirectory {
                 WHERE collaborator.collab_store_id = ?
                   AND collaborator.deleted_at IS NULL
                   AND account.deleted_at IS NULL
-                GROUP BY collaborator.id, person.name, person.surname, account.email, state.code
+                GROUP BY collaborator.id, collaborator.collab_store_id, person.name, person.surname, account.email,
+                         state.code
                 ORDER BY person.name, person.surname, account.email
                 """, (result, row) -> StaffMember.of(
                 result.getObject("id", UUID.class),
@@ -81,7 +91,8 @@ public class StaffDirectory {
                 result.getString("status"),
                 splitCodes(result.getString("role_names")),
                 splitCodes(result.getString("permissions")),
-                splitCodes(result.getString("role_codes"))
+                splitCodes(result.getString("role_codes")),
+                uuids(result.getArray("branch_ids"))
         ), storeId);
     }
 
@@ -108,6 +119,56 @@ public class StaffDirectory {
                   AND permission.code = ?
                 ORDER BY 1
                 """, String.class, storeId, permissionCode);
+    }
+
+    /**
+     * Reemplaza las sucursales asignadas a un colaborador del almacén (S7). Las que salen se marcan borradas; las que
+     * entran se crean o se reactivan.
+     *
+     * @throws NotFoundException   {@code SELLER_COLLABORATOR_NOT_FOUND} si no es colaborador del almacén
+     * @throws BadRequestException {@code BRANCH_NOT_IN_STORE} si alguna sucursal no es del almacén o está borrada
+     */
+    @Transactional
+    public void assignBranches(UUID storeId, UUID collaboratorId, Set<UUID> branchIds) {
+        Integer collaborators = jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM collaborators
+                WHERE id = ? AND collab_store_id = ? AND deleted_at IS NULL
+                """, Integer.class, collaboratorId, storeId);
+        if (collaborators == null || collaborators == 0) {
+            throw new NotFoundException("SELLER_COLLABORATOR_NOT_FOUND", "El colaborador no existe en este almacén.");
+        }
+        UUID[] ids = branchIds.toArray(UUID[]::new);
+        Integer valid = jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM branches
+                WHERE id = ANY(?) AND store_id = ? AND deleted_at IS NULL
+                """, Integer.class, ids, storeId);
+        if (valid == null || valid != ids.length) {
+            throw new BadRequestException("BRANCH_NOT_IN_STORE", "Alguna sucursal no pertenece a este almacén.");
+        }
+        jdbcTemplate.update("""
+                UPDATE branches_collaborators
+                SET deleted_at = now(), updated_at = now()
+                WHERE collaborator_id = ? AND deleted_at IS NULL AND NOT (branch_id = ANY(?))
+                """, collaboratorId, ids);
+        for (UUID branchId : ids) {
+            jdbcTemplate.update("""
+                    INSERT INTO branches_collaborators (collaborator_id, branch_id)
+                    VALUES (?, ?)
+                    ON CONFLICT (collaborator_id, branch_id)
+                    DO UPDATE SET deleted_at = NULL, updated_at = now()
+                    WHERE branches_collaborators.deleted_at IS NOT NULL
+                    """, collaboratorId, branchId);
+        }
+    }
+
+    /** {@code true} si {@code collaboratorId} es el colaborador de {@code personId} en el almacén. */
+    @Transactional(readOnly = true)
+    public boolean isCollaborator(UUID storeId, UUID collaboratorId, UUID personId) {
+        Integer count = jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM collaborators
+                WHERE id = ? AND collab_store_id = ? AND person_id = ? AND deleted_at IS NULL
+                """, Integer.class, collaboratorId, storeId, personId);
+        return count != null && count > 0;
     }
 
     @Transactional(readOnly = true)
@@ -203,5 +264,16 @@ public class StaffDirectory {
                         "STATE_NOT_FOUND",
                         "No está configurado el estado " + code + "."
                 ));
+    }
+
+    private static List<UUID> uuids(java.sql.Array array) throws java.sql.SQLException {
+        if (array == null) {
+            return List.of();
+        }
+        try {
+            return List.of((UUID[]) array.getArray());
+        } finally {
+            array.free();
+        }
     }
 }

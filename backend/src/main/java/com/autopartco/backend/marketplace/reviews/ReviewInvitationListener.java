@@ -1,9 +1,9 @@
 package com.autopartco.backend.marketplace.reviews;
 
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.modulith.events.ApplicationModuleListener;
+import com.autopartco.backend.shared.config.NotificationFailedException;
+
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 import com.autopartco.backend.shared.events.SaleDelivered;
 
@@ -17,14 +17,14 @@ import lombok.extern.slf4j.Slf4j;
 class ReviewInvitationListener {
     private final ReviewInvitationService invitations;
 
-    @Async(ReviewMailAsyncConfig.REVIEW_MAIL_EXECUTOR)
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @ApplicationModuleListener
     void on(SaleDelivered event) {
         try {
             invitations.invite(event.orderId());
         } catch (RuntimeException exception) {
             // Sin el objeto de la excepción: el mensaje del transporte puede incluir destinatario o enlace.
-            log.error("Could not send review invitation ({})", exception.getClass().getSimpleName());
+            // La publicación queda pendiente y se reenvía (shared.config.EventPublicationJobs).
+            throw new NotificationFailedException("Could not send review invitation", exception);
         }
     }
 }

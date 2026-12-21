@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import { RequireSession } from '@/features/auth/components/require-session'
 import { HeaderAccount } from '@/features/auth/components/account-menu'
 import { useSession } from '@/features/auth/hooks'
-import { ListSkeleton } from '@/features/portal/components/list-skeleton'
+import { ListSkeleton } from '@/components/common/list-skeleton'
 import { usePendingApplications } from '../hooks'
 import { useAsync } from '@/lib/use-async'
 import { getAdminConsoleService } from '../api/admin-console-service'
@@ -24,8 +24,8 @@ import {
   type PaletteConfig,
   type PaletteItem,
   type PaletteSource,
-} from '@/features/portal/components/command-palette'
-import { useCommandPalette } from '@/features/portal/lib/use-command-palette'
+} from '@/components/common/command-palette'
+import { useCommandPalette } from '@/lib/use-command-palette'
 
 function AdminLoading() {
   return (

@@ -7,13 +7,13 @@ import { Progress } from '@/components/ui/progress'
 import { formatCOP, formatNumber } from '@/lib/format'
 import { getAnalyticsService } from '../api/analytics-service'
 import type { DemandForecastItem, DemandForecastReport, Forecast, ForecastProduct } from '../api/analytics-types'
-import { AnalyticsChart, type ChartPoint } from '../components/analytics-chart'
-import { ChartEmpty, ChartSection, ChartSkeleton, LegendItem } from '../components/chart-section'
+import { AnalyticsChart, type ChartPoint } from '@/components/common/analytics-chart'
+import { ChartEmpty, ChartSection, ChartSkeleton, LegendItem } from '@/components/common/chart-section'
 import { AnalyticsBoundary, BranchSelect, IntelligencePage } from '../components/intelligence-shell'
-import { branchParamValue, useActiveBranches, useBranchSearchParam, useStoreQuery } from '../hooks'
+import { branchParamValue, useActiveBranches, useStoreQuery, useReportBranchParam } from '../hooks'
 import { monthLabel, periodLabel } from '../lib/analytics'
 import { formatDateTime, humanizeCode } from '../lib/labels'
-import { CHART_COLOR } from '../lib/chart-palette'
+import { CHART_COLOR } from '@/lib/chart-palette'
 
 const compactCOP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', notation: 'compact', maximumFractionDigits: 1 })
 
@@ -77,8 +77,9 @@ function DemandSection({ report, multiBranch }: { report: DemandForecastReport; 
           ¿Qué categorías venderás en las próximas {weeks} semanas?
         </h2>
         {report.generatedAt ? (
-          <p className="ap-ref text-ap-muted">
-            Estimación · actualizada {formatDateTime(report.generatedAt)} · se recalcula cada noche
+          <p className="text-sm text-ap-muted">
+            Estimación actualizada <span className="ap-ref">{formatDateTime(report.generatedAt)}</span>
+            <span className="block text-xs">Se recalcula cada noche</span>
           </p>
         ) : null}
       </div>
@@ -226,7 +227,7 @@ function ForecastView({ forecast }: { forecast: Forecast }) {
 /** `/portal/:storeId/inteligencia/proyeccion`: proyección de ventas del próximo mes. */
 export default function IntelligenceForecastPage() {
   const [, setParams] = useSearchParams()
-  const branchId = useBranchSearchParam()
+  const branchId = useReportBranchParam()
   const result = useStoreQuery(`analytics:forecast:${branchId}`, async (id) => (await getAnalyticsService()).forecast(id, branchId || undefined))
   const demand = useStoreQuery(`analytics:demand-forecast:${branchId}`, async (id) => (await getAnalyticsService()).demandForecast(id, branchId || undefined))
   const { branches } = useActiveBranches()

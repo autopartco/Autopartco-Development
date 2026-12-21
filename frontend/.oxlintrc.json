@@ -4,5 +4,75 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/features/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/apps/**"], "message": "Las features y lo compartido no dependen de una app (src/apps/*): las apps dependen de ellas, no al revés." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/components/**", "src/lib/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/features/portal/*", "@/features/admin/*"], "message": "Lo compartido no depende del portal ni del admin." }, { "group": ["@/apps/**"], "message": "Las features y lo compartido no dependen de una app (src/apps/*): las apps dependen de ellas, no al revés." }]
+        }]
+      }
+    },
+    {
+      "files": [
+        "src/features/marketplace/**", "src/features/cart/**", "src/features/checkout/**", "src/features/orders/**",
+        "src/features/account/**", "src/features/questions/**", "src/features/reviews/**", "src/features/services/**",
+        "src/features/location/**", "src/features/benefits/**", "src/features/notifications/**", "src/features/auth/**"
+      ],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/features/portal/*", "@/features/admin/*"], "message": "El marketplace no importa del portal ni del admin: usa src/components/common o src/lib." }, { "group": ["@/apps/**"], "message": "Las features y lo compartido no dependen de una app (src/apps/*): las apps dependen de ellas, no al revés." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/features/portal/**", "src/features/seller/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/features/admin/*"], "message": "El portal no importa del admin: mueve lo común a src/components/common o src/lib." }, { "group": ["@/apps/**"], "message": "Las features y lo compartido no dependen de una app (src/apps/*): las apps dependen de ellas, no al revés." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/features/admin/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/features/portal/pages/*", "@/features/portal/layout/*", "@/features/portal/context*"], "message": "El admin solo reutiliza el dominio del portal (api y lib), no sus pantallas." }, { "group": ["@/apps/**"], "message": "Las features y lo compartido no dependen de una app (src/apps/*): las apps dependen de ellas, no al revés." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/apps/marketplace/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/apps/portal/*", "@/apps/admin/*"], "message": "Una app no importa de otra: lo común va en src/features, src/components o src/lib." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/apps/portal/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/apps/marketplace/*", "@/apps/admin/*"], "message": "Una app no importa de otra: lo común va en src/features, src/components o src/lib." }]
+        }]
+      }
+    },
+    {
+      "files": ["src/apps/admin/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{ "group": ["@/apps/marketplace/*", "@/apps/portal/*"], "message": "Una app no importa de otra: lo común va en src/features, src/components o src/lib." }]
+        }]
+      }
+    }
+  ]
 }

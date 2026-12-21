@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 
 import com.autopartco.backend.core.organization.ServiceCategory;
 import com.autopartco.backend.core.organization.StoreBrand;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import lombok.AllArgsConstructor;
 
@@ -208,7 +208,7 @@ public class BookingCatalog {
         }
         try {
             return com.autopartco.backend.core.organization.OpeningHours.readable(JSON.readValue(json, HOURS));
-        } catch (com.fasterxml.jackson.core.JacksonException unreadable) {
+        } catch (tools.jackson.core.JacksonException unreadable) {
             return null;
         }
     }

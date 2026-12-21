@@ -10,8 +10,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { useSubmitOnce } from '@/lib/use-submit-once'
-import { TextAreaField } from '@/features/portal/components/form-controls'
-import { actionErrorMessage } from '@/features/portal/lib/errors'
+import { TextAreaField } from '@/components/common/form-controls'
+import { actionErrorMessage } from '@/lib/errors'
 import { REVIEW_NOTES_MAX, type StoreApplication } from '../api/types'
 
 interface ReviewDialogProps {

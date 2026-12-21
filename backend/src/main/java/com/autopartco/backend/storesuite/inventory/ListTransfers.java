@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.autopartco.backend.core.inventory.StockTransfers;
 import com.autopartco.backend.core.inventory.StockTransfers.TransferSummaryView;
 import com.autopartco.backend.core.organization.StoreAccess;
+import com.autopartco.backend.shared.persistence.BranchFilter;
+import com.autopartco.backend.core.organization.BranchScope;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
 import com.autopartco.backend.shared.error.BadRequestException;
 import com.autopartco.backend.shared.error.NotFoundException;
@@ -35,16 +37,19 @@ public class ListTransfers {
             throw new BadRequestException("VALIDATION_ERROR",
                     "El tamaño de página debe estar entre 1 y " + MAX_PAGE_SIZE + ".");
         }
-        PageResponse<TransferSummaryView> result = stockTransfers.list(storeId, branchId, page, size);
+        BranchFilter branches = storeAccess.branchScope(email, storeId).filter(branchId);
+        PageResponse<TransferSummaryView> result = stockTransfers.list(storeId, branches, page, size);
         return new PageResponse<>(result.items().stream().map(TransferSummary::from).toList(),
                 result.page(), result.size(), result.total(), result.totalPages());
     }
 
-    /** Transferencia de otro almacén o inexistente: {@code 404 TRANSFER_NOT_FOUND}. */
+    /** Transferencia de otro almacén, inexistente o ajena a sus sucursales (S7): {@code 404 TRANSFER_NOT_FOUND}. */
     @Transactional(readOnly = true)
     public TransferResponse get(UUID storeId, String email, UUID transferId) {
         storeAccess.requirePermission(email, storeId, StorePermissionCodes.PRODUCT_READ);
+        BranchScope scope = storeAccess.branchScope(email, storeId);
         return stockTransfers.find(storeId, transferId)
+                .filter(transfer -> scope.allows(transfer.fromBranchId()) || scope.allows(transfer.toBranchId()))
                 .map(TransferResponse::from)
                 .orElseThrow(() -> new NotFoundException("TRANSFER_NOT_FOUND", "No se encontró la transferencia."));
     }

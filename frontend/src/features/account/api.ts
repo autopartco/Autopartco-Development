@@ -1,5 +1,5 @@
-import { ApiError, DATA_SOURCE, apiBlob, apiRequest, type RequestOptions } from '@/lib/api'
-import { requireAccessToken } from '@/features/checkout/api/http/http-checkout-service'
+import { ApiError, DATA_SOURCE, type RequestOptions } from '@/lib/api'
+import { authRequest, authBlob } from '@/lib/auth-request'
 
 /**
  * «Mi cuenta», igual para todos los roles. Contratos en `core/identity/web` (`MeController`,
@@ -77,7 +77,7 @@ export interface SavedAddress {
 const http = DATA_SOURCE === 'http'
 
 async function call<T>(path: string, options: Omit<RequestOptions, 'token'> = {}): Promise<T> {
-  return apiRequest<T>(path, { ...options, token: await requireAccessToken() })
+  return authRequest<T>(path, options)
 }
 
 // ------------------------------------------------------------------ simulado
@@ -230,7 +230,7 @@ export async function deleteAddress(id: string): Promise<void> {
 
 export async function exportData(): Promise<Blob> {
   if (!http) return wait().then(() => new Blob([JSON.stringify({ simulated: true, account: mock.profile }, null, 2)], { type: 'application/json' }))
-  return apiBlob('/me/data-export', { token: await requireAccessToken() })
+  return authBlob('/me/data-export')
 }
 
 export async function getDeletionRequest(): Promise<DeletionRequest | null> {

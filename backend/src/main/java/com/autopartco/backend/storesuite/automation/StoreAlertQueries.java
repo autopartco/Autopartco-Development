@@ -14,9 +14,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 import com.autopartco.backend.core.analytics.AlertRules;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import lombok.AllArgsConstructor;
 
@@ -181,7 +181,7 @@ class StoreAlertQueries {
     private String json(Map<String, Object> value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException failure) {
+        } catch (JacksonException failure) {
             throw new IllegalStateException("No se pudo serializar el JSON de la alerta.", failure);
         }
     }
@@ -192,7 +192,7 @@ class StoreAlertQueries {
         }
         try {
             return objectMapper.readValue(value, MAP);
-        } catch (JsonProcessingException failure) {
+        } catch (JacksonException failure) {
             return null;
         }
     }

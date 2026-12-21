@@ -10,7 +10,7 @@ import { getPortalService } from '../api/portal-service'
 import { getSubscriptionService } from '../api/subscription-service'
 import type { StorePermission, Subscription } from '../api/types'
 import { PortalContext, type PortalContextValue } from '../context'
-import { isPlanError } from '../lib/errors'
+import { isPlanError } from '@/lib/errors'
 import { rememberPortalStore } from '@/features/auth/lib/account-menu-items'
 import { PortalBrand, PortalHeader } from '../layout/portal-header'
 import { PortalNav } from '../layout/portal-nav'
@@ -20,11 +20,11 @@ import { BranchSwitcher } from '../layout/branch-switcher'
 import { getBranchService } from '../api/branch-service'
 import { readActiveBranch, writeActiveBranch } from '../lib/active-branch'
 import { useSession } from '@/features/auth/hooks'
-import { useCommandPalette } from '../lib/use-command-palette'
+import { useCommandPalette } from '@/lib/use-command-palette'
 import { findSectionGroup, sectionOf } from '../lib/sections'
 import { NoticesCenter } from '../layout/notices-center'
 import { CommandPalette, CommandPaletteButton } from './command-palette'
-import { ListSkeleton } from './list-skeleton'
+import { ListSkeleton } from '@/components/common/list-skeleton'
 import { QueryError } from './query-boundary'
 import { SubscriptionBanner } from './subscription-banner'
 import { UpgradeDialog } from './upgrade-dialog'
@@ -132,6 +132,7 @@ function PortalShell({ storeId }: { storeId: string }) {
   // Sucursal activa: misma caché que la pantalla de sucursales. Sin `BRANCH_READ` se usa otra clave para no
   // dejar una lista vacía en la caché compartida.
   const branchReadable = permissionSet.has('BRANCH_READ')
+  const storeWide = store?.storeWide ?? true
   const branchesQuery = useAsync(branchReadable ? `portal:${storeId}:branches` : `portal:${storeId}:branches-unavailable`, async () =>
     branchReadable ? (await getBranchService()).list(storeId) : [],
   )
@@ -175,6 +176,7 @@ function PortalShell({ storeId }: { storeId: string }) {
     branchName: activeBranch?.name,
     setBranchId,
     branchReady,
+    storeWide,
   }
 
   // Sin acceso: permisos rechazados por el servidor, o la tienda no figura entre las de la persona.
@@ -248,6 +250,12 @@ function PortalShell({ storeId }: { storeId: string }) {
               </div>
               {store?.applicationStatus === 'ACTIVE' ? <PlanBadge /> : null}
             </div>
+            {!storeWide && branchReady && branchesQuery.status === 'success' && activeBranches.length === 0 && accessError === undefined && !inactive ? (
+              <div role="status" className="border-b border-ap-line bg-ap-paper px-4 py-3 text-sm text-ap-ink sm:px-6 lg:px-8">
+                <span className="font-semibold">No tienes sucursales activas asignadas.</span> Pide al propietario o a un administrador que te
+                asigne una en «Equipo» para ver inventario, pedidos y reportes.
+              </div>
+            ) : null}
             {subscription && !inactive && accessError === undefined ? (
               <SubscriptionBanner subscription={subscription} plansPath={plansPath} canManage={subscription.canManage} />
             ) : null}

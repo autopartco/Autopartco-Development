@@ -10,11 +10,12 @@ import com.autopartco.backend.core.order.SaleQueries;
 import com.autopartco.backend.core.order.SaleSummaryResponse;
 import com.autopartco.backend.core.organization.BranchService;
 import com.autopartco.backend.core.organization.StoreAccess;
+import com.autopartco.backend.shared.persistence.BranchFilter;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
 
 import lombok.AllArgsConstructor;
 
-/** Ventas del almacén, opcionalmente de una sucursal. Requiere {@code ORDER_READ}. */
+/** Ventas del almacén (S7: de las sucursales de la cuenta), opcionalmente de una. Requiere {@code ORDER_READ}. */
 @Service
 @AllArgsConstructor
 public class ListStoreOrders {
@@ -35,6 +36,7 @@ public class ListStoreOrders {
         if (branchId != null) {
             branchService.requireInStore(storeId, branchId);
         }
-        return saleQueries.list(storeId, status, branchId, page, size);
+        BranchFilter branches = storeAccess.branchScope(email, storeId).filter(branchId);
+        return saleQueries.list(storeId, status, branches, page, size);
     }
 }

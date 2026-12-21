@@ -1,4 +1,5 @@
 import { apiRequest } from '@/lib/api'
+import { withLegacyGet } from '@/lib/legacy-token-route'
 import { rolesFromAccessToken } from '../../lib/jwt'
 import { getSession, setSession } from '../../session-store'
 import { TwoFactorRequiredError, type AuthService, type Session } from '../types'
@@ -23,7 +24,8 @@ const PATHS = {
   logout: '/auth/logout',
   register: '/auth/register',
   resendVerification: '/auth/verify-email/resend',
-  verifyEmail: (token: string) => `/auth/verify-email?token=${encodeURIComponent(token)}`,
+  verifyEmail: '/auth/verify-email',
+  unlock: '/auth/unlock',
   recoveryRequest: '/auth/password-recovery/request',
   recoveryReset: '/auth/password-recovery/reset',
   profile: '/me/profile',
@@ -236,8 +238,20 @@ export function createHttpAuthService(): AuthService {
 
     async verifyEmail(token) {
       // `VerifyEmailResponse`: accountId, email, state, message.
-      const dto = await apiRequest<{ email: string; message: string }>(PATHS.verifyEmail(token))
+      const dto = await withLegacyGet(
+        () => apiRequest<{ email: string; message: string }>(PATHS.verifyEmail, { method: 'POST', body: { token } }),
+        () => apiRequest<{ email: string; message: string }>(`${PATHS.verifyEmail}?token=${encodeURIComponent(token)}`),
+      )
       return { email: dto.email, message: dto.message }
+    },
+
+    async unlockAccount(token) {
+      // `UnlockAccountResponse`: message.
+      const dto = await withLegacyGet(
+        () => apiRequest<{ message: string }>(PATHS.unlock, { method: 'POST', body: { token } }),
+        () => apiRequest<{ message: string }>(`${PATHS.unlock}?token=${encodeURIComponent(token)}`),
+      )
+      return dto.message
     },
 
     async resendVerification(email) {

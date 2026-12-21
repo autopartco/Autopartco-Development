@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils'
 import { getPortalService } from '../api/portal-service'
 import type { StoreBrandAsset } from '../api/types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from '../lib/errors'
-import { ConfirmDialog } from './confirm-dialog'
+import { actionErrorMessage } from '@/lib/errors'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp']
 

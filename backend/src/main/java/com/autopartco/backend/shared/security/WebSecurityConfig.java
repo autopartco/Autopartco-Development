@@ -24,6 +24,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -48,6 +49,9 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 @EnableConfigurationProperties(AppProperties.class)
 public class WebSecurityConfig {
+
+        /** Emisor ({@code iss}) de los access tokens; el decodificador rechaza cualquier otro. */
+        public static final String TOKEN_ISSUER = "autopartco";
 
         /** Ruta pública: método HTTP y patrón de ruta. */
         public record PublicRoute(HttpMethod method, String pattern) {
@@ -74,10 +78,12 @@ public class WebSecurityConfig {
                 // operations.metrics: eventos de anuncios con token firmado (se ignoran los inválidos; límite por IP).
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/events/ads"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/refresh"),
+                new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/verify-email"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.BASE + "/auth/verify-email"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/verify-email/code"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/verify-email/resend"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/unlock/request"),
+                new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/unlock"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.BASE + "/auth/unlock"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/password-recovery/request"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/auth/password-recovery/reset"),
@@ -86,6 +92,7 @@ public class WebSecurityConfig {
                 // storesuite.onboarding: solicitud de almacén (la configuración exige sesión: /me/store-applications).
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/store-applications"),
                 // storesuite.staff: invitaciones con token.
+                new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/staff-invitations/preview"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.BASE + "/staff-invitations/preview"),
                 new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/staff-invitations/accept"),
                 // storesuite.subscription: catálogo de planes.
@@ -94,6 +101,9 @@ public class WebSecurityConfig {
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/stores"),
                 // marketplace: sedes para el mapa de cobertura (solo coordenadas de sede, sin datos de contacto).
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/branches/map"),
+                new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/coverage"),
+                new PublicRoute(HttpMethod.POST, ApiPaths.MARKETPLACE + "/coverage/waitlist"),
+                new PublicRoute(HttpMethod.POST, ApiPaths.MARKETPLACE + "/coverage/waitlist/unsubscribe"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/stores/*"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/stores/*/brand/*"),
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/stores/*/reviews"),
@@ -118,6 +128,8 @@ public class WebSecurityConfig {
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/search/suggest"),
                 // marketplace: clic en un resultado de búsqueda (sin datos personales, con límite por IP).
                 new PublicRoute(HttpMethod.POST, ApiPaths.MARKETPLACE + "/search/click"),
+                // RUM: Web Vitals muestreadas del navegador (sin datos personales, con límite por IP).
+                new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/rum"),
                 // marketplace: inicio v2 (cifras, categorías, cercanía y destacados; precios generales, con límite por IP).
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/home"),
                 // marketplace: anuncios de categoría y de producto relacionado (con límite por IP).
@@ -186,7 +198,10 @@ public class WebSecurityConfig {
 
         @Bean
         public JwtDecoder jwtDecoder(RSAPublicKey pub) {
-                return NimbusJwtDecoder.withPublicKey(pub).build();
+                NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(pub).build();
+                // Además de firma y vigencia, solo se aceptan tokens emitidos por este backend.
+                decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(TOKEN_ISSUER));
+                return decoder;
         }
 
         @Bean

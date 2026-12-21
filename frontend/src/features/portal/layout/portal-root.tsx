@@ -2,7 +2,7 @@ import { Suspense, useEffect } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import { Toaster } from '@/components/ui/sonner'
 import { RequireSession } from '@/features/auth/components/require-session'
-import { ListSkeleton } from '../components/list-skeleton'
+import { ListSkeleton } from '@/components/common/list-skeleton'
 import { prefetchPortalLanding } from '../lib/preload'
 
 function PortalLoading() {

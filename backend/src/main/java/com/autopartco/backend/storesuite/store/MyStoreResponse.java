@@ -14,7 +14,9 @@ public record MyStoreResponse(
         StoreApplicationStatus applicationStatus,
         boolean isOwner,
         List<String> roleNames,
-        MyStoreSubscription subscription
+        MyStoreSubscription subscription,
+        /** S7: Dueño o Administrador, ve todas las sucursales; si no, solo las asignadas. */
+        boolean storeWide
 ) {
 
     public record MyStoreSubscription(

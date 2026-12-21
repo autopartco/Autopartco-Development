@@ -15,7 +15,7 @@ import { PointPicker, type PickedPoint } from '@/features/location/components/po
 import { getBranchService } from '../api/branch-service'
 import type { Branch, BranchInput } from '../api/types'
 import { usePortal } from '../context'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { focusById, PHONE_PATTERN } from '../lib/forms'
 import { firstHoursError, hoursDayId, hoursFromServer, hoursNotesId, hoursToServer, validateHours, type HoursDraft } from '../lib/opening-hours'
 import { OpeningHoursEditor } from './opening-hours-editor'

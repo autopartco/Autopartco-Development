@@ -1,6 +1,9 @@
 package com.autopartco.backend.core.identity.internal;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
@@ -13,7 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LoginAttemptService {
-    static final int MAX_FAILED_ATTEMPTS = 3;
+    /** Fallos seguidos desde una misma IP que activan el enfriamiento de esa cuenta para esa IP. */
+    static final int MAX_FAILED_ATTEMPTS = 5;
+    /** Duración del enfriamiento, contada desde el último fallo; nunca deja la cuenta bloqueada. */
+    static final Duration COOLDOWN = Duration.ofMinutes(15);
+    /** Intentos recientes revisados; la ráfaga desde otra IP no desplaza el conteo más allá de esto. */
+    private static final int RECENT_WINDOW = 50;
 
     private final LoginAttemptRepository repository;
     private final LoginAttemptMapper loginAttemptMapper;
@@ -33,18 +41,29 @@ public class LoginAttemptService {
         return repository.findByAccountId(accountId, pageable);
     }
 
-    public boolean hasExceededFailedAttempts(UUID accountId) {
-        List<LoginAttempt> attempts = getLastAttempts(accountId, MAX_FAILED_ATTEMPTS);
-
-        if (attempts.size() < MAX_FAILED_ATTEMPTS) {
-            return false;
+    /**
+     * Enfriamiento temporal por cuenta + IP: {@value #MAX_FAILED_ATTEMPTS} fallos seguidos desde esta IP en los
+     * últimos {@link #COOLDOWN} la frenan hasta que pase ese tiempo desde el último fallo. Otra IP no queda
+     * afectada, así un atacante no puede bloquear la cuenta de la víctima.
+     */
+    public boolean isThrottled(UUID accountId, String ipAddress) {
+        List<LoginAttempt> recent = repository.findByAccountIdAndAttemptedAtAfter(
+                accountId,
+                LocalDateTime.now().minus(COOLDOWN),
+                PageRequest.of(0, RECENT_WINDOW, Sort.by("attemptedAt").descending()));
+        int consecutiveFailures = 0;
+        for (LoginAttempt attempt : recent) {
+            if (!Objects.equals(ipAddress, attempt.getIpAddress())) {
+                continue;
+            }
+            if (attempt.isSuccessful()) {
+                break;
+            }
+            if (++consecutiveFailures >= MAX_FAILED_ATTEMPTS) {
+                return true;
+            }
         }
-
-        String lastIp = attempts.get(0).getIpAddress();
-
-        return attempts.stream().allMatch(attempt ->
-                        !attempt.isSuccessful() && lastIp.equals(attempt.getIpAddress())
-                );
+        return false;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

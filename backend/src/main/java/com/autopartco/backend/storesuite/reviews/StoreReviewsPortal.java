@@ -16,7 +16,7 @@ import com.autopartco.backend.shared.web.PageResponse;
 import lombok.AllArgsConstructor;
 
 /**
- * Reseñas del almacén en el portal. Leer exige {@code STORE_READ}; responder o quitar la respuesta, {@code STORE_UPDATE}.
+ * Reseñas del almacén en el portal. Leer exige {@code STORE_READ}; responder o quitar la respuesta, {@code REVIEW_REPLY}.
  * Una reseña de otro almacén responde 404 {@code REVIEW_NOT_FOUND}.
  */
 @Service
@@ -40,13 +40,13 @@ public class StoreReviewsPortal {
 
     @Transactional
     public PortalReview reply(UUID storeId, String email, String type, UUID reviewId, String text) {
-        storeAccess.requirePermission(email, storeId, StorePermissionCodes.STORE_UPDATE);
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.REVIEW_REPLY);
         return desk.reply(storeId, ReviewType.parse(type), reviewId, email, text);
     }
 
     @Transactional
     public void removeReply(UUID storeId, String email, String type, UUID reviewId) {
-        storeAccess.requirePermission(email, storeId, StorePermissionCodes.STORE_UPDATE);
+        storeAccess.requirePermission(email, storeId, StorePermissionCodes.REVIEW_REPLY);
         desk.removeReply(storeId, ReviewType.parse(type), reviewId);
     }
 }

@@ -2,7 +2,7 @@ package com.autopartco.backend.core.payments;
 
 import java.util.Objects;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Transacción de Wompi ya validada en su forma (no en su contenido): id, referencia, estado crudo, monto en centavos

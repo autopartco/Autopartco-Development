@@ -1,5 +1,5 @@
-import { DATA_SOURCE, apiRequest } from '@/lib/api'
-import { requireAccessToken } from '@/features/checkout/api/http/http-checkout-service'
+import { DATA_SOURCE } from '@/lib/api'
+import { authRequest } from '@/lib/auth-request'
 
 export type NotificationKind =
   | 'ORDER_STATUS'
@@ -59,43 +59,39 @@ function mockUpdate(match: (item: AppNotification) => boolean, change: Partial<A
   for (const item of MOCK) if (match(item)) Object.assign(item, change)
 }
 
-async function token() {
-  return requireAccessToken()
-}
-
 /** `GET /me/notifications?status=&page=&size=`. Con la fuente `mock`, datos simulados en memoria. */
 export async function listNotifications(status: NotificationStatus = 'active', page = 1, size = 20): Promise<NotificationPage> {
   if (DATA_SOURCE !== 'http') return mockPage(status, page, size)
   const params = new URLSearchParams({ status, page: String(page), size: String(size) })
-  return apiRequest<NotificationPage>(`/me/notifications?${params}`, { token: await token() })
+  return authRequest<NotificationPage>(`/me/notifications?${params}`)
 }
 
 /** `GET /me/notifications/unread-count` (solo la bandeja activa). */
 export async function unreadNotificationCount(): Promise<number> {
   if (DATA_SOURCE !== 'http') return MOCK.filter((item) => !item.read && !item.archived).length
-  return (await apiRequest<{ count: number }>('/me/notifications/unread-count', { token: await token() })).count
+  return (await authRequest<{ count: number }>('/me/notifications/unread-count')).count
 }
 
 /** `PATCH /me/notifications/{id}/read`. */
 export async function markNotificationRead(id: string): Promise<void> {
   if (DATA_SOURCE !== 'http') return mockUpdate((item) => item.id === id, { read: true })
-  await apiRequest<void>(`/me/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH', token: await token() })
+  await authRequest<void>(`/me/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' })
 }
 
 /** `POST /me/notifications/read-all`. */
 export async function markAllNotificationsRead(): Promise<void> {
   if (DATA_SOURCE !== 'http') return mockUpdate((item) => !item.archived, { read: true })
-  await apiRequest<void>('/me/notifications/read-all', { method: 'POST', token: await token() })
+  await authRequest<void>('/me/notifications/read-all', { method: 'POST' })
 }
 
 /** `POST /me/notifications/{id}/archive`: pasa al histórico. */
 export async function archiveNotification(id: string): Promise<void> {
   if (DATA_SOURCE !== 'http') return mockUpdate((item) => item.id === id, { archived: true, read: true })
-  await apiRequest<void>(`/me/notifications/${encodeURIComponent(id)}/archive`, { method: 'POST', token: await token() })
+  await authRequest<void>(`/me/notifications/${encodeURIComponent(id)}/archive`, { method: 'POST' })
 }
 
 /** `POST /me/notifications/archive-read`: «Limpiar» las leídas. */
 export async function archiveReadNotifications(): Promise<void> {
   if (DATA_SOURCE !== 'http') return mockUpdate((item) => item.read && !item.archived, { archived: true })
-  await apiRequest<void>('/me/notifications/archive-read', { method: 'POST', token: await token() })
+  await authRequest<void>('/me/notifications/archive-read', { method: 'POST' })
 }

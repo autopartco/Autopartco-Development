@@ -6,7 +6,7 @@ import { Container, PageIntro } from '@/components/common/page-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { SEGMENT_GROUP_CLASS, segmentClass } from '@/features/portal/components/segmented'
+import { SEGMENT_GROUP_CLASS, segmentClass } from '@/components/common/segmented'
 import { useAsync } from '@/lib/use-async'
 import { cn } from '@/lib/utils'
 import {

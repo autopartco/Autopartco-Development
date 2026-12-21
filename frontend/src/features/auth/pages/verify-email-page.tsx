@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { CheckCircle2Icon } from 'lucide-react'
 import { FormAlert } from '@/components/common/form-fields'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
+import { useLinkToken } from '@/lib/use-link-token'
 import { getAuthService } from '../api/auth-service'
 import type { VerifyEmailResult } from '../api/types'
 import { AuthShell } from '../components/auth-shell'
@@ -27,12 +28,11 @@ function verify(token: string): Promise<VerifyEmailResult> {
 type State = { status: 'loading' } | { status: 'success'; result: VerifyEmailResult } | { status: 'error'; message: string }
 
 /**
- * `/verificar-correo?token=` y `/verify-email?token=`: el correo del backend enlaza a
- * `{APP_FRONTEND_BASE_URL}/verify-email` (`RegistrationService`). Llama a `GET /auth/verify-email`.
+ * `/verify-email#token=` (y `?token=` de enlaces viejos): el correo del backend enlaza a
+ * `{APP_FRONTEND_BASE_URL}/verify-email#token=` (`EmailVerificationTokenService`). Llama a `POST /auth/verify-email`.
  */
 export default function VerifyEmailPage() {
-  const [searchParams] = useSearchParams()
-  const token = searchParams.get('token') ?? ''
+  const token = useLinkToken()
   const [state, setState] = useState<State>({ status: 'loading' })
 
   useEffect(() => {

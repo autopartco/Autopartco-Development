@@ -12,17 +12,17 @@ import { useSubmitOnce } from '@/lib/use-submit-once'
 import { cn } from '@/lib/utils'
 import { getQuestionPortalService } from '../api/question-service'
 import type { PortalQuestion } from '../api/question-types'
-import { ConfirmDialog } from '../components/confirm-dialog'
-import { TextAreaField } from '../components/form-controls'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
+import { TextAreaField } from '@/components/common/form-controls'
 import { FilterBar } from '../components/filter-bar'
-import { ListSkeleton } from '../components/list-skeleton'
-import { PageHeader } from '../components/page-header'
+import { ListSkeleton } from '@/components/common/list-skeleton'
+import { PageHeader } from '@/components/common/workspace-header'
 import { QueryBoundary } from '../components/query-boundary'
-import { ServerPager } from '../components/server-pager'
-import { StatusBadge } from '../components/status-badge'
+import { ServerPager } from '@/components/common/server-pager'
+import { StatusBadge } from '@/components/common/status-badge'
 import { usePortal } from '../context'
 import { focusMain, useActiveBranches } from '../hooks'
-import { actionErrorMessage } from '../lib/errors'
+import { actionErrorMessage } from '@/lib/errors'
 import { formatDateTime } from '../lib/labels'
 import { invalidatePortalQuestions, usePortalQuestionPending } from '../lib/questions'
 
@@ -92,9 +92,10 @@ function AnswerEditor({ question, initial, onClose, onSaved }: { question: Porta
 }
 
 function QuestionItem({ question, highlighted, statusFilter }: { question: PortalQuestion; highlighted: boolean; statusFilter: Status }) {
-  const { storeId } = usePortal()
+  const { storeId, can } = usePortal()
+  const canAnswer = can('QUESTION_ANSWER')
   // El enlace de la notificación (`?pregunta=`) abre el editor si la pregunta sigue sin responder.
-  const [editing, setEditing] = useState(highlighted && !question.answer)
+  const [editing, setEditing] = useState(canAnswer && highlighted && !question.answer)
   const [confirmingRemoval, setConfirmingRemoval] = useState(false)
   const ref = useRef<HTMLLIElement>(null)
 
@@ -141,7 +142,7 @@ function QuestionItem({ question, highlighted, statusFilter }: { question: Porta
         <p className="max-w-prose break-words whitespace-pre-line text-ap-ink">{question.question}</p>
       </div>
 
-      {editing ? (
+      {editing && canAnswer ? (
         <AnswerEditor question={question} initial={question.answer?.text ?? ''} onClose={() => setEditing(false)} onSaved={saved} />
       ) : question.answer ? (
         <div className="flex max-w-prose flex-col gap-2 rounded-md border border-ap-line border-l-4 border-l-ap-graphite bg-ap-paper p-3">
@@ -153,6 +154,7 @@ function QuestionItem({ question, highlighted, statusFilter }: { question: Porta
             </time>
           </p>
           <p className="text-sm break-words whitespace-pre-line text-ap-ink">{question.answer.text}</p>
+          {canAnswer ? (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="h-11 px-3" aria-label={`Editar tu respuesta a ${question.author}`} onClick={() => setEditing(true)}>
               Editar
@@ -161,15 +163,16 @@ function QuestionItem({ question, highlighted, statusFilter }: { question: Porta
               Borrar
             </Button>
           </div>
+          ) : null}
         </div>
-      ) : (
+      ) : canAnswer ? (
         <div>
           <Button className="h-11 px-4" aria-label={`Responder a ${question.author}`} onClick={() => setEditing(true)}>
             <MessageSquareTextIcon aria-hidden />
             Responder
           </Button>
         </div>
-      )}
+      ) : null}
 
       <ConfirmDialog
         open={confirmingRemoval}
@@ -196,7 +199,7 @@ function QuestionItem({ question, highlighted, statusFilter }: { question: Porta
  * recorre las páginas hasta encontrarla.
  */
 export default function PortalQuestionsPage() {
-  const { storeId } = usePortal()
+  const { storeId, can } = usePortal()
   const [params, setParams] = useSearchParams()
   const branchFieldId = useId()
   const { branches } = useActiveBranches()
@@ -248,6 +251,7 @@ export default function PortalQuestionsPage() {
       <title>Preguntas | Autopartco</title>
       <PageHeader
         title="Preguntas"
+        help={can('QUESTION_ANSWER') ? undefined : 'Tu rol puede ver las preguntas, pero no responderlas.'}
         meta={pendingCount > 0 ? <StatusBadge tone="warning">{pluralize(pendingCount, 'pregunta sin responder', 'preguntas sin responder')}</StatusBadge> : undefined}
       />
 

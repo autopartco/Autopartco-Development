@@ -12,6 +12,7 @@ import com.autopartco.backend.core.inventory.InventoryQueries;
 import com.autopartco.backend.core.inventory.InventoryQueries.ExportRow;
 import com.autopartco.backend.core.organization.BranchService;
 import com.autopartco.backend.core.organization.StoreAccess;
+import com.autopartco.backend.shared.persistence.BranchFilter;
 import com.autopartco.backend.core.organization.StorePermissionCodes;
 import com.autopartco.backend.core.organization.StoreService;
 
@@ -41,7 +42,8 @@ public class ExportInventoryCsv {
         if (branchId != null) {
             branchService.requireActiveInStore(storeId, branchId);
         }
-        return render(inventoryQueries.exportRows(storeId, branchId));
+        BranchFilter branches = storeAccess.branchScope(email, storeId).filter(branchId);
+        return render(inventoryQueries.exportRows(storeId, branches));
     }
 
     static byte[] render(List<ExportRow> rows) {

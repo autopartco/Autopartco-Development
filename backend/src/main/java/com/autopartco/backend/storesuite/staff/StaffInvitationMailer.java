@@ -9,7 +9,7 @@ import com.autopartco.backend.shared.config.AppProperties;
 
 import lombok.AllArgsConstructor;
 
-/** Envía el correo de invitación con el enlace {@code /seller/invitation?token=...} del frontend. */
+/** Envía el correo de invitación con el enlace {@code /seller/invitation#token=...} del frontend. */
 @Component
 @AllArgsConstructor
 class StaffInvitationMailer {
@@ -20,7 +20,7 @@ class StaffInvitationMailer {
         String link = UriComponentsBuilder
                 .fromUriString(appProperties.frontendBaseUrl().replaceAll("/+$", ""))
                 .path("/seller/invitation")
-                .queryParam("token", issued.rawToken())
+                .fragment("token=" + issued.rawToken())
                 .build()
                 .toUriString();
         emailService.sendSellerCollaboratorInvitation(

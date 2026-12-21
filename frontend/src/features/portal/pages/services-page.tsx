@@ -8,18 +8,18 @@ import { Button } from '@/components/ui/button'
 import { serviceCategoryLabel } from '@/features/services/lib/categories'
 import { formatCOP } from '@/lib/format'
 import { getStoreServicesService, type StoreServiceItem } from '../api/store-services-service'
-import { ConfirmDialog } from '../components/confirm-dialog'
-import { PageHeader } from '../components/page-header'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
+import { PageHeader } from '@/components/common/workspace-header'
 import { QueryBoundary } from '../components/query-boundary'
 import { ServiceSheet } from '../components/service-sheet'
-import { StatusBadge } from '../components/status-badge'
+import { StatusBadge } from '@/components/common/status-badge'
 import { usePortal } from '../context'
 import { focusMain, useActiveBranches, useStoreQuery } from '../hooks'
 
 function ServicesView({ services, onCreate }: { services: StoreServiceItem[]; onCreate: () => void }) {
   const { storeId, can, invalidateStore } = usePortal()
   const { branches, known } = useActiveBranches()
-  const editable = can('STORE_UPDATE')
+  const editable = can('SERVICE_MANAGE')
   const [editingId, setEditingId] = useState<string>()
   const [toDeactivate, setToDeactivate] = useState<StoreServiceItem>()
   const editing = services.find((service) => service.id === editingId)
@@ -131,7 +131,7 @@ export default function PortalServicesPage() {
       <PageHeader
         title="Servicios"
         actions={
-          can('STORE_UPDATE') ? (
+          can('SERVICE_MANAGE') ? (
             <Button className="h-11 px-4" onClick={() => setCreating(true)}>
               <PlusIcon aria-hidden />
               Agregar servicio

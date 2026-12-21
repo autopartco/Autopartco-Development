@@ -31,7 +31,8 @@ public class ListMyStores {
                 membership.applicationStatus(),
                 membership.owner(),
                 membership.roleNames(),
-                null
+                null,
+                membership.storeWide()
         );
     }
 }

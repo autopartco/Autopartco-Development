@@ -7,12 +7,12 @@ import { formatCOP } from '@/lib/format'
 import { invalidateAsync } from '@/lib/use-async'
 import { getSubscriptionService } from '../api/subscription-service'
 import type { SubscriptionPayment } from '../api/types'
-import { PageHeader } from '../components/page-header'
-import { PaymentStatusIndicator, type PaymentIndicatorState } from '../components/payment-status-indicator'
+import { PageHeader } from '@/components/common/workspace-header'
+import { PaymentStatusIndicator, type PaymentIndicatorState } from '@/components/common/payment-status-indicator'
 import { QueryError } from '../components/query-boundary'
 import { PortalHeader } from '../layout/portal-header'
 import { formatDate } from '../lib/labels'
-import { clearPendingCheckout, loadPendingCheckout, type PendingCheckout } from '../lib/pending-checkout'
+import { clearPendingCheckout, loadPendingCheckout, type PendingCheckout } from '@/lib/pending-checkout'
 
 /** Cada 3 s al principio y luego más espaciado, durante 60 s como máximo (§6). */
 const POLL_TIMEOUT_MS = 60_000

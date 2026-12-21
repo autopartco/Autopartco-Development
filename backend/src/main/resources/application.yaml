@@ -32,6 +32,13 @@ spring:
     url: "jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:autopartco}"
     username: "${DB_USERNAME:postgres}"
     password: "${DB_PASSWORD}"
+    # Pool acotado y explícito: una sola instancia en el VPS; mejor fallar en 10 s que esperar 30 s por una conexión.
+    # El aviso de fuga señala transacciones que retienen la conexión (p. ej. llamadas remotas dentro de @Transactional).
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: 10000
+      leak-detection-threshold: 20000
     driver-class-name: "org.postgresql.Driver"
 
   mail:
@@ -51,9 +58,28 @@ spring:
       # Alta/edición atómica de producto: parte data + hasta 10 imágenes de 5MB.
       max-request-size: 55MB
 
+  modulith:
+    events:
+      # B5: solo los @ApplicationModuleListener (avisos de negocio) se guardan en event_publication; los listeners con
+      # secretos (códigos 2FA, enlaces de verificación) y los de caché siguen en memoria.
+      registry-trigger-annotation: org.springframework.modulith.events.ApplicationModuleListener
+      republish-outstanding-events-on-restart: true
+      completion-mode: delete
+      # Publicaciones que se quedaron a medias (p. ej. el proceso murió procesándolas) pasan a fallidas y las
+      # reenvía shared.config.EventPublicationJobs.
+      staleness:
+        published: 15m
+        processing: 15m
+        resubmitted: 15m
+      jdbc:
+        # La tabla vive en Supabase (creada aparte); nunca se crea esquema al arrancar.
+        schema-initialization:
+          enabled: false
+
   jpa:
     hibernate:
-      ddl-auto: update
+      # El esquema vive en Supabase: Hibernate nunca lo cambia salvo en el perfil dev (B15).
+      ddl-auto: none
     show-sql: false
     open-in-view: false
     properties:
@@ -95,6 +121,14 @@ wompi:
 
 app:
   public-base-url: "${APP_PUBLIC_BASE_URL:http://localhost:8081}"
+  # Cobertura (v2.19): un punto está cubierto si hay una sede visible a este radio o menos.
+  coverage:
+    radius-km: 30
+  # SecretBox (shared.crypto): <versión>:<base64 de 32 bytes>. PREVIOUS solo abre lo cerrado antes de rotar.
+  # Vacías: el backend arranca y SecretBox falla al usarse.
+  crypto:
+    master-key: "${APP_MASTER_KEY:}"
+    previous-master-key: "${APP_MASTER_KEY_PREVIOUS:}"
   # Ingreso social. Vacío: el proveedor queda deshabilitado (POST /auth/social/{provider} responde 404).
   social:
     google:
@@ -131,6 +165,10 @@ app:
   auth-rate-limit:
     # Por IP y ruta en login, verificación y reenvíos de /auth (shared/web/AuthRateLimitInterceptor).
     per-minute: "${APP_AUTH_RATE_LIMIT_PER_MINUTE:10}"
+  store-application:
+    # Solicitudes de almacén (POST /store-applications) procesándose a la vez; el resto recibe 429 UPLOADS_BUSY
+    # (shared/web/StoreApplicationUploadGate). Cada una lee hasta 4 documentos de 10MB en memoria.
+    max-concurrent-uploads: "${APP_STORE_APPLICATION_MAX_CONCURRENT_UPLOADS:2}"
   email-verification:
     expires-minutes: "${EMAIL_VERIFICATION_EXPIRES_MINUTES:30}"
     from: "${MAIL_FROM:no-reply@autopartco.com}"
