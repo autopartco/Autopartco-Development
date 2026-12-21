@@ -1,63 +1,22 @@
 import { useMemo, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { ClipboardCheckIcon, RotateCwIcon, SearchXIcon } from 'lucide-react'
-import { DataTable, type DataColumn } from '@/components/common/data-table'
+import { DataTable } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { pluralize } from '@/lib/format'
-import type { StoreApplicationStatus } from '@/features/seller/api/types'
 import { ListSkeleton } from '@/components/common/list-skeleton'
-import { SearchField } from '@/components/common/search-field'
-import { SEGMENT_GROUP_CLASS, segmentClass } from '@/components/common/segmented'
 import { ServerPager } from '@/components/common/server-pager'
 import { StatusBadge } from '@/components/common/status-badge'
-import { formatDate, formatDateTime } from '@/features/portal/lib/labels'
-import type { StoreApplication } from '../api/types'
 import { AdminBoundary, AdminPage } from '../components/admin-kit'
 import { ApplicationSheet } from '../components/application-sheet'
 import { TimelineScrubber } from '../components/timeline-scrubber'
 import { useApplicationsList, usePendingApplications } from '../hooks'
-import { APPLICATION_STATUS, DAY_MS, LEGAL_TYPE_LABEL, startOfDay, timeOf } from '../lib/labels'
+import { timeOf } from '../lib/labels'
 import { dayOffset, spanDays, type DayRange } from '../lib/timeline'
-
-const PAGE_SIZE = 20
-
-type StatusView = 'pendientes' | 'por-configurar' | 'activas' | 'rechazadas' | 'todas'
-
-/** Vistas del control segmentado, en el orden del flujo de verificación. El valor va en la URL (`?estado=`). */
-const STATUS_VIEWS: { value: StatusView; label: string; status?: StoreApplicationStatus; caption: string; empty: string }[] = [
-  { value: 'pendientes', label: 'Pendientes', status: 'PENDING_REVIEW', caption: 'Solicitudes pendientes de revisión', empty: 'No hay solicitudes por revisar' },
-  {
-    value: 'por-configurar',
-    label: 'Aprobadas por configurar',
-    status: 'CONFIGURATION_PENDING',
-    caption: 'Solicitudes aprobadas pendientes de configuración',
-    empty: 'Ninguna solicitud aprobada espera configuración',
-  },
-  { value: 'activas', label: 'Activas', status: 'ACTIVE', caption: 'Solicitudes de almacenes activos', empty: 'Aún no hay almacenes activos' },
-  { value: 'rechazadas', label: 'Rechazadas', status: 'REJECTED', caption: 'Solicitudes rechazadas', empty: 'No hay solicitudes rechazadas' },
-  { value: 'todas', label: 'Todas', caption: 'Todas las solicitudes de almacenes', empty: 'Aún no hay solicitudes de almacenes' },
-]
-
-const isStatusView = (value: string | null): value is StatusView => STATUS_VIEWS.some((view) => view.value === value)
-
-type LegalFilter = 'ALL' | StoreApplication['legalType']
-
-const LEGAL_OPTIONS: { value: LegalFilter; label: string }[] = [
-  { value: 'ALL', label: 'Todos' },
-  { value: 'NATURAL_PERSON', label: 'Persona natural' },
-  { value: 'LEGAL_ENTITY', label: 'Persona jurídica' },
-]
-
-const FOCUS_RING = 'relative has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ap-red'
-
-/** Normaliza para buscar sin tildes ni mayúsculas ("medellin" encuentra "Medellín"). */
-const normalize = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
-/** Días completos desde el envío (0 = hoy). */
-const daysWaiting = (createdAt: string) => Math.max(0, Math.round((startOfDay(Date.now()) - startOfDay(timeOf(createdAt))) / DAY_MS))
-
-const isReviewed = (row: StoreApplication) => row.status !== 'PENDING_REVIEW'
+import { applicationColumns } from './applications/columns'
+import { isStatusView, normalize, PAGE_SIZE, STATUS_VIEWS, type LegalFilter, type StatusView } from './applications/constants'
+import { ApplicationsFilters } from './applications/filters-form'
 
 /**
  * `/admin/solicitudes`: verificación de almacenes (§7.4). El estado se elige con un control segmentado (por
@@ -127,133 +86,7 @@ export default function AdminApplicationsPage() {
     setParams(merged, { replace: true })
   }
 
-  const columns: DataColumn<StoreApplication>[] = [
-    {
-      id: 'store',
-      header: 'Almacén',
-      rowHeader: true,
-      sortValue: (row) => row.businessName,
-      cell: (row) => (
-        <div className="min-w-0">
-          <p className="font-semibold text-ap-ink">{row.businessName}</p>
-          <p className="ap-ref text-ap-muted">NIT {row.nit}</p>
-          {pendingView ? null : <p className="text-xs text-ap-muted">{LEGAL_TYPE_LABEL[row.legalType]}</p>}
-        </div>
-      ),
-    },
-    // Fuera de "Pendientes" el tipo va bajo el NIT para dejar sitio a la revisión.
-    ...(pendingView
-      ? [
-          {
-            id: 'type',
-            header: 'Tipo',
-            sortValue: (row) => LEGAL_TYPE_LABEL[row.legalType],
-            cell: (row) => LEGAL_TYPE_LABEL[row.legalType],
-            className: 'hidden md:table-cell',
-          } satisfies DataColumn<StoreApplication>,
-        ]
-      : []),
-    {
-      id: 'applicant',
-      header: 'Solicitante',
-      cell: (row) => (row.applicantEmail ? <span className="break-all">{row.applicantEmail}</span> : <span className="text-ap-muted">Cuenta eliminada</span>),
-      className: pendingView ? 'hidden lg:table-cell' : 'hidden 2xl:table-cell',
-    },
-    ...(pendingView
-      ? [
-          {
-            id: 'docs',
-            header: 'Documentos',
-            align: 'end',
-            sortValue: (row) => row.documents.length,
-            cell: (row) =>
-              row.documents.length === 0 ? <StatusBadge tone="warning">Sin documentos</StatusBadge> : <span className="ap-num">{row.documents.length}</span>,
-            className: 'hidden sm:table-cell',
-          } satisfies DataColumn<StoreApplication>,
-        ]
-      : []),
-    {
-      id: 'date',
-      header: 'Enviada',
-      sortValue: (row) => timeOf(row.createdAt),
-      cell: (row) => {
-        const waiting = daysWaiting(row.createdAt)
-        return (
-          <div className="whitespace-nowrap">
-            <time dateTime={row.createdAt} className="ap-ref text-ap-ink">
-              {formatDate(row.createdAt)}
-            </time>
-            {isReviewed(row) ? null : (
-              <p className={waiting >= 3 ? 'text-xs font-medium text-ap-warning' : 'text-xs text-ap-muted'}>
-                {waiting === 0 ? 'Hoy' : `Hace ${pluralize(waiting, 'día', 'días')}`}
-              </p>
-            )}
-          </div>
-        )
-      },
-      className: pendingView ? undefined : 'hidden md:table-cell',
-    },
-    {
-      id: 'status',
-      header: 'Estado',
-      cell: (row) => <StatusBadge tone={APPLICATION_STATUS[row.status].tone}>{APPLICATION_STATUS[row.status].label}</StatusBadge>,
-    },
-    ...(pendingView
-      ? []
-      : [
-          {
-            id: 'reviewer',
-            header: 'Revisada por',
-            sortValue: (row) => row.reviewer?.name ?? '',
-            cell: (row) =>
-              !isReviewed(row) ? (
-                <span className="text-ap-muted">Sin revisar</span>
-              ) : row.reviewer ? (
-                <div className="min-w-0">
-                  <p className="text-ap-ink">{row.reviewer.name}</p>
-                  <p className="truncate text-xs text-ap-muted" title={row.reviewer.email}>
-                    {row.reviewer.email}
-                  </p>
-                </div>
-              ) : (
-                <span className="text-ap-muted">Revisor no disponible</span>
-              ),
-            className: 'hidden lg:table-cell',
-          } satisfies DataColumn<StoreApplication>,
-          {
-            id: 'reviewedAt',
-            defaultHidden: true,
-            header: 'Fecha de revisión',
-            sortValue: (row) => (row.reviewedAt ? timeOf(row.reviewedAt) : 0),
-            cell: (row) =>
-              !isReviewed(row) ? (
-                <span className="text-ap-muted">—</span>
-              ) : row.reviewedAt ? (
-                <time dateTime={row.reviewedAt} className="ap-ref whitespace-nowrap text-ap-ink">
-                  {formatDateTime(row.reviewedAt)}
-                </time>
-              ) : (
-                <span className="text-ap-muted">Fecha no registrada</span>
-              ),
-          } satisfies DataColumn<StoreApplication>,
-        ]),
-    {
-      id: 'actions',
-      header: 'Acciones',
-      actions: true,
-      align: 'end',
-      cell: (row) =>
-        isReviewed(row) ? (
-          <Button variant="outline" className="h-11 px-4" aria-label={`Ver la solicitud de ${row.businessName}`} onClick={() => setSelectedId(row.applicationId)}>
-            Ver
-          </Button>
-        ) : (
-          <Button variant="outline" className="h-11 px-4" aria-label={`Revisar la solicitud de ${row.businessName}`} onClick={() => setSelectedId(row.applicationId)}>
-            Revisar
-          </Button>
-        ),
-    },
-  ]
+  const columns = applicationColumns(pendingView, setSelectedId)
 
   const pendingCount = pending.data?.length ?? 0
 
@@ -271,40 +104,14 @@ export default function AdminApplicationsPage() {
       }
     >
       <div className="flex flex-col gap-6">
-        <form role="search" aria-label="Filtrar solicitudes" className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
-          <fieldset className="flex flex-col">
-            <legend className="mb-1.5 text-sm font-semibold text-ap-ink">Estado</legend>
-            <div className={SEGMENT_GROUP_CLASS}>
-              {STATUS_VIEWS.map((option) => (
-                <label key={option.value} className={segmentClass(viewValue === option.value, FOCUS_RING)}>
-                  <input
-                    type="radio"
-                    name="estado-solicitud"
-                    value={option.value}
-                    checked={viewValue === option.value}
-                    onChange={() => update({ estado: option.value })}
-                    className="sr-only"
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
-            <SearchField label="Buscar en esta página" value={query} onChange={setQuery} placeholder="Almacén, NIT o correo" className="lg:max-w-sm lg:flex-1" />
-            <fieldset className="flex flex-col">
-              <legend className="mb-1.5 text-sm font-semibold text-ap-ink">Tipo de solicitante</legend>
-              <div className={SEGMENT_GROUP_CLASS}>
-                {LEGAL_OPTIONS.map((option) => (
-                  <label key={option.value} className={segmentClass(legal === option.value, FOCUS_RING)}>
-                    <input type="radio" name="tipo-solicitante" value={option.value} checked={legal === option.value} onChange={() => setLegal(option.value)} className="sr-only" />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        </form>
+        <ApplicationsFilters
+          viewValue={viewValue}
+          onViewChange={(estado) => update({ estado })}
+          query={query}
+          onQueryChange={setQuery}
+          legal={legal}
+          onLegalChange={setLegal}
+        />
 
         <AdminBoundary result={list} what="las solicitudes de almacenes" keepPrevious skeleton={<ListSkeleton rows={5} label="Cargando solicitudes de almacenes" />}>
           {(data) =>

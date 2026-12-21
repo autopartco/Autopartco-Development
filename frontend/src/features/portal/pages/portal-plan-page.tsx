@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { MessageSquareIcon, RefreshCwIcon } from 'lucide-react'
+import { RefreshCwIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { formatCOP } from '@/lib/format'
 import { invalidateAsync, useAsync } from '@/lib/use-async'
 import { getSubscriptionService } from '../api/subscription-service'
@@ -14,148 +13,15 @@ import { type Billing } from '../components/plan-card'
 import { PlanComparisonTable } from '../components/plan-comparison-table'
 import { QueryBoundary, QueryError } from '../components/query-boundary'
 import { QuoteRequestDialog } from '../components/quote-request-dialog'
-import { SEGMENT_GROUP_CLASS, segmentClass } from '@/components/common/segmented'
 import type { QuoteContext } from '../lib/quote-request'
 import { CheckoutDialog } from '../components/simulated-checkout-dialog'
-import { StatusBadge } from '@/components/common/status-badge'
-import { UsageMeter } from '../components/usage-meter'
 import { usePortal } from '../context'
 import { useStoreQuery } from '../hooks'
-import { offersSalesContact, planCapabilities, sortPlans } from '../lib/plan-capabilities'
-import { formatDate, formatDays, SUBSCRIPTION_STATUS_LABEL, SUBSCRIPTION_STATUS_TONE } from '../lib/labels'
+import { sortPlans } from '../lib/plan-capabilities'
+import { formatDate } from '../lib/labels'
 
-/** Estado del plan, vigencia y uso de cupos: sección abierta (sin tarjeta), lo primero que se revisa. */
-function PlanSummary({ subscription }: { subscription: Subscription }) {
-  const days = subscription.daysRemaining
-  const capabilities = planCapabilities(subscription.plan)
-  return (
-    <section aria-labelledby="plan-actual" className="flex flex-col gap-5 border-l-2 border-ap-graphite pl-4">
-      <div className="flex flex-col gap-1.5">
-        <p className="ap-index">Tu plan</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="plan-actual" className="text-block-title text-ap-ink">
-            Plan {subscription.plan.name}
-          </h2>
-          {SUBSCRIPTION_STATUS_LABEL[subscription.status].toLowerCase() !== subscription.plan.name.toLowerCase() ? (
-            <StatusBadge tone={SUBSCRIPTION_STATUS_TONE[subscription.status]}>{SUBSCRIPTION_STATUS_LABEL[subscription.status]}</StatusBadge>
-          ) : null}
-        </div>
-        <p className="text-sm text-ap-muted">
-          {subscription.status === 'EXPIRED'
-            ? `Tu suscripción venció${subscription.validThrough ? ` el ${formatDate(subscription.validThrough)}` : ''}.`
-            : subscription.validThrough
-              ? `${subscription.status === 'TRIALING' ? 'Tu prueba termina' : 'Pagado hasta'} el ${formatDate(subscription.validThrough)}${days !== null ? ` (${days === 0 ? 'vence hoy' : `quedan ${formatDays(days)}`})` : ''}.`
-              : 'Aún no tienes una vigencia asignada.'}
-        </p>
-      </div>
-      <div className="grid gap-5 md:grid-cols-3">
-        <UsageMeter capacity="PRODUCTS" used={subscription.usage.products.used} limit={subscription.usage.products.limit} />
-        <UsageMeter capacity="BRANCHES" used={subscription.usage.branches.used} limit={subscription.usage.branches.limit} />
-        <UsageMeter capacity="USERS" used={subscription.usage.users.used} limit={subscription.usage.users.limit} />
-      </div>
-      {capabilities.available.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
-          <h3 className="text-sm font-semibold text-ap-ink">Funciones incluidas</h3>
-          <p className="text-sm text-ap-ink">{capabilities.available.map((info) => info.label).join(' · ')}</p>
-        </div>
-      ) : null}
-      {capabilities.comingSoon.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
-          <h3 className="text-sm font-semibold text-ap-ink">En camino</h3>
-          <p className="text-sm text-ap-muted">
-            {capabilities.comingSoon.map((info) => info.label).join(' · ')}. Aún no están activas y no cuentan como funciones contratadas.
-          </p>
-        </div>
-      ) : null}
-    </section>
-  )
-}
-
-function SalesContactAction({ onRequest }: { onRequest: () => void }) {
-  return (
-    <Button variant="ghost" className="h-11 w-full justify-start px-3" onClick={onRequest}>
-      <MessageSquareIcon aria-hidden />
-      Hablar con ventas
-    </Button>
-  )
-}
-
-function BillingToggle({ value, onChange }: { value: Billing; onChange: (value: Billing) => void }) {
-  const options: { value: Billing; label: string }[] = [
-    { value: 'MONTHLY', label: 'Mensual' },
-    { value: 'ANNUAL', label: 'Anual · 2 meses gratis' },
-  ]
-  return (
-    <div role="group" aria-label="Periodo de facturación" className={SEGMENT_GROUP_CLASS}>
-      {options.map((option) => (
-        <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)} className={segmentClass(value === option.value)}>
-          {option.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function PlanAction(props: { plan: Plan; subscription: Subscription; onChoose: (plan: Plan) => void; onRequestQuote: () => void }) {
-  return (
-    <>
-      <PurchaseAction {...props} />
-      {offersSalesContact(props.plan) ? <SalesContactAction onRequest={props.onRequestQuote} /> : null}
-    </>
-  )
-}
-
-function PurchaseAction({
-  plan,
-  subscription,
-  onChoose,
-}: {
-  plan: Plan
-  subscription: Subscription
-  onChoose: (plan: Plan) => void
-}) {
-  const isCurrent = plan.id === subscription.plan.id || plan.code === subscription.plan.code
-  const free = plan.monthlyPriceCop === 0
-
-  if (!subscription.canManage) return <p className="text-sm text-ap-muted">Solo el propietario puede cambiar el plan.</p>
-  if (free) {
-    return (
-      <p className="text-sm text-ap-muted">
-        {plan.code === 'TRY' ? 'Es el mes de prueba gratuita con el que empieza tu almacén: no se paga.' : 'Este plan no se contrata en línea. Escríbenos y te ayudamos.'}
-      </p>
-    )
-  }
-  if (subscription.paymentMode === 'NONE') {
-    return <p className="text-sm text-ap-muted">El pago en línea no está disponible por ahora. Escríbenos y te ayudamos.</p>
-  }
-  if (!isCurrent && !subscription.planChangeAllowed) {
-    return (
-      <p className="text-sm text-ap-muted">
-        Ya pagaste otro plan{subscription.paidThrough ? ` hasta el ${formatDate(subscription.paidThrough)}` : ''}. Podrás cambiar cuando termine ese periodo.
-      </p>
-    )
-  }
-  const label = isCurrent && subscription.status === 'ACTIVE' ? 'Extender periodo' : subscription.status === 'EXPIRED' ? 'Renovar con este plan' : 'Elegir este plan'
-  return (
-    <Button variant={plan.recommended ? 'default' : 'outline'} className="h-11 w-full px-4" onClick={() => onChoose(plan)}>
-      {label}
-    </Button>
-  )
-}
-
-function PlansSkeleton() {
-  return (
-    <div role="status" className="flex flex-col gap-2">
-      <span className="sr-only">Cargando los planes…</span>
-      <div aria-hidden className="flex flex-col gap-px overflow-hidden rounded-md border border-ap-line">
-        <Skeleton className="h-28 rounded-none" />
-        {Array.from({ length: 6 }, (_, index) => (
-          <Skeleton key={index} className="h-11 rounded-none" />
-        ))}
-      </div>
-    </div>
-  )
-}
+import { PlanSummary } from './plan/plan-summary'
+import { BillingToggle, PlanAction, PlansSkeleton } from './plan/plan-actions'
 
 function PlanView({ subscription }: { subscription: Subscription }) {
   const { storeId, store, applySubscription, invalidateStore } = usePortal()

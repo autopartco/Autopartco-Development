@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { Container, PageIntro } from '@/components/common/page-header'
-import { EmptyState, ErrorState } from '@/components/common/states'
+import { ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -10,52 +10,13 @@ import { Combobox } from '@/components/ui/combobox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { BusinessType, StoreSearchItem } from '../api/types'
 import { ResultsPagination } from '../components/results-pagination'
 import { errorCopy, useCityOptions } from '../components/search/store-search-support'
 import { StoreResultRow, StoreRowSkeleton } from '../components/store-card'
 import { useStoreSearch } from '../hooks'
 import { SEARCH_PARAMS } from '../lib/search-query'
-
-const PAGE_SIZE = 24
-
-type TypeFilter = 'all' | 'parts' | 'services'
-type StoreOrder = 'relevance' | 'name' | 'rating' | 'catalog'
-
-const TYPE_PARAM = 'tipo'
-const ORDER_PARAM = 'orden'
-
-const TYPE_OPTIONS: readonly { value: TypeFilter; label: string }[] = [
-  { value: 'all', label: 'Todas' },
-  { value: 'parts', label: 'Repuestos' },
-  { value: 'services', label: 'Servicios' },
-]
-
-const ORDER_OPTIONS: readonly { value: StoreOrder; label: string }[] = [
-  { value: 'relevance', label: 'Relevancia' },
-  { value: 'name', label: 'Nombre (A-Z)' },
-  { value: 'rating', label: 'Mejor calificadas' },
-  { value: 'catalog', label: 'Más repuestos' },
-]
-
-const TYPE_MATCH: Record<TypeFilter, readonly BusinessType[]> = {
-  all: ['PARTS', 'SERVICES', 'BOTH'],
-  parts: ['PARTS', 'BOTH'],
-  services: ['SERVICES', 'BOTH'],
-}
-
-function oneOf<T extends string>(options: readonly { value: T }[], raw: string | null, fallback: T): T {
-  return options.find((option) => option.value === raw)?.value ?? fallback
-}
-
-/** El servidor solo filtra por texto y ciudad; el tipo y el orden se aplican sobre la página recibida. */
-function arrange(items: StoreSearchItem[], type: TypeFilter, order: StoreOrder): StoreSearchItem[] {
-  const shown = items.filter((item) => TYPE_MATCH[type].includes(item.businessType))
-  if (order === 'name') return shown.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
-  if (order === 'rating') return shown.toSorted((a, b) => (b.rating.average ?? -1) - (a.rating.average ?? -1) || b.rating.count - a.rating.count)
-  if (order === 'catalog') return shown.toSorted((a, b) => b.publishedProducts - a.publishedProducts)
-  return shown
-}
+import { arrange, ORDER_OPTIONS, ORDER_PARAM, oneOf, PAGE_SIZE, TYPE_OPTIONS, TYPE_PARAM } from './stores-parts/stores-config'
+import { StoresEmpty } from './stores-parts/stores-empty'
 
 /**
  * Directorio de tiendas sobre `GET /marketplace/stores/search`: texto, ciudad, tipo de negocio y orden viven en la URL
@@ -122,43 +83,7 @@ export default function StoresPage() {
   } else if (items.length === 0 && !result.isStale) {
     const onlyTypeHides = data.items.length > 0
     content = (
-      <EmptyState
-        title={
-          onlyTypeHides
-            ? 'Ninguna tienda de esta página coincide con el tipo elegido'
-            : q
-              ? `No encontramos tiendas para “${q}”`
-              : cityCode
-                ? 'Ninguna tienda coincide con esta ciudad'
-                : 'Aún no hay tiendas publicadas'
-        }
-        description={
-          onlyTypeHides
-            ? 'El tipo de negocio filtra solo las tiendas de la página actual. Prueba con «Todas» o ve a otra página.'
-            : hasFilters
-              ? 'Revisa la ortografía, usa menos palabras o quita filtros para ver tiendas de todo el país.'
-              : 'Estamos sumando almacenes de todo el país. Si tienes uno, puedes registrarlo.'
-        }
-      >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {hasFilters ? (
-            <button
-              type="button"
-              onClick={clearAll}
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-ap-red underline-offset-4 hover:underline"
-            >
-              Quitar filtros
-            </button>
-          ) : (
-            <Link to="/vender" className="inline-flex min-h-11 items-center text-sm font-semibold text-ap-red underline-offset-4 hover:underline">
-              Registrar mi almacén
-            </Link>
-          )}
-          <Link to="/buscar" className="inline-flex min-h-11 items-center text-sm font-semibold text-ap-red underline-offset-4 hover:underline">
-            Buscar repuestos
-          </Link>
-        </div>
-      </EmptyState>
+      <StoresEmpty onlyTypeHides={onlyTypeHides} q={q} cityCode={cityCode} hasFilters={hasFilters} onClear={clearAll} />
     )
   } else {
     content = (

@@ -1,150 +1,30 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import { CheckIcon, Loader2Icon, ShoppingCartIcon, TriangleAlertIcon } from 'lucide-react'
+import { Loader2Icon, ShoppingCartIcon } from 'lucide-react'
 import { Container, PageIntro } from '@/components/common/page-header'
-import { EmptyState, ErrorState } from '@/components/common/states'
-import { Badge } from '@/components/ui/badge'
+import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/auth/hooks'
 import { setSession } from '@/features/auth/session-store'
 import { formatCOP } from '@/lib/format'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { cn } from '@/lib/utils'
-import { getAddressService, getCheckoutService } from '../api/checkout-service'
-import type { CheckoutOptionsDto, PaymentMethodCode, PersonAddressDto, PlaceOrderRequestDto, SimulatedOutcome, WompiCheckoutDto } from '../api/types'
+import { getCheckoutService } from '../api/checkout-service'
+import type { PaymentMethodCode, PlaceOrderRequestDto, SimulatedOutcome, WompiCheckoutDto } from '../api/types'
 import { AddressSelector } from '../components/address-selector'
 import { CheckoutSummary, PayButton, type LineIssue } from '../components/checkout-summary'
 import { PaymentMethodPicker, focusMethodPicker } from '../components/payment-method-picker'
-import { PaymentRejectedPanel } from '../components/payment-rejected-panel'
 import { classifyCheckoutError, leftNothingBehind, lineKey, type CheckoutProblem } from '../lib/checkout-errors'
 import { clearCart, removeCartLines, setCartLineQuantity, useCartLines } from '../lib/cart-source'
 import { checkoutPath, orderResultPath } from '../lib/paths'
 import { saveOrderResult } from '../lib/order-result-store'
 import { isSafeCheckoutUrl, savePendingOrderPayment } from '../lib/order-payment'
 import { useSessionReady } from '../lib/use-session-ready'
+import { CheckoutSkeleton, Step, type StepState } from './checkout-parts/checkout-step'
+import { ProblemView } from './checkout-parts/problem-view'
+import { useAddresses, useCheckoutOptions } from './checkout-parts/use-checkout-data'
 
 const CRUMBS = [{ label: 'Inicio', to: '/' }, { label: 'Carrito', to: '/carrito' }, { label: 'Pagar' }]
-
-/** Direcciones del comprador: carga, error con reintento y alta local de una nueva. */
-function useAddresses() {
-  const [state, setState] = useState<{ status: 'loading' | 'error' | 'ready'; data: PersonAddressDto[] }>({ status: 'loading', data: [] })
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    getAddressService()
-      .then((service) => service.list())
-      .then(
-        (data) => active && setState({ status: 'ready', data }),
-        () => active && setState({ status: 'error', data: [] }),
-      )
-    return () => {
-      active = false
-    }
-  }, [attempt])
-
-  const reload = useCallback(() => {
-    setState((current) => ({ ...current, status: 'loading' }))
-    setAttempt((value) => value + 1)
-  }, [])
-  const add = useCallback((address: PersonAddressDto) => {
-    setState((current) => ({
-      status: 'ready',
-      data: [...(address.isDefault ? current.data.map((item) => ({ ...item, isDefault: false })) : current.data), address],
-    }))
-  }, [])
-  return { ...state, reload, add }
-}
-
-/** Proveedor y métodos activos (`GET /marketplace/checkout-options`); el servidor es la fuente de verdad. */
-function useCheckoutOptions() {
-  const [state, setState] = useState<{ status: 'loading' | 'error' | 'ready'; data?: CheckoutOptionsDto }>({ status: 'loading' })
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    getCheckoutService()
-      .then((service) => service.options())
-      .then(
-        (data) => active && setState({ status: 'ready', data }),
-        () => active && setState({ status: 'error' }),
-      )
-    return () => {
-      active = false
-    }
-  }, [attempt])
-
-  const reload = useCallback(() => {
-    setState({ status: 'loading' })
-    setAttempt((value) => value + 1)
-  }, [])
-  return { ...state, reload }
-}
-
-/** Estado visible de un paso: siempre con texto, nunca solo con color (§4.4). */
-type StepState = 'loading' | 'pending' | 'complete' | 'error'
-
-const STEP_STATE: Record<StepState, { label: string; variant: 'neutral' | 'success' | 'danger' }> = {
-  loading: { label: 'Cargando', variant: 'neutral' },
-  pending: { label: 'Pendiente', variant: 'neutral' },
-  complete: { label: 'Listo', variant: 'success' },
-  error: { label: 'Revisar', variant: 'danger' },
-}
-
-/** Paso del pago: sección abierta con número, título y estado; sin tarjeta ni hilo decorativo. */
-function Step({ number, title, state, children }: { number: string; title: string; state: StepState; children: ReactNode }) {
-  const status = STEP_STATE[state]
-  return (
-    <li>
-      <section aria-labelledby={`paso-${number}`} className="border-t border-ap-graphite pt-4">
-        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span
-            aria-hidden
-            className={cn(
-              'grid size-8 shrink-0 place-items-center rounded-md border font-mono text-xs font-semibold tabular-nums',
-              state === 'complete'
-                ? 'border-ap-success/40 bg-ap-success-soft text-ap-success'
-                : state === 'error'
-                  ? 'border-ap-danger bg-ap-danger-soft text-ap-danger'
-                  : 'border-ap-line-strong bg-ap-white text-ap-ink',
-            )}
-          >
-            {state === 'complete' ? <CheckIcon className="size-4" /> : number}
-          </span>
-          <h2 id={`paso-${number}`} className="text-block-title text-ap-ink">
-            <span className="sr-only">Paso {Number(number)}: </span>
-            {title}
-          </h2>
-          <Badge variant={status.variant} className="ml-auto">
-            {status.label}
-          </Badge>
-        </div>
-        <div className="sm:pl-11">{children}</div>
-      </section>
-    </li>
-  )
-}
-
-function CheckoutSkeleton() {
-  return (
-    <Container className="py-6 sm:py-8">
-      <span className="sr-only" role="status">
-        Cargando el pago
-      </span>
-      <div aria-hidden>
-        <Skeleton className="mb-6 h-12 w-72" />
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
-          <div className="flex flex-col gap-6">
-            <Skeleton className="h-48" />
-            <Skeleton className="h-48" />
-          </div>
-          <Skeleton className="h-96 rounded-xl" />
-        </div>
-      </div>
-    </Container>
-  )
-}
 
 export default function CheckoutPage() {
   const ready = useSessionReady()
@@ -406,64 +286,3 @@ function CheckoutView() {
   )
 }
 
-interface ProblemViewProps {
-  problem: CheckoutProblem
-  onAdjust: () => void
-  onRemove: () => void
-  onRetry: () => void
-  onTryAnotherMethod: () => void
-}
-
-function ProblemView({ problem, onAdjust, onRemove, onRetry, onTryAnotherMethod }: ProblemViewProps) {
-  switch (problem.kind) {
-    case 'rejected':
-      return <PaymentRejectedPanel amount={problem.amount} onTryAnotherMethod={onTryAnotherMethod} />
-    case 'stock':
-      return (
-        <ProblemText title="Algunos repuestos tienen menos unidades de las que pediste" body="No se cobró nada. Ajusta las cantidades a lo disponible y vuelve a pagar.">
-          <Button type="button" onClick={onAdjust}>
-            Ajustar cantidades
-          </Button>
-        </ProblemText>
-      )
-    case 'gone':
-      return (
-        <ProblemText title="Algunos repuestos ya no están disponibles" body="No se cobró nada. Quítalos del carrito para continuar con el resto.">
-          <Button type="button" onClick={onRemove}>
-            Quitar del carrito
-          </Button>
-        </ProblemText>
-      )
-    case 'changed':
-      return <ProblemText title="Un precio cambió mientras pagabas" body="Revisa el resumen e inténtalo de nuevo. No se cobró nada." />
-    case 'duplicate':
-      return (
-        <ProblemText title="Este pedido ya se está procesando" body="Revisa tus pedidos antes de volver a pagar. Si no aparece, recarga la página e inténtalo de nuevo.">
-          <Button variant="outline" nativeButton={false} render={<Link to="/mis-pedidos" />}>
-            Ver mis pedidos
-          </Button>
-        </ProblemText>
-      )
-    case 'method':
-      return <ProblemText title="Ese método de pago ya no está disponible" body="Actualizamos las opciones de pago. Elige una y vuelve a pagar; no se cobró nada." />
-    case 'invalid':
-      return <ProblemText title="No pudimos procesar tu pedido" body={problem.message} />
-    case 'unavailable':
-      return <ErrorState title="No pudimos completar el pago" description="Hubo un problema de conexión o del servidor. Si reintentas, no se cobrará dos veces." onRetry={onRetry} />
-    default:
-      return null
-  }
-}
-
-function ProblemText({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="flex items-start gap-2 font-semibold text-ap-danger">
-        <TriangleAlertIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
-        {title}
-      </p>
-      <p className="max-w-prose text-sm text-ap-ink">{body}</p>
-      {children ? <div className="flex flex-wrap gap-2">{children}</div> : null}
-    </div>
-  )
-}

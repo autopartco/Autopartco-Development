@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { ImageIcon, TriangleAlertIcon } from 'lucide-react'
+import { TriangleAlertIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { DiscardChangesDialog } from '@/components/common/discard-changes-dialog'
 import { FormAlert, TextField } from '@/components/common/form-fields'
@@ -14,165 +14,18 @@ import { SERVICE_CATEGORY_CODES, serviceCategoryLabel } from '@/features/service
 import { hasWeeklyHours } from '@/features/services/lib/opening-hours'
 import { ApiError } from '@/lib/api'
 import { useCloseGuard } from '@/lib/use-close-guard'
-import { useDraftForm, type FieldErrors } from '@/lib/use-draft-form'
+import { useDraftForm } from '@/lib/use-draft-form'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { useUnsavedChanges } from '@/lib/use-unsaved-changes'
-import {
-  getStoreServicesService,
-  SERVICE_IMAGE_MAX_BYTES,
-  SERVICE_IMAGE_TYPES,
-  SLOT_MINUTES_OPTIONS,
-  type StoreServiceInput,
-  type StoreServiceItem,
-} from '../api/store-services-service'
+import { getStoreServicesService, SLOT_MINUTES_OPTIONS, type StoreServiceInput, type StoreServiceItem } from '../api/store-services-service'
 import type { Branch } from '../api/types'
 import { usePortal } from '../context'
 import { actionErrorMessage } from '@/lib/errors'
-import { focusById, parseAmount, parseCount } from '../lib/forms'
+import { focusById } from '../lib/forms'
 import { SelectField, TextAreaField } from '@/components/common/form-controls'
-import { ConfirmDialog } from '@/components/common/confirm-dialog'
 
-const FIELDS = ['category', 'name', 'description', 'priceFrom', 'durationMinutes', 'branchIds', 'slotMinutes'] as const
-const fieldId = (field: string) => `servicio-${field}`
-
-interface Values {
-  category: ServiceCategory
-  name: string
-  description: string
-  priceFrom: string
-  durationMinutes: string
-  branchIds: string[]
-  bookingEnabled: boolean
-  slotMinutes: string
-}
-
-function valuesOf(service: StoreServiceItem | undefined): Values {
-  return {
-    category: service?.category ?? 'MECHANICS',
-    name: service?.name ?? '',
-    description: service?.description ?? '',
-    priceFrom: service?.priceFrom != null ? String(service.priceFrom).replace('.', ',') : '',
-    durationMinutes: service?.durationMinutes != null ? String(service.durationMinutes) : '',
-    branchIds: service?.branchIds ?? [],
-    bookingEnabled: service?.bookingEnabled ?? true,
-    slotMinutes: String(service?.slotMinutes ?? 60),
-  }
-}
-
-function validate(values: Values): FieldErrors {
-  const errors: FieldErrors = {}
-  if (!values.name.trim()) errors.name = 'Escribe el nombre del servicio.'
-  else if (values.name.trim().length > 120) errors.name = 'El nombre no puede superar 120 caracteres.'
-  else if (/[<>]/.test(values.name)) errors.name = 'El nombre no puede contener < ni >.'
-  if (values.description.length > 1000) errors.description = 'La descripción no puede superar 1000 caracteres.'
-  else if (/[<>]/.test(values.description)) errors.description = 'La descripción no puede contener < ni >.'
-  if (values.priceFrom.trim()) {
-    const price = parseAmount(values.priceFrom)
-    if (price === undefined || price < 0) errors.priceFrom = 'Escribe un precio en pesos, por ejemplo 60.000.'
-  }
-  if (values.durationMinutes.trim()) {
-    const minutes = parseCount(values.durationMinutes)
-    if (minutes === undefined || minutes < 5 || minutes > 10080) errors.durationMinutes = 'La duración va de 5 a 10.080 minutos.'
-  }
-  if (values.bookingEnabled && values.branchIds.length === 0) errors.branchIds = 'Elige al menos una sucursal para recibir citas.'
-  return errors
-}
-
-function buildInput(values: Values, service: StoreServiceItem | undefined): StoreServiceInput {
-  return {
-    category: values.category,
-    name: values.name.trim(),
-    description: values.description.trim() || null,
-    priceFrom: values.priceFrom.trim() ? (parseAmount(values.priceFrom) ?? null) : null,
-    durationMinutes: values.durationMinutes.trim() ? (parseCount(values.durationMinutes) ?? null) : null,
-    branchIds: values.branchIds,
-    bookingEnabled: values.bookingEnabled,
-    slotMinutes: Number(values.slotMinutes),
-    ...(service ? { version: service.version, sortOrder: service.sortOrder, active: service.active } : {}),
-  }
-}
-
-/** Imagen del servicio: se guarda al elegir el archivo (no depende de «Guardar cambios»). */
-function ServiceImage({ service, onChanged }: { service: StoreServiceItem; onChanged: (service: StoreServiceItem) => void }) {
-  const { storeId, invalidateStore } = usePortal()
-  const inputId = useId()
-  const hintId = `${inputId}-ayuda`
-  const input = useRef<HTMLInputElement>(null)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string>()
-  const [confirmRemove, setConfirmRemove] = useState(false)
-  const [broken, setBroken] = useState<string | null>(null)
-
-  async function upload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    if (!SERVICE_IMAGE_TYPES.includes(file.type)) return setError('Solo se permiten imágenes PNG, JPEG o WebP.')
-    if (file.size > SERVICE_IMAGE_MAX_BYTES) return setError('La imagen no puede superar 5 MB.')
-    setError(undefined)
-    setPending(true)
-    try {
-      onChanged(await (await getStoreServicesService()).uploadImage(storeId, service.id, file))
-      invalidateStore()
-      toast.success('Guardamos la imagen del servicio.')
-    } catch (cause) {
-      setError(actionErrorMessage(cause, 'No pudimos subir la imagen. Inténtalo de nuevo.'))
-    } finally {
-      setPending(false)
-    }
-  }
-
-  const shown = service.imageUrl && broken !== service.imageUrl ? service.imageUrl : undefined
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-sm font-semibold text-ap-ink">Imagen</p>
-      <div className="flex items-center gap-4">
-        <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-lg border border-ap-line bg-ap-paper text-ap-muted">
-          {shown ? (
-            <img src={shown} alt={`Imagen de ${service.name}`} className="size-full object-cover" onError={() => setBroken(service.imageUrl)} />
-          ) : (
-            <span className="flex flex-col items-center gap-1 px-2 text-center text-xs">
-              <ImageIcon className="size-5" aria-hidden />
-              Sin imagen
-            </span>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <input ref={input} id={inputId} type="file" accept={SERVICE_IMAGE_TYPES.join(',')} className="sr-only" aria-describedby={hintId} onChange={(event) => void upload(event)} disabled={pending} />
-          <Button type="button" variant="outline" className="h-11 px-4" disabled={pending} onClick={() => input.current?.click()}>
-            {pending ? 'Subiendo…' : service.imageUrl ? 'Cambiar imagen' : 'Subir imagen'}
-          </Button>
-          {service.imageUrl ? (
-            <Button type="button" variant="ghost" className="h-11 px-3" disabled={pending} onClick={() => setConfirmRemove(true)}>
-              Quitar
-            </Button>
-          ) : null}
-        </div>
-      </div>
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-ap-danger">
-          {error}
-        </p>
-      ) : null}
-      <p id={hintId} className="text-xs text-ap-muted">
-        PNG, JPEG o WebP de hasta 5 MB. Se guarda al elegir el archivo.
-      </p>
-      <ConfirmDialog
-        open={confirmRemove}
-        onOpenChange={setConfirmRemove}
-        title="¿Quitar la imagen del servicio?"
-        description="El servicio se mostrará con el ícono de su categoría."
-        confirmLabel="Quitar imagen"
-        destructive
-        onConfirm={async () => {
-          onChanged(await (await getStoreServicesService()).removeImage(storeId, service.id))
-          invalidateStore()
-          toast.success('Quitamos la imagen del servicio.')
-        }}
-      />
-    </div>
-  )
-}
+import { FIELDS, buildInput, fieldId, validate, valuesOf, type Values } from './service-form-model'
+import { ServiceImage } from './service-image'
 
 interface ServiceFormProps {
   service: StoreServiceItem | undefined

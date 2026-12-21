@@ -1,91 +1,19 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { toast } from 'sonner'
+import { useParams } from 'react-router'
 import { FormAlert, TextField } from '@/components/common/form-fields'
 import { FormSection } from '@/components/common/form-section'
-import { Button } from '@/components/ui/button'
-import { formatCOP, pluralize } from '@/lib/format'
-import { invalidateAsync, useAsync } from '@/lib/use-async'
-import { useSubmitOnce } from '@/lib/use-submit-once'
-import { adsApi, type AdCampaign, type AdCampaignInput, type AdPlacement, type AdPlacementPrice } from '../../api/ads-api'
-import { getProductService } from '../../api/product-service'
-import { startAdCheckout } from '../../components/ads/start-ad-checkout'
 import { TextAreaField } from '@/components/common/form-controls'
 import { PageHeader } from '@/components/common/workspace-header'
+import { formatCOP } from '@/lib/format'
+import { useAsync } from '@/lib/use-async'
+import { adsApi, type AdCampaign, type AdPlacementPrice } from '../../api/ads-api'
 import { QueryBoundary } from '../../components/query-boundary'
 import { usePortal } from '../../context'
-import {
-  adErrorMessage,
-  campaignStatusView,
-  daysBetween,
-  EMPTY_TARGETING,
-  estimateTotal,
-  formatDay,
-  isStoreOnly,
-  NO_REFUND_NOTICE,
-  PLACEMENT_HINT,
-  PLACEMENT_LABEL,
-  PLACEMENT_ORDER,
-  toDayString,
-} from '../../lib/ads'
-import { actionErrorMessage } from '@/lib/errors'
+import { campaignStatusView, PLACEMENT_HINT, PLACEMENT_LABEL, PLACEMENT_ORDER } from '../../lib/ads'
 import { humanizeCode } from '../../lib/labels'
-
-const MAX_PRODUCTS = 20
-const MAX_DAYS = 90
-const MAX_START_AHEAD_DAYS = 60
-
-interface PickItem {
-  id: string
-  label: string
-  detail?: string
-}
-
-/** Lista de casillas con nombre accesible (`fieldset` + `legend`) y desplazamiento propio si es larga. */
-function CheckList({
-  legend,
-  hint,
-  items,
-  selected,
-  onToggle,
-  empty,
-  scroll,
-}: {
-  legend: string
-  hint?: string
-  items: PickItem[]
-  selected: string[]
-  onToggle: (id: string) => void
-  empty: string
-  scroll?: boolean
-}) {
-  return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="text-sm font-semibold text-ap-ink">{legend}</legend>
-      {hint ? <p className="text-xs text-ap-muted">{hint}</p> : null}
-      {items.length === 0 ? (
-        <p className="rounded-md border border-ap-line bg-ap-paper p-3 text-sm text-ap-muted">{empty}</p>
-      ) : (
-        <ul className={`flex flex-col divide-y divide-ap-line rounded-md border border-ap-line ${scroll ? 'max-h-72 overflow-y-auto' : ''}`}>
-          {items.map((item) => {
-            const checked = selected.includes(item.id)
-            return (
-              <li key={item.id}>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-ap-paper">
-                  <input type="checkbox" className="size-4 shrink-0 accent-ap-graphite" checked={checked} onChange={() => onToggle(item.id)} />
-                  <span className="min-w-0 flex-1 text-sm text-ap-ink">{item.label}</span>
-                  {item.detail ? <span className="ap-ref shrink-0 text-ap-muted">{item.detail}</span> : null}
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </fieldset>
-  )
-}
-
-const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((value) => value !== id) : [...list, id])
+import { CampaignSummary } from './campaign-form/campaign-summary'
+import { CheckList } from './campaign-form/check-list'
+import { MAX_DAYS, MAX_PRODUCTS, MAX_START_AHEAD_DAYS, toggle } from './campaign-form/model'
+import { useCampaignForm } from './campaign-form/use-campaign-form'
 
 interface FormProps {
   storeId: string
@@ -94,120 +22,13 @@ interface FormProps {
 }
 
 function CampaignForm({ storeId, campaign, prices }: FormProps) {
-  const navigate = useNavigate()
-  const listPath = `/portal/${encodeURIComponent(storeId)}/publicidad`
-  const products = useAsync(`portal:${storeId}:ads:products`, async () => (await getProductService()).list(storeId))
-  const options = useAsync('portal:ads:product-options', async () => (await getProductService()).options())
-  const makes = useAsync('portal:vehicles:makes', async () => (await getProductService()).listMakes())
-
-  const [today] = useState(() => new Date())
-  const minStart = toDayString(today)
-  const maxStart = toDayString(new Date(today.getFullYear(), today.getMonth(), today.getDate() + MAX_START_AHEAD_DAYS))
-
-  const [name, setName] = useState(campaign?.name ?? '')
-  const [productIds, setProductIds] = useState<string[]>(campaign?.productIds ?? [])
-  const [placements, setPlacements] = useState<AdPlacement[]>(campaign?.placements ?? [])
-  const [startsOn, setStartsOn] = useState(campaign?.startsOn ?? minStart)
-  const [endsOn, setEndsOn] = useState(campaign?.endsOn ?? '')
-  const [keywords, setKeywords] = useState((campaign?.targeting.keywords ?? []).join(', '))
-  const [categoryIds, setCategoryIds] = useState(campaign?.targeting.categoryIds ?? [])
-  const [makeIds, setMakeIds] = useState(campaign?.targeting.makeIds ?? [])
-  const [productFilter, setProductFilter] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [formError, setFormError] = useState<string>()
-  const alertRef = useRef<HTMLDivElement>(null)
-
-  // Un producto aparece una vez aunque esté en varias sucursales; solo se ofrecen los publicados (activos).
-  const publishable = useMemo(() => {
-    const unique = new Map<string, PickItem>()
-    for (const row of products.data ?? []) {
-      if (row.state === 'ACTIVE' && !unique.has(row.id)) unique.set(row.id, { id: row.id, label: row.name, detail: row.sku ?? row.partNumber ?? undefined })
-    }
-    return [...unique.values()].toSorted((a, b) => a.label.localeCompare(b.label, 'es-CO'))
-  }, [products.data])
-  const visibleProducts = useMemo(() => {
-    const needle = productFilter.trim().toLocaleLowerCase('es-CO')
-    return needle ? publishable.filter((item) => `${item.label} ${item.detail ?? ''}`.toLocaleLowerCase('es-CO').includes(needle)) : publishable
-  }, [publishable, productFilter])
-
-  const days = daysBetween(startsOn, endsOn)
-  const total = estimateTotal(placements, prices, days)
-  const activePrices = prices.filter((price) => price.active)
-  const editable = !campaign || campaign.status === 'DRAFT'
-  // Solo «Mapa del inicio»: se anuncia el almacén; productos y segmentación no aplican.
-  const storeOnly = isStoreOnly(placements)
-
-  function buildInput(): AdCampaignInput | undefined {
-    const next: Record<string, string> = {}
-    if (!name.trim()) next.name = 'Ponle un nombre a la campaña para reconocerla.'
-    else if (name.trim().length > 80) next.name = 'Usa máximo 80 caracteres.'
-    if (!storeOnly && productIds.length === 0) next.products = 'Elige al menos un producto publicado.'
-    else if (!storeOnly && productIds.length > MAX_PRODUCTS) next.products = `Una campaña admite hasta ${MAX_PRODUCTS} productos.`
-    if (placements.length === 0) next.placements = 'Elige al menos una ubicación.'
-    if (!startsOn) next.startsOn = 'Indica cuándo empieza.'
-    else if (startsOn < minStart || startsOn > maxStart) next.startsOn = 'Debe empezar desde hoy y hasta dentro de 60 días.'
-    if (!endsOn) next.endsOn = 'Indica cuándo termina.'
-    else if (days === 0) next.endsOn = 'La fecha final no puede ser anterior a la inicial.'
-    else if (days > MAX_DAYS) next.endsOn = `Una campaña dura máximo ${MAX_DAYS} días.`
-    setErrors(next)
-    if (Object.keys(next).length > 0) {
-      setFormError('Revisa los campos marcados antes de continuar.')
-      requestAnimationFrame(() => alertRef.current?.focus())
-      return undefined
-    }
-    return {
-      name: name.trim(),
-      productIds: storeOnly ? [] : productIds,
-      placements,
-      startsOn,
-      endsOn,
-      targeting: storeOnly
-        ? EMPTY_TARGETING
-        : {
-        ...(campaign?.targeting ?? EMPTY_TARGETING),
-        keywords: [...new Set(keywords.split(/[,\n]/).map((word) => word.trim()).filter(Boolean))],
-        categoryIds,
-        makeIds,
-      },
-    }
-  }
-
-  const save = useSubmitOnce(async (pay: boolean) => {
-    const input = buildInput()
-    if (!input) return
-    setFormError(undefined)
-    const saved = campaign ? await adsApi.update(storeId, campaign.id, input) : await adsApi.create(storeId, input)
-    invalidateAsync(`portal:${storeId}:ads:`)
-    if (pay) {
-      try {
-        await startAdCheckout(storeId, saved)
-      } catch (error) {
-        toast.error(adErrorMessage(error, actionErrorMessage(error, 'Guardamos el borrador, pero no pudimos abrir el pago. Págalo desde la lista.')))
-        void navigate(listPath)
-      }
-      return
-    }
-    toast.success('Guardaste el borrador de la campaña.')
-    void navigate(listPath)
-  })
-
-  async function submit(pay: boolean) {
-    const result = await save.run(pay)
-    if (result.status === 'error') {
-      setFormError(adErrorMessage(result.error, actionErrorMessage(result.error, 'No pudimos guardar la campaña. Inténtalo de nuevo.')))
-      requestAnimationFrame(() => alertRef.current?.focus())
-    }
-  }
-
-  function onSubmit(event: FormEvent) {
-    event.preventDefault()
-    void submit(false)
-  }
-
-  const pending = save.pending
-  const perPlacement = placements
-    .map((placement) => ({ placement, price: prices.find((candidate) => candidate.placement === placement)?.dailyPrice ?? 0 }))
-    .toSorted((a, b) => PLACEMENT_ORDER.indexOf(a.placement) - PLACEMENT_ORDER.indexOf(b.placement))
+  const {
+    listPath, products, options, makes, minStart, maxStart,
+    name, setName, productIds, setProductIds, placements, setPlacements, startsOn, setStartsOn, endsOn, setEndsOn,
+    keywords, setKeywords, categoryIds, setCategoryIds, makeIds, setMakeIds, productFilter, setProductFilter,
+    errors, formError, alertRef, publishable, visibleProducts, days, total, activePrices, editable, storeOnly,
+    submit, onSubmit, pending, perPlacement,
+  } = useCampaignForm({ storeId, campaign, prices })
 
   return (
     <form noValidate onSubmit={onSubmit} aria-busy={pending || undefined} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -379,60 +200,19 @@ function CampaignForm({ storeId, campaign, prices }: FormProps) {
         )}
       </div>
 
-      <aside aria-labelledby="ad-summary-title" className="flex flex-col gap-4 border-t-2 border-ap-graphite pt-4 lg:sticky lg:top-20">
-        <h2 id="ad-summary-title" className="text-block-title text-ap-ink">
-          Resumen y total
-        </h2>
-        <dl className="flex flex-col gap-2 text-sm">
-          <div className="flex justify-between gap-3">
-            <dt className="text-ap-muted">Productos</dt>
-            <dd className="ap-num text-ap-ink">{pluralize(productIds.length, 'producto', 'productos')}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-ap-muted">Vigencia</dt>
-            <dd className="text-right text-ap-ink">
-              {days > 0 ? `${formatDay(startsOn)} al ${formatDay(endsOn)}` : '—'}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-ap-muted">Días</dt>
-            <dd className="ap-num text-ap-ink">{days > 0 ? days : '—'}</dd>
-          </div>
-        </dl>
-        {perPlacement.length > 0 && days > 0 ? (
-          <ul className="flex flex-col gap-1.5 border-t border-ap-line pt-3 text-sm">
-            {perPlacement.map(({ placement, price }) => (
-              <li key={placement} className="flex justify-between gap-3">
-                <span className="text-ap-muted">
-                  {PLACEMENT_LABEL[placement]} · {formatCOP(price)} × {days}
-                </span>
-                <span className="ap-num shrink-0 text-ap-ink">{formatCOP(price * days)}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <div className="flex items-baseline justify-between gap-3 border-t border-ap-line pt-3">
-          <span className="font-semibold text-ap-ink">Total a pagar</span>
-          <span className="ap-price text-xl text-ap-ink" aria-live="polite">
-            {days > 0 && placements.length > 0 ? formatCOP(total) : '—'}
-          </span>
-        </div>
-        <p className="text-xs text-ap-muted">Cálculo de referencia: el total final lo confirma Autopartco al guardar y es el que cobra Wompi.</p>
-        <p className="rounded-md border border-ap-warning/40 bg-ap-warning-soft p-3 text-xs text-ap-ink">{NO_REFUND_NOTICE}</p>
-        {editable ? (
-          <div className="flex flex-col gap-2">
-            <Button type="button" className="h-11 w-full" loading={pending} loadingText="Guardando…" onClick={() => void submit(true)}>
-              Guardar y pagar
-            </Button>
-            <Button type="submit" variant="outline" className="h-11 w-full" loading={pending}>
-              Guardar borrador
-            </Button>
-          </div>
-        ) : null}
-        <Button variant="ghost" className="h-11 w-full" nativeButton={false} render={<Link to={listPath} />}>
-          Volver a campañas
-        </Button>
-      </aside>
+      <CampaignSummary
+        productCount={productIds.length}
+        startsOn={startsOn}
+        endsOn={endsOn}
+        days={days}
+        total={total}
+        placementCount={placements.length}
+        perPlacement={perPlacement}
+        editable={editable}
+        pending={pending}
+        listPath={listPath}
+        onPay={() => void submit(true)}
+      />
     </form>
   )
 }
