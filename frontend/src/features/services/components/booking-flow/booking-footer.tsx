@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { DialogFooter } from '@/components/ui/dialog'
 import type { Phase } from './booking-flow-support'
 

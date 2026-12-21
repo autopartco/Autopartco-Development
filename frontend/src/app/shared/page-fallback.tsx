@@ -1,6 +1,6 @@
 import { Container } from '@/components/common/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useReportPageLoading } from './route-progress'
+import { useReportPageLoading } from './route-progress-store'
 
 /** Mientras llega el código de una ruta diferida: esqueleto sobrio con la forma de `PageIntro`. */
 export function PageFallback() {

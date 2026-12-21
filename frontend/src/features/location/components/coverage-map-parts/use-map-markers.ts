@@ -24,14 +24,13 @@ import {
 interface MapMarkersOptions {
   mapRef: RefObject<MapInstance | null>
   libRef: RefObject<MapLibreModule | null>
-  areaRef: RefObject<MapArea>
   mapReady: boolean
   branches: MapBranch[] | undefined
   area: MapArea
   user: MapArea['user']
 }
 
-export function useMapMarkers({ mapRef, libRef, areaRef, mapReady, branches, area, user }: MapMarkersOptions) {
+export function useMapMarkers({ mapRef, libRef, mapReady, branches, area, user }: MapMarkersOptions) {
   const navigate = useNavigate()
   const navigateRef = useRef(navigate)
   useEffect(() => {
@@ -101,7 +100,7 @@ export function useMapMarkers({ mapRef, libRef, areaRef, mapReady, branches, are
       currentKey = key
       popup
         .setLngLat([branch.point.lng, branch.point.lat])
-        .setDOMContent(createPopupContent(branch, areaRef.current.label, go))
+        .setDOMContent(createPopupContent(branch, area.label, go))
         .addTo(map)
       const element = popup.getElement()
       element.addEventListener('mouseenter', cancelHide)
@@ -282,5 +281,5 @@ export function useMapMarkers({ mapRef, libRef, areaRef, mapReady, branches, are
       container.removeEventListener('keydown', onKeyDown)
       for (const marker of [...fixedMarkers, ...dynamicMarkers]) marker.remove()
     }
-  }, [mapReady, branches, area, user])
+  }, [mapRef, libRef, mapReady, branches, area, user])
 }
