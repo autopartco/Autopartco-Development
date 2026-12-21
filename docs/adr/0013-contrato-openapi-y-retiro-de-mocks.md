@@ -1,6 +1,6 @@
 # ADR 0013 — Contrato OpenAPI generado y retiro de los mocks del frontend
 
-- Estado: **Aceptado** (2026-12-21; tareas 1, 2 y 3 hechas)
+- Estado: **Aceptado** (2026-12-21; tareas 1 a 4 hechas, falta la 5: QA)
 - Fecha: 2026-12-21
 - Autor: sesión principal (arquitecto)
 - Relacionado: `docs/architecture/PLAN-saneamiento-v3.md` (F9), `docs/architecture/PLAN-fundacion-v3.md` (T1, entorno local), ADR 0012.

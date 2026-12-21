@@ -11,7 +11,7 @@ import { getAuthService } from '../api/auth-service'
 import type { RegistrationResult } from '../api/types'
 import { AccountFields } from '../components/account-fields'
 import { ACCOUNT_FIELDS, focusFirstError, readAccount, readPasswordConfirm, validateAccount } from '../lib/account'
-import { AuthShell, SimulatedNotice } from '../components/auth-shell'
+import { AuthShell } from '../components/auth-shell'
 import { SocialLogin } from '../components/social-login'
 import { setSession } from '../session-store'
 import { CheckEmail } from '../components/check-email'
@@ -112,7 +112,6 @@ export default function CustomerRegisterPage() {
               </Link>
             </p>
           </div>
-          <SimulatedNotice />
           <UnsavedChangesDialog blocker={blocker} />
         </form>
         </>

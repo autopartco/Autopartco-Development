@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { AlertPatch, AlertPreference, AlertStatusFilter, AlertSummary, StoreAlert } from './alert-types'
 
 /** Alertas del almacén y sus preferencias. */
@@ -19,8 +18,6 @@ let servicePromise: Promise<AlertService> | undefined
 
 export function getAlertService(): Promise<AlertService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-alert-service').then((module) => module.createHttpAlertService())
-      : import('./mock/mock-alert-service').then((module) => module.createMockAlertService())
+    import('./http/http-alert-service').then((module) => module.createHttpAlertService())
   return servicePromise
 }

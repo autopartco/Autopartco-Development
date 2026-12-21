@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { Branch, BranchInput } from './types'
 
 export interface BranchService {
@@ -16,8 +15,6 @@ let servicePromise: Promise<BranchService> | undefined
 
 export function getBranchService(): Promise<BranchService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-branch-service').then((module) => module.createHttpBranchService())
-      : import('./mock/mock-branch-service').then((module) => module.createMockBranchService())
+    import('./http/http-branch-service').then((module) => module.createHttpBranchService())
   return servicePromise
 }

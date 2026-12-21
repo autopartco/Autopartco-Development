@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { FormAlert } from '@/components/common/form-fields'
 import { Button } from '@/components/ui/button'
 import { AccountFields } from '@/features/auth/components/account-fields'
-import { SimulatedNotice } from '@/features/auth/components/auth-shell'
 import { UnsavedChangesDialog } from '@/components/common/unsaved-changes-dialog'
 import { ACCOUNT_PREFIX, LINK_CLASS } from './constants'
 import { DocumentsSection } from './documents-section'
@@ -85,7 +84,6 @@ export function ApplicationForm({ mode, notice }: { mode: FormMode; notice?: Rea
             </Link>
           </p>
         ) : null}
-        <SimulatedNotice />
       </div>
       <UnsavedChangesDialog blocker={blocker} />
     </form>

@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { OrderDetail, OrderStatusTarget, OrderSummary, SaleInvoice, ShipmentCreateInput, ShipmentStatusInput } from './types'
 
 /** Pedidos (ventas) del almacén y sus envíos. */
@@ -25,8 +24,6 @@ let servicePromise: Promise<OrderService> | undefined
 
 export function getOrderService(): Promise<OrderService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-order-service').then((module) => module.createHttpOrderService())
-      : import('./mock/mock-order-service').then((module) => module.createMockOrderService())
+    import('./http/http-order-service').then((module) => module.createHttpOrderService())
   return servicePromise
 }

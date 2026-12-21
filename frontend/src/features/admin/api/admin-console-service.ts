@@ -1,6 +1,4 @@
-import { DATA_SOURCE } from '@/lib/api'
 import { authRequest } from '@/lib/auth-request'
-import type { Page } from '@/features/portal/api/types'
 import type { AdminConsoleService } from './console-types'
 
 const id = (value: string) => encodeURIComponent(value)
@@ -43,46 +41,9 @@ function createHttpService(): AdminConsoleService {
   }
 }
 
-const emptyPage = <T,>(page: number, size: number): Page<T> => ({ items: [], page, size, total: 0, totalPages: 0 })
-const unavailable = () => Promise.reject(new Error('Disponible solo con el servidor real.'))
-
-/**
- * Modo mock: estas secciones leen datos reales de la plataforma; sin servidor no se inventan cifras, se muestran
- * los estados vacíos.
- */
-function createMockService(): AdminConsoleService {
-  return {
-    me: async () => ({ email: 'root@autopartco.test', root: true, roleName: 'Root', permissions: [] }),
-    paymentRisk: async ({ page, size }) => emptyPage(page, size),
-    paymentRiskSummary: async () => ({ days: 30, total: 0, review: 0, pendingReview: 0, legit: 0, fraudConfirmed: 0, averageScore: null, reviewAmount: 0 }),
-    markRiskOutcome: unavailable,
-    models: async () => [],
-    rescoreModel: unavailable,
-    stores: async ({ page, size }) => emptyPage(page, size),
-    store: unavailable,
-    accounts: async ({ page, size }) => emptyPage(page, size),
-    account: unavailable,
-    lockAccount: unavailable,
-    unlockAccount: unavailable,
-    revokeSessions: unavailable,
-    orders: async ({ page, size }) => emptyPage(page, size),
-    order: unavailable,
-    payments: async ({ page, size }) => emptyPage(page, size),
-    staffMembers: async () => [],
-    addStaffMember: unavailable,
-    updateStaffMember: unavailable,
-    removeStaffMember: unavailable,
-    staffRoles: async () => [],
-    createStaffRole: unavailable,
-    updateStaffRole: unavailable,
-    deleteStaffRole: unavailable,
-    staffPermissions: async () => [],
-  }
-}
-
 let service: AdminConsoleService | undefined
 
 export function getAdminConsoleService(): AdminConsoleService {
-  service ??= DATA_SOURCE === 'http' ? createHttpService() : createMockService()
+  service ??= createHttpService()
   return service
 }

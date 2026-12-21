@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 
 /** `core/settings/StoreSettings` (los apartados que usa esta pantalla; el servidor devuelve el objeto completo). */
 export interface StoreSettings {
@@ -34,8 +33,6 @@ let servicePromise: Promise<StoreSettingsService> | undefined
 
 export function getStoreSettingsService(): Promise<StoreSettingsService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-store-settings-service').then((module) => module.createHttpStoreSettingsService())
-      : import('./mock/mock-store-settings-service').then((module) => module.createMockStoreSettingsService())
+    import('./http/http-store-settings-service').then((module) => module.createHttpStoreSettingsService())
   return servicePromise
 }

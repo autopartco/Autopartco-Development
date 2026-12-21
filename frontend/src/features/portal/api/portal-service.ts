@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { BusinessType, BusinessTypeImpact, MyStore, StoreBrandAsset, StorePermission, StoreProfile, StoreProfileUpdate } from './types'
 
 /** Tiendas de la persona, permisos y perfil del almacén. */
@@ -23,11 +22,9 @@ export interface PortalService {
 
 let servicePromise: Promise<PortalService> | undefined
 
-/** Misma selección `mock`/`http` que el resto de la app. */
+/** Implementación HTTP. */
 export function getPortalService(): Promise<PortalService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-portal-service').then((module) => module.createHttpPortalService())
-      : import('./mock/mock-portal-service').then((module) => module.createMockPortalService())
+    import('./http/http-portal-service').then((module) => module.createHttpPortalService())
   return servicePromise
 }

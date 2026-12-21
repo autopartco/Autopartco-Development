@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
 import { useSubmitOnce } from '@/lib/use-submit-once'
 import { getAuthService } from '../api/auth-service'
-import { AuthShell, SimulatedNotice } from '../components/auth-shell'
+import { AuthShell } from '../components/auth-shell'
 import { compact, emailError, newPasswordError, PASSWORD_HINT, type FieldErrors } from '../lib/validation'
 
 type Step = 'request' | 'reset' | 'done'
@@ -209,7 +209,6 @@ export default function PasswordRecoveryPage() {
             </Button>
           </div>
         ) : null}
-        <SimulatedNotice />
       </div>
     </AuthShell>
   )
