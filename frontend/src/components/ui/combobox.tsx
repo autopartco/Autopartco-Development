@@ -69,7 +69,9 @@ const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(function Comb
     () => (allLabel !== undefined ? [{ value: "", label: allLabel }, ...options] : options),
     [allLabel, options]
   )
-  const selected = items.find((item) => item.value === value) ?? null
+  // `''` es «sin selección» aunque exista la opción «Todas…»: si fuera un item elegido, su etiqueta llenaría el campo
+  // y, al borrar el texto para escribir otra marca, volvería a aparecer. Sin selección se ve como placeholder.
+  const selected = value === "" ? null : (items.find((item) => item.value === value) ?? null)
 
   return (
     <ComboboxPrimitive.Root
@@ -91,7 +93,7 @@ const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(function Comb
           ref={ref}
           id={id}
           data-slot="combobox-input"
-          placeholder={placeholder}
+          placeholder={placeholder ?? allLabel}
           autoFocus={autoFocus}
           onBlur={onBlur}
           aria-invalid={invalid || undefined}
