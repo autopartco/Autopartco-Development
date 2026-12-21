@@ -191,7 +191,7 @@ Textos base (ajustables, §21 economía de contenido):
 - Contexto: reutilizar los filtros de publicación de `BranchMapQueries` y `StoreService.published()`. Contrato en §3.2.
 - Aceptación: `mvn test -Dtest=CoverageControllerTest` verde cubriendo: sin punto (solo `cities`); punto a ≤ 30 km → `covered: true`; punto lejano → `covered: false` con `nearest`; sin sedes → `nearest: null`; punto fuera de Colombia → 400; sede de una tienda no publicada ignorada.
 
-### T3 — Lista de espera, baja y aviso automático
+### T3 — Lista de espera, baja y aviso automático · hecho 2026-12-21
 - Modelo: Sonnet · Agente: `backend`
 - Toca: `marketplace/coverage/CoverageWaitlist.java`, entidad/repositorio, `CoverageArrivalNotifier.java`, `CoverageController` (POST waitlist y unsubscribe), `core/notification/EmailService.java` y `EmailTemplate` (`sendCoverageArrived`), límite por IP 5/h; pruebas `CoverageWaitlistTest`, `CoverageArrivalNotifierTest`.
 - Contexto: §3.2 y la tabla de T1. `ListingsChanged` está en `shared/events`; se publica en `BranchService` y `StoreApplications` al activar la tienda. Enlace de baja: `{frontendUrl}/avisos/baja?token=`.

@@ -4,15 +4,21 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.autopartco.backend.core.organization.CoverageQueries.CoverageCity;
 import com.autopartco.backend.core.organization.CoverageQueries.NearestBranch;
+import com.autopartco.backend.marketplace.coverage.CoverageWaitlist.JoinRequest;
 import com.autopartco.backend.shared.error.BadRequestException;
 import com.autopartco.backend.shared.location.ColombiaBounds;
 import com.autopartco.backend.shared.web.ApiPaths;
@@ -26,6 +32,10 @@ import jakarta.servlet.http.HttpServletRequest;
  * Cobertura del marketplace (público, v2.19). Sin punto: solo las ciudades con sedes. Con {@code lat}/{@code lng}
  * (ambos, dentro de Colombia): si hay una sede visible a {@code radiusKm} o menos y cuál es la más cercana. Límite: 60
  * por IP y minuto, como el mapa.
+ *
+ * <p>Lista de espera: {@code POST /waitlist} (5 por IP y hora) responde siempre 202 si los datos son válidos, sin
+ * revelar si el correo ya estaba; {@code POST /waitlist/unsubscribe} (30 por IP y minuto) responde siempre 204. La baja
+ * es un POST: un GET (el enlace del correo, prefetch de clientes de correo) nunca borra datos.
  */
 @RestController
 @RequestMapping(ApiPaths.MARKETPLACE + "/coverage")
@@ -43,17 +53,49 @@ public class CoverageController {
     public record NearestView(String city, String department, BigDecimal distanceKm) {
     }
 
-    private final CoverageService coverage;
-    private final SlidingWindowRateLimiter rateLimiter;
-
-    @Autowired
-    public CoverageController(CoverageService coverage, RateLimiters rateLimiters) {
-        this.coverage = coverage;
-        this.rateLimiter = rateLimiters.create("coverage", "COVERAGE_RATE_LIMITED", 60, Duration.ofMinutes(1));
+    public record UnsubscribeRequest(String token) {
     }
 
-    CoverageController(CoverageService coverage, Clock clock) {
-        this(coverage, RateLimiters.inMemory(clock));
+    private final CoverageService coverage;
+    private final CoverageWaitlist waitlist;
+    private final SlidingWindowRateLimiter rateLimiter;
+    private final SlidingWindowRateLimiter joinLimiter;
+    private final SlidingWindowRateLimiter unsubscribeLimiter;
+
+    @Autowired
+    public CoverageController(CoverageService coverage, CoverageWaitlist waitlist, RateLimiters rateLimiters) {
+        this.coverage = coverage;
+        this.waitlist = waitlist;
+        this.rateLimiter = rateLimiters.create("coverage", "COVERAGE_RATE_LIMITED", 60, Duration.ofMinutes(1));
+        this.joinLimiter = rateLimiters.create("coverage-waitlist", "WAITLIST_RATE_LIMITED", 5, Duration.ofHours(1));
+        this.unsubscribeLimiter = rateLimiters.create("coverage-unsubscribe", "WAITLIST_RATE_LIMITED", 30,
+                Duration.ofMinutes(1));
+    }
+
+    CoverageController(CoverageService coverage, CoverageWaitlist waitlist, Clock clock) {
+        this(coverage, waitlist, RateLimiters.inMemory(clock));
+    }
+
+    @PostMapping("/waitlist")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void join(HttpServletRequest http, @RequestBody(required = false) JoinRequest request) {
+        joinLimiter.acquire(ClientIp.of(http));
+        waitlist.join(request);
+    }
+
+    @PostMapping("/waitlist/unsubscribe")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unsubscribe(HttpServletRequest http, @RequestBody(required = false) UnsubscribeRequest request) {
+        unsubscribeLimiter.acquire(ClientIp.of(http));
+        waitlist.unsubscribe(parseToken(request == null ? null : request.token()));
+    }
+
+    private static UUID parseToken(String token) {
+        try {
+            return token == null ? null : UUID.fromString(token.strip());
+        } catch (IllegalArgumentException invalid) {
+            return null;
+        }
     }
 
     @GetMapping

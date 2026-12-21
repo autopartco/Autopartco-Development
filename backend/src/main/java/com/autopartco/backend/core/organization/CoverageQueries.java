@@ -2,7 +2,11 @@ package com.autopartco.backend.core.organization;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,6 +34,15 @@ public class CoverageQueries {
     /** Sede visible más cercana a un punto; {@code distanceKm} con un decimal. */
     public record NearestBranch(UUID branchId, String city, String department, BigDecimal distanceKm) {
     }
+
+    /** Sede visible con lo necesario para avisar a la lista de espera. */
+    public record VisibleBranch(UUID branchId, UUID storeId, String storeName, String city, BigDecimal latitude,
+            BigDecimal longitude) {
+    }
+
+    static final String VISIBLE_SQL = """
+            select b.id as branch_id, s.id as store_id, s.business_name as store_name, l.city, l.latitude, l.longitude
+            """ + BranchMapQueries.PUBLISHED_FROM_SQL;
 
     static final String CITIES_SQL = """
             select l.city, l.department, count(*) as branches
@@ -71,5 +84,30 @@ public class CoverageQueries {
                         rs.getString("department"),
                         BigDecimal.valueOf(rs.getDouble("distance_km")).setScale(1, RoundingMode.HALF_UP)))
                 .optional();
+    }
+
+    /** Sedes visibles entre {@code branchIds} o de los almacenes {@code storeIds}; vacío si ambos lo están. */
+    @Transactional(readOnly = true)
+    public List<VisibleBranch> visibleBranches(Collection<UUID> branchIds, Collection<UUID> storeIds) {
+        List<String> filters = new ArrayList<>();
+        Map<String, Object> params = new HashMap<>();
+        params.put("activeCode", StateCodes.ACTIVE);
+        if (!branchIds.isEmpty()) {
+            filters.add("b.id in (:branchIds)");
+            params.put("branchIds", List.copyOf(branchIds));
+        }
+        if (!storeIds.isEmpty()) {
+            filters.add("s.id in (:storeIds)");
+            params.put("storeIds", List.copyOf(storeIds));
+        }
+        if (filters.isEmpty()) {
+            return List.of();
+        }
+        return jdbcClient.sql(VISIBLE_SQL + "  and (" + String.join(" or ", filters) + ")")
+                .params(params)
+                .query((rs, row) -> new VisibleBranch(rs.getObject("branch_id", UUID.class),
+                        rs.getObject("store_id", UUID.class), rs.getString("store_name"), rs.getString("city"),
+                        rs.getBigDecimal("latitude"), rs.getBigDecimal("longitude")))
+                .list();
     }
 }

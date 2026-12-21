@@ -134,6 +134,34 @@ public class EmailService {
         sendHtml(to, "Nuevo inicio de sesión en Autopartco", text, html);
     }
 
+    /**
+     * Aviso de la lista de espera de cobertura (v2.19): ya hay un almacén a {@code distanceKm} de {@code placeLabel}.
+     * Se envía una sola vez; {@code unsubscribeLink} lleva a la página de baja del frontend.
+     */
+    public void sendCoverageArrived(String to, String placeLabel, String storeName, String city, double distanceKm,
+            String storeLink, String unsubscribeLink) {
+        String km = formatKm(distanceKm);
+        String text = """
+                Hola,
+
+                Nos pediste que te avisáramos cuando hubiera almacenes Autopartco cerca de %s.
+                Ya hay uno: %s, en %s, a %s km.
+
+                Míralo aquí: %s
+
+                Este es el único aviso que te enviaremos por esta solicitud. Ya borramos tu correo de la lista.
+                Si no pediste este aviso, ignora este mensaje o escríbenos. Para borrar también el lugar que
+                dejaste: %s
+                """.formatted(placeLabel, storeName, city, km, storeLink, unsubscribeLink);
+
+        sendHtml(to, "Ya hay almacenes Autopartco cerca de " + placeLabel, text,
+                EmailTemplate.coverageArrived(placeLabel, storeName, city, km, storeLink, unsubscribeLink));
+    }
+
+    static String formatKm(double distanceKm) {
+        return String.format(Locale.forLanguageTag("es-CO"), "%.1f", distanceKm);
+    }
+
     /** Recordatorio de calificación (como máximo dos por venta; ver {@code ReviewReminderJob}). */
     public void sendReviewReminder(String to, String givenName, long orderNumber, String reviewLink, String settingsLink) {
         String text = """

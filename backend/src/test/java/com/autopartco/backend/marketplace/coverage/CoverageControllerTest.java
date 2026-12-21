@@ -6,6 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +18,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -30,13 +32,14 @@ class CoverageControllerTest {
     private static final CoverageCity CARTAGENA = new CoverageCity("Cartagena", "Bolívar", 12);
 
     private final CoverageQueries queries = mock(CoverageQueries.class);
+    private final CoverageWaitlist waitlist = mock(CoverageWaitlist.class);
     private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
         when(queries.cities()).thenReturn(List.of(CARTAGENA, new CoverageCity("Barranquilla", "Atlántico", 3)));
         mvc = MockMvcBuilders
-                .standaloneSetup(new CoverageController(new CoverageService(queries, 30), Clock.systemUTC()))
+                .standaloneSetup(new CoverageController(new CoverageService(queries, 30), waitlist, Clock.systemUTC()))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -126,5 +129,39 @@ class CoverageControllerTest {
         mvc.perform(get(URL))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.error.code").value("COVERAGE_RATE_LIMITED"));
+    }
+
+    @Test
+    void joinAnswers202AndDelegates() throws Exception {
+        mvc.perform(post(URL + "/waitlist").contentType(MediaType.APPLICATION_JSON).content("""
+                {"email":"a@b.co","placeLabel":"Montería, Córdoba","latitude":8.75,"longitude":-75.88,
+                 "consent":true,"consentVersion":"2026-12"}"""))
+                .andExpect(status().isAccepted());
+        verify(waitlist).join(any());
+    }
+
+    @Test
+    void joinIsLimitedToFivePerHour() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post(URL + "/waitlist").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                    .andExpect(status().isAccepted());
+        }
+        mvc.perform(post(URL + "/waitlist").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error.code").value("WAITLIST_RATE_LIMITED"));
+    }
+
+    @Test
+    void unsubscribeAlways204AndIgnoresInvalidTokens() throws Exception {
+        UUID token = UUID.randomUUID();
+        mvc.perform(post(URL + "/waitlist/unsubscribe").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + token + "\"}"))
+                .andExpect(status().isNoContent());
+        verify(waitlist).unsubscribe(token);
+
+        mvc.perform(post(URL + "/waitlist/unsubscribe").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"no-es-uuid\"}"))
+                .andExpect(status().isNoContent());
+        verify(waitlist).unsubscribe(null);
     }
 }
