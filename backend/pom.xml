@@ -40,11 +40,12 @@
 
 	<dependencies>
 
-		<!-- Contrato OpenAPI (ADR 0013): solo para generar docs/api/openapi.json en pruebas; desactivado en ejecución. -->
+		<!-- Contrato OpenAPI (ADR 0013): solo en pruebas, para generar docs/api/openapi.json; no va en el jar. -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
 			<version>3.3.0</version>
+			<scope>test</scope>
 		</dependency>
 
 		<!-- Spring Modulith: solo anotaciones (@ApplicationModule, @NamedInterface) -->

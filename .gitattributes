@@ -1,2 +1,5 @@
 # Los scripts de shell se ejecutan con bash también en Windows (Git Bash): siempre LF.
 *.sh text eol=lf
+# Contrato y tipos generados (ADR 0013): LF, para que check:api-types y OpenApiContractTest comparen igual en cualquier SO.
+docs/api/openapi.json text eol=lf
+frontend/src/lib/api-schema.d.ts text eol=lf
