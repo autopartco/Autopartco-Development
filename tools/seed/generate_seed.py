@@ -11,6 +11,10 @@ Uso:
   python tools/seed/generate_seed.py --scale 0.5     # la mitad de volumen
   python tools/seed/generate_seed.py --single        # un solo archivo
   python tools/seed/generate_seed.py --upload        # sube las imágenes a Supabase Storage (usa .env)
+  python tools/seed/generate_seed.py --local         # semilla de la BD local (tools/local/dump-schema.sh): 3
+                                                     # almacenes con dueño OWNER y plan activo; correos @local.test,
+                                                     # contraseña LOCAL_PASSWORD; ids distintos de los de Supabase y
+                                                     # una guarda que aborta fuera de la BD de Docker
 
 Las imágenes son PNG dibujados por categoría y marca (sin dependencias). Cada producto apunta a
 products/<product_id>/<uuid>.png en el bucket SUPABASE_BUCKET_PRODUCTS_IMGS; el SQL referencia esas rutas,
@@ -33,8 +37,16 @@ NS = uuid.UUID("6f1c1b3e-5b0a-4e0b-9d6b-5e0d0a7a11aa")
 UTC = timezone.utc
 
 
+LOCAL_NS = uuid.UUID("9b0e4c8a-3f61-4d2e-8a57-1c0f6e2d7b43")
+_ns = [NS]
+
+
 def uid(*parts):
-    return str(uuid.uuid5(NS, ":".join(str(p) for p in parts)))
+    return str(uuid.uuid5(_ns[0], ":".join(str(p) for p in parts)))
+
+
+def mail_domain():
+    return "local.test" if _ns[0] == LOCAL_NS else "example.com"
 
 
 # ----------------------------------------------------------------------------------------------
@@ -80,6 +92,15 @@ CANCEL_REASONS = ["CUSTOMER_CHANGED_MIND", "CUSTOMER_FOUND_CHEAPER", "CUSTOMER_W
                   "CUSTOMER_DELIVERY_TOO_SLOW", "STORE_OUT_OF_STOCK", "PAYMENT_FAILED", "PAYMENT_TIMEOUT"]
 
 USER_EMAIL = "lt.antonio.p@gmail.com"
+# Solo para la BD local de Docker (tools/local): contraseña de prueba de todas las cuentas sembradas con --local.
+LOCAL_PASSWORD = "autopartco-local"
+LOCAL_PASSWORD_BCRYPT = "$2a$10$qQAZs0Bt9iXfORbegFHu.eANI8Cw4QIOGFfnH3Gi8f/8otxk0/nse"
+LOCAL_STORES = 3
+LOCAL_PLAN_ID = "56bcb7e1-7d86-49db-9fa5-0fcb5c421951"  # BUSINESS
+# Primera sentencia de la semilla --local: aborta en cualquier BD que no sea la de Docker (Supabase trae el esquema auth).
+LOCAL_GUARD = ("DO $$ BEGIN IF current_database() <> 'autopartco' "
+               "OR EXISTS (SELECT 1 FROM pg_namespace WHERE nspname IN ('auth', 'storage', 'supabase_functions')) "
+               "THEN RAISE EXCEPTION 'La semilla --local solo se aplica a la BD de Docker (tools/local).'; END IF; END $$;\n")
 USER_STORE = {
     "id": "a0dc4773-bed1-4ed5-8e93-dc9fea2d3216", "name": "Almacen Test 1", "code": "AT1",
     "branches": [("df985cd1-7bf1-4ed1-85e3-f4d1700ad547", "Test Sucursal"),
@@ -418,7 +439,15 @@ def main():
     ap.add_argument("--upload", action="store_true", help="sube las imágenes a Supabase Storage y sale")
     ap.add_argument("--env-file", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".env"))
     ap.add_argument("--now", default="2026-11-05")
+    ap.add_argument("--local", action="store_true",
+                    help="BD local de Docker: sin el almacén del usuario, 3 almacenes listos para el portal")
     args = ap.parse_args()
+    if args.local:
+        _ns[0] = LOCAL_NS  # ids propios: nunca coinciden con los sembrados en Supabase
+        if args.scale == 1.0:
+            args.scale = 0.37  # ~500 productos entre los 3 almacenes
+        if args.out_dir == ap.get_default("out_dir"):
+            ap.error("--local exige --out-dir (lo pasa tools/local/dump-schema.sh)")
 
     rng = random.Random(args.seed)
     sc = args.scale
@@ -437,7 +466,8 @@ def main():
         return d.replace(hour=rng.choice([13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]), minute=rng.randint(0, 59),
                          second=rng.randint(0, 59), microsecond=0)
 
-    pw = Raw(f"(SELECT password FROM public.accounts WHERE email='{USER_EMAIL}')")
+    pw = (Raw(f"'{LOCAL_PASSWORD_BCRYPT}'") if args.local
+          else Raw(f"(SELECT password FROM public.accounts WHERE email='{USER_EMAIL}')"))
     city_w = [c[4] for c in CITIES]
 
     # ---------------- clientes ----------------
@@ -447,7 +477,7 @@ def main():
         fn, ln = rng.choice(FIRST), rng.choice(LAST)
         city = rng.choices(CITIES, city_w)[0]
         pid, aid = uid("person", i), uid("account", i)
-        email = f"{slug(fn)}.{slug(ln)}{i + 1}@example.com"
+        email = f"{slug(fn)}.{slug(ln)}{i + 1}@{mail_domain()}"
         assert email not in seen_email
         seen_email.add(email)
         created = rand_dt(datetime(2026, 1, 5, tzinfo=UTC), datetime(2026, 2, 25, tzinfo=UTC), False)
@@ -463,8 +493,10 @@ def main():
                "branches": [{"id": b[0], "name": b[1]} for b in USER_STORE["branches"]],
                "created": datetime(2026, 10, 15, tzinfo=UTC), "start": datetime(2026, 10, 19, tzinfo=UTC),
                "n_products": n_user_products, "n_orders": n_user_orders, "cov": [0.9, 0.7]}]
+    if args.local:
+        stores = []
     store_rows, branch_rows, loc_rows, collab_rows, mgr_persons, mgr_accounts = [], [], [], [], [], []
-    for k, (name, code, city_idx) in enumerate(SYNTH_STORES):
+    for k, (name, code, city_idx) in enumerate(SYNTH_STORES[:LOCAL_STORES] if args.local else SYNTH_STORES):
         sid = uid("store", k)
         created = datetime(2026, 2, 1, tzinfo=UTC) + timedelta(days=k * 3)
         n_br = 3 if k in (2, 3) else 2
@@ -479,12 +511,12 @@ def main():
                         "loc": lid, "phone": f"3{rng.randint(0, 2)}{rng.randint(0, 9)}{rng.randint(1000000, 9999999)}"})
             branch_rows.append((bid, sid, brs[-1]["name"], lid, brs[-1]["phone"], ST["ACTIVE"], created))
         store_rows.append((sid, name, f"9{rng.randint(10000000, 99999999)}-{rng.randint(0, 9)}",
-                           f"contacto@{slug(name)}.example.com", ST["ACTIVE"], Raw("'{}'::jsonb"), "SYNTHETIC", created))
+                           f"contacto@{slug(name)}.{mail_domain()}", ST["ACTIVE"], Raw("'{}'::jsonb"), "SYNTHETIC", created))
         mfn, mln = rng.choice(FIRST), rng.choice(LAST)
         mpid, maid = uid("mgr-person", k), uid("mgr-account", k)
         mgr_persons.append((mpid, mfn, mln, f"98{k + 20000000:08d}"[:10], "1980-06-15",
                             f"+57 3{rng.randint(0, 2)}{rng.randint(0, 9)}{rng.randint(1000000, 9999999)}", created))
-        mgr_accounts.append((maid, mpid, f"gerente.{slug(name)}@example.com", pw, MANAGER_TYPE, ST["ACTIVE"],
+        mgr_accounts.append((maid, mpid, f"gerente.{slug(name)}@{mail_domain()}", pw, MANAGER_TYPE, ST["ACTIVE"],
                              Raw("'{}'::jsonb"), created))
         collab_rows.append((uid("collab", k), mpid, sid, ST["ACTIVE"], created))
         stores.append({"id": sid, "name": name, "code": code, "user": False, "branches": brs, "created": created,
@@ -666,9 +698,26 @@ def main():
     stmts += insert("order_addresses", ["id", "order_id", "address_line", "address_complement", "city", "department", "country",
                                         "latitude", "longitude", "created_at"], addr_rows)
 
+    if args.local:
+        # Dueño con rol OWNER (todos los permisos) y solicitud ACTIVE con plan pagado: el portal abre sin más pasos.
+        for k, row in enumerate(store_rows):
+            sid, collab, maid = row[0], uid("collab", k), mgr_accounts[k][0]
+            role = uid("owner-role", k)
+            stmts.append(f"INSERT INTO roles (id, store_id, code, name) VALUES ('{role}', '{sid}', 'OWNER', 'Propietario') "
+                         "ON CONFLICT DO NOTHING;")
+            stmts.append(f"INSERT INTO roles_permissions (role_id, permission_id) SELECT '{role}', id FROM permissions "
+                         "ON CONFLICT DO NOTHING;")
+            stmts.append(f"INSERT INTO roles_collaborators (collaborator_id, role_id) VALUES ('{collab}', '{role}') "
+                         "ON CONFLICT DO NOTHING;")
+            stmts.append("INSERT INTO seller_applications (id, applicant_account_id, store_id, plan_id, selected_plan_id, "
+                         "legal_type, status, configuration_completed_at, trial_starts_at, trial_ends_at, paid_through) "
+                         f"VALUES ('{uid('application', k)}', '{maid}', '{sid}', '{LOCAL_PLAN_ID}', '{LOCAL_PLAN_ID}', "
+                         "'LEGAL_ENTITY', 'ACTIVE', now(), now() - interval '30 days', now() - interval '1 day', "
+                         "now() + interval '5 years') ON CONFLICT DO NOTHING;")
+
     os.makedirs(args.out_dir, exist_ok=True)
     for f in os.listdir(args.out_dir):
-        if f.startswith("seed_") and f.endswith(".sql"):
+        if f.startswith(("seed_", "local_seed_")) and f.endswith(".sql"):
             os.remove(os.path.join(args.out_dir, f))
     end = "ROLLBACK;" if args.rollback else "COMMIT;"
     limit = 10 ** 12 if args.single else args.max_part_kb * 1024
@@ -679,18 +728,23 @@ def main():
         cur.append(st); size += len(st)
     parts.append(cur)
     for i, p in enumerate(parts, 1):
-        with open(os.path.join(args.out_dir, f"seed_{i:02d}.sql"), "w", encoding="utf-8") as fh:
-            fh.write(f"-- Autopartco datos sintéticos, parte {i}/{len(parts)} (seed={args.seed}, scale={sc})\nBEGIN;\n"
+        prefix = "local_seed_" if args.local else "seed_"
+        with open(os.path.join(args.out_dir, f"{prefix}{i:02d}.sql"), "w", encoding="utf-8") as fh:
+            guard = LOCAL_GUARD if args.local else ""
+            fh.write(f"-- Autopartco datos sintéticos, parte {i}/{len(parts)} (seed={args.seed}, scale={sc})\nBEGIN;\n" + guard
                      + "\n".join(p) + f"\n{end}\n")
 
     total_rows = sum(map(len, (loc_rows, persons, mgr_persons, accounts, mgr_accounts, store_rows, branch_rows, collab_rows,
                                product_rows, image_rows, inv_rows, order_rows, sale_rows, detail_rows, pay_rows, addr_rows)))
     print(f"Archivos: {len(parts)} en {args.out_dir}")
     print(f"clientes={len(persons)} gerentes={len(mgr_persons)} almacenes nuevos={len(store_rows)} sucursales={len(branch_rows)}")
-    print(f"productos={len(product_rows)} (almacén de {USER_EMAIL}: {len(prod_by_store[USER_STORE['id']])}) imágenes={len(image_rows)}")
+    print(f"productos={len(product_rows)} (almacén de {USER_EMAIL}: {len(prod_by_store.get(USER_STORE['id'], []))}) imágenes={len(image_rows)}")
     print(f"inventario={len(inv_rows)} pedidos={len(order_rows)} ventas={len(sale_rows)} líneas={len(detail_rows)} pagos={len(pay_rows)}")
     print(f"estados de pedido: {state_counts}")
     print(f"filas totales: {total_rows}")
+    if args.local:
+        print(f"cuentas locales: gerente.<almacén>@local.test y clientes @local.test, contraseña {LOCAL_PASSWORD}")
+        return
     user_orders = sum(1 for r in sale_rows if r[2] in {b['id'] for b in stores[0]['branches']})
     print(f"ventas del almacén del usuario: {user_orders}")
 

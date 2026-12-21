@@ -125,6 +125,8 @@ public class WebSecurityConfig {
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/search/suggest"),
                 // marketplace: clic en un resultado de búsqueda (sin datos personales, con límite por IP).
                 new PublicRoute(HttpMethod.POST, ApiPaths.MARKETPLACE + "/search/click"),
+                // RUM: Web Vitals muestreadas del navegador (sin datos personales, con límite por IP).
+                new PublicRoute(HttpMethod.POST, ApiPaths.BASE + "/rum"),
                 // marketplace: inicio v2 (cifras, categorías, cercanía y destacados; precios generales, con límite por IP).
                 new PublicRoute(HttpMethod.GET, ApiPaths.MARKETPLACE + "/home"),
                 // marketplace: anuncios de categoría y de producto relacionado (con límite por IP).

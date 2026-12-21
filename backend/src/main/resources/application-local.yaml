@@ -1,0 +1,10 @@
+# Perfil local (T1 de PLAN-fundacion-v3): BD de Docker de tools/local, nunca la del .env.
+# Arranque: $env:SPRING_PROFILES_ACTIVE='local'; ./mvnw spring-boot:run   (guía: docs/deploy/entorno-local.md)
+spring:
+  datasource:
+    url: "jdbc:postgresql://localhost:54329/autopartco"
+    username: "postgres"
+    password: "local"
+  jpa:
+    hibernate:
+      ddl-auto: none
