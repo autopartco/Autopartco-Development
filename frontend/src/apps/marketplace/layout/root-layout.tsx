@@ -46,7 +46,9 @@ export function RootLayout() {
         Saltar al contenido
       </a>
       <SiteHeader />
-      <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
+      {/* Al menos una pantalla bajo la cabecera: el pie queda fuera de la primera pintura y no salta cuando el
+          esqueleto o el código de la página dejan paso al contenido (CLS). */}
+      <main id="contenido" tabIndex={-1} className="min-h-[calc(100svh-var(--header-h))] flex-1 outline-none">
         <Suspense fallback={<PageFallback />}>
           <Outlet />
         </Suspense>
