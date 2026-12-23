@@ -1,6 +1,6 @@
-# ADR 0014 — LCP del marketplace: carcasa prerenderizada y HTML en el borde
+# ADR 0014 — LCP del marketplace: carcasa prerenderizada en las rutas sin datos
 
-- Estado: **Propuesto** (2026-12-23)
+- Estado: **Aceptado con cambios** (2026-12-23). Se descarta el middleware de Vercel (antes 2.2) por coste, por decisión del usuario. El nombre del archivo se conserva para no romper enlaces.
 - Autor: sesión `arquitecto`
 - Relacionado: `docs/architecture/PLAN-lcp-marketplace.md` (plan de tareas), `tools/perf`, rama `fix/cls-marketplace` (75dede6e, CLS), F6 de `PLAN-f6-apps-frontend.md` (topes de `check-bundle.mjs`).
 
@@ -36,7 +36,7 @@ Lo que muestran las trazas:
    - Ese servicio baja su chunk solo después de montar la página. Luego hace `POST /auth/refresh`, que para un visitante siempre devuelve 401.
    - En `/producto/:id` el producto se pide a los 4,5 s, justo cuando termina el refresh. Sin esa espera saldría unos 0,6–0,9 s antes.
 
-Conclusión: si el LCP depende de que React pinte, no puede bajar de unos 2,6 s con este perfil, ni con HTTP/2 ni con la CPU a 1x. La única palanca que lo deja por debajo de 2,5 s es que el HTML ya traiga el contenido que está sobre el pliegue.
+Conclusión: si el LCP depende de que React pinte, no puede bajar de unos 2,6 s con este perfil, ni con HTTP/2 ni con la CPU a 1x. La única palanca que lo deja por debajo de 2,5 s es que el HTML ya traiga el contenido que está sobre el pliegue. Sin un servicio que genere HTML por petición, eso solo es posible en las rutas cuyo contenido sobre el pliegue no depende de datos.
 
 ## 2. Decisiones
 
@@ -49,21 +49,22 @@ Conclusión: si el LCP depende de que React pinte, no puede bajar de unos 2,6 s 
 - La cabecera de la carcasa es estática, con la misma altura (`--header-h`) y los mismos tokens. La búsqueda es un `<form action="/buscar">` normal, así que funciona antes de que cargue el JS.
 - Sigue el sistema de diseño: tokens, contraste, objetivos de 44 px y esqueleto con `ap-skeleton-delay` (§22.5).
 
-### 2.2 HTML en el borde para las rutas con datos
+### 2.2 Las rutas con datos quedan fuera del objetivo de 2,5 s
 
-- `/producto/:id`, `/tiendas/:id`, `/categoria/:slug`, `/servicio/:id` y `/buscar` pasan por un Routing Middleware de Vercel (`frontend/middleware.ts`, sin dependencias).
-- El middleware toma la plantilla de su tipo de ruta. Esa plantilla se genera en el build igual que en 2.1, con marcadores en lugar de los datos.
-- Pide a la API pública el dato que va sobre el pliegue: el nombre del producto, del almacén, de la categoría o del servicio. En `/buscar` la consulta sale de la URL y no se pide nada a la API.
-- Inserta ese dato escapado, junto con `<title>`, la meta descripción y Open Graph.
-- **Límite de espera: 400 ms.** Si la API falla o tarda más, el middleware devuelve la plantilla sin datos. Eso equivale a lo que se sirve hoy, así que la página nunca queda peor.
-- El middleware nunca reenvía cookies ni `Authorization` a la API.
-- El precio no va en el HTML, porque depende de quién compra. Lo pinta la app.
-- Efecto añadido: los enlaces compartidos por WhatsApp muestran el nombre del producto.
+- `/producto/:id`, `/tiendas/:id`, `/categoria/:slug`, `/servicio/:id` y `/buscar` siguen con el `index.html` común y sin carcasa.
+- Su título depende de la API (o, en `/buscar`, de la consulta de la URL). Una carcasa del build sin ese dato pintaría un `<h1>` distinto, y Chrome registraría el de React como un LCP nuevo.
+- Solo mejoran por 2.4, que adelanta sus datos unos 0,6–0,9 s. Su LCP esperado queda entre 3,5 y 6 s.
+- **Descartado: middleware de Vercel** (Routing Middleware que rellenaba una plantilla con el dato público). Bajaría estas rutas a unos 1,4–2,0 s, pero cada carga completa sería una invocación cobrada y el usuario no puede asumir ese coste.
+- **Alternativa futura sin coste: prerender del catálogo en el build.** El build pediría a la API los productos, almacenes, categorías y servicios publicados y escribiría un HTML por URL con su título. Límites:
+  - hay que reconstruir y desplegar cada vez que cambia el catálogo (alta, baja o cambio de nombre), y el tiempo de build crece con el número de productos;
+  - entre un cambio de nombre y el siguiente build, el HTML trae el nombre antiguo. React pinta el nuevo, Chrome registra un segundo LCP y en esa URL se pierde la mejora (y se ve el cambio de texto);
+  - las URL que no existían en el build (productos nuevos) y `/buscar` siguen sin carcasa.
+  Se reabre si el RUM (tarea 10) muestra que las rutas con datos son la mayoría de las cargas completas.
 
 ### 2.3 Traspaso de la carcasa a la app
 
 - La carcasa vive en `<div id="app-shell">`, delante de `#root`. Mientras exista, `#root` queda oculto por CSS.
-- La página que corresponde a la carcasa llama a `useShellHandoff(ready)` cuando su contenido sobre el pliegue está pintado. En las páginas con datos eso es cuando llegan los datos.
+- La página que corresponde a la carcasa llama a `useShellHandoff(true)` al montar, porque su contenido sobre el pliegue no espera datos.
 - `useShellHandoff` retira la carcasa y muestra `#root` en un `useLayoutEffect`, antes de pintar. No hay ningún fotograma intermedio, así que no hay salto (CLS) ni parpadeo. El `<h1>` de React mide lo mismo, así que Chrome no registra un LCP nuevo.
 - Si la ruta no es de las de la carcasa, o pasan 10 s, la carcasa se retira al montar la app.
 - No se usa `hydrateRoot`. Exigiría que las rutas existan de forma síncrona al arrancar, y hoy se añaden con `patchRoutesOnNavigation`.
@@ -74,13 +75,14 @@ Conclusión: si el LCP depende de que React pinte, no puede bajar de unos 2,6 s 
 - Sin esa pista, los GET del catálogo salen sin token y sin esperar. La sesión se recupera en segundo plano, como ahora.
 - Con la pista, todo sigue como hoy, porque el precio depende de quién compra.
 - No se cambia nada en el backend.
+- Es la única mejora de las rutas con datos (2.2).
 
 ### 2.5 Se mide como en producción
 
-- `tools/perf` incorpora un servidor que imita a Vercel: HTTP/2, brotli, las cabeceras de `vercel.json`, las reescrituras a las carcasas y el middleware, que importa de `frontend/middleware.ts`.
+- `tools/perf` incorpora un servidor que imita a Vercel: HTTP/2, brotli, las cabeceras de `vercel.json` y las reescrituras a las carcasas.
 - También incorpora visitas en frío (`--fresh`). Hoy un mismo contexto sirve todas las visitas, así que de la segunda en adelante el JS sale de la caché.
-- El criterio es un LCP p75 ≤ 2,5 s con `--runs 5 --fresh` contra ese servidor.
-- La validación final se hace contra un preview de Vercel.
+- El criterio es un LCP p75 ≤ 2,5 s con `--runs 5 --fresh` contra ese servidor, solo en `/`, `/categorias`, `/servicios` y `/tiendas`. Las rutas con datos y `/carrito` se miden e informan, pero no cuentan para `--gate`.
+- La validación final se hace contra un preview de Vercel solo si no tiene coste (los previews del plan Hobby no se cobran).
 
 ## 3. Opciones descartadas
 
@@ -89,9 +91,10 @@ Conclusión: si el LCP depende de que React pinte, no puede bajar de unos 2,6 s 
 | (2) Nueva división del bundle con topes revisados | Precargar todo el JS desde el HTML no cambia el LCP (de 4,5–7,4 a 4,9–6,0 s, dentro del ruido). Agrupar chunks solo añade de 20 a 150 kB. Los topes de `check-bundle.mjs` se mantienen. |
 | (3) Quitar la cascada de `patchRoutesOnNavigation` | Mismo experimento: aunque las rutas y sus dependencias se pidan al inicio, el enlace sigue saturado. Quitarla solo rompería el aislamiento entre apps de F6. |
 | (1) solo con carcasas escritas a mano | Basta un `<h1>` 3 % mayor en React para volver a 4,5–7,4 s (punto 4 del contexto). |
-| SSR completo (modo framework de React Router) o render en el backend | Habría que reescribir el router, los servicios y el despliegue. 2.1 y 2.2 consiguen el mismo LCP sin tocar la app. |
+| SSR completo (modo framework de React Router) o render en el backend | Habría que reescribir el router, los servicios y el despliegue, y necesitaría un servidor de HTML por petición. |
+| Middleware de Vercel para las rutas con datos | Coste por invocación que el usuario no puede asumir (2.2). |
 | Bajar el JS crítico a menos de 100 kB | Con la CPU a 1x la cabecera llega a los 2,2 s. Haría falta quitar más de la mitad del JS, y React con Base UI no lo permite. |
-| (4) por sí sola | Ahorra 0,6–0,9 s en las rutas con datos. Se mantiene (2.4) porque acorta el tiempo que la carcasa está estática y mejora el caso sin middleware, pero no alcanza el objetivo. |
+| (4) por sí sola | Ahorra 0,6–0,9 s en las rutas con datos. Se mantiene (2.4) porque es la única mejora de las rutas con datos, pero no alcanza el objetivo. |
 | (5) por sí sola | HTTP/2 baja el LCP a 4,5–7,4 s. Es la forma correcta de medir (2.5), no una solución. |
 
 ## 4. Impacto esperado
@@ -99,7 +102,7 @@ Conclusión: si el LCP depende de que React pinte, no puede bajar de unos 2,6 s 
 | Rutas | Mecanismo | LCP p75 esperado (HTTP/2) |
 |---|---|---|
 | `/`, `/categorias`, `/servicios`, `/tiendas` | Carcasa del build (2.1) | 1,1–1,8 s. Medido en `/` y `/carrito` con un `<h1>` idéntico. |
-| `/producto/:id`, `/tiendas/:id`, `/categoria/:slug`, `/servicio/:id`, `/buscar` | Middleware (2.2) | 1,4–2,0 s, estimado: el TTFB sube de 0,2 a 0,6 s como máximo. Se confirma en la tarea 9. |
+| `/producto/:id`, `/tiendas/:id`, `/categoria/:slug`, `/servicio/:id`, `/buscar` | Solo la pista de sesión (2.4) | 3,5–6 s, fuera del objetivo (2.2). |
 | `/carrito` | Sin carcasa (ver §5) | Unos 4,2 s. Con 2.4 la sesión deja de retrasarlo. |
 
 ## 5. Consecuencias y riesgos
@@ -109,10 +112,9 @@ Conclusión: si el LCP depende de que React pinte, no puede bajar de unos 2,6 s 
   - Casi nunca es la página de entrada: el LCP solo cuenta en cargas completas, y a `/carrito` se llega navegando dentro de la app.
   - La tarea 10 lo comprueba con RUM (`web_vitals_daily` por ruta).
   - `tools/perf` lo sigue midiendo, pero no lo cuenta para el criterio.
-- **XSS en el middleware.** Los nombres de productos y almacenes los escriben los vendedores. Cada valor se escapa como texto HTML y como atributo, y se prueba con cargas maliciosas.
-  - La CSP (`script-src 'self'`) no cambia. La carcasa no lleva ningún script en línea.
-- **La imagen puede pasar a ser el LCP.** Con fotos reales en producción, la imagen principal del producto puede ser mayor que el `<h1>`. La plantilla de producto la incluye con `fetchpriority="high"` y `<link rel="preload">`. La tarea 9 lo comprueba con datos de producción.
-- **Coste y latencia en Vercel.** El middleware se ejecuta una vez por carga completa de esas rutas, no en `/assets`. Hay que revisar los límites del plan y autorizar el servicio. Desde el borde hasta el VPS (Boston) se suman unos 100–200 ms. El límite de 400 ms los acota.
+- **Seguridad.** Las carcasas son estáticas y no llevan datos de vendedores ni scripts en línea. La CSP (`script-src 'self'`) no cambia.
+- **Sin coste nuevo.** Las carcasas son archivos estáticos del build. No hay funciones ni middleware en Vercel.
+- **Las rutas con datos siguen lentas** (3,5–6 s). Si el RUM muestra que son la mayoría de las cargas completas, se reabre el prerender del catálogo (2.2).
 - **Las carcasas tienen que seguir iguales a la app.** Si un cambio en `PageHeader` o en el hero rompe la igualdad, el LCP vuelve a 5 s sin que nadie lo note. Por eso `tools/perf` comprueba en cada ruta que solo hay un elemento LCP y que llega antes de 2,5 s.
 - **Interactividad.** Mientras la carcasa está visible, la página no es interactiva salvo los enlaces y el formulario de búsqueda. El INP no empeora, porque la app sigue llegando cuando llega hoy (unos 3,6 s).
 - **Desajuste entre versiones.** Plantilla, CSS y JS salen del mismo build, así que no puede llegar una carcasa de una versión con el JS de otra.
