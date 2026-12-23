@@ -4,9 +4,9 @@
 //
 //   npm run perf -- [--base http://localhost:5174] [--runs 3] [--desktop] [--rum] [--fresh] [--gate]
 //
-// --fresh abre un contexto nuevo (sin caché ni cookies) en cada visita. --gate sale con 1 si una ruta de entrada
-// (todas menos carrito) tiene un LCP p75 > 2500 ms o registró más de un LCP (el contenido final llegó después de la
-// primera pintura). Con https://localhost (npm run serve) se aceptan certificados autofirmados.
+// --fresh abre un contexto nuevo (sin caché ni cookies) en cada visita. --gate sale con 1 si una ruta con carcasa
+// (inicio, categorias, tiendas, servicios) tiene un LCP p75 > 2500 ms o registró más de un LCP (el contenido final llegó
+// después de la primera pintura). Las demás se informan pero no cuentan (ADR 0014 §2.2). Con https://localhost (npm run serve) se aceptan certificados autofirmados.
 //
 // --rum fuerza el muestreo de lib/rum.ts (Math.random() = 0) para que cada visita llegue a POST /rum y a
 // web_vitals_daily. Solo contra local: nunca lo uses con producción, porque ensucia las métricas reales.
@@ -198,9 +198,10 @@ writeFileSync(report, lines.join('\n') + '\n')
 console.log(`Informe: ${report}`)
 
 if (GATE) {
-  // carrito no es una ruta de entrada: su título depende del carrito guardado en el navegador.
+  // Solo las rutas con carcasa generada en el build (ADR 0014 §2.2): las de datos y carrito se informan pero no cuentan.
+  const GATED = new Set(['inicio', 'categorias', 'tiendas', 'servicios'])
   const failures = results
-    .filter((r) => r.name !== 'carrito')
+    .filter((r) => GATED.has(r.name))
     .flatMap((r) => {
       if (!r.summary) return [`${r.name}: sin medir`]
       const out = []

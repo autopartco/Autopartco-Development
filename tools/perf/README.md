@@ -24,8 +24,9 @@ TTFB. Escribe `out/informe-<fecha>.md` y `.json` con el p75 por ruta (`out/` no 
 4. En otra terminal: `npm run perf -- --base https://localhost:5175 [--runs 5] [--fresh] [--gate] [--desktop] [--rum]`.
 
 - `--fresh`: contexto nuevo (sin caché ni cookies) en cada visita, como la primera visita de un usuario.
-- `--gate`: sale con 1 si alguna ruta de entrada (todas menos `carrito`) tiene un LCP p75 > 2500 ms o registró más de
-  un LCP, es decir, el contenido final llegó después de la primera pintura.
+- `--gate`: sale con 1 si alguna ruta con carcasa (`inicio`, `categorias`, `tiendas` y `servicios`) tiene un LCP p75 por
+  encima de 2500 ms o registró más de un LCP, es decir, el contenido final llegó después de la primera pintura. Las rutas con
+  datos y `carrito` se miden y salen en el informe, pero no cuentan para el umbral (ADR 0014 §2.2).
 - El informe incluye el protocolo, y por ruta el elemento LCP, su tamaño y el número de LCP registrados.
 
 Sin `--base`, el recorrido mide `http://localhost:5174`, el `npx vite preview --port 5174 --strictPort` de antes
