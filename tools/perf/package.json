@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Recorrido de rendimiento (T5 de PLAN-fundacion-v3): LCP, INP, CLS y TTFB por ruta con Playwright.",
   "scripts": {
-    "perf": "node tour.mjs"
+    "perf": "node tour.mjs",
+    "serve": "node serve.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1"

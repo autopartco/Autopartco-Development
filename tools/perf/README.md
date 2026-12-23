@@ -7,15 +7,29 @@ TTFB. Escribe `out/informe-<fecha>.md` y `.json` con el p75 por ruta (`out/` no 
 ## Uso
 
 1. Entorno local (`docs/deploy/entorno-local.md`): Postgres de Docker y backend con el perfil `local`.
-2. Build del frontend servido en `5174` (CORS lo permite por defecto):
+2. Una vez, en `tools/perf`: `npm ci` y `npx playwright install chromium`.
+3. Build del frontend con la API en el mismo origen y servidor de medición (HTTP/2, como Vercel):
 
    ```powershell
    cd frontend
-   $env:VITE_API_BASE_URL='http://localhost:8081/api/v1'; npm run build; npx vite preview --port 5174 --strictPort
+   $env:VITE_API_BASE_URL='https://localhost:5175/api/v1'; npm run build
+   cd ../tools/perf
+   npm run serve
    ```
 
-3. Una vez, en `tools/perf`: `npm ci` y `npx playwright install chromium`.
-4. `npm run perf -- [--runs 3] [--desktop] [--rum] [--base http://localhost:5174]`.
+   `serve.mjs` sirve `frontend/dist` en `https://localhost:5175` con HTTP/2, brotli y las reescrituras y cabeceras
+   de `frontend/vercel.json`, y pasa `/api/v1` al backend (`--api`, por defecto `http://localhost:8081`) sin cabecera
+   `Origin`, así que no hay CORS. La primera vez genera un certificado autofirmado en `out/` con `openssl` (viene con
+   Git para Windows). Opciones: `--dist`, `--port`, `--api`.
+4. En otra terminal: `npm run perf -- --base https://localhost:5175 [--runs 5] [--fresh] [--gate] [--desktop] [--rum]`.
+
+- `--fresh`: contexto nuevo (sin caché ni cookies) en cada visita, como la primera visita de un usuario.
+- `--gate`: sale con 1 si alguna ruta de entrada (todas menos `carrito`) tiene un LCP p75 > 2500 ms o registró más de
+  un LCP, es decir, el contenido final llegó después de la primera pintura.
+- El informe incluye el protocolo, y por ruta el elemento LCP, su tamaño y el número de LCP registrados.
+
+Sin `--base`, el recorrido mide `http://localhost:5174`, el `npx vite preview --port 5174 --strictPort` de antes
+(HTTP/1.1, build con `VITE_API_BASE_URL='http://localhost:8081/api/v1'`).
 
 Mide el build, no `npm run dev`: el servidor de desarrollo sirve cientos de módulos sueltos y los tiempos no se parecen
 a producción.
