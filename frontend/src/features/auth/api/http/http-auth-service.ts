@@ -1,7 +1,8 @@
-import { apiRequest } from '@/lib/api'
+import { ApiError, apiRequest } from '@/lib/api'
 import type { components } from '@/lib/api-schema'
 import { withLegacyGet } from '@/lib/legacy-token-route'
 import { rolesFromAccessToken } from '../../lib/jwt'
+import { clearSessionHint, setSessionHint } from '../../session-hint'
 import { getSession, setSession } from '../../session-store'
 import { TwoFactorRequiredError, type AuthService, type RegistrationResult, type Session, type VerifyEmailResult } from '../types'
 
@@ -81,6 +82,13 @@ export function createHttpAuthService(): AuthService {
     // Renueva 30 s antes de que venza para no fallar en mitad de una petición.
     if (!dto.accessToken) throw new Error('El servidor no entregó la sesión. Intenta ingresar de nuevo.')
     tokens = { access: dto.accessToken, renewAt: Date.now() + Math.max(0, dto.expiresIn - 30) * 1000 }
+    // Login, registro con sesión, 2FA, restore y cada refresh pasan por aquí.
+    setSessionHint()
+  }
+
+  /** Solo un 401 prueba que no hay sesión; un error de red no, y la pista se conserva. */
+  function dropHintOnUnauthorized(error: unknown) {
+    if (error instanceof ApiError && error.status === 401) clearSessionHint()
   }
 
   /** Roles del access token vigente (solo para la UI: ver `lib/jwt.ts`). */
@@ -113,8 +121,9 @@ export function createHttpAuthService(): AuthService {
         keep(await refreshSession())
         syncRoles()
         return tokens?.access
-      } catch {
+      } catch (error) {
         tokens = undefined
+        dropHintOnUnauthorized(error)
         return undefined
       } finally {
         renewing = undefined
@@ -132,8 +141,9 @@ export function createHttpAuthService(): AuthService {
       // Sin sesión previa, el refresh falla (401) y la app muestra la pantalla de ingreso.
       try {
         keep(await refreshSession())
-      } catch {
+      } catch (error) {
         tokens = undefined
+        dropHintOnUnauthorized(error)
         return undefined
       }
       for (const listener of [...restoredListeners]) listener()
@@ -196,6 +206,7 @@ export function createHttpAuthService(): AuthService {
       // Renueva el access token con la cookie si hace falta: el logout exige access token.
       const token = await accessToken()
       tokens = undefined
+      clearSessionHint()
       if (!token) return
       // Revoca la sesión y el servidor borra la cookie; si falla, la sesión local ya se cerró igual.
       await apiRequest<void>(PATHS.logout, { method: 'POST', token, credentials: 'include' }).catch(() => undefined)
