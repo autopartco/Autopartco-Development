@@ -3,6 +3,7 @@ package com.autopartco.backend.core.payments.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.lang.reflect.Method;
+import java.security.CodeSource;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -40,6 +41,10 @@ class SchedulerLockCoverageTest {
 
         for (BeanDefinition definition : scanner.findCandidateComponents("com.autopartco.backend")) {
             Class<?> type = ClassUtils.forName(definition.getBeanClassName(), getClass().getClassLoader());
+            if (isTestClass(type)) {
+                // Fixtures de prueba (p. ej. ScheduledLockRuleTest.Unlocked) violan la regla a propósito.
+                continue;
+            }
             for (Method method : type.getDeclaredMethods()) {
                 if (!method.isAnnotationPresent(Scheduled.class) && !method.isAnnotationPresent(Schedules.class)) {
                     continue;
@@ -60,5 +65,10 @@ class SchedulerLockCoverageTest {
         assertThat(scheduled).as("métodos @Scheduled encontrados").isGreaterThan(0);
         assertThat(missing).as("@Scheduled sin @SchedulerLock").isEmpty();
         assertThat(duplicates).as("nombres de lock repetidos").isEmpty();
+    }
+
+    private static boolean isTestClass(Class<?> type) {
+        CodeSource source = type.getProtectionDomain().getCodeSource();
+        return source != null && source.getLocation().toString().contains("/test-classes/");
     }
 }
