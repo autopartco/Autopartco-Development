@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { BriefcaseBusinessIcon, CogIcon, MenuIcon, StoreIcon, WrenchIcon } from 'lucide-react'
+import { BriefcaseBusinessIcon, MenuIcon, StoreIcon } from 'lucide-react'
 import { useSellerCta } from '@/features/seller/hooks'
 import { Container } from '@/components/common/page-header'
 import { Logo } from '@/components/common/logo'
@@ -13,30 +13,18 @@ import { SearchBox } from '@/features/marketplace/components/search/search-box'
 import { useHeroSearchVisible } from '@/features/marketplace/lib/hero-search-visibility'
 import { CartIndicator } from '@/features/cart/components/cart-indicator'
 import { HeaderAccount, MobileMenuAccount } from '@/features/auth/components/account-menu'
-
-/** `also`: rutas hijas que cuentan como la misma sección (categoría y producto pertenecen a Repuestos; el servicio, a Servicios). */
-const NAV = [
-  { to: '/categorias', label: 'Repuestos', icon: CogIcon, also: ['/categoria/', '/producto/'] },
-  { to: '/servicios', label: 'Servicios', icon: WrenchIcon, also: ['/servicio/'] },
-  { to: '/tiendas', label: 'Tiendas', icon: StoreIcon, also: [] as string[] },
-]
-
-function isSectionActive(item: (typeof NAV)[number], pathname: string, isActive: boolean): boolean {
-  return isActive || item.also.some((prefix) => pathname.startsWith(prefix))
-}
-
-/**
- * Enlace de la cabecera grafito (§3.5): la página activa se marca con una línea roja
- * (`ap-red-on-dark`, 4.6:1 sobre grafito) y texto blanco; el resto en gris claro.
- */
-function navClass({ isActive }: { isActive: boolean }) {
-  return cn(
-    'relative inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-md px-2.5 text-sm font-medium transition-colors duration-150 lg:h-10',
-    'hover:bg-sidebar-accent hover:text-ap-white',
-    'after:absolute after:inset-x-2.5 after:-bottom-0.5 after:h-0.5 after:bg-ap-red-on-dark after:opacity-0 after:transition-opacity after:duration-150',
-    isActive ? 'text-ap-white after:opacity-100' : 'text-ap-on-dark-muted',
-  )
-}
+import {
+  HEADER_ACTIONS_CLASS,
+  HEADER_CLASS,
+  HEADER_GRID_CLASS,
+  HEADER_LOGO_CLASS,
+  HEADER_NAV_CLASS,
+  headerSearchBoxClass,
+  headerSearchCellClass,
+  isSectionActive,
+  NAV,
+  navClass,
+} from './layout-frame'
 
 /** Enlace del menú móvil (panel claro): el activo lleva fondo papel y línea de acento roja. */
 function menuLinkClass({ isActive }: { isActive: boolean }) {
@@ -137,21 +125,21 @@ export function SiteHeader() {
   const heroSearchVisible = useHeroSearchVisible()
   const hideSearch = pathname === '/' && heroSearchVisible
   return (
-    <header className="ap-surface-dark sticky top-0 z-40 bg-ap-graphite" style={{ viewTransitionName: 'site-header' }}>
-      <Container className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 [grid-template-areas:'logo_actions'_'search_search'] xl:h-16 xl:grid-cols-[auto_minmax(12rem,1fr)_auto_auto] xl:gap-x-4 xl:[grid-template-areas:'logo_search_nav_actions']">
-        <div className="flex h-14 items-center [grid-area:logo] xl:h-auto">
+    <header className={HEADER_CLASS} style={{ viewTransitionName: 'site-header' }}>
+      <Container className={HEADER_GRID_CLASS}>
+        <div className={HEADER_LOGO_CLASS}>
           <Logo tone="dark" compact />
         </div>
         {/* En móvil la ubicación va junto al buscador: en la fila del logo no cabe sin solaparse con el imagotipo. */}
-        <div className={cn('flex min-w-0 items-center gap-1 pb-3 [grid-area:search] xl:min-w-48 xl:max-w-2xl xl:pb-0', hideSearch && 'md:max-xl:hidden')}>
+        <div className={headerSearchCellClass(hideSearch)}>
           {/* En el inicio se oculta mientras el buscador del hero está a la vista; oculto no es enfocable (`inert`). */}
-          <div inert={hideSearch} className={cn('min-w-0 flex-1', hideSearch && 'hidden xl:invisible xl:block')}>
+          <div inert={hideSearch} className={headerSearchBoxClass(hideSearch)}>
             <SearchBox tone="dark" shortcut className="min-w-0 flex-1" />
           </div>
           <LocationPicker className="ml-auto md:hidden" />
         </div>
         {/* Enlaces desde xl, en la misma fila; por debajo van en el menú para dejar sitio a la ciudad y a la cuenta. */}
-        <nav aria-label="Principal" className="hidden min-w-0 items-center gap-0 [grid-area:nav] xl:flex">
+        <nav aria-label="Principal" className={HEADER_NAV_CLASS}>
           {NAV.map((item) => (
             <NavLink
               key={item.to}
@@ -162,7 +150,7 @@ export function SiteHeader() {
             </NavLink>
           ))}
         </nav>
-        <div className="flex min-w-0 items-center justify-end gap-0.5 *:shrink-0 [grid-area:actions]">
+        <div className={HEADER_ACTIONS_CLASS}>
           <SellerHeaderLink />
           <span className="mx-1.5 hidden h-5 w-px bg-ap-line-on-dark xl:block" aria-hidden />
           {/* `shrink!`: único elemento de las acciones que se recorta (trunca la ciudad) si falta espacio. */}

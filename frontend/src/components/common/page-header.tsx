@@ -46,6 +46,9 @@ export function Container({ className, children }: { className?: string; childre
   return <div className={cn('mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8', className)}>{children}</div>
 }
 
+/** Relleno vertical de las páginas internas del marketplace (`<Container className={PAGE_PADDING_CLASS}>`). */
+export const PAGE_PADDING_CLASS = 'py-6 sm:py-8'
+
 interface PageIntroProps {
   crumbs: Crumb[]
   /**

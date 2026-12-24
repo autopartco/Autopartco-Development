@@ -1,19 +1,19 @@
 import { createElement } from 'react'
 import { Link } from 'react-router'
 import { ArrowRightIcon, ChevronRightIcon } from 'lucide-react'
-import { Container, PageIntro } from '@/components/common/page-header'
+import { Container, PAGE_PADDING_CLASS } from '@/components/common/page-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ServiceCategories } from '@/features/services/components/service-categories'
 import { useServiceCategories } from '@/features/services/hooks'
 import { SERVICES_PATH } from '@/features/services/lib/paths'
-import { formatNumber, pluralize } from '@/lib/format'
+import { formatNumber } from '@/lib/format'
 import type { HomeCategory } from '../api/types'
 import { SearchBox } from '../components/search/search-box'
 import { categoryIcon } from '../home/category-icons'
 import { useHome } from '../hooks'
 import { humanizeCode } from '../lib/humanize-code'
 import { categoryPath } from '../lib/paths'
+import { CATEGORIES_DOCUMENT_TITLE, CategoriesIntro, CategoriesSkeleton } from './categories-parts/categories-intro'
 
 const FEATURED_COUNT = 4
 const NO_QUERY = {}
@@ -73,35 +73,6 @@ function Compact({ category }: { category: HomeCategory }) {
   )
 }
 
-function CategoriesSkeleton() {
-  return (
-    <div>
-      <span className="sr-only" role="status">
-        Cargando categorías
-      </span>
-      <ul className="grid grid-cols-2 gap-x-4 lg:grid-cols-4" aria-hidden>
-        {Array.from({ length: 4 }, (_, index) => (
-          <li key={index} className="flex min-h-36 flex-col justify-between border-t-2 border-ap-graphite p-3 sm:p-4">
-            <Skeleton className="size-7" />
-            <span className="flex flex-col gap-2">
-              <Skeleton className="h-5 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
-            </span>
-          </li>
-        ))}
-      </ul>
-      <ul className="mt-10 grid grid-cols-2 gap-x-4 lg:grid-cols-4" aria-hidden>
-        {Array.from({ length: 8 }, (_, index) => (
-          <li key={index} className="flex flex-col gap-2 border-t border-ap-line py-4">
-            <Skeleton className="h-5 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
 /**
  * Índice de categorías de repuestos. Nombres, enlaces y conteos salen de `GET /marketplace/home` (una sola llamada, ya
  * usada por el inicio): las 4 con más repuestos van destacadas y el resto en índice compacto por nombre. Debajo, los
@@ -125,19 +96,9 @@ export default function CategoriesPage() {
   const total = categories?.reduce((sum, item) => sum + item.productCount, 0)
 
   return (
-    <Container className="py-6 sm:py-8">
-      <title>Categorías de repuestos | Autopartco</title>
-      <PageIntro
-        crumbs={[{ label: 'Inicio', to: '/' }, { label: 'Categorías' }]}
-        label={categories ? `Catálogo / ${pluralize(categories.length, 'categoría', 'categorías')}` : 'Catálogo / Categorías'}
-        title="Categorías de repuestos"
-        description={
-          <p>
-            Elige el sistema que vas a reparar.
-            {total ? ` Hay ${pluralize(total, 'repuesto publicado', 'repuestos publicados')} por almacenes verificados.` : null}
-          </p>
-        }
-      />
+    <Container className={PAGE_PADDING_CLASS}>
+      <title>{CATEGORIES_DOCUMENT_TITLE}</title>
+      <CategoriesIntro count={categories?.length} total={total} />
 
       {home.status === 'error' ? (
         <ErrorState title="No pudimos cargar las categorías" onRetry={home.retry} />

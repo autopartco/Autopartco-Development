@@ -131,6 +131,11 @@
     }
 }
 
+/* Carcasa del build (ADR 0014 §2.3): mientras exista `#app-shell`, la app monta oculta detrás y la retira el traspaso. */
+#app-shell ~ #root {
+    display: none;
+}
+
 @theme inline {
     --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --font-heading: var(--font-sans);
