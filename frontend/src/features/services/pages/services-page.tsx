@@ -1,4 +1,5 @@
 import { Container, PAGE_PADDING_CLASS } from '@/components/common/page-header'
+import { useShellHandoff } from '@/shell/handoff'
 import { ServiceCategories } from '../components/service-categories'
 import { ServiceResults } from '../components/service-results'
 import { SERVICES_CATEGORIES_SECTION_CLASS, ServicesIntro } from '../components/services-intro'
@@ -11,6 +12,7 @@ import { servicesDocumentTitle } from '../lib/titles'
  * la URL canónica `/servicios?category=AC`.
  */
 export default function ServicesPage() {
+  useShellHandoff(true)
   const [state, update] = useServiceState()
   const categories = useServiceCategories(state.cityCode)
 

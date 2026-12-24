@@ -92,9 +92,14 @@ function walk(dir) {
 }
 walk(DIST)
 
-/** Como Vercel: primero el sistema de archivos y después la primera reescritura que coincide. */
+/**
+ * Como Vercel: primero el sistema de archivos (con `index.html` como índice de directorio, así que `/` nunca llega a
+ * `rewrites`) y después la primera reescritura que coincide.
+ */
 function resolve(pathname) {
   if (files.has(pathname)) return pathname
+  const index = `${pathname.replace(/\/?$/, '/')}index.html`
+  if (files.has(index)) return index
   for (const rule of REWRITES) if (rule.re.test(pathname)) return files.has(rule.destination) ? rule.destination : null
   return null
 }

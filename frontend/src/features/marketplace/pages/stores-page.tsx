@@ -8,6 +8,7 @@ import { Combobox } from '@/components/ui/combobox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { useShellHandoff } from '@/shell/handoff'
 import { ResultsPagination } from '../components/results-pagination'
 import { errorCopy, useCityOptions } from '../components/search/store-search-support'
 import { StoreResultRow } from '../components/store-card'
@@ -22,6 +23,7 @@ import { STORES_DOCUMENT_TITLE, StoresIntro, StoresListSkeleton, StoresSearchFor
  * (`/tiendas?q=&ciudad=&tipo=&orden=&pagina=`). El tipo y el orden se resuelven en el cliente sobre la página cargada.
  */
 export default function StoresPage() {
+  useShellHandoff(true)
   const [searchParams, setSearchParams] = useSearchParams()
   const q = searchParams.get(SEARCH_PARAMS.q)?.trim() ?? ''
   const cityCode = searchParams.get(SEARCH_PARAMS.cityCode)?.trim() || undefined

@@ -25,9 +25,11 @@ TTFB. Escribe `out/informe-<fecha>.md` y `.json` con el p75 por ruta (`out/` no 
 
 - `--fresh`: contexto nuevo (sin caché ni cookies) en cada visita, como la primera visita de un usuario.
 - `--gate`: sale con 1 si alguna ruta con carcasa (`inicio`, `categorias`, `tiendas` y `servicios`) tiene un LCP p75 por
-  encima de 2500 ms o registró más de un LCP, es decir, el contenido final llegó después de la primera pintura. Las rutas con
-  datos y `carrito` se miden y salen en el informe, pero no cuentan para el umbral (ADR 0014 §2.2).
-- El informe incluye el protocolo, y por ruta el elemento LCP, su tamaño y el número de LCP registrados.
+  encima de 2500 ms o si, en alguna visita, su LCP final no lo pintó la carcasa del build (`#app-shell`) sino la app. Un
+  LCP previo más pequeño (p. ej. texto de la cabecera antes de que llegue la fuente del título) no cuenta. Las rutas
+  con datos y `carrito` se miden y salen en el informe, pero no cuentan para el umbral (ADR 0014 §2.2).
+- El informe incluye el protocolo, y por ruta el elemento LCP, su tamaño, el número de LCP registrados y en cuántas
+  visitas el LCP final salió de la carcasa.
 
 Sin `--base`, el recorrido mide `http://localhost:5174`, el `npx vite preview --port 5174 --strictPort` de antes
 (HTTP/1.1, build con `VITE_API_BASE_URL='http://localhost:8081/api/v1'`).

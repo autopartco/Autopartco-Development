@@ -5,8 +5,9 @@
 //   npm run perf -- [--base http://localhost:5174] [--runs 3] [--desktop] [--rum] [--fresh] [--gate]
 //
 // --fresh abre un contexto nuevo (sin caché ni cookies) en cada visita. --gate sale con 1 si una ruta con carcasa
-// (inicio, categorias, tiendas, servicios) tiene un LCP p75 > 2500 ms o registró más de un LCP (el contenido final llegó
-// después de la primera pintura). Las demás se informan pero no cuentan (ADR 0014 §2.2). Con https://localhost (npm run serve) se aceptan certificados autofirmados.
+// (inicio, categorias, tiendas, servicios) tiene un LCP p75 > 2500 ms o si en alguna visita su LCP final no lo pintó la
+// carcasa del build (#app-shell) sino la app. Las demás se informan pero no cuentan (ADR 0014 §2.2). Con
+// https://localhost (npm run serve) se aceptan certificados autofirmados.
 //
 // --rum fuerza el muestreo de lib/rum.ts (Math.random() = 0) para que cada visita llegue a POST /rum y a
 // web_vitals_daily. Solo contra local: nunca lo uses con producción, porque ensucia las métricas reales.
@@ -45,7 +46,7 @@ const STEPS = [
 
 // Se inyecta antes de que cargue la página: acumula las métricas en window.__perf.
 const OBSERVERS = `(() => {
-  const perf = { lcp: 0, cls: 0, inp: 0, shifts: [], lcpCount: 0, lcpSize: 0, lcpElement: '' };
+  const perf = { lcp: 0, cls: 0, inp: 0, shifts: [], lcpCount: 0, lcpSize: 0, lcpElement: '', lcpShell: false };
   const describe = (n) => {
     if (!n || !n.tagName) return '';
     let s = n.tagName.toLowerCase();
@@ -59,6 +60,7 @@ const OBSERVERS = `(() => {
   };
   on('largest-contentful-paint', (e) => {
     perf.lcp = e.startTime; perf.lcpCount += 1; perf.lcpSize = e.size; perf.lcpElement = describe(e.element);
+    perf.lcpShell = !!(e.element && e.element.closest('#app-shell'));
   });
   on('layout-shift', (e) => { if (!e.hadRecentInput) perf.shifts.push([e.startTime, e.value]); });
   on('event', (e) => { if (e.interactionId) perf.inp = Math.max(perf.inp, e.duration); }, { durationThreshold: 16 });
@@ -106,7 +108,7 @@ async function measure(context, url) {
   return {
     status: response?.status() ?? 0,
     LCP: Math.round(raw.lcp), INP: Math.round(raw.inp), CLS: Number(cls(raw.shifts).toFixed(3)), TTFB: Math.round(raw.ttfb),
-    protocol: raw.protocol, lcpCount: raw.lcpCount, lcpSize: raw.lcpSize, lcpElement: raw.lcpElement,
+    protocol: raw.protocol, lcpCount: raw.lcpCount, lcpSize: raw.lcpSize, lcpElement: raw.lcpElement, lcpShell: raw.lcpShell,
   }
 }
 
@@ -162,11 +164,13 @@ for (const step of STEPS) {
     element: lcpElement,
     size: runs.find((r) => r.lcpElement === lcpElement)?.lcpSize ?? 0,
     maxCount: Math.max(0, ...runs.map((r) => r.lcpCount)),
+    // Visitas cuyo LCP final lo pintó la carcasa del build (`#app-shell`), no la app.
+    fromShell: runs.filter((r) => r.lcpShell).length,
   }
   const protocol = runs[0]?.protocol ?? ''
   results.push({ name: step.name, path: target, runs, summary, lcp, protocol })
   console.log(`- ${step.name} ${target}: ` + METRICS.map((m) => `${m} ${summary[m].p75 ?? '—'}`).join(' · ') +
-    ` · ${protocol} · LCP ${lcp.element || '—'} (${lcp.size}, ${lcp.maxCount}×)`)
+    ` · ${protocol} · LCP ${lcp.element || '—'} (${lcp.size}, ${lcp.maxCount}×, carcasa ${lcp.fromShell}/${runs.length})`)
 }
 await browser.close()
 
@@ -186,10 +190,10 @@ const lines = [
   `Base: \`${BASE}\` (${meta.protocol || '—'}) · perfil: ${meta.profile} · ${RUNS} visitas por ruta` +
     `${FRESH ? ' en frío' : ''} · p75 (⚠ = peor que «bueno» de Web Vitals).`,
   '',
-  '| Ruta | URL | LCP | INP | CLS | TTFB | Elemento LCP | Tamaño | Nº LCP |',
-  '|---|---|---|---|---|---|---|---|---|',
+  '| Ruta | URL | LCP | INP | CLS | TTFB | Elemento LCP | Tamaño | Nº LCP | De la carcasa |',
+  '|---|---|---|---|---|---|---|---|---|---|',
   ...results.map((r) => `| ${r.name} | ${r.path ? `\`${r.path}\`` : 'omitida'} | ` + METRICS.map((m) => fmt(m, r.summary?.[m].p75)).join(' | ') +
-    ` | ${r.lcp?.element ? `\`${r.lcp.element.replaceAll('|', '\\|')}\`` : '—'} | ${r.lcp?.size ?? '—'} | ${r.lcp?.maxCount ?? '—'} |`),
+    ` | ${r.lcp?.element ? `\`${r.lcp.element.replaceAll('|', '\\|')}\`` : '—'} | ${r.lcp?.size ?? '—'} | ${r.lcp?.maxCount ?? '—'} | ${r.lcp ? `${r.lcp.fromShell}/${r.runs.length}` : '—'} |`),
   '',
   'INP sale de una sola interacción (Tab), así que mide la respuesta del teclado, no la de un clic real.',
 ]
@@ -206,7 +210,8 @@ if (GATE) {
       if (!r.summary) return [`${r.name}: sin medir`]
       const out = []
       if (!(r.summary.LCP.p75 <= GOOD.LCP)) out.push(`${r.name}: LCP p75 ${r.summary.LCP.p75 ?? '—'} ms > ${GOOD.LCP}`)
-      if (r.lcp.maxCount > 1) out.push(`${r.name}: ${r.lcp.maxCount} LCP (el contenido final llegó después de la primera pintura)`)
+      const fromApp = r.runs.length - r.lcp.fromShell
+      if (fromApp > 0) out.push(`${r.name}: en ${fromApp} de ${r.runs.length} visitas el LCP final lo pintó la app, no la carcasa`)
       return out
     })
   if (failures.length > 0) {

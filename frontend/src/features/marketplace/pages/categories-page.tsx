@@ -7,6 +7,7 @@ import { ServiceCategories } from '@/features/services/components/service-catego
 import { useServiceCategories } from '@/features/services/hooks'
 import { SERVICES_PATH } from '@/features/services/lib/paths'
 import { formatNumber } from '@/lib/format'
+import { useShellHandoff } from '@/shell/handoff'
 import type { HomeCategory } from '../api/types'
 import { SearchBox } from '../components/search/search-box'
 import { categoryIcon } from '../home/category-icons'
@@ -79,6 +80,7 @@ function Compact({ category }: { category: HomeCategory }) {
  * servicios para el vehículo y una salida a la búsqueda. Sin conteo no se inventa ninguno.
  */
 export default function CategoriesPage() {
+  useShellHandoff(true)
   const home = useHome(NO_QUERY)
   const services = useServiceCategories()
   const categories = home.data?.categories
