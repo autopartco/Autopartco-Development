@@ -202,4 +202,28 @@ Hechas: 0 (PR #224) y 1 (`chore/perf-h2`, 96c7cc86). Secuencia pendiente: 6 → 
 
 ## Partida
 
-Pendiente de la tarea 2. Referencia del ADR 0014: con HTTP/2, LCP p75 de 4,5 a 7,4 s.
+Tarea 2, 2026-12-24: build de `develop` 2796b17f servido con `npm run serve`, medido con
+`npm run perf -- --base https://localhost:5175 --runs 5 --fresh`. Perfil móvil (Pixel 7, CPU 4x, 4G), protocolo h2.
+Valores p75. «Gate» marca las rutas que cuentan para `--gate` (tarea 6).
+
+| Ruta | URL | LCP | Elemento LCP | Tamaño | Nº LCP | CLS | Gate |
+|---|---|---|---|---|---|---|---|
+| inicio | `/` | 6028 ms | `h1#hero-title` «Repuestos y servicios para tu…» | 35125 | 2 | 0,023 | sí |
+| buscar | `/buscar?q=pastillas%20de%20freno` | 5912 ms | `h1` «Resultados para “pastillas de…» | 16836 | 2 | 0 | no |
+| producto | `/producto/065ee359-…` | 5380 ms | `h1` «Pastillas de freno delanteras…» | 30401 | 2 | 0 | no |
+| categorias | `/categorias` | 4548 ms | `h1` «Categorías de repuestos» | 10989 | 2 | 0 | sí |
+| categoria | `/categoria/motor` | 7124 ms | `p` «Sin compatibilidad publicada:…» | 10960 | 3 | 0 | no |
+| tiendas | `/tiendas` | 4720 ms | `p` «Almacenes y talleres cerca de…» | 16280 | 2 | 0 | sí |
+| tienda | `/tiendas/58c4319e-…` | 5412 ms | `h1` «Autopartes El Cóndor» | 9953 | 2 | 0,024 | no |
+| servicios | `/servicios` | 5784 ms | `div` «Alineación, cambio de aceite,…» | 42572 | 2 | 0,044 | sí |
+| carrito | `/carrito` | 4980 ms | `h1` «Tu carrito está vacío» | 9324 | 3 | 0 | no |
+
+Notas:
+
+- Ninguna ruta cumple 2,5 s y todas registran 2 o 3 LCP: el elemento final lo pinta React después de la primera
+  pintura (la cabecera).
+- En `/tiendas` y `/servicios` el LCP no es el `h1`, sino el párrafo de introducción (`p`, `div`). La carcasa de la
+  tarea 3 tiene que reproducir ese bloque con el mismo tamaño, no solo el título.
+- En `/categoria/motor` el LCP es un aviso de compatibilidad que depende de los datos (3 LCP).
+- Una primera pasada tras suspender el equipo dio `/buscar` en 13 s y omitió `producto` (backend en frío). Se repitió
+  con el backend caliente; esta tabla es la segunda pasada.
