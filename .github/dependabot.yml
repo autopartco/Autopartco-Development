@@ -14,3 +14,8 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+    ignore:
+      # JDK 27 rompe la compilación (Lombok: ExceptionInInitializerError en javac EndPosTable).
+      # Subir de versión mayor a mano cuando Lombok la soporte.
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
