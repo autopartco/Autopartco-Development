@@ -3,6 +3,8 @@ package com.autopartco.backend.storesuite.inventory;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.inventory.StockTransfers.TransferSummaryView;
 
 /** Fila del listado de transferencias. */
@@ -15,8 +17,8 @@ public record TransferSummary(
         String mode,
         int totalUnits,
         int itemCount,
-        String notes,
-        String actorName,
+        @Nullable String notes,
+        @Nullable String actorName,
         OffsetDateTime createdAt
 ) {
     static TransferSummary from(TransferSummaryView view) {

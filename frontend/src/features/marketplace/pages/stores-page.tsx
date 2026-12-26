@@ -1,67 +1,29 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { SearchIcon, XIcon } from 'lucide-react'
-import { Container, PageIntro } from '@/components/common/page-header'
-import { EmptyState, ErrorState } from '@/components/common/states'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { useSearchParams } from 'react-router'
+import { XIcon } from 'lucide-react'
+import { Container, PAGE_PADDING_CLASS } from '@/components/common/page-header'
+import { ErrorState } from '@/components/common/states'
 import { Label } from '@/components/ui/label'
 import { Combobox } from '@/components/ui/combobox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { BusinessType, StoreSearchItem } from '../api/types'
+import { useShellHandoff } from '@/shell/handoff'
 import { ResultsPagination } from '../components/results-pagination'
 import { errorCopy, useCityOptions } from '../components/search/store-search-support'
-import { StoreResultRow, StoreRowSkeleton } from '../components/store-card'
+import { StoreResultRow } from '../components/store-card'
 import { useStoreSearch } from '../hooks'
 import { SEARCH_PARAMS } from '../lib/search-query'
-
-const PAGE_SIZE = 24
-
-type TypeFilter = 'all' | 'parts' | 'services'
-type StoreOrder = 'relevance' | 'name' | 'rating' | 'catalog'
-
-const TYPE_PARAM = 'tipo'
-const ORDER_PARAM = 'orden'
-
-const TYPE_OPTIONS: readonly { value: TypeFilter; label: string }[] = [
-  { value: 'all', label: 'Todas' },
-  { value: 'parts', label: 'Repuestos' },
-  { value: 'services', label: 'Servicios' },
-]
-
-const ORDER_OPTIONS: readonly { value: StoreOrder; label: string }[] = [
-  { value: 'relevance', label: 'Relevancia' },
-  { value: 'name', label: 'Nombre (A-Z)' },
-  { value: 'rating', label: 'Mejor calificadas' },
-  { value: 'catalog', label: 'Más repuestos' },
-]
-
-const TYPE_MATCH: Record<TypeFilter, readonly BusinessType[]> = {
-  all: ['PARTS', 'SERVICES', 'BOTH'],
-  parts: ['PARTS', 'BOTH'],
-  services: ['SERVICES', 'BOTH'],
-}
-
-function oneOf<T extends string>(options: readonly { value: T }[], raw: string | null, fallback: T): T {
-  return options.find((option) => option.value === raw)?.value ?? fallback
-}
-
-/** El servidor solo filtra por texto y ciudad; el tipo y el orden se aplican sobre la página recibida. */
-function arrange(items: StoreSearchItem[], type: TypeFilter, order: StoreOrder): StoreSearchItem[] {
-  const shown = items.filter((item) => TYPE_MATCH[type].includes(item.businessType))
-  if (order === 'name') return shown.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
-  if (order === 'rating') return shown.toSorted((a, b) => (b.rating.average ?? -1) - (a.rating.average ?? -1) || b.rating.count - a.rating.count)
-  if (order === 'catalog') return shown.toSorted((a, b) => b.publishedProducts - a.publishedProducts)
-  return shown
-}
+import { arrange, ORDER_OPTIONS, ORDER_PARAM, oneOf, PAGE_SIZE, TYPE_OPTIONS, TYPE_PARAM } from './stores-parts/stores-config'
+import { StoresEmpty } from './stores-parts/stores-empty'
+import { STORES_DOCUMENT_TITLE, StoresIntro, StoresListSkeleton, StoresSearchForm } from './stores-parts/stores-intro'
 
 /**
  * Directorio de tiendas sobre `GET /marketplace/stores/search`: texto, ciudad, tipo de negocio y orden viven en la URL
  * (`/tiendas?q=&ciudad=&tipo=&orden=&pagina=`). El tipo y el orden se resuelven en el cliente sobre la página cargada.
  */
 export default function StoresPage() {
+  useShellHandoff(true)
   const [searchParams, setSearchParams] = useSearchParams()
   const q = searchParams.get(SEARCH_PARAMS.q)?.trim() ?? ''
   const cityCode = searchParams.get(SEARCH_PARAMS.cityCode)?.trim() || undefined
@@ -107,58 +69,11 @@ export default function StoresPage() {
   if (result.status === 'error') {
     content = <ErrorState {...errorCopy(result.error)} onRetry={result.retry} />
   } else if (!data) {
-    content = (
-      <>
-        <span className="sr-only" role="status">
-          Cargando tiendas
-        </span>
-        <div className="flex flex-col divide-y divide-ap-line border-y border-ap-graphite">
-          {Array.from({ length: 6 }, (_, index) => (
-            <StoreRowSkeleton key={index} />
-          ))}
-        </div>
-      </>
-    )
+    content = <StoresListSkeleton />
   } else if (items.length === 0 && !result.isStale) {
     const onlyTypeHides = data.items.length > 0
     content = (
-      <EmptyState
-        title={
-          onlyTypeHides
-            ? 'Ninguna tienda de esta página coincide con el tipo elegido'
-            : q
-              ? `No encontramos tiendas para “${q}”`
-              : cityCode
-                ? 'Ninguna tienda coincide con esta ciudad'
-                : 'Aún no hay tiendas publicadas'
-        }
-        description={
-          onlyTypeHides
-            ? 'El tipo de negocio filtra solo las tiendas de la página actual. Prueba con «Todas» o ve a otra página.'
-            : hasFilters
-              ? 'Revisa la ortografía, usa menos palabras o quita filtros para ver tiendas de todo el país.'
-              : 'Estamos sumando almacenes de todo el país. Si tienes uno, puedes registrarlo.'
-        }
-      >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {hasFilters ? (
-            <button
-              type="button"
-              onClick={clearAll}
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-ap-red underline-offset-4 hover:underline"
-            >
-              Quitar filtros
-            </button>
-          ) : (
-            <Link to="/vender" className="inline-flex min-h-11 items-center text-sm font-semibold text-ap-red underline-offset-4 hover:underline">
-              Registrar mi almacén
-            </Link>
-          )}
-          <Link to="/buscar" className="inline-flex min-h-11 items-center text-sm font-semibold text-ap-red underline-offset-4 hover:underline">
-            Buscar repuestos
-          </Link>
-        </div>
-      </EmptyState>
+      <StoresEmpty onlyTypeHides={onlyTypeHides} q={q} cityCode={cityCode} hasFilters={hasFilters} onClear={clearAll} />
     )
   } else {
     content = (
@@ -176,36 +91,14 @@ export default function StoresPage() {
   }
 
   return (
-    <Container className="py-6 sm:py-8">
-      <title>Almacenes y talleres | Autopartco</title>
-      <PageIntro
-        crumbs={[{ label: 'Inicio', to: '/' }, { label: 'Tiendas' }]}
-        label={data ? `Tiendas / ${pluralize(data.total, 'almacén', 'almacenes')}` : 'Tiendas / Directorio'}
-        title="Almacenes y talleres"
-        description={<p>Almacenes y talleres cerca de ti, con sus repuestos, servicios y sedes.</p>}
-        className="mb-6"
-      />
+    <Container className={PAGE_PADDING_CLASS}>
+      <title>{STORES_DOCUMENT_TITLE}</title>
+      <StoresIntro total={data?.total} />
 
-      <form onSubmit={submit} role="search" aria-label="Buscar tiendas" className="mb-4 flex flex-col gap-1.5">
-        <Label htmlFor="buscar-tienda" className="text-sm font-semibold text-ap-ink">
-          Buscar tienda por nombre o ciudad
-        </Label>
-        <div className="flex gap-2">
-          <Input
-            id="buscar-tienda"
-            type="search"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder="Ej. Taller del Caribe, Cartagena"
-            autoComplete="off"
-            className="flex-1"
-          />
-          <Button type="submit" className="h-11 gap-2 px-4">
-            <SearchIcon aria-hidden />
-            Buscar
-          </Button>
-        </div>
-      </form>
+      <StoresSearchForm
+        formProps={{ onSubmit: submit }}
+        inputProps={{ value: text, onChange: (event) => setText(event.target.value) }}
+      />
 
       <div className="mb-4 flex flex-col gap-3 border-b border-ap-graphite pb-3 md:flex-row md:items-end md:justify-between">
         <div role="group" aria-label="Tipo de negocio" className="flex flex-wrap gap-2">

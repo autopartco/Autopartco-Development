@@ -1,10 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { toast } from 'sonner'
 import { Link, useParams } from 'react-router'
-import { ClockIcon, FileDownIcon, ImageOffIcon, InfoIcon, PackageSearchIcon, ReceiptTextIcon, StoreIcon } from 'lucide-react'
-import { getCheckoutService } from '@/features/checkout/api/checkout-service'
-import { formatPaymentDeadline, isSafeCheckoutUrl } from '@/features/checkout/lib/order-payment'
-import { orderResultPath } from '@/features/checkout/lib/paths'
+import { PackageSearchIcon, ImageOffIcon, StoreIcon } from 'lucide-react'
 import { HelpHint } from '@/components/common/help-hint'
 import { Container, PageIntro } from '@/components/common/page-header'
 import { EmptyState, ErrorState } from '@/components/common/states'
@@ -16,59 +11,12 @@ import { ProductReviewAction, StoreReviewAction } from '@/features/reviews/compo
 import { ApiError } from '@/lib/api'
 import { formatCOP } from '@/lib/format'
 import { useAsync } from '@/lib/use-async'
-import { openHtmlInNewTab, saveBlob } from '@/lib/download'
 import { getOrdersService } from '../api/orders-service'
 import { SaleTracking } from '../components/sale-tracking'
 import { buyerOrderStatus, isUnpaidOrder, orderStatus, ordersPath } from '../lib/labels'
-
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback
-}
-
-/** Factura en PDF que adjuntó el almacén. */
-function InvoiceDownload({ orderId, saleId, fileName }: { orderId: string; saleId: string; fileName: string }) {
-  const [busy, setBusy] = useState(false)
-  async function download() {
-    setBusy(true)
-    try {
-      const service = await getOrdersService()
-      saveBlob(await service.invoice(orderId, saleId), fileName)
-    } catch (error) {
-      toast.error(errorMessage(error, 'No pudimos descargar la factura. Inténtalo de nuevo.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <Button variant="outline" size="sm" className="h-11 w-fit sm:h-9" loading={busy} onClick={() => void download()}>
-      <FileDownIcon aria-hidden />
-      {busy ? 'Descargando…' : 'Descargar factura'}
-      <span className="sr-only"> ({fileName})</span>
-    </Button>
-  )
-}
-
-/** Comprobante de compra imprimible (no es la factura). */
-function ReceiptButton({ orderId }: { orderId: string }) {
-  const [busy, setBusy] = useState(false)
-  async function open() {
-    setBusy(true)
-    try {
-      const service = await getOrdersService()
-      await openHtmlInNewTab(() => service.receipt(orderId))
-    } catch (error) {
-      toast.error(errorMessage(error, 'No pudimos abrir el comprobante. Inténtalo de nuevo.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <Button variant="outline" loading={busy} onClick={() => void open()}>
-      <ReceiptTextIcon aria-hidden />
-      {busy ? 'Abriendo…' : 'Ver comprobante de compra'}
-    </Button>
-  )
-}
+import { InvoiceDownload, ReceiptButton } from './order-detail-parts/order-actions'
+import { Row } from './order-detail-parts/order-row'
+import { UnpaidOrderNotice } from './order-detail-parts/unpaid-order-notice'
 
 export default function OrderDetailPage() {
   const { id = '' } = useParams()
@@ -238,22 +186,30 @@ export default function OrderDetailPage() {
             <dl className="flex flex-col divide-y divide-ap-line border-y border-ap-line text-sm">
               <Row label="Subtotal" value={formatCOP(order.subtotal)} spaced />
               <Row label="Envío" value={order.shippingTotal > 0 ? formatCOP(order.shippingTotal) : 'Sin costo'} spaced />
-              <Row label="Método" value={order.payment.methodName} spaced />
-              <Row label="Fecha" value={formatOrderDate(order.payment.paidAt ?? order.createdAt)} spaced />
-              <Row label="Referencia" value={<span className="ap-ref break-all">{order.payment.reference}</span>} spaced />
+              {order.payment ? (
+                <>
+                  <Row label="Método" value={order.payment.methodName} spaced />
+                  <Row label="Fecha" value={formatOrderDate(order.payment.paidAt ?? order.createdAt)} spaced />
+                  <Row label="Referencia" value={<span className="ap-ref break-all">{order.payment.reference}</span>} spaced />
+                </>
+              ) : (
+                <Row label="Fecha" value={formatOrderDate(order.createdAt)} spaced />
+              )}
             </dl>
           </section>
 
-          <section className="flex flex-col gap-2 border-t border-ap-line pt-5">
-            <h2 className="text-block-title text-ap-ink">Entrega en</h2>
-            <address className="text-sm not-italic text-ap-ink">
-              {order.deliveryAddress.addressLine}
-              {order.deliveryAddress.addressComplement ? `, ${order.deliveryAddress.addressComplement}` : ''}
-              <br />
-              {order.deliveryAddress.city}, {order.deliveryAddress.department}
-              {order.deliveryAddress.postalCode ? ` · ${order.deliveryAddress.postalCode}` : ''}
-            </address>
-          </section>
+          {order.deliveryAddress ? (
+            <section className="flex flex-col gap-2 border-t border-ap-line pt-5">
+              <h2 className="text-block-title text-ap-ink">Entrega en</h2>
+              <address className="text-sm not-italic text-ap-ink">
+                {order.deliveryAddress.addressLine}
+                {order.deliveryAddress.addressComplement ? `, ${order.deliveryAddress.addressComplement}` : ''}
+                <br />
+                {order.deliveryAddress.city}, {order.deliveryAddress.department}
+                {order.deliveryAddress.postalCode ? ` · ${order.deliveryAddress.postalCode}` : ''}
+              </address>
+            </section>
+          ) : null}
 
           {unpaid ? null : <ReceiptButton orderId={order.orderId} />}
           <Button variant="outline" nativeButton={false} render={<Link to={ordersPath()} />}>
@@ -262,62 +218,5 @@ export default function OrderDetailPage() {
         </aside>
       </div>
     </Container>
-  )
-}
-
-/**
- * Aviso de un pedido sin pago aprobado (§7). El texto de un `CANCELLED` depende del pago
- * (`GET /me/orders/{id}/payment`): vencido o aprobado tarde. Si la consulta falla, se usa el del vencimiento.
- */
-function UnpaidOrderNotice({ orderId, orderStatus: code }: { orderId: string; orderStatus: string }) {
-  const payment = useAsync(`portal:buyer-order-payment:${orderId}`, async () => (await getCheckoutService()).paymentStatus(orderId))
-  const data = payment.status === 'success' ? payment.data : undefined
-  const checkoutUrl = isSafeCheckoutUrl(data?.checkoutUrl) ? data.checkoutUrl : undefined
-
-  if (code === 'AWAITING_PAYMENT') {
-    const deadline = formatPaymentDeadline(data?.expiresAt ?? null)
-    return (
-      <div
-        role="status"
-        aria-busy={payment.status === 'loading' || undefined}
-        className="mb-8 flex flex-col gap-3 rounded-xl border border-ap-warning/30 bg-ap-warning-soft p-4 text-sm text-ap-ink sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div className="flex items-start gap-2.5">
-          <ClockIcon className="mt-0.5 size-5 shrink-0 text-ap-warning" aria-hidden />
-          <p>
-            <strong className="font-semibold">Pago pendiente.</strong>{' '}
-            {deadline ? `Completa el pago antes de las ${deadline} para confirmar tu pedido.` : 'Completa el pago para confirmar tu pedido.'}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-          <Button variant="outline" className="bg-ap-white" nativeButton={false} render={<Link to={orderResultPath(orderId)} />}>
-            Ver estado del pago
-          </Button>
-          {checkoutUrl ? <Button onClick={() => window.location.assign(checkoutUrl)}>Ir a pagar</Button> : null}
-        </div>
-      </div>
-    )
-  }
-
-  const late = data?.status === 'APPROVED'
-  return (
-    <div role="status" className="mb-8 flex items-start gap-2.5 rounded-xl border border-ap-line bg-ap-paper p-4 text-sm text-ap-ink">
-      <InfoIcon className="mt-0.5 size-5 shrink-0 text-ap-muted" aria-hidden />
-      <p>
-        <strong className="font-semibold">Cancelado: pago no completado.</strong>{' '}
-        {late
-          ? 'Recibimos tu pago después de cancelar el pedido. Te contactaremos para devolverte el dinero.'
-          : 'No recibimos el pago a tiempo y liberamos los repuestos. No se hizo ningún cobro.'}
-      </p>
-    </div>
-  )
-}
-
-function Row({ label, value, strong, spaced }: { label: string; value: ReactNode; strong?: boolean; spaced?: boolean }) {
-  return (
-    <div className={`flex items-baseline justify-between gap-3 ${spaced ? 'py-2.5' : ''} ${strong ? 'font-semibold text-ap-ink' : ''}`}>
-      <dt className={strong ? '' : 'shrink-0 text-ap-muted'}>{label}</dt>
-      <dd className={`ap-num min-w-0 text-ap-ink ${strong ? 'ap-price' : ''}`}>{value}</dd>
-    </div>
   )
 }

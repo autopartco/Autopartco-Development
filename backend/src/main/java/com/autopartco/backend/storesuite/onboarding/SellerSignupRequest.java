@@ -2,6 +2,8 @@ package com.autopartco.backend.storesuite.onboarding;
 
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.identity.RegisterRequest;
 
 import com.autopartco.backend.core.organization.StoreRegistrationRequest;
@@ -21,6 +23,6 @@ public record SellerSignupRequest(
         @NotNull(message = "El tipo de persona es obligatorio.")
         LegalType legalType,
 
-        UUID planId
+        @Nullable UUID planId
 ) {
 }

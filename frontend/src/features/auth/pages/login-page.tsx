@@ -5,11 +5,13 @@ import { focusFirstError } from '../lib/account'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
 import { useSubmitOnce } from '@/lib/use-submit-once'
+import { getPortalService } from '@/features/portal/api/portal-service'
 import { getSellerApplicationService } from '@/features/seller/api/seller-service'
 import { SELLER_SETUP_PATH } from '@/features/seller/hooks'
 import { getAuthService } from '../api/auth-service'
 import { accountKindOf } from '../lib/account-menu-items'
-import { AuthShell, SimulatedNotice } from '../components/auth-shell'
+import { loginDestination } from '../lib/login-destination'
+import { AuthShell } from '../components/auth-shell'
 import { ResendVerification } from '../components/resend-verification'
 import { SocialLogin } from '../components/social-login'
 import { TwoFactorStep } from '../components/two-factor-step'
@@ -20,19 +22,24 @@ import { safeReturnPath } from '../lib/return-path'
 import { setSession } from '../session-store'
 
 /**
- * Un cliente con solicitud aprobada pendiente de configurar va a terminarla, salvo que venga de una
- * página concreta que no sea el portal. Si la consulta falla, sigue al destino normal.
+ * Panel de inicio según el rol y los permisos ({@link loginDestination}). Para un cliente consulta si ya tiene un
+ * almacén activo (propio o como colaborador) o un alta pendiente de configurar; si la consulta falla, se queda en el
+ * marketplace.
  */
 async function destinationAfterLogin(roles: readonly string[], returnTo: string): Promise<string> {
-  if (accountKindOf(roles) !== 'customer') return returnTo
-  if (returnTo !== '/' && !returnTo.startsWith('/portal')) return returnTo
-  try {
-    const applications = await (await getSellerApplicationService()).myApplications()
-    if (applications.some((application) => application.status === 'CONFIGURATION_PENDING')) return SELLER_SETUP_PATH
-  } catch {
-    // Sin solicitudes a la vista no se cambia el destino.
+  const facts = { roles, hasActiveStore: false, setupPending: false }
+  if ((returnTo === '/' || returnTo.startsWith('/portal')) && accountKindOf(roles) === 'customer') {
+    const [stores, applications] = await Promise.allSettled([
+      getPortalService().then((service) => service.myStores()),
+      getSellerApplicationService().then((service) => service.myApplications()),
+    ])
+    if (stores.status === 'fulfilled') facts.hasActiveStore = stores.value.some((store) => store.applicationStatus === 'ACTIVE')
+    if (applications.status === 'fulfilled') {
+      facts.hasActiveStore ||= applications.value.some((application) => application.status === 'ACTIVE')
+      facts.setupPending = applications.value.some((application) => application.status === 'CONFIGURATION_PENDING')
+    }
   }
-  return returnTo
+  return loginDestination(facts, returnTo, SELLER_SETUP_PATH)
 }
 
 const FIELDS = ['email', 'password'] as const
@@ -179,7 +186,6 @@ export default function LoginPage() {
             Crear cuenta
           </Link>
         </p>
-        <SimulatedNotice />
       </form>
       </>
       )}

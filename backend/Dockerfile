@@ -4,7 +4,7 @@
 # Imágenes fijadas por digest (S10); Dependabot (.github/dependabot.yml) propone las actualizaciones.
 
 # --- Etapa 1: compilar el jar ---
-FROM eclipse-temurin:26-jdk@sha256:a45ef8c9f6304700665c5a5ac7250122e951831593bfa95859c295aea67f7d16 AS build
+FROM eclipse-temurin:27-jdk@sha256:aa7488aba88894cbf34bd8f278353741e7382aaa8e53599a21b74dde45bf5351 AS build
 WORKDIR /app
 
 # Wrapper y pom primero: las dependencias quedan en caché mientras no cambie el pom.
@@ -20,7 +20,7 @@ RUN ./mvnw -B -q package -DskipTests \
     && cp target/*.jar app.jar
 
 # --- Etapa 2: solo el runtime ---
-FROM eclipse-temurin:26-jre@sha256:0dbf52b3861a84e2a19c503245504e5a71a5f071ccb9c48997efd4a3454a52b7
+FROM eclipse-temurin:27-jre@sha256:e75a6c838b4ae25e225bd1c3d9cec1e705a2f451ab766b14315b93882623267d
 WORKDIR /app
 
 RUN groupadd --system app && useradd --system --gid app --home /app app

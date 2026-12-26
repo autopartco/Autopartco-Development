@@ -3,6 +3,8 @@ package com.autopartco.backend.marketplace.questions;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.marketplace.reviews.StoreReviewService;
 
 /**
@@ -15,7 +17,7 @@ public record ProductQuestionResponse(
         String question,
         String author,
         OffsetDateTime createdAt,
-        Answer answer,
+        @Nullable Answer answer,
         boolean mine
 ) {
     public record Answer(String text, OffsetDateTime answeredAt) {

@@ -43,7 +43,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class SearchService {
     /** Tope del catálogo compatible ({@code /marketplace/products} sin paginar). */
-    public static final int MAX_CATALOG_SIZE = 10_000;
+    /** Igual que {@code Paging.MAX_SIZE}: {@code /marketplace/products} no devuelve más por página (B10). */
+    public static final int MAX_CATALOG_SIZE = 100;
     static final long READY_RECHECK_NANOS = 30_000_000_000L;
     static final String HAS_ENTRIES_SQL = "select exists (select 1 from search_listings)";
     /** Nivel de vehículo mínimo (menciona la marca) para no marcar {@code relaxed = VEHICLE}. */

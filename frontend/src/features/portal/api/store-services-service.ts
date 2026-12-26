@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { ServiceCategory } from '@/features/marketplace/api/types'
 
 /** Duraciones de franja de agenda que acepta el servidor (`StoreServiceRequest.SLOT_MINUTES`). */
@@ -62,8 +61,6 @@ let servicePromise: Promise<StoreServicesService> | undefined
 
 export function getStoreServicesService(): Promise<StoreServicesService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-store-services-service').then((module) => module.createHttpStoreServicesService())
-      : import('./mock/mock-store-services-service').then((module) => module.createMockStoreServicesService())
+    import('./http/http-store-services-service').then((module) => module.createHttpStoreServicesService())
   return servicePromise
 }

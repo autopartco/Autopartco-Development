@@ -1,4 +1,7 @@
 import type { CustomerRegistration } from '@/features/auth/api/types'
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
 
 /**
  * Solicitud de almacén. Contrato real en
@@ -36,13 +39,8 @@ export const REQUEST_MAX_BYTES = 35 * 1024 * 1024
 export type BusinessType = 'PARTS' | 'SERVICES' | 'BOTH'
 
 /** `StoreRegistrationRequest`. */
-export interface StoreRegistration {
-  businessName: string
-  nit: string
-  businessEmail: string
-  /** `core.organization.BusinessType`; sin valor el servidor usa `PARTS`. */
-  businessType?: BusinessType
-}
+/** `businessType` omitido: el servidor usa `PARTS`. */
+export type StoreRegistration = Schemas['StoreRegistrationRequest']
 
 export interface SellerApplicationInput {
   account: CustomerRegistration
@@ -73,12 +71,7 @@ export interface SellerApplicationResult {
 export type CurrentUserApplicationInput = Omit<SellerApplicationInput, 'account'>
 
 /** `StoreApplicationCreatedResponse` { applicationId, storeId, status, planCode }. */
-export interface CurrentUserApplicationResult {
-  applicationId: string
-  storeId: string
-  status: StoreApplicationStatus
-  planCode?: string
-}
+export type CurrentUserApplicationResult = Schemas['StoreApplicationCreatedResponse']
 
 /** Lo que la UI usa de `storesuite.onboarding.StoreApplicationResponse` (`GET /me/store-applications`). */
 export interface MyStoreApplication {

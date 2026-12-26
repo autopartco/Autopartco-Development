@@ -18,11 +18,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.autopartco.backend.core.advertising.internal.AdPayment;
 import com.autopartco.backend.core.advertising.internal.AdPaymentRepository;
 import com.autopartco.backend.core.advertising.internal.AdWompiHandler;
-import com.autopartco.backend.core.payments.WompiClient;
-import com.autopartco.backend.core.payments.WompiEventRouter;
 import com.autopartco.backend.core.payments.WompiEventSource;
 import com.autopartco.backend.core.payments.WompiProperties;
-import com.autopartco.backend.core.payments.WompiTransaction;
+import com.autopartco.backend.core.payments.WompiReconciler;
 import com.autopartco.backend.core.payments.WompiUnavailableException;
 
 import lombok.extern.slf4j.Slf4j;
@@ -50,27 +48,23 @@ class AdPaymentReconciliation {
 
     private final AdPaymentRepository paymentRepository;
     private final AdWompiHandler handler;
-    private final WompiClient wompiClient;
-    private final WompiEventRouter eventRouter;
+    private final WompiReconciler reconciler;
     private final WompiProperties wompiProperties;
     private final TransactionOperations transactions;
     private final Clock clock;
 
     @Autowired
-    AdPaymentReconciliation(AdPaymentRepository paymentRepository, AdWompiHandler handler, WompiClient wompiClient,
-            WompiEventRouter eventRouter, WompiProperties wompiProperties,
-            PlatformTransactionManager transactionManager) {
-        this(paymentRepository, handler, wompiClient, eventRouter, wompiProperties,
+    AdPaymentReconciliation(AdPaymentRepository paymentRepository, AdWompiHandler handler, WompiReconciler reconciler,
+            WompiProperties wompiProperties, PlatformTransactionManager transactionManager) {
+        this(paymentRepository, handler, reconciler, wompiProperties,
                 new TransactionTemplate(transactionManager), Clock.systemDefaultZone());
     }
 
-    AdPaymentReconciliation(AdPaymentRepository paymentRepository, AdWompiHandler handler, WompiClient wompiClient,
-            WompiEventRouter eventRouter, WompiProperties wompiProperties, TransactionOperations transactions,
-            Clock clock) {
+    AdPaymentReconciliation(AdPaymentRepository paymentRepository, AdWompiHandler handler, WompiReconciler reconciler,
+            WompiProperties wompiProperties, TransactionOperations transactions, Clock clock) {
         this.paymentRepository = paymentRepository;
         this.handler = handler;
-        this.wompiClient = wompiClient;
-        this.eventRouter = eventRouter;
+        this.reconciler = reconciler;
         this.wompiProperties = wompiProperties;
         this.transactions = transactions;
         this.clock = clock;
@@ -108,7 +102,8 @@ class AdPaymentReconciliation {
             String reference = payment.getReference();
             if (!wompiDown) {
                 try {
-                    applied += applyFinal(payment, wompiClient.findTransactionsByReference(reference));
+                    applied += reconciler.applyFinal(new WompiReconciler.Candidate(reference,
+                            payment.getProviderTransactionId(), payment.getStatus()));
                 } catch (WompiUnavailableException exception) {
                     log.warn("Ad payment reconciliation stopped querying Wompi: {}", exception.getMessage());
                     wompiDown = true;
@@ -126,28 +121,5 @@ class AdPaymentReconciliation {
             }
         }
         return new Result(applied, expired);
-    }
-
-    private int applyFinal(AdPayment payment, List<WompiTransaction> found) {
-        int applied = 0;
-        for (WompiTransaction transaction : found) {
-            if (!payment.getReference().equals(transaction.reference()) || transaction.pending()
-                    || alreadyApplied(payment, transaction)) {
-                continue;
-            }
-            try {
-                eventRouter.apply(transaction, WompiEventSource.RECONCILIATION);
-                applied++;
-            } catch (RuntimeException exception) {
-                log.error("Wompi reconciliation failed for reference {} transaction {}",
-                        payment.getReference(), transaction.id(), exception);
-            }
-        }
-        return applied;
-    }
-
-    private static boolean alreadyApplied(AdPayment payment, WompiTransaction transaction) {
-        return transaction.id().equals(payment.getProviderTransactionId())
-                && transaction.status().equals(payment.getStatus());
     }
 }

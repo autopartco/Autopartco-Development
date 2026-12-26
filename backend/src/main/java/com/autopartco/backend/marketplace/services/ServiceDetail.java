@@ -2,6 +2,8 @@ package com.autopartco.backend.marketplace.services;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.organization.PublicBranches.PublicBranch;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
@@ -14,7 +16,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
  */
 public record ServiceDetail(
         @JsonUnwrapped ServiceCard card,
-        String description,
+        @Nullable String description,
         List<PublicBranch> branches,
         boolean whatsappEnabled,
         String whatsappServiceMessage,

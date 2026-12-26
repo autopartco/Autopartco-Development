@@ -2,195 +2,21 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { PencilIcon, PlusIcon, PowerIcon, Trash2Icon, UserCogIcon, UserMinusIcon } from 'lucide-react'
 import { DataTable, type DataColumn } from '@/components/common/data-table'
-import { FormAlert, TextField } from '@/components/common/form-fields'
 import { EmptyState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { invalidateAsync, useAsync } from '@/lib/use-async'
+import { useAsync } from '@/lib/use-async'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
-import { SelectField, TextAreaField } from '@/components/common/form-controls'
 import { ListSkeleton } from '@/components/common/list-skeleton'
 import { StatusBadge } from '@/components/common/status-badge'
 import { formatDateTime } from '@/features/portal/lib/labels'
 import { getAdminConsoleService } from '../api/admin-console-service'
-import type { NewStaffMember, PlatformPermission, StaffMember, StaffPermission, StaffRole } from '../api/console-types'
-import { AdminBoundary, AdminPage, AdminSection, FormSheet, RowActions } from '../components/admin-kit'
-import { ADMIN_CACHE_PREFIX } from '../hooks'
-import { PERMISSION_LABEL } from '../lib/console-labels'
-
-const KEY = `${ADMIN_CACHE_PREFIX}staff`
-const EMPTY_MEMBER: NewStaffMember = { email: '', name: '', surname: '', identification: '', dateBirth: '', numberPhone: '', roleId: '' }
-
-function reload() {
-  invalidateAsync(KEY)
-}
-
-/** Alta de miembro: datos personales, correo y rol. La persona recibe un correo para definir su contraseña. */
-function MemberSheet({ open, onOpenChange, roles }: { open: boolean; onOpenChange: (open: boolean) => void; roles: StaffRole[] }) {
-  const [values, setValues] = useState<NewStaffMember>(EMPTY_MEMBER)
-  const [errors, setErrors] = useState<Partial<Record<keyof NewStaffMember, string>>>({})
-  const set = (name: keyof NewStaffMember, value: string) => setValues((current) => ({ ...current, [name]: value }))
-
-  function validate(): boolean {
-    const next: Partial<Record<keyof NewStaffMember, string>> = {}
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email.trim())) next.email = 'Escribe un correo válido.'
-    if (!values.name.trim()) next.name = 'Escribe el nombre.'
-    if (!values.surname.trim()) next.surname = 'Escribe el apellido.'
-    if (!/^[0-9A-Za-z-]{5,20}$/.test(values.identification.trim())) next.identification = 'Entre 5 y 20 caracteres, sin espacios.'
-    if (!values.dateBirth || values.dateBirth >= new Date().toISOString().slice(0, 10)) next.dateBirth = 'Elige una fecha anterior a hoy.'
-    if (!/^\+?[0-9 ().-]{7,20}$/.test(values.numberPhone.trim())) next.numberPhone = 'Escribe un teléfono válido.'
-    if (!values.roleId) next.roleId = 'Elige un rol.'
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
-
-  return (
-    <FormSheet
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          setValues(EMPTY_MEMBER)
-          setErrors({})
-        }
-        onOpenChange(next)
-      }}
-      title="Agregar al equipo"
-      description="Crea una cuenta de administración o soporte. La persona recibe un correo para definir su contraseña."
-      submitLabel="Agregar"
-      what="el miembro"
-      onSubmit={async () => {
-        if (!validate()) return false
-        const member = await getAdminConsoleService().addStaffMember({ ...values, email: values.email.trim(), name: values.name.trim(), surname: values.surname.trim() })
-        toast.success(`Agregaste a ${member.name ?? member.email}. Le enviamos el correo para definir su contraseña.`)
-        setValues(EMPTY_MEMBER)
-        reload()
-      }}
-    >
-      <TextField id="miembro-correo" label="Correo" type="email" autoComplete="off" value={values.email} error={errors.email} onChange={(event) => set('email', event.target.value)} required />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField id="miembro-nombre" label="Nombre" autoComplete="off" value={values.name} error={errors.name} onChange={(event) => set('name', event.target.value)} required />
-        <TextField id="miembro-apellido" label="Apellido" autoComplete="off" value={values.surname} error={errors.surname} onChange={(event) => set('surname', event.target.value)} required />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField id="miembro-identificacion" label="Identificación" autoComplete="off" value={values.identification} error={errors.identification} onChange={(event) => set('identification', event.target.value)} required />
-        <TextField id="miembro-nacimiento" label="Fecha de nacimiento" type="date" value={values.dateBirth} error={errors.dateBirth} onChange={(event) => set('dateBirth', event.target.value)} required />
-      </div>
-      <TextField id="miembro-telefono" label="Teléfono" type="tel" autoComplete="off" value={values.numberPhone} error={errors.numberPhone} onChange={(event) => set('numberPhone', event.target.value)} required />
-      <SelectField
-        id="miembro-rol"
-        label="Rol"
-        placeholder="Elige un rol"
-        options={roles.map((role) => ({ value: role.id, label: role.name }))}
-        value={values.roleId}
-        error={errors.roleId}
-        hint={roles.find((role) => role.id === values.roleId)?.description ?? undefined}
-        onChange={(event) => set('roleId', event.target.value)}
-      />
-    </FormSheet>
-  )
-}
-
-/** Cambio de rol de un miembro. Al guardar se cierran sus sesiones para que los permisos nuevos apliquen al ingresar. */
-function RoleChangeSheet({ member, roles, onClose }: { member?: StaffMember; roles: StaffRole[]; onClose: () => void }) {
-  const [roleId, setRoleId] = useState('')
-  const current = roleId || member?.roleId || ''
-  return (
-    <FormSheet
-      open={member !== undefined}
-      onOpenChange={(open) => {
-        if (!open) {
-          setRoleId('')
-          onClose()
-        }
-      }}
-      title="Cambiar rol"
-      description={`${member?.name ?? member?.email ?? ''}: al guardar se cierran sus sesiones y recibe los permisos nuevos al volver a ingresar.`}
-      submitLabel="Guardar rol"
-      what="el rol"
-      onSubmit={async () => {
-        if (!member || current === member.roleId) return
-        await getAdminConsoleService().updateStaffMember(member.accountId, { roleId: current })
-        toast.success(`Cambiaste el rol de ${member.name ?? member.email}.`)
-        setRoleId('')
-        reload()
-      }}
-    >
-      <SelectField id="cambio-rol" label="Rol" options={roles.map((role) => ({ value: role.id, label: role.name }))} value={current} onChange={(event) => setRoleId(event.target.value)} />
-      <RolePermissions role={roles.find((role) => role.id === current)} />
-    </FormSheet>
-  )
-}
-
-function RolePermissions({ role }: { role?: StaffRole }) {
-  if (!role) return null
-  return (
-    <ul className="flex flex-wrap gap-1.5" aria-label={`Permisos de ${role.name}`}>
-      {role.permissions.map((permission) => (
-        <li key={permission}>
-          <StatusBadge>{PERMISSION_LABEL[permission] ?? permission}</StatusBadge>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** Alta y edición de roles: nombre, descripción y permisos (casillas con la descripción del servidor). */
-function RoleSheet({ open, role, permissions, onClose }: { open: boolean; role?: StaffRole; permissions: StaffPermission[]; onClose: () => void }) {
-  const [name, setName] = useState(role?.name ?? '')
-  const [description, setDescription] = useState(role?.description ?? '')
-  const [selected, setSelected] = useState<PlatformPermission[]>(role?.permissions ?? [])
-  const [error, setError] = useState<string>()
-  return (
-    <FormSheet
-      open={open}
-      onOpenChange={(next) => !next && onClose()}
-      title={role ? `Editar ${role.name}` : 'Nuevo rol'}
-      description={role?.system ? 'Rol predefinido: puedes cambiar su nombre y permisos, pero no eliminarlo.' : 'Elige qué secciones de la consola puede usar este rol.'}
-      submitLabel={role ? 'Guardar rol' : 'Crear rol'}
-      what="el rol"
-      onSubmit={async () => {
-        if (!name.trim()) {
-          setError('Escribe el nombre del rol.')
-          return false
-        }
-        if (selected.length === 0) {
-          setError('Elige al menos un permiso.')
-          return false
-        }
-        setError(undefined)
-        const input = { name: name.trim(), description: description.trim() || undefined, permissions: selected }
-        const service = getAdminConsoleService()
-        if (role) await service.updateStaffRole(role.id, input)
-        else await service.createStaffRole(input)
-        toast.success(role ? `Guardaste el rol ${input.name}. Sus miembros reciben los permisos al volver a ingresar.` : `Creaste el rol ${input.name}.`)
-        reload()
-      }}
-    >
-      {error ? <FormAlert title="Revisa el rol">{error}</FormAlert> : null}
-      <TextField id="rol-nombre" label="Nombre" maxLength={100} autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} required />
-      <TextAreaField id="rol-descripcion" label="Descripción" optional maxLength={255} rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-semibold text-ap-ink">Permisos</legend>
-        {permissions.map((permission) => {
-          const id = `permiso-${permission.code}`
-          return (
-            <label key={permission.code} htmlFor={id} className="flex min-h-11 items-start gap-3 rounded-md border border-ap-line px-3 py-2.5 text-sm hover:bg-ap-paper">
-              <Checkbox
-                id={id}
-                checked={selected.includes(permission.code)}
-                onCheckedChange={(checked) => setSelected((current) => (checked ? [...current, permission.code] : current.filter((code) => code !== permission.code)))}
-              />
-              <span className="flex flex-col">
-                <span className="font-semibold text-ap-ink">{PERMISSION_LABEL[permission.code] ?? permission.code}</span>
-                <span className="text-ap-muted">{permission.description}</span>
-              </span>
-            </label>
-          )
-        })}
-      </fieldset>
-    </FormSheet>
-  )
-}
+import type { StaffMember, StaffRole } from '../api/console-types'
+import { AdminBoundary, AdminPage, AdminSection, RowActions } from '../components/admin-kit'
+import { KEY, reload } from './staff/helpers'
+import { MemberSheet } from './staff/member-sheet'
+import { RoleChangeSheet } from './staff/role-change-sheet'
+import { RolePermissions } from './staff/role-permissions'
+import { RoleSheet } from './staff/role-sheet'
 
 type Pending = { kind: 'toggle' | 'remove'; member: StaffMember } | { kind: 'delete-role'; role: StaffRole }
 

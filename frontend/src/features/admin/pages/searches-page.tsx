@@ -47,10 +47,10 @@ const MUNICIPALITY_COLUMNS: DataColumn<MunicipalitySearchStat>[] = [
     id: 'municipio',
     header: 'Municipio',
     rowHeader: true,
-    sortValue: (row) => row.municipalityName,
+    sortValue: (row) => row.municipalityName ?? row.municipalityCode,
     cell: (row) => (
       <div>
-        <p className="font-semibold text-ap-ink">{row.municipalityName}</p>
+        <p className="font-semibold text-ap-ink">{row.municipalityName ?? row.municipalityCode}</p>
         <p className="ap-ref text-ap-muted">DIVIPOLA {row.municipalityCode}</p>
       </div>
     ),

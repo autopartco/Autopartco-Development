@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -75,9 +76,9 @@ public class TrafficController {
     }
 
     public record PageviewRequest(
-            @Size(max = 100) String anonymousId,
-            @Size(max = 500) String path,
-            @Size(max = 500) String referrer
+            @Size(max = 100) @Nullable String anonymousId,
+            @Size(max = 500) @Nullable String path,
+            @Size(max = 500) @Nullable String referrer
     ) {
     }
 
@@ -94,16 +95,16 @@ public class TrafficController {
     }
 
     public record VisibilityRequest(
-            @Size(max = 100) String anonymousId,
+            @Size(max = 100) @Nullable String anonymousId,
             @Size(max = 20) String kind,
             UUID storeId,
-            UUID productId,
-            @Size(max = 10) String ref,
-            @Size(max = 100) String utmSource,
-            @Size(max = 500) String referrer,
-            @Size(max = 10) String channel,
-            UUID branchId,
-            UUID serviceId
+            @Nullable UUID productId,
+            @Size(max = 10) @Nullable String ref,
+            @Size(max = 100) @Nullable String utmSource,
+            @Size(max = 500) @Nullable String referrer,
+            @Size(max = 10) @Nullable String channel,
+            @Nullable UUID branchId,
+            @Nullable UUID serviceId
     ) {
     }
 
@@ -134,7 +135,7 @@ public class TrafficController {
      * de más de 100). {@code anonymousId} se acepta por compatibilidad pero se ignora: el visitante es la cookie
      * {@code ap_aid} o la cuenta.
      */
-    public record AdEventRequest(String token, List<String> tokens, String kind, String anonymousId) {
+    public record AdEventRequest(@Nullable String token, @Nullable List<String> tokens, String kind, @Nullable String anonymousId) {
     }
 
     /**

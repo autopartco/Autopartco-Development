@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { PromotionService } from '@/features/portal/api/promotion-service'
 
 /**
@@ -9,9 +8,7 @@ let servicePromise: Promise<PromotionService> | undefined
 
 export function getAdminPromotionService(): Promise<PromotionService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-admin-promotion-service').then((module) => module.createHttpAdminPromotionService())
-      : import('./mock/mock-admin-promotion-service').then((module) => module.createMockAdminPromotionService())
+    import('./http/http-admin-promotion-service').then((module) => module.createHttpAdminPromotionService())
   return servicePromise
 }
 

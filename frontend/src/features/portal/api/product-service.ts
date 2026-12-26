@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type {
   ManufacturerCreateInput,
   ManufacturerMatch,
@@ -74,8 +73,6 @@ let servicePromise: Promise<ProductService> | undefined
 
 export function getProductService(): Promise<ProductService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-product-service').then((module) => module.createHttpProductService())
-      : import('./mock/mock-product-service').then((module) => module.createMockProductService())
+    import('./http/http-product-service').then((module) => module.createHttpProductService())
   return servicePromise
 }

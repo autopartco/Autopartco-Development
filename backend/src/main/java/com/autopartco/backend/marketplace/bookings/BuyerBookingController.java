@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.core.booking.Booking;
 import com.autopartco.backend.core.booking.BookingRequest;
@@ -38,7 +39,7 @@ public class BuyerBookingController {
     private final BookingService bookingService;
 
     /** Cuerpo opcional de la cancelación; el motivo solo se envía al almacén. */
-    public record CancelRequest(@Size(max = BookingRules.NOTE_MAX) String reason) {
+    public record CancelRequest(@Size(max = BookingRules.NOTE_MAX) @Nullable String reason) {
     }
 
     @PostMapping

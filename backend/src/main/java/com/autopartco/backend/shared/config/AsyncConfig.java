@@ -29,6 +29,8 @@ import lombok.extern.slf4j.Slf4j;
 public class AsyncConfig implements AsyncConfigurer {
     public static final String NOTIFICATION_EXECUTOR = "notificationExecutor";
     public static final String SECURITY_MAIL_EXECUTOR = "securityMailExecutor";
+    /** Franjas de la búsqueda unificada (almacenes en paralelo a los productos). */
+    public static final String SEARCH_STRIP_EXECUTOR = "searchStripExecutor";
 
     private final ThreadPoolTaskExecutor executor = pool("notify-", 3, 500);
 
@@ -46,6 +48,21 @@ public class AsyncConfig implements AsyncConfigurer {
     ThreadPoolTaskExecutor securityMailExecutor() {
         // El usuario puede pedir el reenvío del código: descartar es aceptable, retrasar no.
         return pool("security-mail-", 2, 200);
+    }
+
+    /**
+     * Gestionado por Spring (B14; antes era un pool estático que nunca se cerraba). Si la cola se llena, la franja corre
+     * en el hilo de la petición: nunca se descarta, porque la petición espera su resultado.
+     */
+    @Bean(SEARCH_STRIP_EXECUTOR)
+    ThreadPoolTaskExecutor searchStripExecutor() {
+        ThreadPoolTaskExecutor pool = new ThreadPoolTaskExecutor();
+        pool.setCorePoolSize(4);
+        pool.setMaxPoolSize(4);
+        pool.setQueueCapacity(100);
+        pool.setThreadNamePrefix("search-strip-");
+        pool.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+        return pool;
     }
 
     /**

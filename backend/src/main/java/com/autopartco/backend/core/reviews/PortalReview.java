@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Reseña vista desde el portal del almacén. {@code author} es nombre + inicial del apellido (nunca correo).
  * {@code hidden}: la ocultó la plataforma (no cuenta en promedios ni se muestra al público); el motivo no se expone.
@@ -15,15 +17,15 @@ public record PortalReview(
         UUID id,
         ReviewType type,
         int rating,
-        String comment,
+        @Nullable String comment,
         Map<String, Integer> aspects,
         String author,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
-        ReviewReplyView reply,
+        @Nullable ReviewReplyView reply,
         boolean hidden,
-        UUID productId,
-        String productName
+        @Nullable UUID productId,
+        @Nullable String productName
 ) {
     public PortalReview {
         aspects = aspects == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(aspects));

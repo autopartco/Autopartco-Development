@@ -1,4 +1,4 @@
-import { API_BASE_URL, DATA_SOURCE } from './api'
+import { API_BASE_URL } from './api'
 import { getAnonymousSessionId } from './anonymous-session'
 
 /**
@@ -53,7 +53,6 @@ function dropRefParam(): void {
 }
 
 function send(body: Record<string, unknown>): void {
-  if (DATA_SOURCE !== 'http') return
   try {
     void fetch(`${API_BASE_URL}/events/visibility`, {
       method: 'POST',

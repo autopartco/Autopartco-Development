@@ -1,5 +1,7 @@
 package com.autopartco.backend.core.organization;
 
+import org.jspecify.annotations.Nullable;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -19,7 +21,7 @@ public record StoreRegistrationRequest(
         String businessEmail,
 
         /** Opcional; sin valor, {@code PARTS}. */
-        BusinessType businessType
+        @Nullable BusinessType businessType
 ) {
     public StoreRegistrationRequest(String businessName, String nit, String businessEmail) {
         this(businessName, nit, businessEmail, null);

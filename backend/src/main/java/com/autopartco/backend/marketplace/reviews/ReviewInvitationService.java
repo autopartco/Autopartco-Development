@@ -10,6 +10,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.autopartco.backend.core.audit.AuditService;
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.notification.NotificationKind;
 import com.autopartco.backend.core.notification.NotificationService;
 import com.autopartco.backend.core.settings.SettingsQueries;
@@ -72,7 +73,7 @@ public class ReviewInvitationService {
             log.warn("Could not store review notification ({})", failure.getClass().getSimpleName());
         }
         if (settingsQueries.accountSettings(to.accountId()).notifications().reviewReminders()) {
-            emailService.sendReviewInvitation(to.email(), firstName(to.givenName()), to.orderNumber(), link(orderId));
+            emailService.send(to.email(), new Mail.ReviewInvitation(firstName(to.givenName()), to.orderNumber(), link(orderId)));
         }
         auditService.record(to.accountId(), ACTION, ENTITY_TYPE, orderId, Map.of("orderNumber", to.orderNumber()));
         return true;

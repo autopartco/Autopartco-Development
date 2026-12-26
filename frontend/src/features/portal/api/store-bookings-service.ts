@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { Booking, BookingStatus } from '@/features/services/api/booking-types'
 
 /**
@@ -53,8 +52,6 @@ let servicePromise: Promise<StoreBookingsService> | undefined
 
 export function getStoreBookingsService(): Promise<StoreBookingsService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-store-bookings-service').then((module) => module.createHttpStoreBookingsService())
-      : import('./mock/mock-store-bookings-service').then((module) => module.createMockStoreBookingsService())
+    import('./http/http-store-bookings-service').then((module) => module.createHttpStoreBookingsService())
   return servicePromise
 }

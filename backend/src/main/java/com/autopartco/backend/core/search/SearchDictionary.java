@@ -17,7 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Diccionarios para interpretar la consulta: marcas y modelos vigentes, municipios DIVIPOLA, sinónimos y el léxico del
  * corrector ortográfico (palabras del índice con su frecuencia). Se cargan de
- * la BD y se guardan 1 h en memoria (no usa {@code TtlCache}: esa caché se vacía en cada escritura del catálogo). Si
+ * la BD y se guardan 1 h en memoria (no usa las cachés del catálogo, que se vacían al escribir listados). Si
  * la carga falla se sigue con el último vocabulario (o uno vacío): interpretar nunca rompe la búsqueda.
  */
 @Slf4j

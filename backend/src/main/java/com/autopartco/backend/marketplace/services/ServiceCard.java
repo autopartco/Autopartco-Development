@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.organization.ServiceCategory;
 import com.autopartco.backend.core.search.ServiceHit;
 
@@ -16,26 +18,26 @@ public record ServiceCard(
         UUID id,
         String name,
         ServiceCategory category,
-        String imageUrl,
-        BigDecimal priceFrom,
-        BigDecimal basePriceFrom,
-        Promotion promotion,
-        Integer durationMinutes,
+        @Nullable String imageUrl,
+        @Nullable BigDecimal priceFrom,
+        @Nullable BigDecimal basePriceFrom,
+        @Nullable Promotion promotion,
+        @Nullable Integer durationMinutes,
         boolean bookingEnabled,
         Store store,
         Branch branch,
-        BigDecimal distanceKm
+        @Nullable BigDecimal distanceKm
 ) {
     public record Promotion(UUID id, String label, OffsetDateTime endsAt) {
     }
 
     /** {@code businessType}: {@code PARTS}, {@code SERVICES} o {@code BOTH}. */
-    public record Store(UUID id, String name, String logoUrl, BigDecimal rating, String businessType) {
+    public record Store(UUID id, String name, @Nullable String logoUrl, @Nullable BigDecimal rating, String businessType) {
     }
 
     /** {@code openNow} es {@code null} si la sucursal no tiene horario semanal. */
-    public record Branch(UUID id, String name, String city, String address, BigDecimal latitude, BigDecimal longitude,
-            Boolean openNow) {
+    public record Branch(UUID id, String name, String city, String address, @Nullable BigDecimal latitude, @Nullable BigDecimal longitude,
+            @Nullable Boolean openNow) {
     }
 
     public static ServiceCard of(ServiceHit hit) {

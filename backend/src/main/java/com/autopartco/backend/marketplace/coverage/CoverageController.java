@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.core.organization.CoverageQueries.CoverageCity;
 import com.autopartco.backend.core.organization.CoverageQueries.NearestBranch;
@@ -41,13 +42,13 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping(ApiPaths.MARKETPLACE + "/coverage")
 public class CoverageController {
 
-    public record CoverageResponse(int radiusKm, List<CityView> cities, PointView point) {
+    public record CoverageResponse(int radiusKm, List<CityView> cities, @Nullable PointView point) {
     }
 
     public record CityView(String city, String department, int branches) {
     }
 
-    public record PointView(boolean covered, NearestView nearest) {
+    public record PointView(boolean covered, @Nullable NearestView nearest) {
     }
 
     public record NearestView(String city, String department, BigDecimal distanceKm) {

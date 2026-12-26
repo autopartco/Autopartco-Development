@@ -2,6 +2,7 @@ package com.autopartco.backend.operations.console;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -25,7 +26,7 @@ import lombok.AllArgsConstructor;
 public class AdminMeController {
     private final JdbcClient jdbc;
 
-    public record AdminMe(String email, boolean root, String roleName, List<String> permissions) {
+    public record AdminMe(String email, boolean root, @Nullable String roleName, List<String> permissions) {
     }
 
     @GetMapping

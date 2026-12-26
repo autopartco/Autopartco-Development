@@ -9,6 +9,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import com.autopartco.backend.core.identity.web.UnlockAccountRequest;
 import com.autopartco.backend.core.identity.web.UnlockAccountResponse;
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.shared.config.AppProperties;
 import com.autopartco.backend.shared.error.BadRequestException;
 
@@ -61,10 +62,8 @@ public class AccountUnlockService {
                 .build()
                 .toUriString();
 
-        emailService.sendAccountUnlock(
-                account.getEmail(),
-                account.getPerson().getName() + " " + account.getPerson().getSurname(),
+        emailService.send(account.getEmail(), new Mail.AccountUnlock(account.getPerson().getName() + " " + account.getPerson().getSurname(),
                 link
-        );
+        ));
     }
 }

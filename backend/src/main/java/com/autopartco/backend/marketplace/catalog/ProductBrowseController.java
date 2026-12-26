@@ -1,11 +1,7 @@
 package com.autopartco.backend.marketplace.catalog;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -58,9 +54,10 @@ public class ProductBrowseController {
      * exige {@code modelId} (si no, 400 {@code VEHICLE_FILTER_INVALID}). Filtros opcionales {@code q} (texto, sin
      * distinguir mayúsculas ni tildes) y {@code categoryId}.
      *
-     * <p>Contrato de compatibilidad: el contrato nuevo es {@code GET /marketplace/search}. Con el índice de búsqueda
-     * listo, esta ruta usa el mismo motor ({@link SearchService#catalog}) sin interpretar {@code q}, con orden por
-     * relevancia si hay texto y por nombre si no; mientras el índice esté vacío, sigue con la consulta anterior.</p>
+     * <p>Contrato de compatibilidad: el contrato nuevo es {@code GET /marketplace/search}. Esta ruta usa el mismo motor
+     * ({@link SearchService#catalog}) sin interpretar {@code q}, con orden por relevancia si hay texto y por nombre si
+     * no. Siempre pagina (B10): sin {@code page} ni {@code size} devuelve la primera página de
+     * {@link Paging#MAX_SIZE}; el total va en {@code X-Total-Count}.</p>
      *
      * <p>Si hay algún criterio (texto, vehículo o categoría) registra la búsqueda en {@code core.analytics.SearchLog}
      * de forma asíncrona y best-effort: un fallo del registro no afecta la respuesta. La sesión se toma de la cabecera
@@ -88,34 +85,25 @@ public class ProductBrowseController {
         }
         VehicleFilter vehicle = new VehicleFilter(makeId, modelId, versionId);
         BuyerContext buyer = buyerContexts.forBrowsing(authentication);
-        ResponseEntity<List<ProductResponse>> response;
-        long total;
-        if (searchService.indexReady()) {
-            boolean paged = Paging.requested(page, size);
-            int p = Paging.page(page);
-            int s = paged ? Paging.size(size) : SearchService.MAX_CATALOG_SIZE;
-            SearchResult result = searchService.catalog(SearchQuery.builder()
-                    .q(q)
-                    .makeId(vehicle.makeId())
-                    .modelId(vehicle.modelId())
-                    .versionId(vehicle.versionId())
-                    .categoryId(categoryId)
-                    .storeId(storeId)
-                    .branchId(branchId)
-                    .sort(SearchText.normalize(q) == null ? SearchSort.NAME : SearchSort.RELEVANCE)
-                    .interpret(false)
-                    .facets(false)
-                    .page(paged ? p : 0)
-                    .size(s)
-                    .build(), buyer);
-            List<ProductResponse> items = result.items().stream().map(SearchResult.Hit::listing).toList();
-            total = result.total();
-            response = paged ? Paging.of(items, total, p, s) : ResponseEntity.ok(items);
-        } else {
-            List<ProductResponse> listings = legacyListings(vehicle, q, categoryId, storeId, branchId, buyer);
-            total = listings.size();
-            response = Paging.slice(listings, page, size);
-        }
+        int p = Paging.page(page);
+        int s = Paging.size(page, size);
+        SearchResult result = searchService.catalog(SearchQuery.builder()
+                .q(q)
+                .makeId(vehicle.makeId())
+                .modelId(vehicle.modelId())
+                .versionId(vehicle.versionId())
+                .categoryId(categoryId)
+                .storeId(storeId)
+                .branchId(branchId)
+                .sort(SearchText.normalize(q) == null ? SearchSort.NAME : SearchSort.RELEVANCE)
+                .interpret(false)
+                .facets(false)
+                .page(p)
+                .size(s)
+                .build(), buyer);
+        long total = result.total();
+        ResponseEntity<List<ProductResponse>> response =
+                Paging.of(result.items().stream().map(SearchResult.Hit::listing).toList(), total, p, s);
         CatalogTracking.recordSearch(searchLog, new MarketplaceSearch(q, makeId, modelId, versionId, null,
                 categoryId, null, (int) Math.min(Integer.MAX_VALUE, total), sessionId,
                 CatalogTracking.isAuthenticated(authentication)));
@@ -123,44 +111,6 @@ public class ProductBrowseController {
         return response.getBody() == null ? response
                 : ResponseEntity.status(response.getStatusCode()).headers(response.getHeaders())
                         .body(PublicProductView.of(response.getBody()));
-    }
-
-    /** Consulta anterior al índice de búsqueda: todos los listados publicados filtrados en memoria. */
-    private List<ProductResponse> legacyListings(VehicleFilter vehicle, String q, UUID categoryId, UUID storeId,
-            UUID branchId, BuyerContext buyer) {
-        List<ProductResponse> listings = listingQueries.published(vehicle, buyer);
-        String text = SearchText.normalize(q);
-        if (text != null || categoryId != null || storeId != null || branchId != null) {
-            listings = listings.stream()
-                    .filter(listing -> categoryId == null || categoryId.equals(listing.categoryId()))
-                    .filter(listing -> storeId == null || storeId.equals(listing.storeId()))
-                    .filter(listing -> branchId == null || branchId.equals(listing.branchId()))
-                    .filter(listing -> text == null || matches(listing, text))
-                    .toList();
-        }
-        return cheapestPerProduct(listings);
-    }
-
-    /**
-     * Un resultado por producto: el listado de menor precio base, el mismo criterio con que el detalle elige la
-     * sucursal, de modo que la tarjeta y la ficha muestran el mismo precio. Conserva el orden del listado.
-     */
-    private static List<ProductResponse> cheapestPerProduct(List<ProductResponse> listings) {
-        Map<UUID, ProductResponse> best = new LinkedHashMap<>();
-        for (ProductResponse listing : listings) {
-            best.merge(listing.id(), listing,
-                    (current, candidate) -> candidate.price().compareTo(current.price()) < 0 ? candidate : current);
-        }
-        return List.copyOf(best.values());
-    }
-
-    /** Todas las palabras del texto aparecen en el nombre, SKU, referencia o fabricante. */
-    private static boolean matches(ProductResponse listing, String text) {
-        String haystack = Stream.of(listing.name(), listing.sku(), listing.partNumber(), listing.manufacturerName())
-                .map(SearchText::normalize)
-                .filter(value -> value != null)
-                .collect(Collectors.joining(" "));
-        return Stream.of(text.split(" ")).allMatch(haystack::contains);
     }
 
     /**

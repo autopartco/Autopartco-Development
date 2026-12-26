@@ -4,6 +4,8 @@ import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Reseña de producto. {@code author} es nombre + inicial del apellido («Ana P.»), nunca el apellido completo ni el
  * correo; {@code verified} siempre es {@code true} (solo califica quien recibió el producto). {@code aspects}: código
@@ -12,13 +14,13 @@ import java.util.UUID;
 public record ProductReviewResponse(
         UUID id,
         int rating,
-        String comment,
+        @Nullable String comment,
         Map<String, Integer> aspects,
         String author,
         boolean verified,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
-        ReviewReply reply
+        @Nullable ReviewReply reply
 ) {
     public ProductReviewResponse {
         aspects = aspects == null ? Map.of() : java.util.Collections.unmodifiableMap(

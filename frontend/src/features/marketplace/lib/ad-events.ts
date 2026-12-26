@@ -1,10 +1,10 @@
-import { API_BASE_URL, DATA_SOURCE } from '@/lib/api'
+import { API_BASE_URL } from '@/lib/api'
 import { getAnonymousSessionId } from '@/lib/anonymous-session'
 
 /**
  * Eventos de anuncios (`POST /events/ads`). Sin datos personales: solo el token firmado que entregó el
- * servidor y el id anónimo del navegador (el mismo de `/events/visibility`). Nunca bloquea ni reintenta;
- * con datos simulados no envía nada. El servidor ignora tokens alterados y aplica el tope de frecuencia.
+ * servidor y el id anónimo del navegador (el mismo de `/events/visibility`). Nunca bloquea ni reintenta:
+ * si la petición falla, se descarta en silencio. El servidor ignora tokens alterados y aplica el tope de frecuencia.
  */
 const BATCH_DELAY_MS = 400
 const MAX_BATCH = 24
@@ -15,7 +15,6 @@ let queue: string[] = []
 let timer: number | undefined
 
 function post(body: Record<string, unknown>): void {
-  if (DATA_SOURCE !== 'http') return
   try {
     void fetch(`${API_BASE_URL}/events/ads`, {
       method: 'POST',

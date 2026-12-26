@@ -1,19 +1,13 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { CornerDownRightIcon, EyeOffIcon, MessageCircleQuestionIcon, MessageSquareTextIcon, SearchXIcon } from 'lucide-react'
+import { useEffect, useId } from 'react'
+import { useSearchParams } from 'react-router'
+import { MessageCircleQuestionIcon, SearchXIcon } from 'lucide-react'
 import { EmptyState, ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import { productPath } from '@/features/marketplace/lib/paths'
-import { relativeDate } from '@/features/marketplace/lib/review-labels'
 import { ApiError } from '@/lib/api'
 import { pluralize } from '@/lib/format'
 import { useAsync } from '@/lib/use-async'
-import { useSubmitOnce } from '@/lib/use-submit-once'
 import { cn } from '@/lib/utils'
 import { getQuestionPortalService } from '../api/question-service'
-import type { PortalQuestion } from '../api/question-types'
-import { ConfirmDialog } from '@/components/common/confirm-dialog'
-import { TextAreaField } from '@/components/common/form-controls'
 import { FilterBar } from '../components/filter-bar'
 import { ListSkeleton } from '@/components/common/list-skeleton'
 import { PageHeader } from '@/components/common/workspace-header'
@@ -21,177 +15,11 @@ import { QueryBoundary } from '../components/query-boundary'
 import { ServerPager } from '@/components/common/server-pager'
 import { StatusBadge } from '@/components/common/status-badge'
 import { usePortal } from '../context'
-import { focusMain, useActiveBranches } from '../hooks'
-import { actionErrorMessage } from '@/lib/errors'
-import { formatDateTime } from '../lib/labels'
-import { invalidatePortalQuestions, usePortalQuestionPending } from '../lib/questions'
+import { useActiveBranches } from '../hooks'
+import { usePortalQuestionPending } from '../lib/questions'
 
-const ANSWER_MAX = 1000
-
-type Status = 'sin-responder' | 'respondidas' | 'todas'
-
-const STATUS_FILTERS: { value: Status; label: string }[] = [
-  { value: 'sin-responder', label: 'Sin responder' },
-  { value: 'respondidas', label: 'Respondidas' },
-  { value: 'todas', label: 'Todas' },
-]
-
-/** Responder en línea: texto de hasta 1000 caracteres sin datos de contacto (el servidor valida). */
-function AnswerEditor({ question, initial, onClose, onSaved }: { question: PortalQuestion; initial: string; onClose: () => void; onSaved: () => void }) {
-  const { storeId } = usePortal()
-  const fieldId = useId()
-  const [text, setText] = useState(initial)
-  const [error, setError] = useState<string>()
-  const save = useSubmitOnce(async () => (await getQuestionPortalService()).answer(storeId, question.id, text.trim()))
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (text.trim().length === 0) {
-      setError('Escribe la respuesta antes de publicarla.')
-      return
-    }
-    setError(undefined)
-    const result = await save.run()
-    if (result.status === 'ok') {
-      invalidatePortalQuestions(storeId)
-      onSaved()
-    } else if (result.status === 'error') {
-      setError(actionErrorMessage(result.error, 'No pudimos publicar tu respuesta. Inténtalo de nuevo.'))
-    }
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-md border border-ap-line bg-ap-paper p-3">
-      <TextAreaField
-        id={fieldId}
-        label={initial ? 'Editar tu respuesta' : 'Tu respuesta'}
-        rows={4}
-        maxLength={ANSWER_MAX}
-        value={text}
-        autoFocus
-        disabled={save.pending}
-        error={error}
-        onChange={(event) => setText(event.target.value)}
-        placeholder="Responde con datos concretos: compatibilidad, medidas, disponibilidad."
-        hint={
-          <span aria-live="polite">
-            {text.length} de {ANSWER_MAX} caracteres. Sin teléfonos, correos ni enlaces; la respuesta la verá cualquier visitante.
-          </span>
-        }
-      />
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" className="h-11 px-4" loading={save.pending} loadingText="Publicando…">
-          {initial ? 'Guardar respuesta' : 'Publicar respuesta'}
-        </Button>
-        <Button type="button" variant="outline" className="h-11 px-4" disabled={save.pending} onClick={onClose}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
-  )
-}
-
-function QuestionItem({ question, highlighted, statusFilter }: { question: PortalQuestion; highlighted: boolean; statusFilter: Status }) {
-  const { storeId, can } = usePortal()
-  const canAnswer = can('QUESTION_ANSWER')
-  // El enlace de la notificación (`?pregunta=`) abre el editor si la pregunta sigue sin responder.
-  const [editing, setEditing] = useState(canAnswer && highlighted && !question.answer)
-  const [confirmingRemoval, setConfirmingRemoval] = useState(false)
-  const ref = useRef<HTMLLIElement>(null)
-
-  // ...y la enfoca y la deja a la vista. Con el editor abierto el foco pasa al campo de respuesta.
-  useEffect(() => {
-    if (!highlighted) return
-    ref.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-    if (!editing) ref.current?.focus({ preventScroll: true })
-    // Solo al llegar a la pregunta: abrir o cerrar el editor después no debe volver a moverla.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [highlighted])
-
-  // Con el filtro «Sin responder» la pregunta sale de la lista al responderla: el foco vuelve al contenido.
-  const saved = () => {
-    setEditing(false)
-    if (statusFilter === 'sin-responder') focusMain()
-  }
-
-  return (
-    <li
-      ref={ref}
-      tabIndex={-1}
-      aria-label={`Pregunta de ${question.author} sobre ${question.productName}`}
-      className={cn('flex flex-col gap-3 py-5 outline-none', highlighted && 'rounded-md bg-ap-paper px-3 ring-2 ring-ap-graphite focus-visible:ring-2')}
-    >
-      <div className="flex flex-col gap-1.5">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <Link to={productPath(question.productId)} className="font-semibold break-words text-ap-ink underline-offset-4 hover:text-ap-red hover:underline">
-            {question.productName}
-          </Link>
-          {question.hidden ? (
-            <StatusBadge tone="warning">
-              <EyeOffIcon aria-hidden className="mr-1 size-3.5" />
-              Oculta por Autopartco
-            </StatusBadge>
-          ) : null}
-        </p>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ap-muted">
-          <span className="font-semibold text-ap-ink">{question.author}</span>
-          <time dateTime={question.createdAt} title={formatDateTime(question.createdAt)}>
-            {relativeDate(question.createdAt)}
-          </time>
-        </p>
-        <p className="max-w-prose break-words whitespace-pre-line text-ap-ink">{question.question}</p>
-      </div>
-
-      {editing && canAnswer ? (
-        <AnswerEditor question={question} initial={question.answer?.text ?? ''} onClose={() => setEditing(false)} onSaved={saved} />
-      ) : question.answer ? (
-        <div className="flex max-w-prose flex-col gap-2 rounded-md border border-ap-line border-l-4 border-l-ap-graphite bg-ap-paper p-3">
-          <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-ap-ink">
-            <CornerDownRightIcon aria-hidden className="size-3.5" />
-            Tu respuesta
-            <time dateTime={question.answer.answeredAt} className="font-normal text-ap-muted">
-              {relativeDate(question.answer.answeredAt)}
-            </time>
-          </p>
-          <p className="text-sm break-words whitespace-pre-line text-ap-ink">{question.answer.text}</p>
-          {canAnswer ? (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="h-11 px-3" aria-label={`Editar tu respuesta a ${question.author}`} onClick={() => setEditing(true)}>
-              Editar
-            </Button>
-            <Button variant="ghost" className="h-11 px-3 text-ap-danger" aria-label={`Borrar tu respuesta a ${question.author}`} onClick={() => setConfirmingRemoval(true)}>
-              Borrar
-            </Button>
-          </div>
-          ) : null}
-        </div>
-      ) : canAnswer ? (
-        <div>
-          <Button className="h-11 px-4" aria-label={`Responder a ${question.author}`} onClick={() => setEditing(true)}>
-            <MessageSquareTextIcon aria-hidden />
-            Responder
-          </Button>
-        </div>
-      ) : null}
-
-      <ConfirmDialog
-        open={confirmingRemoval}
-        onOpenChange={setConfirmingRemoval}
-        title="¿Borrar tu respuesta?"
-        description="La pregunta volverá a quedar sin responder. Podrás escribir otra respuesta cuando quieras."
-        confirmLabel="Borrar respuesta"
-        destructive
-        onConfirm={async () => {
-          try {
-            await (await getQuestionPortalService()).removeAnswer(storeId, question.id)
-          } finally {
-            invalidatePortalQuestions(storeId)
-          }
-        }}
-      />
-    </li>
-  )
-}
+import { QuestionItem } from './questions/question-item'
+import { STATUS_FILTERS, type Status } from './questions/model'
 
 /**
  * `/portal/:storeId/preguntas`: preguntas de compradores sobre los productos del almacén. Los filtros viven en la

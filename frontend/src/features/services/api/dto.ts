@@ -1,77 +1,28 @@
-import type { PublicBranchDto } from '@/features/marketplace/api/dto'
+import type { components } from '@/lib/api-schema'
 
 /**
- * Copia de los DTO públicos de servicios. Origen: backend `marketplace/services/{ServiceCard,ServiceDetail,
- * ServiceBrowseController}`. UUID -> string, BigDecimal -> number, OffsetDateTime -> string ISO.
+ * DTO públicos de servicios, generados desde el contrato OpenAPI (`docs/api/openapi.json`).
  */
+type Schemas = components['schemas']
 
-export interface ServiceCardDto {
-  id: string
-  name: string
-  category: string
-  imageUrl: string | null
-  priceFrom: number | null
-  basePriceFrom: number | null
-  promotion: { id: string; label: string; endsAt: string | null } | null
-  durationMinutes: number | null
-  bookingEnabled: boolean
-  store: { id: string; name: string; logoUrl: string | null; rating: number | null; businessType: string | null }
-  branch: {
-    id: string
-    name: string
-    city: string | null
-    address: string | null
-    latitude: number | null
-    longitude: number | null
-    openNow: boolean | null
-  }
-  distanceKm: number | null
-}
+export type ServiceCardDto = Schemas['ServiceCard']
 
-/** `ServiceDetail`: la tarjeta con sus campos al mismo nivel (`@JsonUnwrapped`) más lo propio del detalle. */
-export interface ServiceDetailDto extends ServiceCardDto {
-  description: string | null
-  branches: PublicBranchDto[]
-  whatsappEnabled: boolean
-  whatsappServiceMessage: string | null
-  related: ServiceCardDto[]
-}
+/**
+ * `ServiceDetail`: la tarjeta con sus campos al mismo nivel (`@JsonUnwrapped`) más lo propio del detalle.
+ * El esquema generado solo trae los campos propios (la tarjeta sale opcional por el `@JsonUnwrapped`), así que se
+ * compone con `ServiceCard` para que los de la tarjeta sean obligatorios.
+ */
+export type ServiceDetailDto = ServiceCardDto & Schemas['ServiceDetail']
 
-export interface ServiceCategoryItemDto {
-  category: string
-  label: string
-  icon: string
-  count: number
-}
+export type ServiceCategoryItemDto = Schemas['ServiceBrowseControllerCategoryItem']
 
-export interface ServiceSearchResponseDto {
-  items: ServiceCardDto[]
-  page: number
-  size: number
-  total: number
-  facets: {
-    categories: { category: string; count: number }[]
-    cities: { code: string; name: string; count: number }[]
-  } | null
-}
+export type ServiceSearchResponseDto = Schemas['ServiceBrowseControllerSearchResponse']
 
 /** `SearchResponse.services` (franja de la búsqueda unificada). */
-export interface ServicesStripDto {
-  items: ServiceCardDto[]
-  total: number
-}
+export type ServicesStripDto = Schemas['SearchResponseServices']
 
 /** `HomeResponse.services`. */
-export interface HomeServicesDto {
-  categories: ServiceCategoryItemDto[]
-  nearby: ServiceCardDto[]
-  promoted: ServiceCardDto[]
-}
+export type HomeServicesDto = Schemas['HomeResponseServices']
 
 /** `core/search/Suggestions.ServiceSuggestion`. */
-export interface ServiceSuggestionDto {
-  id: string
-  name: string
-  category: string
-  storeName: string
-}
+export type ServiceSuggestionDto = Schemas['SuggestionsServiceSuggestion']

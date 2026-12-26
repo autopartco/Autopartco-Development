@@ -1,216 +1,30 @@
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { InfoIcon, SlidersHorizontalIcon } from 'lucide-react'
+import { useSearchParams } from 'react-router'
+import { InfoIcon } from 'lucide-react'
 import { Container, PageIntro, type Crumb } from '@/components/common/page-header'
-import { EmptyState, ErrorState } from '@/components/common/states'
+import { ErrorState } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
 import { StoresSearchView } from '../components/search/stores-results'
 import { StoresStrip } from '../components/search/stores-strip'
-import { ServiceResults } from '@/features/services/components/service-results'
 import { ServicesStrip } from '@/features/services/components/services-strip'
-import { useServiceState } from '@/features/services/hooks'
-import { useReportBusy } from '@/app/shared/route-progress'
-import { CoverageNotice } from '@/features/location/components/coverage-notice'
-import { useCoverage, useMapArea } from '@/features/location/hooks'
-import { pluralize } from '@/lib/format'
-import { MarketplaceError, type FilterOptions, type SearchResult } from '../api/types'
+import { useReportBusy } from '@/app/shared/route-progress-store'
 import { CategoryAds } from '../components/ads/category-ads'
 import { SponsoredListing } from '../components/ads/sponsored-listing'
 import { ProductList, ProductListSkeleton, ProductRow } from '../components/product-card'
 import { ResultsPagination } from '../components/results-pagination'
 import { ActiveFilters } from '../components/search/active-filters'
-import { SearchFilters, type SearchFiltersProps } from '../components/search/filters-panel'
+import { type SearchFiltersProps, SearchFilters } from '../components/search/filters-panel'
 import { TabPanel } from '@/components/common/tab-panel'
 import { SearchTabs } from '../components/search/search-tabs'
 import { InterpretedChips } from '../components/search/interpreted-chips'
 import { SortSelect } from '../components/search/sort-select'
 import { useNearMe } from '../components/search/use-near-me'
 import { useFilterOptions, useListingSearch, useSearchState, useStores, useVehicleFilterLabel } from '../hooks'
-import { categoryPath } from '../lib/paths'
 import { countSearchFilters, dropInterpretedChip, searchTabHref, toSearchQuery, type SearchState } from '../lib/search-query'
 import { NotFoundContent } from './not-found-page'
-
-const CLEARED_FILTERS: Partial<SearchState> = {
-  category: undefined,
-  manufacturers: [],
-  store: undefined,
-  makeId: undefined,
-  modelId: undefined,
-  versionId: undefined,
-  year: undefined,
-  minPrice: undefined,
-  maxPrice: undefined,
-  inStock: false,
-  onSale: false,
-  cityCode: undefined,
-  near: false,
-  radiusKm: undefined,
-  minRating: undefined,
-  minProductRating: undefined,
-  universal: false,
-}
-
-/** Mensaje de error según el código del servidor; el resto cae en el genérico. */
-function errorCopy(error: unknown): { title: string; description: string } {
-  const code = error instanceof MarketplaceError ? error.code : undefined
-  if (code === 'SEARCH_RATE_LIMITED' || (error instanceof MarketplaceError && error.status === 429)) {
-    return {
-      title: 'Estás buscando muy rápido',
-      description: 'Espera unos segundos y vuelve a intentarlo. Tus filtros se mantienen.',
-    }
-  }
-  if (code === 'LOCATION_REQUIRED') {
-    return {
-      title: 'Necesitamos tu ubicación',
-      description: 'Para ordenar por cercanía activa «Cerca de mí» en los filtros, o elige otro orden.',
-    }
-  }
-  if (code === 'VEHICLE_FILTER_INVALID') {
-    return {
-      title: 'El filtro de vehículo no es válido',
-      description: 'Elige primero la marca y luego el modelo, o quita el filtro de vehículo.',
-    }
-  }
-  if (code?.startsWith('SEARCH_')) {
-    return {
-      title: 'No pudimos interpretar la búsqueda',
-      description: 'Revisa los filtros o el texto, por ejemplo quita el precio o el radio, e inténtalo de nuevo.',
-    }
-  }
-  return {
-    title: 'No pudimos cargar los repuestos',
-    description: 'El catálogo no respondió. Revisa tu conexión e inténtalo de nuevo; tus filtros se mantienen.',
-  }
-}
-
-/** Filtros en móvil y tablet: botón "Filtrar (n)" que abre una hoja inferior accesible. */
-function MobileFilters({
-  activeCount,
-  total,
-  onClear,
-  ...filters
-}: SearchFiltersProps & { activeCount: number; total: number | undefined; onClear: () => void }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={<Button variant="outline" className="gap-2 px-3 lg:hidden" />}
-        aria-label={
-          activeCount > 0
-            ? `Filtrar: ${activeCount} ${activeCount === 1 ? 'filtro activo' : 'filtros activos'}`
-            : 'Filtrar resultados'
-        }
-      >
-        <SlidersHorizontalIcon aria-hidden />
-        <span className="tabular-nums">{activeCount > 0 ? `Filtrar (${activeCount})` : 'Filtrar'}</span>
-      </SheetTrigger>
-      {/* Cabecera y pie fijos; solo la lista de filtros hace scroll, así las acciones siempre se ven. */}
-      <SheetContent side="bottom" className="max-h-[90svh] gap-0 rounded-t-xl p-0">
-        <SheetHeader className="shrink-0 border-b border-ap-line px-5 py-4 pr-16">
-          <SheetTitle className="text-block-title">Filtrar resultados</SheetTitle>
-          <SheetDescription>Los resultados se actualizan al elegir cada filtro.</SheetDescription>
-        </SheetHeader>
-        <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
-          <SearchFilters {...filters} />
-        </div>
-        <SheetFooter className="mt-0 grid shrink-0 grid-cols-2 gap-2 border-t border-ap-line px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Button variant="outline" onClick={onClear} disabled={activeCount === 0}>
-            Limpiar
-          </Button>
-          <SheetClose render={<Button />}>
-            {total === undefined ? 'Ver resultados' : `Ver ${pluralize(total, 'resultado', 'resultados')}`}
-          </SheetClose>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  )
-}
-
-function EmptyResults({
-  state,
-  options,
-  activeCount,
-  onClear,
-}: {
-  state: SearchState
-  options: FilterOptions | undefined
-  activeCount: number
-  onClear: () => void
-}) {
-  return (
-    <EmptyState
-      title={state.q ? `No encontramos repuestos para “${state.q}”` : 'Ningún repuesto coincide con estos filtros'}
-      description={
-        <ul className="mt-1 flex list-disc flex-col gap-1 pl-5">
-          {state.q ? <li>Revisa la ortografía o usa menos palabras, por ejemplo “pastillas”.</li> : null}
-          <li>Busca por la referencia o número de parte que aparece en la pieza.</li>
-          {activeCount > 0 ? <li>Quita algunos filtros o amplía el radio para ver más resultados.</li> : null}
-        </ul>
-      }
-    >
-      <div className="flex flex-col gap-4">
-        {activeCount > 0 ? (
-          <Button variant="outline" className="w-fit px-4" onClick={onClear}>
-            Quitar todos los filtros
-          </Button>
-        ) : null}
-        {options && options.categories.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-semibold text-ap-ink">O explora por categoría</p>
-            <ul className="flex flex-wrap gap-2">
-              {options.categories.slice(0, 8).map((category) => (
-                <li key={category.id}>
-                  <Link
-                    to={categoryPath(category.slug)}
-                    className="inline-flex h-10 items-center rounded-sm border border-ap-line-strong bg-ap-white px-3 text-sm text-ap-ink transition-colors hover:border-ap-graphite hover:bg-ap-paper pointer-coarse:h-11"
-                  >
-                    {category.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-      </div>
-    </EmptyState>
-  )
-}
-
-/**
- * Vacío con «Cerca de mí» activo: si la ubicación no tiene almacenes cerca, lo dice y ofrece buscar en todo el país
- * (quita la cercanía y el radio); con cobertura, o mientras se sabe, el vacío normal.
- */
-function NearbyEmptyResults({ onClearRadius, ...empty }: Parameters<typeof EmptyResults>[0] & { onClearRadius: () => void }) {
-  const area = useMapArea()
-  const { status } = useCoverage(area)
-  if (status === 'uncovered') return <CoverageNotice variant="empty" area={area} onClearRadius={onClearRadius} />
-  return <EmptyResults {...empty} />
-}
-
-function ResultCount({ page, loading }: { page: SearchResult | undefined; loading: boolean }) {
-  return (
-    <p role="status" aria-live="polite" className="text-sm text-ap-muted tabular-nums">
-      {page && !loading ? (
-        <>
-          <strong className="font-semibold text-ap-ink">{pluralize(page.total, 'resultado', 'resultados')}</strong>
-          {page.totalPages > 1 ? ` · página ${page.page} de ${page.totalPages}` : ''}
-        </>
-      ) : (
-        'Buscando repuestos…'
-      )}
-    </p>
-  )
-}
+import { MobileFilters } from './search-parts/mobile-filters'
+import { CLEARED_FILTERS, errorCopy } from './search-parts/search-copy'
+import { EmptyResults, NearbyEmptyResults, ResultCount } from './search-parts/search-empty'
+import { ServicesSearchView } from './search-parts/services-search-view'
 
 /**
  * Búsqueda unificada: pestañas «Todo · Repuestos · Servicios · Tiendas» en `/buscar?tab=`. «Servicios» y «Tiendas» tienen
@@ -222,27 +36,6 @@ export function SearchResultsView({ fixedCategory }: { fixedCategory?: string })
   if (!fixedCategory && state.tab === 'services') return <ServicesSearchView />
   if (!fixedCategory && state.tab === 'stores') return <StoresSearchView />
   return <ProductSearchView key={state.tab} fixedCategory={fixedCategory} />
-}
-
-function ServicesSearchView() {
-  const [state, update] = useServiceState()
-  const title = state.q ? `Servicios para “${state.q}”` : 'Todos los servicios'
-  return (
-    <Container className="py-6 sm:py-8">
-      <title>{`${title} | Autopartco`}</title>
-      <PageIntro
-        crumbs={[{ label: 'Inicio', to: '/' }, { label: 'Buscar' }]}
-        label="Catálogo / Servicios"
-        title={title}
-        description="Los precios «desde» son de referencia y pueden cambiar tras revisar tu vehículo."
-        className="mb-6"
-      />
-      <SearchTabs active="services" />
-      <TabPanel group="search" index={2}>
-        <ServiceResults state={state} update={update} context="search" />
-      </TabPanel>
-    </Container>
-  )
 }
 
 /**

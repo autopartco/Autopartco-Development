@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { SalesAnalytics, SalesEvent, SalesRange } from './types'
 
 /**
@@ -19,8 +18,6 @@ let servicePromise: Promise<SalesService> | undefined
 
 export function getSalesService(): Promise<SalesService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-sales-service').then((module) => module.createHttpSalesService())
-      : import('./mock/mock-sales-service').then((module) => module.createMockSalesService())
+    import('./http/http-sales-service').then((module) => module.createHttpSalesService())
   return servicePromise
 }

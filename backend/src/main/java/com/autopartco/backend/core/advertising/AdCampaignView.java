@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.advertising.internal.AdCampaign;
 
 /**
@@ -19,7 +21,7 @@ public record AdCampaignView(
         UUID storeId,
         String name,
         AdCampaignStatus status,
-        AdPausedBy pausedBy,
+        @Nullable AdPausedBy pausedBy,
         List<AdPlacement> placements,
         List<UUID> productIds,
         LocalDate startsOn,
@@ -27,8 +29,8 @@ public record AdCampaignView(
         long days,
         AdTargeting targeting,
         BigDecimal totalPrice,
-        LocalDateTime paidAt,
-        String rejectedReason,
+        @Nullable LocalDateTime paidAt,
+        @Nullable String rejectedReason,
         boolean requiresManualRefund,
         LocalDateTime createdAt,
         LocalDateTime updatedAt

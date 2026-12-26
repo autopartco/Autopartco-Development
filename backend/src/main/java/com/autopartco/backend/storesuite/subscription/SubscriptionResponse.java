@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.billing.PaymentMode;
 import com.autopartco.backend.core.billing.PlanEntitlements;
 import com.autopartco.backend.core.billing.PlanResponse;
@@ -18,12 +20,12 @@ public record SubscriptionResponse(
         UUID storeId,
         SubscriptionStatus status,
         PlanResponse plan,
-        PlanResponse selectedPlan,
-        LocalDateTime trialStartsAt,
-        LocalDateTime trialEndsAt,
-        LocalDateTime paidThrough,
-        LocalDateTime validThrough,
-        Long daysRemaining,
+        @Nullable PlanResponse selectedPlan,
+        @Nullable LocalDateTime trialStartsAt,
+        @Nullable LocalDateTime trialEndsAt,
+        @Nullable LocalDateTime paidThrough,
+        @Nullable LocalDateTime validThrough,
+        @Nullable Long daysRemaining,
         Usage usage,
         List<String> capabilities,
         PaymentMode paymentMode,
@@ -31,7 +33,7 @@ public record SubscriptionResponse(
         boolean planChangeAllowed
 ) {
     /** Uso y límite de un cupo; {@code limit} nulo significa ilimitado. */
-    public record Quota(long used, Integer limit) {
+    public record Quota(long used, @Nullable Integer limit) {
     }
 
     public record Usage(Quota branches, Quota products, Quota users) {

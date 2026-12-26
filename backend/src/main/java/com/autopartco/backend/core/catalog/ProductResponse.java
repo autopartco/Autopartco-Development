@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.autopartco.backend.core.pricing.PromotionAudience;
 
 /**
@@ -23,13 +25,13 @@ public record ProductResponse(
         UUID branchId,
         String branchName,
         String name,
-        String sku,
-        String partNumber,
-        String description,
+        @Nullable String sku,
+        @Nullable String partNumber,
+        @Nullable String description,
         BigDecimal price,
         BigDecimal effectivePrice,
         BigDecimal discountAmount,
-        String appliedPromotionName,
+        @Nullable String appliedPromotionName,
         Integer quantity,
         UUID manufacturerId,
         String manufacturerName,
@@ -40,11 +42,11 @@ public record ProductResponse(
         Map<String, Object> attributes,
         List<VehicleRuleResponse> vehicleRules,
         List<ProductImageResponse> images,
-        UUID appliedPromotionId,
-        PromotionAudience appliedPromotionAudience,
-        BigDecimal rating,
+        @Nullable UUID appliedPromotionId,
+        @Nullable PromotionAudience appliedPromotionAudience,
+        @Nullable BigDecimal rating,
         int reviewCount,
-        String photoCredit
+        @Nullable String photoCredit
 ) {
     /** Sin crédito de foto ({@code photoCredit} nulo): solo lo rellena la vista pública del marketplace. */
     public ProductResponse(

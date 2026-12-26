@@ -25,7 +25,7 @@ import com.autopartco.backend.core.booking.internal.ServiceBookingRepository;
 import com.autopartco.backend.core.identity.AccountLookup;
 import com.autopartco.backend.core.identity.AccountRef;
 import com.autopartco.backend.core.notification.EmailService;
-import com.autopartco.backend.core.notification.EmailService.BookingMail;
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.notification.NotificationKind;
 import com.autopartco.backend.core.notification.NotificationService;
 import com.autopartco.backend.core.settings.SettingsQueries;
@@ -162,15 +162,15 @@ public class BookingNotifications {
                 .forEach(email -> emails.add(email.strip().toLowerCase(Locale.ROOT)));
         owners.stream().map(BookingCatalog.Owner::email).filter(email -> email != null && !email.isBlank())
                 .forEach(email -> emails.add(email.strip().toLowerCase(Locale.ROOT)));
-        BookingMail mail = mail(context, booking.getStartsAt(), "Nota del comprador",
+        Mail.Booking mail = mail(context, booking.getStartsAt(), "Nota del comprador",
                 newRequest ? booking.getBuyerNote() : null);
         String link = absolute(path);
         for (String email : emails) {
             try {
                 if (newRequest) {
-                    emailService.sendBookingRequested(email, mail, link);
+                    emailService.send(email, new Mail.BookingRequested(mail, link));
                 } else {
-                    emailService.sendBookingUpdate(email, context.service().storeName(), title, message, mail, link);
+                    emailService.send(email, new Mail.BookingUpdate(context.service().storeName(), title, message, mail, link));
                 }
             } catch (RuntimeException failure) {
                 log.warn("Could not email booking notification ({})", failure.getClass().getSimpleName());
@@ -189,12 +189,12 @@ public class BookingNotifications {
         if (buyer.isEmpty() || buyer.get().email() == null) {
             return;
         }
-        emailService.sendBookingUpdate(buyer.get().email(), firstName(buyer.get().givenName()), title, message,
-                mail(context, shownTime, "Nota del almacén", booking.getStoreNote()), absolute(path));
+        emailService.send(buyer.get().email(), new Mail.BookingUpdate(firstName(buyer.get().givenName()), title, message,
+                mail(context, shownTime, "Nota del almacén", booking.getStoreNote()), absolute(path)));
     }
 
-    private BookingMail mail(Context context, Instant shownTime, String noteLabel, String note) {
-        return new BookingMail(context.booking().getCode(), context.service().name(), context.service().storeName(),
+    private Mail.Booking mail(Context context, Instant shownTime, String noteLabel, String note) {
+        return new Mail.Booking(context.booking().getCode(), context.service().name(), context.service().storeName(),
                 context.branch() == null ? "" : context.branch().name(), when(shownTime), noteLabel, note);
     }
 

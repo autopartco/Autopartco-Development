@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { DEFAULT_MAP_AREA } from '../location-store'
-import type { CoverageInfo, MapArea } from '../api/types'
-import { createMockCoverageService } from '../api/mock/mock-coverage-service'
+import type { CoverageInfo, CoverageService, MapArea } from '../api/types'
+import { haversineKm } from './geo'
 import { citiesSummary, coveragePoint } from './coverage'
 
 const zone = (label: string, lat: number, lng: number, half: number): MapArea => ({
@@ -43,12 +43,28 @@ describe('citiesSummary', () => {
   })
 })
 
-describe('servicio de cobertura simulado', () => {
-  afterEach(() => vi.unstubAllGlobals())
+/** Servicio de prueba con una sola sede en Bogotá y radio de 30 km. */
+function fakeCoverageService(): CoverageService {
+  const branch = { lat: 4.65, lng: -74.08 }
+  const cities = [{ city: 'Bogotá', department: 'Cundinamarca', branches: 1 }]
+  return {
+    async getCoverage(point) {
+      if (!point) return { radiusKm: 30, cities, point: null }
+      const distanceKm = Math.round(haversineKm(point, branch) * 10) / 10
+      return {
+        radiusKm: 30,
+        cities,
+        point: { covered: distanceKm <= 30, nearest: { city: 'Bogotá', department: 'Cundinamarca', distanceKm } },
+      }
+    },
+    async joinWaitlist() {},
+    async unsubscribe() {},
+  }
+}
 
+describe('cobertura de un área con un servicio de prueba', () => {
   it('Montería queda fuera de cobertura y Bogotá dentro', async () => {
-    vi.stubGlobal('window', { setTimeout: (run: () => void) => run() })
-    const service = createMockCoverageService()
+    const service = fakeCoverageService()
 
     const monteria = await service.getCoverage(coveragePoint(MONTERIA))
     expect(monteria.point?.covered).toBe(false)

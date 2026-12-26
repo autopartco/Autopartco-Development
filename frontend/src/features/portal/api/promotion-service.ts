@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type { Promotion, PromotionInput, PromotionResults } from './promotion-types'
 
 /**
@@ -24,13 +23,11 @@ let servicePromise: Promise<PromotionService> | undefined
 
 export function getPromotionService(): Promise<PromotionService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-promotion-service').then((module) => module.createHttpPromotionService())
-      : import('./mock/mock-promotion-service').then((module) => module.createMockPromotionService())
+    import('./http/http-promotion-service').then((module) => module.createHttpPromotionService())
   return servicePromise
 }
 
-/** Servicio que resuelve la implementación (`mock` o `http`) en cada llamada; permite pasarlo como valor a la interfaz. */
+/** Servicio que resuelve la implementación HTTP en cada llamada; permite pasarlo como valor a la interfaz. */
 export const lazyPromotionService: PromotionService = {
   list: async (storeId) => (await getPromotionService()).list(storeId),
   create: async (storeId, input) => (await getPromotionService()).create(storeId, input),

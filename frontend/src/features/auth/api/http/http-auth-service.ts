@@ -1,8 +1,10 @@
-import { apiRequest } from '@/lib/api'
+import { ApiError, apiRequest } from '@/lib/api'
+import type { components } from '@/lib/api-schema'
 import { withLegacyGet } from '@/lib/legacy-token-route'
 import { rolesFromAccessToken } from '../../lib/jwt'
+import { clearSessionHint, setSessionHint } from '../../session-hint'
 import { getSession, setSession } from '../../session-store'
-import { TwoFactorRequiredError, type AuthService, type Session } from '../types'
+import { TwoFactorRequiredError, type AuthService, type RegistrationResult, type Session, type VerifyEmailResult } from '../types'
 
 /**
  * Cuentas contra el backend real (`core/identity/web/AuthController`, `ApiPaths.BASE + "/auth"`,
@@ -32,33 +34,11 @@ const PATHS = {
 } as const
 
 /** `LoginResponse` (core/identity). `refreshToken` no viene: está en la cookie. `expiresIn` en segundos. */
-interface LoginResponseDto {
-  accessToken: string
-  tokenType: string
-  expiresIn: number
-  /** Con 2FA activa no hay tokens: llega el desafío y la sesión se abre con `/auth/login/two-factor`. */
-  twoFactorRequired?: boolean
-  challengeId?: string | null
-  expiresAt?: string | null
-}
+/** Con 2FA activa no hay tokens (`accessToken` null): llega el desafío y la sesión se abre con `/auth/login/two-factor`. */
+type LoginResponseDto = components['schemas']['LoginResponse']
 
-/** `RegisterResponse` (core/identity). */
-interface RegisterResponseDto {
-  accountId: string
-  personId: string
-  email: string
-  accountType: string
-  state: string
-  verificationEmailSent: boolean
-  verificationTokenExpiresAt: string | null
-}
-
-/** `ProfileResponse` (core/identity/web). */
-interface ProfileResponseDto {
-  email: string
-  name: string
-  surname: string
-}
+/** `ProfileResponse` (core/identity/web): la UI solo usa estos campos. */
+type ProfileResponseDto = Pick<components['schemas']['ProfileResponse'], 'email' | 'name' | 'surname'>
 
 interface Tokens {
   access: string
@@ -100,7 +80,15 @@ export function createHttpAuthService(): AuthService {
 
   function keep(dto: LoginResponseDto) {
     // Renueva 30 s antes de que venza para no fallar en mitad de una petición.
+    if (!dto.accessToken) throw new Error('El servidor no entregó la sesión. Intenta ingresar de nuevo.')
     tokens = { access: dto.accessToken, renewAt: Date.now() + Math.max(0, dto.expiresIn - 30) * 1000 }
+    // Login, registro con sesión, 2FA, restore y cada refresh pasan por aquí.
+    setSessionHint()
+  }
+
+  /** Solo un 401 prueba que no hay sesión; un error de red no, y la pista se conserva. */
+  function dropHintOnUnauthorized(error: unknown) {
+    if (error instanceof ApiError && error.status === 401) clearSessionHint()
   }
 
   /** Roles del access token vigente (solo para la UI: ver `lib/jwt.ts`). */
@@ -133,8 +121,9 @@ export function createHttpAuthService(): AuthService {
         keep(await refreshSession())
         syncRoles()
         return tokens?.access
-      } catch {
+      } catch (error) {
         tokens = undefined
+        dropHintOnUnauthorized(error)
         return undefined
       } finally {
         renewing = undefined
@@ -152,8 +141,9 @@ export function createHttpAuthService(): AuthService {
       // Sin sesión previa, el refresh falla (401) y la app muestra la pantalla de ingreso.
       try {
         keep(await refreshSession())
-      } catch {
+      } catch (error) {
         tokens = undefined
+        dropHintOnUnauthorized(error)
         return undefined
       }
       for (const listener of [...restoredListeners]) listener()
@@ -209,40 +199,30 @@ export function createHttpAuthService(): AuthService {
     },
 
     async resendTwoFactor(challengeId) {
-      const dto = await apiRequest<{ challengeId: string; expiresAt: string | null; retryAfterSeconds: number }>(
-        PATHS.resendTwoFactor,
-        { body: { challengeId } },
-      )
-      return { challengeId: dto.challengeId, expiresAt: dto.expiresAt, retryAfterSeconds: dto.retryAfterSeconds }
+      return apiRequest<components['schemas']['TwoFactorResendResponse']>(PATHS.resendTwoFactor, { body: { challengeId } })
     },
 
     async logout() {
       // Renueva el access token con la cookie si hace falta: el logout exige access token.
       const token = await accessToken()
       tokens = undefined
+      clearSessionHint()
       if (!token) return
       // Revoca la sesión y el servidor borra la cookie; si falla, la sesión local ya se cerró igual.
       await apiRequest<void>(PATHS.logout, { method: 'POST', token, credentials: 'include' }).catch(() => undefined)
     },
 
     async register(input) {
-      const dto = await apiRequest<RegisterResponseDto>(PATHS.register, {
+      return apiRequest<RegistrationResult>(PATHS.register, {
         body: { ...input, email: input.email.trim() },
       })
-      return {
-        email: dto.email,
-        verificationEmailSent: dto.verificationEmailSent,
-        verificationExpiresAt: dto.verificationTokenExpiresAt ?? undefined,
-      }
     },
 
     async verifyEmail(token) {
-      // `VerifyEmailResponse`: accountId, email, state, message.
-      const dto = await withLegacyGet(
-        () => apiRequest<{ email: string; message: string }>(PATHS.verifyEmail, { method: 'POST', body: { token } }),
-        () => apiRequest<{ email: string; message: string }>(`${PATHS.verifyEmail}?token=${encodeURIComponent(token)}`),
+      return withLegacyGet(
+        () => apiRequest<VerifyEmailResult>(PATHS.verifyEmail, { method: 'POST', body: { token } }),
+        () => apiRequest<VerifyEmailResult>(`${PATHS.verifyEmail}?token=${encodeURIComponent(token)}`),
       )
-      return { email: dto.email, message: dto.message }
     },
 
     async unlockAccount(token) {
@@ -255,7 +235,7 @@ export function createHttpAuthService(): AuthService {
     },
 
     async resendVerification(email) {
-      return apiRequest<{ message: string; retryAfterSeconds: number }>(PATHS.resendVerification, { body: { email: email.trim() } })
+      return apiRequest<components['schemas']['ResendVerificationResponse']>(PATHS.resendVerification, { body: { email: email.trim() } })
     },
 
     async requestPasswordRecovery(email) {

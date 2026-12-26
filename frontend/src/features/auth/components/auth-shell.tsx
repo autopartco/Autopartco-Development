@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react'
-import { FlaskConicalIcon } from 'lucide-react'
 import { Container, PageIntro, type Crumb } from '@/components/common/page-header'
-import { DATA_SOURCE } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 interface AuthShellProps {
@@ -12,19 +10,6 @@ interface AuthShellProps {
   children: ReactNode
   /** Ancho de la tarjeta: `narrow` para ingresar o recuperar, `wide` para registros largos. */
   width?: 'narrow' | 'wide'
-}
-
-/** Aviso honesto en modo `mock`: no hay cuentas reales ni se envían datos. */
-export function SimulatedNotice({ className }: { className?: string }) {
-  if (DATA_SOURCE !== 'mock') return null
-  return (
-    <p className={cn('flex items-start gap-2 rounded-md bg-ap-paper px-3 py-2.5 text-xs text-ap-muted', className)}>
-      <FlaskConicalIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-      <span>
-        Modo de prueba: no se crea ninguna cuenta real ni se envían datos ni archivos a Autopartco.
-      </span>
-    </p>
-  )
 }
 
 /**

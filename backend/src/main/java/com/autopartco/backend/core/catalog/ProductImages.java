@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -17,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.autopartco.backend.shared.error.BadRequestException;
 import com.autopartco.backend.shared.error.NotFoundException;
+import com.autopartco.backend.shared.events.ListingsChanged;
 import com.autopartco.backend.core.catalog.internal.Product;
 import com.autopartco.backend.core.catalog.internal.ProductImage;
 import com.autopartco.backend.core.catalog.internal.ProductImageMapper;
@@ -46,6 +48,7 @@ public class ProductImages {
     private final ProductImageValidator imageValidator;
     private final ProductImageMapper imageMapper;
     private final SupabaseStorageService storageService;
+    private final ApplicationEventPublisher events;
 
     /** Imagen ya subida a Storage por {@link #stage}, pendiente de registrarse en {@code product_images}. */
     public record StagedImage(String storagePath, String contentType) {
@@ -92,7 +95,7 @@ public class ProductImages {
             UUID productId,
             List<StagedImage> files
     ) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
+        events.publishEvent(ListingsChanged.ofProduct(productId));
         Product product = lockOwned(storeId, productId);
         if (files == null || files.isEmpty()) {
             throw new BadRequestException("PRODUCT_IMAGES_REQUIRED", "Selecciona al menos una imagen.");
@@ -128,7 +131,7 @@ public class ProductImages {
             UUID productId,
             UUID imageId
     ) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
+        events.publishEvent(ListingsChanged.ofProduct(productId));
         lockOwned(storeId, productId);
         ProductImage image = findImage(productId, imageId);
         productImageRepository.clearMainImage(productId);
@@ -142,7 +145,7 @@ public class ProductImages {
             UUID productId,
             List<UUID> imageIds
     ) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
+        events.publishEvent(ListingsChanged.ofProduct(productId));
         lockOwned(storeId, productId);
         List<ProductImage> images = productImageRepository
                 .findAllOfProduct(productId);
@@ -175,7 +178,7 @@ public class ProductImages {
             UUID imageId,
             StagedImage replacement
     ) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
+        events.publishEvent(ListingsChanged.ofProduct(productId));
         lockOwned(storeId, productId);
         ProductImage image = findImage(productId, imageId);
         String oldPath = image.getStoragePath();
@@ -192,7 +195,7 @@ public class ProductImages {
             UUID productId,
             UUID imageId
     ) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
+        events.publishEvent(ListingsChanged.ofProduct(productId));
         lockOwned(storeId, productId);
         List<ProductImage> images = productImageRepository
                 .findAllOfProduct(productId);
@@ -227,7 +230,6 @@ public class ProductImages {
      */
     @Transactional
     public void deleteAllForProduct(UUID productId) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         List<ProductImage> images = productImageRepository
                 .findAllOfProduct(productId);
         List<String> paths = images.stream().map(ProductImage::getStoragePath).toList();
@@ -327,7 +329,6 @@ public class ProductImages {
      */
     @Transactional
     public void applyGallery(Product product, GalleryPlan plan) {
-        com.autopartco.backend.shared.cache.TtlCache.invalidateAll();
         UUID productId = product.getId();
         List<String> removedPaths = plan.removed().stream().map(ProductImage::getStoragePath).toList();
         registerAfterCommit(() -> cleanupUploadedFiles(removedPaths));

@@ -181,7 +181,7 @@ function ForecastView({ forecast }: { forecast: Forecast }) {
           <strong className="font-semibold text-ap-ink tabular-nums">{formatCOP(nextMonth.high)}</strong>.
         </p>
         <p className="text-xs text-ap-muted">
-          Calculada a partir de tus últimas {forecast.weeksRequired} semanas de ventas ({forecast.method.toLowerCase()}).
+          Calculada a partir de tus últimas {forecast.weeksRequired} semanas de ventas ({(forecast.method ?? '').toLowerCase()}).
         </p>
       </section>
 

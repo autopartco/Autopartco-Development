@@ -7,6 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Resumen público de las reseñas visibles (sin borradas ni ocultas) de un producto o almacén.
  *
@@ -20,7 +22,7 @@ import java.util.Map;
  *                     promedio
  */
 public record ReviewSummary(
-        BigDecimal average,
+        @Nullable BigDecimal average,
         long count,
         Map<String, Long> distribution,
         List<AspectSummary> aspects,

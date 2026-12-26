@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 import com.autopartco.backend.core.organization.StaffInvitations;
 import com.autopartco.backend.shared.config.AppProperties;
 
@@ -23,12 +24,10 @@ class StaffInvitationMailer {
                 .fragment("token=" + issued.rawToken())
                 .build()
                 .toUriString();
-        emailService.sendSellerCollaboratorInvitation(
-                issued.invitation().email(),
-                issued.invitation().storeName(),
+        emailService.send(issued.invitation().email(), new Mail.CollaboratorInvitation(issued.invitation().storeName(),
                 issued.invitation().roleName(),
                 link,
                 issued.invitation().expiresAt()
-        );
+        ));
     }
 }

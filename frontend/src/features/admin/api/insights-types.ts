@@ -1,23 +1,16 @@
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
+
 /**
  * Contratos de `AuditAdminController` (`/admin/audit`) y `PlatformAnalyticsController#platform`
  * (`/admin/analytics/platform`). Solo ROOT.
  */
 
-export interface AuditEntry {
-  id: string
-  /** ISO con zona. */
-  occurredAt: string
-  action: string
-  actor: { accountId: string | null; email: string | null }
-  entityType: string
-  entityId: string | null
-  ipAddress: string | null
-  metadata: Record<string, unknown>
-}
+/** `occurredAt`: ISO con zona. */
+export type AuditEntry = Schemas['AuditQueriesEntry']
 
-export interface AuditReport {
-  page: { items: AuditEntry[]; page: number; size: number; total: number }
-}
+export type AuditReport = Schemas['AuditQueriesReport']
 
 export interface AuditQuery {
   from: string
@@ -29,57 +22,22 @@ export interface AuditQuery {
   size: number
 }
 
-export interface AuditActionOption {
-  action: string
-  entityType: string
-}
+export type AuditActionOption = Schemas['AuditQueriesActionOption']
 
 export type StatsGranularity = 'DAY' | 'WEEK' | 'MONTH'
 
-export interface StatCount {
-  key: string
-  count: number
-}
+export type StatCount = Schemas['PlatformStatsCount']
 
-export interface PlatformStatsReport {
-  from: string
-  to: string
-  granularity: StatsGranularity
-  traffic: {
-    visits: number
-    uniqueVisitors: number
-    series: { date: string; visits: number; visitors: number }[]
-    topPaths: StatCount[]
-    referrers: StatCount[]
-    devices: Record<string, number>
-  }
-  accounts: {
-    total: number
-    created: number
-    byType: StatCount[]
-    /** Fracción 0..1. */
-    verifiedRate: number
-    locked: number
-    socialShare: StatCount[]
-    series: { date: string; created: number }[]
-  }
-  access: {
-    logins: number
-    failedLogins: number
-    dau: number
-    wau: number
-    mau: number
-    series: { date: string; logins: number; failed: number }[]
-  }
-  commerce: {
-    orders: number
-    gmv: number
-    averageTicket: number
-    activeStores: number
-    pendingApplications: number
-    subscriptionsByPlan: StatCount[]
-    mrr: number
-  }
+type Stats = Schemas['PlatformStatsReport']
+
+/**
+ * El esquema declara las series como mapas sin forma (`{ [key: string]: unknown }[]`); aquí se tipan a mano con los
+ * campos que emite `PlatformAnalyticsController`. `verifiedRate` es una fracción 0..1.
+ */
+export type PlatformStatsReport = Omit<Stats, 'traffic' | 'accounts' | 'access'> & {
+  traffic: Omit<Stats['traffic'], 'series'> & { series: { date: string; visits: number; visitors: number }[] }
+  accounts: Omit<Stats['accounts'], 'series'> & { series: { date: string; created: number }[] }
+  access: Omit<Stats['access'], 'series'> & { series: { date: string; logins: number; failed: number }[] }
 }
 
 export interface AdminInsightsService {

@@ -1,44 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useNavigation } from 'react-router'
+import { isPageLoading, subscribe } from './route-progress-store'
 
-/** Páginas diferidas que se están descargando (cada `PageFallback` montado cuenta una). */
-let loadingPages = 0
-const listeners = new Set<() => void>()
-const emit = () => listeners.forEach((listener) => listener())
-
-/** Se llama desde el fallback de `Suspense`: mientras está montado, la barra sabe que hay una carga. */
-export function useReportPageLoading() {
-  useEffect(() => {
-    loadingPages += 1
-    emit()
-    return () => {
-      loadingPages -= 1
-      emit()
-    }
-  }, [])
-}
-
-/** Igual que `useReportPageLoading`, pero solo mientras `active` es verdadero (p. ej. una búsqueda en curso). */
-export function useReportBusy(active: boolean) {
-  useEffect(() => {
-    if (!active) return
-    loadingPages += 1
-    emit()
-    return () => {
-      loadingPages -= 1
-      emit()
-    }
-  }, [active])
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-/** Retardo mínimo antes de mostrar la barra: casi inmediato, para que el clic tenga respuesta visible. */
 const SHOW_DELAY_MS = 40
 const FINISH_MS = 220
 
@@ -50,7 +13,7 @@ type Phase = 'idle' | 'running' | 'finishing'
  */
 export function RouteProgress() {
   const navigation = useNavigation()
-  const pagesLoading = useSyncExternalStore(subscribe, () => loadingPages > 0, () => false)
+  const pagesLoading = useSyncExternalStore(subscribe, isPageLoading, () => false)
   const busy = navigation.state !== 'idle' || pagesLoading
   const [phase, setPhase] = useState<Phase>('idle')
 

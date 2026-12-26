@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type {
   CheckoutInput,
   CheckoutResult,
@@ -31,8 +30,6 @@ let servicePromise: Promise<SubscriptionService> | undefined
 
 export function getSubscriptionService(): Promise<SubscriptionService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-subscription-service').then((module) => module.createHttpSubscriptionService())
-      : import('./mock/mock-subscription-service').then((module) => module.createMockSubscriptionService())
+    import('./http/http-subscription-service').then((module) => module.createHttpSubscriptionService())
   return servicePromise
 }

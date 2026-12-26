@@ -1,61 +1,27 @@
-import type { BuyerOrderDto, BuyerSaleDto } from '@/features/checkout/api/types'
+import type { components } from '@/lib/api-schema'
+
+type Schemas = components['schemas']
 
 /**
  * Contrato de "Mis pedidos" (`docs/architecture/2026-10-14-mvp-marketplace-plan.md` §4.3).
  * Todo lo muestra el servidor: el cliente no calcula montos ni estados.
  */
 
-export interface BuyerOrderSummaryDto {
-  orderId: string
-  orderNumber: number
-  status: string
-  /** `LocalDateTime` sin zona, hora del servidor. */
-  createdAt: string
-  currency: string
-  total: number
-  itemCount: number
-  sales: Array<{ saleId: string; storeId: string; storeName: string; status: string }>
-}
+export type BuyerOrderSummaryDto = Schemas['BuyerOrderSummary']
 
-export interface PageDto<T> {
-  items: T[]
-  page: number
-  size: number
-  total: number
-  totalPages: number
-}
+export type PageDto<T> = Omit<Schemas['PageResponseBuyerOrderSummary'], 'items'> & { items: T[] }
 
-export interface ShipmentEventDto {
-  status: string
-  notes: string | null
-  occurredAt: string
-}
+export type ShipmentEventDto = Schemas['BuyerOrderResponseShipmentEvent']
 
-export interface ShipmentDto {
-  carrier: string
-  trackingNumber: string
-  status: string
-  shippedAt: string | null
-  deliveredAt: string | null
-  events: ShipmentEventDto[]
-}
+export type ShipmentDto = Schemas['BuyerOrderResponseShipment']
 
 /** `SaleInvoice`: factura en PDF que adjuntó el almacén (se descarga por su endpoint). */
-export interface SaleInvoiceDto {
-  fileName: string
-  sizeBytes: number
-  uploadedAt: string
-}
+export type SaleInvoiceDto = Schemas['SaleInvoice']
 
 /** Venta del detalle: la del checkout más el envío (`null` si aún no tiene) y la factura (`null` si no la adjuntó). */
-export interface BuyerOrderSaleDto extends BuyerSaleDto {
-  shipment: ShipmentDto | null
-  invoice?: SaleInvoiceDto | null
-}
+export type BuyerOrderSaleDto = Schemas['BuyerOrderResponseSale']
 
-export interface BuyerOrderDetailDto extends Omit<BuyerOrderDto, 'sales'> {
-  sales: BuyerOrderSaleDto[]
-}
+export type BuyerOrderDetailDto = Schemas['BuyerOrderResponse']
 
 export interface OrdersService {
   /** `true` con la fuente `mock`. */

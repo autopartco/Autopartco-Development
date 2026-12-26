@@ -9,9 +9,11 @@ import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.jspecify.annotations.Nullable;
+
 public record InvitationAcceptRequest(
         @NotBlank String token,
-        @Valid AccountDetails account
+        @Valid @Nullable AccountDetails account
 ) {
     public record AccountDetails(
             @NotBlank @Size(max = 100) String name,

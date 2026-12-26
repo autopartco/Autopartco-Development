@@ -11,6 +11,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Acción masiva sobre productos del almacén. {@code action}: {@code PUBLISH}, {@code UNPUBLISH}, {@code DELETE} o
  * {@code PRICE}. {@code PRICE} exige {@code branchId}, {@code priceMode} y {@code value}: {@code PERCENT} es la
@@ -21,10 +23,10 @@ public record BulkProductRequest(
         List<@NotNull UUID> productIds,
         @NotNull @Pattern(regexp = "PUBLISH|UNPUBLISH|DELETE|PRICE", message = "Acción no válida.")
         String action,
-        UUID branchId,
+        @Nullable UUID branchId,
         @Pattern(regexp = "PERCENT|AMOUNT", message = "Modo de precio no válido.")
-        String priceMode,
-        @Digits(integer = 10, fraction = 2) BigDecimal value
+        @Nullable String priceMode,
+        @Digits(integer = 10, fraction = 2) @Nullable BigDecimal value
 ) {
     @AssertTrue(message = "El ajuste de precio exige branchId, priceMode y value.")
     public boolean isPriceFieldsPresent() {

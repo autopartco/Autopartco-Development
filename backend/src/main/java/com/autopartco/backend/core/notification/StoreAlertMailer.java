@@ -23,6 +23,6 @@ public class StoreAlertMailer {
                 .pathSegment("portal", storeId.toString(), "alertas")
                 .build()
                 .toUriString();
-        emailService.sendStoreAlerts(to, storeName, alertLines, link);
+        emailService.send(to, new Mail.StoreAlerts(storeName, alertLines, link));
     }
 }

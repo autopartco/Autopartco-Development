@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Estadísticas de una campaña ({@code GET …/campaigns/{id}/stats}, §2). Cifras estimadas: el token, el límite por IP
  * y la deduplicación mitigan pero no eliminan los bots.
@@ -44,7 +46,7 @@ public record AdStats(
             long whatsappClicks, long addToCart, long orders, BigDecimal revenue) {
     }
 
-    public record ByProduct(UUID productId, String productName, long impressions, long clicks, BigDecimal ctr,
+    public record ByProduct(@Nullable UUID productId, @Nullable String productName, long impressions, long clicks, BigDecimal ctr,
             long whatsappClicks, long addToCart, long orders, BigDecimal revenue) {
     }
 }

@@ -5,8 +5,11 @@ import java.math.RoundingMode;
 import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.StringJoiner;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,65 +67,76 @@ public class OrderPlacement {
             WHERE payment.idempotency_key = :idempotencyKey
             """;
 
-    static final String INSERT_ORDER_SQL = """
-            INSERT INTO orders (person_id, state_id)
-            VALUES (:personId, (SELECT id FROM states WHERE code = :stateCode))
-            RETURNING id
+    /**
+     * Pedido, dirección y atribución en una sentencia (B8). La atribución solo se inserta con {@code anonymousId}; no
+     * hay trigger en esas tablas que necesite ver el pedido antes del final de la sentencia.
+     */
+    static final String INSERT_ORDER_WITH_ADDRESS_SQL = """
+            WITH new_order AS (
+                INSERT INTO orders (person_id, state_id)
+                VALUES (:personId, (SELECT id FROM states WHERE code = :stateCode))
+                RETURNING id
+            ), address AS (
+                INSERT INTO order_addresses (order_id, address_line, address_complement, city, department, country,
+                                             postal_code, latitude, longitude)
+                SELECT id, :addressLine, :addressComplement, :city, :department, :country,
+                       :postalCode, :latitude, :longitude
+                FROM new_order
+            ), attribution AS (
+                INSERT INTO order_attributions (order_id, anonymous_id, attribution_window_days, created_at)
+                SELECT id, CAST(:anonymousId AS uuid), :windowDays, now()
+                FROM new_order
+                WHERE CAST(:anonymousId AS text) IS NOT NULL
+                ON CONFLICT (order_id) DO NOTHING
+            )
+            SELECT id FROM new_order
             """;
 
-    static final String INSERT_ORDER_ADDRESS_SQL = """
-            INSERT INTO order_addresses (order_id, address_line, address_complement, city, department, country,
-                                         postal_code, latitude, longitude)
-            VALUES (:orderId, :addressLine, :addressComplement, :city, :department, :country,
-                    :postalCode, :latitude, :longitude)
-            """;
-
-    static final String INSERT_SALE_SQL = """
+    /** Todas las ventas del pedido (una por sucursal) en una sentencia. */
+    static final String INSERT_SALES_SQL = """
             INSERT INTO sales (order_id, branch_id, state_id, subtotal, shipping_cost, total)
-            VALUES (:orderId, :branchId, (SELECT id FROM states WHERE code = :stateCode),
-                    :subtotal, :shippingCost, :total)
-            RETURNING id
+            SELECT :orderId, r.branch_id, (SELECT id FROM states WHERE code = :stateCode),
+                   r.subtotal, r.shipping_cost, r.total
+            FROM jsonb_to_recordset(CAST(:sales AS jsonb))
+                 AS r(branch_id uuid, subtotal numeric, shipping_cost numeric, total numeric)
+            RETURNING id, branch_id
             """;
 
-    static final String INSERT_ORDER_DETAIL_SQL = """
+    /**
+     * Todas las líneas en una sentencia, aparte de las ventas: el trigger {@code trg_order_details__consistency} busca
+     * la venta y no vería una insertada en la misma sentencia.
+     */
+    static final String INSERT_ORDER_DETAILS_SQL = """
             INSERT INTO order_details (order_id, sale_id, inventory_id, product_id, units, unit_price, promotion_id)
-            VALUES (:orderId, :saleId, :inventoryId, :productId, :units, :unitPrice, CAST(:promotionId AS uuid))
+            SELECT :orderId, r.sale_id, r.inventory_id, r.product_id, r.units, r.unit_price, r.promotion_id
+            FROM jsonb_to_recordset(CAST(:lines AS jsonb))
+                 AS r(sale_id uuid, inventory_id uuid, product_id uuid, units int, unit_price numeric, promotion_id uuid)
             """;
 
-    static final String INSERT_PAYMENT_SQL = """
-            INSERT INTO payments (order_id, payment_method_id, payment_status_id, provider, provider_reference,
-                                  amount, currency, paid_at)
-            VALUES (:orderId,
-                    (SELECT id FROM payment_methods WHERE code = :methodCode),
-                    (SELECT id FROM payment_statuses WHERE code = :statusCode),
-                    :provider, :reference, :amount, :currency, now())
-            RETURNING id
-            """;
-
-    static final String INSERT_PENDING_PAYMENT_SQL = """
-            INSERT INTO payments (order_id, payment_method_id, payment_status_id, provider, provider_reference,
-                                  amount, currency, idempotency_key, environment, expires_at)
-            VALUES (:orderId,
-                    (SELECT id FROM payment_methods WHERE code = :methodCode),
-                    (SELECT id FROM payment_statuses WHERE code = :statusCode),
-                    :provider, :reference, :amount, :currency, :idempotencyKey, :environment, :expiresAt)
-            RETURNING id
+    /**
+     * Pago y su primer evento en una sentencia; {@code payment_events} no tiene trigger de inserción. El pago simulado no
+     * trae entorno: queda {@code SANDBOX}, el valor por defecto de la columna.
+     */
+    static final String INSERT_PAYMENT_WITH_EVENT_SQL = """
+            WITH payment AS (
+                INSERT INTO payments (order_id, payment_method_id, payment_status_id, provider, provider_reference,
+                                      amount, currency, paid_at, idempotency_key, environment, expires_at)
+                VALUES (:orderId,
+                        (SELECT id FROM payment_methods WHERE code = :methodCode),
+                        (SELECT id FROM payment_statuses WHERE code = :statusCode),
+                        :provider, :reference, :amount, :currency,
+                        CASE WHEN :paid THEN now() END, :idempotencyKey,
+                        COALESCE(:environment, 'SANDBOX'), :expiresAt)
+                RETURNING id
+            )
+            INSERT INTO payment_events (payment_id, payment_status_id, message)
+            SELECT id, (SELECT id FROM payment_statuses WHERE code = :statusCode), :message
+            FROM payment
+            RETURNING payment_id
             """;
 
     /** Ventana de atribución de anuncios (días) que se guarda con el id anónimo del comprador. */
     static final int AD_ATTRIBUTION_WINDOW_DAYS = 7;
-
-    // order_id es la clave primaria: un pedido recién insertado no puede chocar, pero así nunca se duplica.
-    static final String INSERT_ORDER_ATTRIBUTION_SQL = """
-            INSERT INTO order_attributions (order_id, anonymous_id, attribution_window_days, created_at)
-            VALUES (:orderId, :anonymousId, :windowDays, now())
-            ON CONFLICT (order_id) DO NOTHING
-            """;
-
-    static final String INSERT_PAYMENT_EVENT_SQL = """
-            INSERT INTO payment_events (payment_id, payment_status_id, message)
-            VALUES (:paymentId, (SELECT id FROM payment_statuses WHERE code = :statusCode), :message)
-            """;
 
     private final JdbcClient jdbcClient;
     private final ApplicationEventPublisher events;
@@ -192,19 +206,8 @@ public class OrderPlacement {
     @Transactional
     public UUID placeApproved(NewOrder order) {
         PlacedOrder placed = insertOrder(order, ORDER_STATUS);
-
-        UUID paymentId = jdbcClient.sql(INSERT_PAYMENT_SQL)
-                .param("orderId", placed.orderId())
-                .param("methodCode", order.paymentMethodCode())
-                .param("statusCode", PAYMENT_STATUS)
-                .param("provider", PROVIDER)
-                .param("reference", order.paymentReference())
-                .param("amount", placed.amount())
-                .param("currency", CURRENCY)
-                .query(UUID.class)
-                .single();
-
-        insertPaymentEvent(paymentId, PAYMENT_STATUS, PAYMENT_EVENT_MESSAGE);
+        insertPayment(placed, order.paymentMethodCode(), PAYMENT_STATUS, PROVIDER, order.paymentReference(), true,
+                null, null, null, PAYMENT_EVENT_MESSAGE);
         events.publishEvent(new OrderPaid(placed.orderId()));
         return placed.orderId();
     }
@@ -219,35 +222,18 @@ public class OrderPlacement {
     @Transactional
     public UUID placeAwaitingPayment(NewOrder order, PendingPayment payment) {
         PlacedOrder placed = insertOrder(order, AWAITING_PAYMENT_STATUS);
-
-        UUID paymentId = jdbcClient.sql(INSERT_PENDING_PAYMENT_SQL)
-                .param("orderId", placed.orderId())
-                .param("methodCode", order.paymentMethodCode())
-                .param("statusCode", PENDING_PAYMENT_STATUS)
-                .param("provider", payment.provider())
-                .param("reference", payment.reference())
-                .param("amount", placed.amount())
-                .param("currency", CURRENCY)
-                .param("idempotencyKey", payment.idempotencyKey())
-                .param("environment", payment.environment())
-                .param("expiresAt", OffsetDateTime.ofInstant(payment.expiresAt(), ZoneOffset.UTC))
-                .query(UUID.class)
-                .single();
-
-        insertPaymentEvent(paymentId, PENDING_PAYMENT_STATUS, PENDING_PAYMENT_EVENT_MESSAGE);
+        insertPayment(placed, order.paymentMethodCode(), PENDING_PAYMENT_STATUS, payment.provider(),
+                payment.reference(), false, payment.idempotencyKey(), payment.environment(),
+                OffsetDateTime.ofInstant(payment.expiresAt(), ZoneOffset.UTC), PENDING_PAYMENT_EVENT_MESSAGE);
         return placed.orderId();
     }
 
+    /** Cuatro sentencias por pedido, sea cual sea el tamaño del carrito (B8). */
     private PlacedOrder insertOrder(NewOrder order, String orderStatus) {
-        UUID orderId = jdbcClient.sql(INSERT_ORDER_SQL)
+        NewOrder.DeliveryAddress address = order.address();
+        UUID orderId = jdbcClient.sql(INSERT_ORDER_WITH_ADDRESS_SQL)
                 .param("personId", order.personId())
                 .param("stateCode", orderStatus)
-                .query(UUID.class)
-                .single();
-
-        NewOrder.DeliveryAddress address = order.address();
-        jdbcClient.sql(INSERT_ORDER_ADDRESS_SQL)
-                .param("orderId", orderId)
                 .param("addressLine", address.addressLine())
                 .param("addressComplement", address.addressComplement(), Types.VARCHAR)
                 .param("city", address.city())
@@ -256,48 +242,63 @@ public class OrderPlacement {
                 .param("postalCode", address.postalCode(), Types.VARCHAR)
                 .param("latitude", address.latitude(), Types.NUMERIC)
                 .param("longitude", address.longitude(), Types.NUMERIC)
-                .update();
+                .param("anonymousId", order.anonymousId() == null ? null : order.anonymousId().toString(), Types.VARCHAR)
+                .param("windowDays", AD_ATTRIBUTION_WINDOW_DAYS)
+                .query(UUID.class)
+                .single();
 
+        StringJoiner sales = new StringJoiner(",", "[", "]");
         BigDecimal amount = BigDecimal.ZERO.setScale(2);
         for (NewOrder.NewSale sale : order.sales()) {
-            UUID saleId = jdbcClient.sql(INSERT_SALE_SQL)
-                    .param("orderId", orderId)
-                    .param("branchId", sale.branchId())
-                    .param("stateCode", SALE_STATUS)
-                    .param("subtotal", sale.subtotal())
-                    .param("shippingCost", sale.shippingCost())
-                    .param("total", sale.total())
-                    .query(UUID.class)
-                    .single();
-            for (NewOrder.NewLine line : sale.lines()) {
-                jdbcClient.sql(INSERT_ORDER_DETAIL_SQL)
-                        .param("orderId", orderId)
-                        .param("saleId", saleId)
-                        .param("inventoryId", line.inventoryId())
-                        .param("productId", line.productId())
-                        .param("units", line.units())
-                        .param("unitPrice", line.unitPrice())
-                        .param("promotionId", line.promotionId() == null ? null : line.promotionId().toString())
-                        .update();
-            }
+            sales.add("{\"branch_id\":\"" + sale.branchId() + "\",\"subtotal\":" + sale.subtotal().toPlainString()
+                    + ",\"shipping_cost\":" + sale.shippingCost().toPlainString()
+                    + ",\"total\":" + sale.total().toPlainString() + "}");
             amount = amount.add(sale.total());
         }
-        if (order.anonymousId() != null) {
-            jdbcClient.sql(INSERT_ORDER_ATTRIBUTION_SQL)
-                    .param("orderId", orderId)
-                    .param("anonymousId", order.anonymousId())
-                    .param("windowDays", AD_ATTRIBUTION_WINDOW_DAYS)
-                    .update();
+        Map<UUID, UUID> saleByBranch = new HashMap<>();
+        jdbcClient.sql(INSERT_SALES_SQL)
+                .param("orderId", orderId)
+                .param("stateCode", SALE_STATUS)
+                .param("sales", sales.toString())
+                .query((result, row) -> saleByBranch.put(result.getObject("branch_id", UUID.class),
+                        result.getObject("id", UUID.class)))
+                .list();
+
+        StringJoiner lines = new StringJoiner(",", "[", "]");
+        for (NewOrder.NewSale sale : order.sales()) {
+            UUID saleId = saleByBranch.get(sale.branchId());
+            for (NewOrder.NewLine line : sale.lines()) {
+                lines.add("{\"sale_id\":\"" + saleId + "\",\"inventory_id\":\"" + line.inventoryId()
+                        + "\",\"product_id\":\"" + line.productId() + "\",\"units\":" + line.units()
+                        + ",\"unit_price\":" + line.unitPrice().toPlainString() + ",\"promotion_id\":"
+                        + (line.promotionId() == null ? "null" : "\"" + line.promotionId() + "\"") + "}");
+            }
         }
+        jdbcClient.sql(INSERT_ORDER_DETAILS_SQL)
+                .param("orderId", orderId)
+                .param("lines", lines.toString())
+                .update();
         return new PlacedOrder(orderId, amount.setScale(2, RoundingMode.HALF_UP));
     }
 
-    private void insertPaymentEvent(UUID paymentId, String statusCode, String message) {
-        jdbcClient.sql(INSERT_PAYMENT_EVENT_SQL)
-                .param("paymentId", paymentId)
+    private void insertPayment(PlacedOrder placed, String methodCode, String statusCode, String provider,
+            String reference, boolean paid, String idempotencyKey, String environment, OffsetDateTime expiresAt,
+            String message) {
+        jdbcClient.sql(INSERT_PAYMENT_WITH_EVENT_SQL)
+                .param("orderId", placed.orderId())
+                .param("methodCode", methodCode)
                 .param("statusCode", statusCode)
+                .param("provider", provider)
+                .param("reference", reference)
+                .param("amount", placed.amount())
+                .param("currency", CURRENCY)
+                .param("paid", paid)
+                .param("idempotencyKey", idempotencyKey, Types.VARCHAR)
+                .param("environment", environment, Types.VARCHAR)
+                .param("expiresAt", expiresAt, Types.TIMESTAMP_WITH_TIMEZONE)
                 .param("message", message)
-                .update();
+                .query(UUID.class)
+                .single();
     }
 
     private static PaymentReferenceOwner mapOwner(java.sql.ResultSet result, int row) throws java.sql.SQLException {

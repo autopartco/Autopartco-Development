@@ -5,6 +5,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import type { CheckoutOptionsDto, PaymentMethodCode, SimulatedOutcome } from '../api/types'
+import { METHOD_PICKER_ID } from '../lib/method-picker'
 
 /** Ícono y ayuda por código conocido; un código nuevo del servidor se muestra solo con su nombre. */
 const METHOD_HINTS: Record<string, { icon: typeof CreditCardIcon; hint: string }> = {
@@ -17,16 +18,6 @@ const METHOD_HINTS: Record<string, { icon: typeof CreditCardIcon; hint: string }
 
 const OPTION_CLASS =
   'flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-ap-line-strong bg-ap-white p-3 transition-colors hover:bg-ap-paper has-data-checked:border-ap-red has-data-checked:bg-ap-red-tint has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus)'
-
-/** Id del contenedor, para devolver el foco aquí desde el aviso de pago rechazado. */
-export const METHOD_PICKER_ID = 'checkout-metodo-pago'
-
-/** Enfoca la opción marcada (o la primera) del selector de método. */
-export function focusMethodPicker(): void {
-  const root = document.getElementById(METHOD_PICKER_ID)
-  const target = root?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]') ?? root?.querySelector<HTMLElement>('[role="radio"]')
-  target?.focus()
-}
 
 interface PaymentMethodPickerProps {
   status: 'loading' | 'error' | 'ready'

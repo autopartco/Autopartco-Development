@@ -1,5 +1,8 @@
+import type { components } from '@/lib/api-schema'
 import type { Page } from '@/features/portal/api/types'
-import type { LegalType, StoreApplicationStatus } from '@/features/seller/api/types'
+import type { StoreApplicationStatus } from '@/features/seller/api/types'
+
+type Schemas = components['schemas']
 
 /**
  * Contrato de `backend/.../operations/storeverification/StoreVerificationController`
@@ -11,48 +14,21 @@ import type { LegalType, StoreApplicationStatus } from '@/features/seller/api/ty
 export type ApplicationDocumentType = 'IDENTITY_DOCUMENT' | 'RUT' | 'LEGAL_REPRESENTATIVE_ID' | 'CERTIFICATE_OF_EXISTENCE'
 
 /** `StoreApplicationResponse.Document`. */
-export interface ApplicationDocument {
-  id: string
-  type: ApplicationDocumentType
-  filename: string
-  contentType: string
-  sizeBytes: number
-}
+export type ApplicationDocument = Schemas['StoreverificationStoreApplicationResponseDocument']
 
-/** Lo que la UI usa de `core.billing.PlanResponse`. */
-export interface ApplicationPlan {
-  code: string
-  name: string
-}
+/** Lo que la UI usa de `core.billing.PlanResponse` (subconjunto a propósito: `code` y `name`). */
+export type ApplicationPlan = Pick<Schemas['PlanResponse'], 'code' | 'name'>
 
 /** `StoreApplicationResponse.Reviewer`: cuenta ROOT que decidió la solicitud. */
-export interface ApplicationReviewer {
-  accountId: string
-  name: string
-  email: string
-}
+export type ApplicationReviewer = Schemas['StoreApplicationResponseReviewer']
 
-/** `operations.storeverification.StoreApplicationResponse`. */
-export interface StoreApplication {
-  applicationId: string
-  storeId: string
-  businessName: string
-  nit: string
-  businessEmail: string
-  /** `null` en el listado general si la cuenta solicitante fue eliminada. */
-  applicantEmail: string | null
-  legalType: LegalType
-  status: StoreApplicationStatus
-  plan: ApplicationPlan | null
-  selectedPlan: ApplicationPlan | null
-  documents: ApplicationDocument[]
-  reviewNotes: string | null
-  /** `LocalDateTime` sin zona (`AAAA-MM-DDTHH:mm:ss`). */
-  createdAt: string
-  /** Fecha de la revisión (`LocalDateTime` sin zona); `null` si sigue pendiente o no quedó registrada. */
-  reviewedAt: string | null
-  /** `null` si sigue pendiente o la cuenta revisora ya no existe. */
-  reviewer: ApplicationReviewer | null
+/**
+ * `operations.storeverification.StoreApplicationResponse`. `applicantEmail` es `null` en el listado general si la
+ * cuenta solicitante fue eliminada; `reviewer`, si sigue pendiente o la cuenta revisora ya no existe.
+ */
+export type StoreApplication = Omit<Schemas['StoreverificationStoreApplicationResponse'], 'plan' | 'selectedPlan'> & {
+  plan: ApplicationPlan
+  selectedPlan: ApplicationPlan
 }
 
 /** `GET /admin/store-applications?status=&page=&size=` (página desde 1, `size` máx. 100). */
@@ -64,10 +40,7 @@ export interface ApplicationListQuery {
 }
 
 /** `core.organization.StoreApplicationReviewRequest` (`notes` máx. 2000 caracteres). */
-export interface ReviewInput {
-  approved: boolean
-  notes?: string
-}
+export type ReviewInput = Schemas['StoreApplicationReviewRequest']
 
 export const REVIEW_NOTES_MAX = 2000
 

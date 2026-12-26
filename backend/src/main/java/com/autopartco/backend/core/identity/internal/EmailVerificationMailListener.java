@@ -8,6 +8,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import com.autopartco.backend.core.notification.EmailService;
+import com.autopartco.backend.core.notification.Mail;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,14 +24,12 @@ class EmailVerificationMailListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void on(EmailVerificationRequested event) {
         try {
-            emailService.sendEmailVerification(
-                    event.email(),
-                    event.fullName(),
+            emailService.send(event.email(), new Mail.EmailVerification(event.fullName(),
                     event.verificationLink(),
                     event.code(),
                     event.linkValidMinutes(),
                     event.codeValidMinutes()
-            );
+            ));
         } catch (RuntimeException exception) {
             // Sin el objeto de la excepción: el mensaje del transporte puede incluir destinatario, enlace o código.
             log.error("Could not send email verification ({})", exception.getClass().getSimpleName());

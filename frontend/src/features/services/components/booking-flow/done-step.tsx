@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { CircleCheckIcon } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 import type { Booking } from '../../api/booking-types'
 import { formatBookingMoment } from '../../lib/booking'
 import { bookingPath } from '../../lib/paths'

@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.jspecify.annotations.Nullable;
 
 import com.autopartco.backend.core.identity.internal.AccountManagementService;
 import com.autopartco.backend.shared.web.ApiPaths;
@@ -55,7 +56,7 @@ public class AccountManagementController {
     public record EmailChangeRequest(
             @NotBlank(message = "Escribe el correo nuevo.") @Email(message = "El correo no es válido.") @Size(max = 100)
             String newEmail,
-            @Size(max = 72) String currentPassword) {
+            @Size(max = 72) @Nullable String currentPassword) {
     }
 
     public record EmailChangeConfirmRequest(
@@ -67,8 +68,8 @@ public class AccountManagementController {
     public record PasswordConfirmation(@Size(max = 72) String currentPassword) {
     }
 
-    public record DeletionRequestBody(@Size(max = 72) String currentPassword,
-            @Size(max = 500, message = "El motivo no puede superar 500 caracteres.") String reason) {
+    public record DeletionRequestBody(@Size(max = 72) @Nullable String currentPassword,
+            @Size(max = 500, message = "El motivo no puede superar 500 caracteres.") @Nullable String reason) {
     }
 
     /** Cambia la contraseña y cierra las demás sesiones (la actual sigue abierta). */

@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type {
   AssociationReport,
   CustomerReport,
@@ -42,8 +41,6 @@ let servicePromise: Promise<AnalyticsService> | undefined
 
 export function getAnalyticsService(): Promise<AnalyticsService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-analytics-service').then((module) => module.createHttpAnalyticsService())
-      : import('./mock/mock-analytics-service').then((module) => module.createMockAnalyticsService())
+    import('./http/http-analytics-service').then((module) => module.createHttpAnalyticsService())
   return servicePromise
 }

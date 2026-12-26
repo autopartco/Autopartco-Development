@@ -1,15 +1,16 @@
 import { lazy } from 'react'
+import { LANDING_PAGES } from '@/app/landing-pages'
 
 // Pantallas del marketplace, la cuenta y el checkout: cada una se descarga solo cuando se visita.
-export const HomePage = lazy(() => import('@/features/marketplace/pages/home-page'))
-export const SearchPage = lazy(() => import('@/features/marketplace/pages/search-page'))
-export const CategoriesPage = lazy(() => import('@/features/marketplace/pages/categories-page'))
-export const CategoryPage = lazy(() => import('@/features/marketplace/pages/category-page'))
-export const ProductPage = lazy(() => import('@/features/marketplace/pages/product-page'))
-export const StoresPage = lazy(() => import('@/features/marketplace/pages/stores-page'))
-export const StorePage = lazy(() => import('@/features/marketplace/pages/store-page'))
-export const ServicesPage = lazy(() => import('@/features/services/pages/services-page'))
-export const ServicePage = lazy(() => import('@/features/services/pages/service-page'))
+export const HomePage = lazy(LANDING_PAGES.home)
+export const SearchPage = lazy(LANDING_PAGES.search)
+export const CategoriesPage = lazy(LANDING_PAGES.categories)
+export const CategoryPage = lazy(LANDING_PAGES.category)
+export const ProductPage = lazy(LANDING_PAGES.product)
+export const StoresPage = lazy(LANDING_PAGES.stores)
+export const StorePage = lazy(LANDING_PAGES.store)
+export const ServicesPage = lazy(LANDING_PAGES.services)
+export const ServicePage = lazy(LANDING_PAGES.service)
 export const PrivacyPage = lazy(() => import('@/features/marketplace/pages/privacy-page'))
 export const SellPage =lazy(() => import('@/features/marketplace/pages/sell-page'))
 export const AboutPage = lazy(() => import('@/features/marketplace/pages/about-page'))
@@ -27,7 +28,7 @@ export const SellerSetupPage = lazy(() => import('@/features/seller/pages/seller
 export const StaffInvitationPage = lazy(() => import('@/features/seller/pages/staff-invitation-page'))
 
 // Carrito, pago y confirmación del pedido.
-export const CartPage = lazy(() => import('@/features/cart/pages/cart-page'))
+export const CartPage = lazy(LANDING_PAGES.cart)
 export const CheckoutPage = lazy(() => import('@/features/checkout/pages/checkout-page'))
 export const OrderResultPage = lazy(() => import('@/features/checkout/pages/order-result-page'))
 

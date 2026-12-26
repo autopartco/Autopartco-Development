@@ -1,4 +1,3 @@
-import { DATA_SOURCE } from '@/lib/api'
 import type {
   Staff,
   StaffInvitation,
@@ -37,8 +36,6 @@ let servicePromise: Promise<StaffService> | undefined
 
 export function getStaffService(): Promise<StaffService> {
   servicePromise ??=
-    DATA_SOURCE === 'http'
-      ? import('./http/http-staff-service').then((module) => module.createHttpStaffService())
-      : import('./mock/mock-staff-service').then((module) => module.createMockStaffService())
+    import('./http/http-staff-service').then((module) => module.createHttpStaffService())
   return servicePromise
 }

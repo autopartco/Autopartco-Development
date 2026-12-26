@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Rendimiento de los productos del almacén en los últimos {@code windowDays} días: clase ABC por ingresos, clase
  * XYZ por variabilidad semanal, cobertura de stock, stock mínimo vigente y sugerido, y acción recomendada.
@@ -12,16 +14,16 @@ public record ProductReport(int windowDays, List<Product> products) {
     public record Product(
             UUID productId,
             String name,
-            String sku,
+            @Nullable String sku,
             BigDecimal revenue,
             long units,
             String abcClass,
-            String xyzClass,
+            @Nullable String xyzClass,
             long stock,
             BigDecimal avgDailyUnits,
-            BigDecimal coverageDays,
+            @Nullable BigDecimal coverageDays,
             int currentMinStock,
-            Integer suggestedMinStock,
+            @Nullable Integer suggestedMinStock,
             ProductAction action
     ) {
     }

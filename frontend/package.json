@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/shell/render.tsx --outDir dist-ssr && node scripts/build-shells.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "api:types": "openapi-typescript ../docs/api/openapi.json -o src/lib/api-schema.d.ts",
+    "check:api-types": "npm run api:types && git diff --exit-code -- src/lib/api-schema.d.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -33,10 +35,16 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "jsdom": "^31.0.1",
+    "openapi-typescript": "7.13.0",
     "oxlint": "^1.81.0",
     "shadcn": "^4.24.1",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
-import { API_BASE_URL, DATA_SOURCE } from './api'
+import { API_BASE_URL } from './api'
 import { getAnonymousSessionId } from './anonymous-session'
 
 /**
@@ -12,7 +12,6 @@ export function usePageviews(): void {
   const first = useRef(true)
 
   useEffect(() => {
-    if (DATA_SOURCE !== 'http') return
     const referrer = first.current ? document.referrer : ''
     first.current = false
     const body = JSON.stringify({ anonymousId: getAnonymousSessionId(), path: pathname, referrer: referrer || undefined })

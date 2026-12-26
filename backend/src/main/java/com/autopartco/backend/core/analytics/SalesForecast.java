@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Pronóstico de ingresos semanales y del próximo mes calendario. Con menos de {@code weeksRequired} semanas de
  * historial: {@code INSUFFICIENT_HISTORY}, {@code method} y {@code nextMonth} nulos, {@code weekly} solo con valores
@@ -14,8 +16,8 @@ public record SalesForecast(
         String status,
         int weeksAvailable,
         int weeksRequired,
-        String method,
-        NextMonth nextMonth,
+        @Nullable String method,
+        @Nullable NextMonth nextMonth,
         List<WeekPoint> weekly,
         List<ProductForecast> topProducts
 ) {
@@ -27,8 +29,8 @@ public record SalesForecast(
     }
 
     /** Semana (lunes): {@code actual} en semanas pasadas; {@code forecast}, {@code low} y {@code high} en las futuras. */
-    public record WeekPoint(LocalDate weekStart, BigDecimal actual, BigDecimal forecast, BigDecimal low,
-                            BigDecimal high) {
+    public record WeekPoint(LocalDate weekStart, @Nullable BigDecimal actual, @Nullable BigDecimal forecast, @Nullable BigDecimal low,
+                            @Nullable BigDecimal high) {
     }
 
     public record ProductForecast(UUID productId, String name, BigDecimal expectedUnits,

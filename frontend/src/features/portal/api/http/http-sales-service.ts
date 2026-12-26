@@ -3,6 +3,7 @@ import type { SalesService } from '../sales-service'
 import type { OrderSummary, ProductRow } from '../types'
 import { authRequest } from '@/lib/auth-request'
 import { storePath } from './portal-http'
+import { allStoreProducts } from './store-products'
 
 const PAGE_SIZE = 100
 const MAX_PAGES = 5
@@ -26,7 +27,7 @@ async function recentOrders(storeId: string, since: Date, branchId?: string): Pr
 /** Sin `PRODUCT_READ` el stock bajo simplemente no aparece (no es un error de la pantalla). */
 async function productsOrEmpty(storeId: string): Promise<ProductRow[]> {
   try {
-    return await authRequest<ProductRow[]>(storePath(storeId, '/products'))
+    return await allStoreProducts(storeId)
   } catch {
     return []
   }

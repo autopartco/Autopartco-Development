@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { CalendarCheckIcon } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { DirectionsMenu } from '@/features/marketplace/components/store/directions-menu'
 import { WhatsappButton, type WhatsappTarget } from '@/features/marketplace/components/store/whatsapp-button'
 import { directionsLinks } from '@/features/marketplace/lib/store-links'
