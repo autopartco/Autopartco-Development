@@ -3,6 +3,7 @@
 // Repite cada ruta y escribe out/informe-<fecha>.md y .json con la mediana y el p75 por ruta.
 //
 //   npm run perf -- [--base http://localhost:5174] [--runs 3] [--desktop] [--rum] [--fresh] [--gate]
+//                   [--only inicio,categorias] [--cookie nombre=valor]
 //
 // --fresh abre un contexto nuevo (sin caché ni cookies) en cada visita. --gate sale con 1 si una ruta con carcasa
 // (inicio, categorias, tiendas, servicios) tiene un LCP p75 > 2500 ms o si en alguna visita su LCP final no lo pintó la
@@ -11,6 +12,10 @@
 //
 // --rum fuerza el muestreo de lib/rum.ts (Math.random() = 0) para que cada visita llegue a POST /rum y a
 // web_vitals_daily. Solo contra local: nunca lo uses con producción, porque ensucia las métricas reales.
+//
+// --only limita el recorrido a esas rutas (por nombre). --cookie añade una cookie solo para el dominio de --base, p. ej.
+// la `_vercel_jwt` de un preview protegido (nunca en la URL). Contra un host que no es local, las peticiones a
+// /events/* se cortan en el navegador: un preview usa la API de producción y no debe dejar visitas falsas.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { chromium, devices } from 'playwright'
@@ -26,6 +31,9 @@ const DESKTOP = args.includes('--desktop')
 const RUM = args.includes('--rum')
 const FRESH = args.includes('--fresh')
 const GATE = args.includes('--gate')
+const ONLY = opt('only', '').split(',').map((name) => name.trim()).filter(Boolean)
+const COOKIE = opt('cookie', '')
+const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)
 if (RUM && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
   console.error('--rum solo se permite contra localhost.')
   process.exit(2)
@@ -138,13 +146,23 @@ async function newContext() {
     ignoreHTTPSErrors: /^https:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE),
   })
   await ctx.addInitScript(OBSERVERS)
+  if (COOKIE) {
+    const at = COOKIE.indexOf('=')
+    await ctx.addCookies([{ name: COOKIE.slice(0, at), value: COOKIE.slice(at + 1), url: BASE }])
+  }
+  if (!LOCAL) await ctx.route(/\/api\/v1\/events\//, (route) => route.abort())
   return ctx
 }
 // Sin --fresh, un solo contexto para todas las visitas (caché y cookies compartidas), como hasta ahora.
 const context = FRESH ? null : await newContext()
 
 const results = []
-for (const step of STEPS) {
+const steps = ONLY.length ? STEPS.filter((step) => ONLY.includes(step.name)) : STEPS
+if (ONLY.length && steps.length !== ONLY.length) {
+  console.error(`--only: rutas desconocidas. Válidas: ${STEPS.map((step) => step.name).join(', ')}.`)
+  process.exit(2)
+}
+for (const step of steps) {
   const target = step.path ?? (await discover(context, step.from, step.link))
   if (!target) {
     console.warn(`- ${step.name}: no se encontró ningún enlace ${step.link} en ${step.from}; se omite.`)
@@ -214,6 +232,8 @@ if (GATE) {
       if (fromApp > 0) out.push(`${r.name}: en ${fromApp} de ${r.runs.length} visitas el LCP final lo pintó la app, no la carcasa`)
       return out
     })
+  // Con --only, el gate exige igualmente las cuatro rutas.
+  for (const name of GATED) if (!results.some((r) => r.name === name)) failures.push(`${name}: no se midió (--only)`)
   if (failures.length > 0) {
     console.error('Gate de LCP:\n' + failures.map((f) => `✗ ${f}`).join('\n'))
     process.exit(1)

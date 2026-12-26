@@ -28,6 +28,11 @@ TTFB. Escribe `out/informe-<fecha>.md` y `.json` con el p75 por ruta (`out/` no 
   encima de 2500 ms o si, en alguna visita, su LCP final no lo pintó la carcasa del build (`#app-shell`) sino la app. Un
   LCP previo más pequeño (p. ej. texto de la cabecera antes de que llegue la fuente del título) no cuenta. Las rutas
   con datos y `carrito` se miden y salen en el informe, pero no cuentan para el umbral (ADR 0014 §2.2).
+- `--only inicio,categorias`: mide solo esas rutas (por nombre). Con `--gate` deben estar las cuatro con carcasa.
+- `--cookie nombre=valor`: cookie solo para el dominio de `--base`, p. ej. la `_vercel_jwt` de un preview protegido
+  (se obtiene abriendo el enlace temporal `?_vercel_share=…`). Nunca pongas el acceso en la URL de `--base`.
+- Contra un host que no es local, las peticiones a `/events/*` se cortan en el navegador: un preview de Vercel usa la
+  API de producción y no debe dejar visitas falsas en la analítica.
 - El informe incluye el protocolo, y por ruta el elemento LCP, su tamaño, el número de LCP registrados y en cuántas
   visitas el LCP final salió de la carcasa.
 
