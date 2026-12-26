@@ -1,6 +1,7 @@
 import { cachedGet, type HttpResult } from '@/lib/http'
 import { getAuthService } from '@/features/auth/api/auth-service'
 import { getAccessToken } from '@/features/auth/api/http/http-auth-service'
+import { hasSessionHint } from '@/features/auth/session-hint'
 import type { ProductOptionsResponseDto, StoreResponseDto } from '../dto'
 import { MarketplaceError, type StoreSummary } from '../types'
 import { PATHS } from './paths'
@@ -27,6 +28,11 @@ export function createHttpContext(baseUrl: string): HttpContext {
 
   /** Access token de la sesión, si la hay. Nunca lanza: sin sesión (o si no se pudo renovar) la petición va anónima. */
   async function bearer(): Promise<string | undefined> {
+    if (!hasSessionHint()) {
+      // Sin pista de sesión no se espera al servicio de cuentas (ADR 0014 §2.4); su carga y la recuperación siguen en segundo plano.
+      void getAuthService().catch(() => {})
+      return undefined
+    }
     try {
       await getAuthService()
       return await getAccessToken()

@@ -1,28 +1,29 @@
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
-import { SearchIcon, XIcon } from 'lucide-react'
-import { Container, PageIntro } from '@/components/common/page-header'
+import { XIcon } from 'lucide-react'
+import { Container, PAGE_PADDING_CLASS } from '@/components/common/page-header'
 import { ErrorState } from '@/components/common/states'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Combobox } from '@/components/ui/combobox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { pluralize } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { useShellHandoff } from '@/shell/handoff'
 import { ResultsPagination } from '../components/results-pagination'
 import { errorCopy, useCityOptions } from '../components/search/store-search-support'
-import { StoreResultRow, StoreRowSkeleton } from '../components/store-card'
+import { StoreResultRow } from '../components/store-card'
 import { useStoreSearch } from '../hooks'
 import { SEARCH_PARAMS } from '../lib/search-query'
 import { arrange, ORDER_OPTIONS, ORDER_PARAM, oneOf, PAGE_SIZE, TYPE_OPTIONS, TYPE_PARAM } from './stores-parts/stores-config'
 import { StoresEmpty } from './stores-parts/stores-empty'
+import { STORES_DOCUMENT_TITLE, StoresIntro, StoresListSkeleton, StoresSearchForm } from './stores-parts/stores-intro'
 
 /**
  * Directorio de tiendas sobre `GET /marketplace/stores/search`: texto, ciudad, tipo de negocio y orden viven en la URL
  * (`/tiendas?q=&ciudad=&tipo=&orden=&pagina=`). El tipo y el orden se resuelven en el cliente sobre la página cargada.
  */
 export default function StoresPage() {
+  useShellHandoff(true)
   const [searchParams, setSearchParams] = useSearchParams()
   const q = searchParams.get(SEARCH_PARAMS.q)?.trim() ?? ''
   const cityCode = searchParams.get(SEARCH_PARAMS.cityCode)?.trim() || undefined
@@ -68,18 +69,7 @@ export default function StoresPage() {
   if (result.status === 'error') {
     content = <ErrorState {...errorCopy(result.error)} onRetry={result.retry} />
   } else if (!data) {
-    content = (
-      <>
-        <span className="sr-only" role="status">
-          Cargando tiendas
-        </span>
-        <div className="flex flex-col divide-y divide-ap-line border-y border-ap-graphite">
-          {Array.from({ length: 6 }, (_, index) => (
-            <StoreRowSkeleton key={index} />
-          ))}
-        </div>
-      </>
-    )
+    content = <StoresListSkeleton />
   } else if (items.length === 0 && !result.isStale) {
     const onlyTypeHides = data.items.length > 0
     content = (
@@ -101,36 +91,14 @@ export default function StoresPage() {
   }
 
   return (
-    <Container className="py-6 sm:py-8">
-      <title>Almacenes y talleres | Autopartco</title>
-      <PageIntro
-        crumbs={[{ label: 'Inicio', to: '/' }, { label: 'Tiendas' }]}
-        label={data ? `Tiendas / ${pluralize(data.total, 'almacén', 'almacenes')}` : 'Tiendas / Directorio'}
-        title="Almacenes y talleres"
-        description={<p>Almacenes y talleres cerca de ti, con sus repuestos, servicios y sedes.</p>}
-        className="mb-6"
-      />
+    <Container className={PAGE_PADDING_CLASS}>
+      <title>{STORES_DOCUMENT_TITLE}</title>
+      <StoresIntro total={data?.total} />
 
-      <form onSubmit={submit} role="search" aria-label="Buscar tiendas" className="mb-4 flex flex-col gap-1.5">
-        <Label htmlFor="buscar-tienda" className="text-sm font-semibold text-ap-ink">
-          Buscar tienda por nombre o ciudad
-        </Label>
-        <div className="flex gap-2">
-          <Input
-            id="buscar-tienda"
-            type="search"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder="Ej. Taller del Caribe, Cartagena"
-            autoComplete="off"
-            className="flex-1"
-          />
-          <Button type="submit" className="h-11 gap-2 px-4">
-            <SearchIcon aria-hidden />
-            Buscar
-          </Button>
-        </div>
-      </form>
+      <StoresSearchForm
+        formProps={{ onSubmit: submit }}
+        inputProps={{ value: text, onChange: (event) => setText(event.target.value) }}
+      />
 
       <div className="mb-4 flex flex-col gap-3 border-b border-ap-graphite pb-3 md:flex-row md:items-end md:justify-between">
         <div role="group" aria-label="Tipo de negocio" className="flex flex-wrap gap-2">

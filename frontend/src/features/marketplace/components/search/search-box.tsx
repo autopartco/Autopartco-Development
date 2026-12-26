@@ -9,6 +9,16 @@ import { productPath, storePath } from '../../lib/paths'
 import { SEARCH_PARAMS } from '../../lib/search-query'
 import { buildOptions, isTyping, type Option } from './search-box-options'
 import { SuggestionList } from './suggestion-list'
+import {
+  SEARCH_LABEL,
+  SEARCH_SHORTCUT_CLASS,
+  SEARCH_SUBMIT_CLASS,
+  searchFieldClass,
+  searchFormClass,
+  searchIconClass,
+  searchInputClass,
+  searchPlaceholder,
+} from './search-box-classes'
 
 interface SearchBoxProps {
   className?: string
@@ -162,26 +172,12 @@ export function SearchBox({ className, tone = 'light', autoFocus, shortcut, size
   }
 
   return (
-    <form ref={containerRef} role="search" onSubmit={handleSubmit} className={cn('relative w-full min-w-0', className)}>
-      <div
-        className={cn(
-          'group group/search flex w-full min-w-0 items-center overflow-hidden rounded-md border transition-[background-color,border-color,box-shadow] duration-200 ease-ap-out',
-          size === 'lg' ? 'h-14' : 'h-11 xl:h-10',
-          dark
-            ? 'border-white/15 bg-white/10 hover:bg-white/15 has-[input:focus]:border-ap-red-on-dark has-[input:focus]:bg-white has-[input:focus]:ring-2 has-[input:focus]:ring-ap-red-on-dark has-[input:focus]:hover:bg-white'
-            : 'border-input bg-ap-white has-[input:focus]:border-ap-red has-[input:focus]:ring-2 has-[input:focus]:ring-ap-red',
-        )}
-      >
+    <form ref={containerRef} role="search" onSubmit={handleSubmit} className={searchFormClass(className)}>
+      <div className={searchFieldClass(size, tone)}>
         <label htmlFor={`${uid}-input`} className="sr-only">
-          Buscar repuestos, servicios o tiendas
+          {SEARCH_LABEL}
         </label>
-        <SearchIcon
-          className={cn(
-            'ap-search-icon pointer-events-none ml-3.5 size-4 shrink-0',
-            dark ? 'text-ap-on-dark-muted group-focus-within:text-muted-foreground' : 'text-muted-foreground',
-          )}
-          aria-hidden
-        />
+        <SearchIcon className={searchIconClass(tone)} aria-hidden />
         <input
           ref={inputRef}
           id={`${uid}-input`}
@@ -205,13 +201,8 @@ export function SearchBox({ className, tone = 'light', autoFocus, shortcut, size
           autoCapitalize="off"
           spellCheck={false}
           enterKeyHint="search"
-          placeholder={shortcut ? 'Buscar' : 'Busca repuestos, servicios o tiendas'}
-          className={cn(
-            'h-full min-w-0 flex-1 appearance-none bg-transparent px-2.5 text-base text-ellipsis outline-none sm:text-sm',
-            dark
-              ? 'text-white placeholder:text-ap-on-dark-muted focus:text-foreground focus:placeholder:text-muted-foreground'
-              : 'text-foreground placeholder:text-muted-foreground',
-          )}
+          placeholder={searchPlaceholder(shortcut)}
+          className={searchInputClass(tone)}
         />
         {suggestions.loading && expanded ? (
           <LoaderCircleIcon className="mr-2 size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" aria-hidden />
@@ -235,17 +226,14 @@ export function SearchBox({ className, tone = 'light', autoFocus, shortcut, size
             <XIcon className="size-4" aria-hidden />
           </button>
         ) : shortcut ? (
-          <kbd
-            aria-hidden
-            className="mr-2 hidden h-5 min-w-5 items-center justify-center rounded border border-white/20 px-1 font-mono text-xs text-ap-on-dark-muted group-focus-within:hidden xl:inline-flex"
-          >
+          <kbd aria-hidden className={SEARCH_SHORTCUT_CLASS}>
             /
           </kbd>
         ) : null}
         <button
           type="submit"
           aria-label="Buscar"
-          className="grid h-full w-12 shrink-0 place-items-center bg-primary text-primary-foreground transition-colors [--focus:var(--color-ap-red-hover)] hover:bg-ap-red-hover focus-visible:-outline-offset-2!"
+          className={SEARCH_SUBMIT_CLASS}
         >
           <SearchIcon className="size-[18px]" aria-hidden />
         </button>

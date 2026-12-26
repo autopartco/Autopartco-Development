@@ -2,8 +2,20 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/categorias",
+      "destination": "/_shell/categorias.html"
+    },
+    {
+      "source": "/servicios",
+      "destination": "/_shell/servicios.html"
+    },
+    {
+      "source": "/tiendas",
+      "destination": "/_shell/tiendas.html"
+    },
+    {
       "source": "/((?!assets/).*)",
-      "destination": "/index.html"
+      "destination": "/_shell/app.html"
     }
   ],
   "headers": [
@@ -60,6 +72,19 @@
         {
           "key": "Cache-Control",
           "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/_shell/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     }

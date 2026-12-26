@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
@@ -6,6 +6,8 @@ import { PageFallback } from '@/app/shared/page-fallback'
 import { Toaster } from '@/components/ui/sonner'
 import { usePageviews } from '@/lib/pageview'
 import { markEntryLeft } from '@/lib/reveal'
+import { currentShell, retireShell } from '@/shell/handoff'
+import { APP_FRAME_CLASS, MAIN_CLASS, SKIP_LINK_CLASS } from './layout-frame'
 
 /** Mueve el foco al contenido al cambiar de ruta, para lectores de pantalla y teclado. */
 function useFocusMainOnNavigate() {
@@ -30,25 +32,43 @@ function useRememberLeftEntries() {
   }, [key])
 }
 
+/** Ruta que representa cada carcasa del build (`data-shell`). */
+const SHELL_PATHS: Record<string, string> = { inicio: '/', categorias: '/categorias', servicios: '/servicios', tiendas: '/tiendas' }
+
+/**
+ * Retira la carcasa del build si la ruta no es la suya: otra URL tras navegar, o `/servicios?category=…`, cuyo título
+ * la carcasa no refleja. */
+function useRetireShellOffRoute() {
+  const { pathname, search } = useLocation()
+  useLayoutEffect(() => {
+    const shell = currentShell()
+    if (!shell) return
+    const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+    const hasCategory = shell === 'servicios' && new URLSearchParams(search).has('category')
+    if (SHELL_PATHS[shell] !== path || hasCategory) retireShell()
+  }, [pathname, search])
+}
+
 export function RootLayout() {
+  useRetireShellOffRoute()
   useFocusMainOnNavigate()
   useRememberLeftEntries()
   usePageviews()
   return (
     // `overflow-x-clip` es una red de seguridad contra el scroll horizontal; a diferencia
     // de `hidden`, no crea un contenedor de scroll y no rompe la cabecera fija (sticky).
-    <div className="flex min-h-svh flex-col overflow-x-clip">
+    <div className={APP_FRAME_CLASS}>
       <a
         href="#contenido"
         // Aparece sobre la cabecera carbón: fondo blanco para que se distinga.
-        className="sr-only z-50 rounded-md bg-ap-white px-4 py-2.5 font-semibold text-ap-ink shadow-overlay focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className={SKIP_LINK_CLASS}
       >
         Saltar al contenido
       </a>
       <SiteHeader />
       {/* Al menos una pantalla bajo la cabecera: el pie queda fuera de la primera pintura y no salta cuando el
           esqueleto o el código de la página dejan paso al contenido (CLS). */}
-      <main id="contenido" tabIndex={-1} className="min-h-[calc(100svh-var(--header-h))] flex-1 outline-none">
+      <main id="contenido" tabIndex={-1} className={MAIN_CLASS}>
         <Suspense fallback={<PageFallback />}>
           <Outlet />
         </Suspense>
