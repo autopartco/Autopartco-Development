@@ -9,7 +9,7 @@ import { useLayoutEffect } from 'react'
 
 const SHELL_ID = 'app-shell'
 
-/** Plazo máximo de la carcasa si la página no llega a traspasar (red de seguridad de `RootLayout`). */
+/** Plazo máximo de la carcasa si la página no llega a traspasar (`armShellSafety`, desde `main.tsx`). */
 export const SHELL_SAFETY_MS = 10_000
 
 /** Nombre de la carcasa presente (`data-shell`), o `undefined` si la página no trae ninguna. */
@@ -25,6 +25,15 @@ export function retireShell(): void {
   const hadFocus = shell.contains(document.activeElement) && document.activeElement !== document.body
   shell.remove()
   if (hadFocus) document.getElementById('contenido')?.focus({ preventScroll: true })
+}
+
+/**
+ * Red de seguridad al arranque: si la carcasa sigue a los 10 s (la app no llegó a montar su layout), se retira para
+ * que no tape la página de error. Sin carcasa no programa nada.
+ */
+export function armShellSafety(): void {
+  if (!document.getElementById(SHELL_ID)) return
+  window.setTimeout(retireShell, SHELL_SAFETY_MS)
 }
 
 /** Retira la carcasa en un layout effect (antes de pintar) cuando la página ya tiene qué mostrar. */

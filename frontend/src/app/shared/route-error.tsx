@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
 import { Container } from '@/components/common/page-header'
 import { Button } from '@/components/ui/button'
 import { NotFoundContent } from '@/features/marketplace/pages/not-found-page'
 import { canReloadForStaleBuild, isStaleBuildError, reloadOnceForStaleBuild } from '@/lib/stale-build'
+import { retireShell } from '@/shell/handoff'
 
 type ErrorCopy = { index: string; title: string; body: string }
 
@@ -48,6 +49,11 @@ export function RouteError() {
   const stale = isStaleBuildError(error)
   // Durante la recarga automática no se muestra nada para evitar un parpadeo del error.
   const [reloading] = useState(() => stale && canReloadForStaleBuild())
+
+  // La carcasa del build taparía esta página (`#app-shell ~ #root` oculta la app): se retira al montar.
+  useLayoutEffect(() => {
+    retireShell()
+  }, [])
 
   useEffect(() => {
     if (reloading) reloadOnceForStaleBuild()

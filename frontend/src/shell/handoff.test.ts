@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { currentShell, retireShell, useShellHandoff } from './handoff'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { armShellSafety, currentShell, retireShell, SHELL_SAFETY_MS, useShellHandoff } from './handoff'
 
 beforeAll(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -50,6 +50,27 @@ describe('retireShell', () => {
     retireShell()
     expect(document.getElementById('app-shell')).toBeNull()
     expect(document.activeElement).toBe(document.querySelector('main[data-app]'))
+  })
+})
+
+describe('armShellSafety', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('retira la carcasa a los 10 s', () => {
+    vi.useFakeTimers()
+    mountShell()
+    armShellSafety()
+    vi.advanceTimersByTime(SHELL_SAFETY_MS - 1)
+    expect(document.getElementById('app-shell')).not.toBeNull()
+    vi.advanceTimersByTime(1)
+    expect(document.getElementById('app-shell')).toBeNull()
+  })
+
+  it('no programa nada sin carcasa', () => {
+    vi.useFakeTimers()
+    document.body.innerHTML = '<div id="root"></div>'
+    armShellSafety()
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
 

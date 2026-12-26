@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { RouteError } from './shared/route-error'
-import { APP_ROOT_ID, patchAppRoutes } from './apps'
+import { APP_ROOT_ID, appOf, patchAppRoutes } from './apps'
+import { retireShell } from '@/shell/handoff'
 
 export const router = createBrowserRouter(
   [
@@ -15,6 +16,11 @@ export const router = createBrowserRouter(
   // Rutas de cada app (`src/apps/*`): se descargan y se añaden la primera vez que se navega a ellas.
   { patchRoutesOnNavigation: patchAppRoutes },
 )
+
+// La carcasa del build es del marketplace: al entrar en el portal o el admin se retira.
+router.subscribe((state) => {
+  if (appOf(state.location.pathname) !== 'marketplace') retireShell()
+})
 
 /**
  * Transición entre páginas: fundido cruzado con la View Transitions API (index.css) solo cuando cambia la ruta,

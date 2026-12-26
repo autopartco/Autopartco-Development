@@ -6,7 +6,7 @@ import { PageFallback } from '@/app/shared/page-fallback'
 import { Toaster } from '@/components/ui/sonner'
 import { usePageviews } from '@/lib/pageview'
 import { markEntryLeft } from '@/lib/reveal'
-import { currentShell, retireShell, SHELL_SAFETY_MS } from '@/shell/handoff'
+import { currentShell, retireShell } from '@/shell/handoff'
 import { APP_FRAME_CLASS, MAIN_CLASS, SKIP_LINK_CLASS } from './layout-frame'
 
 /** Mueve el foco al contenido al cambiar de ruta, para lectores de pantalla y teclado. */
@@ -37,8 +37,7 @@ const SHELL_PATHS: Record<string, string> = { inicio: '/', categorias: '/categor
 
 /**
  * Retira la carcasa del build si la ruta no es la suya: otra URL tras navegar, o `/servicios?category=…`, cuyo título
- * la carcasa no refleja. Si la página no llega a traspasar, la red de seguridad la retira a los 10 s.
- */
+ * la carcasa no refleja. */
 function useRetireShellOffRoute() {
   const { pathname, search } = useLocation()
   useLayoutEffect(() => {
@@ -48,10 +47,6 @@ function useRetireShellOffRoute() {
     const hasCategory = shell === 'servicios' && new URLSearchParams(search).has('category')
     if (SHELL_PATHS[shell] !== path || hasCategory) retireShell()
   }, [pathname, search])
-  useEffect(() => {
-    const timer = window.setTimeout(retireShell, SHELL_SAFETY_MS)
-    return () => window.clearTimeout(timer)
-  }, [])
 }
 
 export function RootLayout() {
